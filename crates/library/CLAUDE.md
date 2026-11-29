@@ -49,8 +49,11 @@ Les contrats que le reste suppose :
 - **« changé » se décide sur l'empreinte**, jamais sur une date : les dates de l'étiquette
   s'affichent seulement ;
 - **l'ordre d'écriture d'un export** (étiquette `complete = false`, fichiers sous nom temporaire
-  vidés puis renommés, dossiers vidés, étiquette complète en dernier) est ce qui rend « tu peux
-  retirer la clé » vrai ; une valise incomplète se relit fichier par fichier, jamais sur son étiquette ;
+  vidés puis renommés, dossiers vidés, étiquette complète en dernier) fait qu'un export
+  interrompu laisse une valise réparable, pas qu'une clé montée se retire : la table d'allocation
+  d'une clé FAT n'est close qu'au démontage, et une clé arrachée montée, même après un export complet, peut
+  perdre son étiquette. Le binaire vide donc la clé en entier (`syncfs`) et demande de l'éjecter ; une
+  valise incomplète se relit fichier par fichier, jamais sur son étiquette ;
 - **un nom qu'une clé FAT refuse** est un refus qui le nomme (`portable_names`), jamais un renommage.
 - **une valise est en avance** (`suitcase::ahead`) quand un élément y diffère à la fois du dernier
   échange et d'ici : `export` refuse alors d'écrire par-dessus ;
@@ -132,6 +135,8 @@ section de durée inconnue est en travers, parce qu'on ne peut alors pas compter
 
 - Inventaire de l'échange (`exchange::inventory`, binaire optimisé, PC) : 628 fichiers, 73 Mo, en
   0,45 s cache disque froid et 0,08 s chaud — aucun cache d'empreintes n'est nécessaire.
+- Export sur une clé USB 2 (PC, un vidage par fichier) : le premier, 85 Mo et 598 sons, en 392 s,
+  soit 0,6 s par fichier ; celui du quotidien, 2 presets et 2 Ko, en 9,8 s.
 - Bibliothèque de l'utilisateur (relevé non refait depuis qu'elle a grandi) : modèles NAM 0.7.0
   `SlimmableContainer` (WaveNet 3ch + 8ch, `--size 0` = 3ch), loudness entre -14 et -40 dB (d'où la
   normalisation à -18 dB) ; IR surtout 48 kHz mono, quelques-unes en 44,1 / 96 kHz (rééchantillonnées
