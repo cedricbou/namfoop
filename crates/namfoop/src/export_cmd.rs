@@ -98,17 +98,15 @@ pub fn run(a: &ExportArgs, conf: &LoadedConfig, ui: &mut dyn xchg::Ui) -> Result
     if !unseen.is_empty() {
         println!("{}", unseen_list(&unseen, &machine.name));
         println!();
-        let n = unseen.len();
-        let q = format!(
-            " Écraser {} ? (o / N) ",
-            if n > 1 { format!("ces {n} changements") } else { "ce changement".into() }
-        );
         if a.dry_run {
             println!(" --dry-run : rien n'est écrit.");
             return Ok(());
         }
-        if !xchg::confirm(ui, &crate::theme::paint(&q, crate::theme::warn()), false) {
-            println!(" Rien n'est écrit sur la clé.");
+        let (warning, kept) = overwrite_texts(&machine.name, unseen.len());
+        println!(" {}", crate::theme::paint(&warning, crate::theme::warn()));
+        let q = crate::theme::paint("Continuer ? (o / N)", crate::theme::warn());
+        if !xchg::confirm(ui, &format!(" {q} "), false) {
+            println!(" {kept}");
             return Ok(());
         }
     }
@@ -143,6 +141,22 @@ pub fn run(a: &ExportArgs, conf: &LoadedConfig, ui: &mut dyn xchg::Ui) -> Result
     );
     println!(" {}", crate::theme::paint(EJECT, crate::theme::ok()));
     Ok(())
+}
+
+/// `--overwrite` sur une valise en avance : ce qu'elle devient et ce qu'elle perd, puis ce que dit
+/// un non. Les changements viennent d'être listés par leur nom.
+fn overwrite_texts(machine: &str, n: usize) -> (String, String) {
+    if n > 1 {
+        (
+            format!("La valise deviendra exactement {machine} : ces {n} changements seront perdus."),
+            format!("Rien n'est écrit sur la clé : la valise garde ces {n} changements."),
+        )
+    } else {
+        (
+            format!("La valise deviendra exactement {machine} : ce changement sera perdu."),
+            "Rien n'est écrit sur la clé : la valise garde ce changement.".to_string(),
+        )
+    }
 }
 
 /// « La valise porte 3 changements que studio n'a pas : », puis un par ligne.
@@ -214,6 +228,14 @@ mod tests {
         flush_key(&d).unwrap();
         assert!(flush_key(&d.join("absente")).is_err());
         assert!(EJECT.contains("Éjecte"), "une clé montée ne se retire pas");
+    }
+
+    #[test]
+    fn overwrite_says_what_the_suitcase_becomes_and_loses() {
+        let (ask, no) = overwrite_texts("studio", 2);
+        assert_eq!(ask, "La valise deviendra exactement studio : ces 2 changements seront perdus.");
+        assert_eq!(no, "Rien n'est écrit sur la clé : la valise garde ces 2 changements.");
+        assert!(overwrite_texts("studio", 1).0.ends_with("ce changement sera perdu."));
     }
 
     /// Une bibliothèque jetable (jamais celle de l'utilisateur).

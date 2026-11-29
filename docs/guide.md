@@ -711,12 +711,24 @@ Tu as retouché `Chill verse` en répétition et au studio : l'import pose une q
 **On importe avant d'exporter.** Si la valise porte des changements que cette machine n'a pas vus
 — une retouche de la répétition, une calibration faite sur le Pi —, `namfoop export` refuse, les
 liste, et te dit d'importer d'abord : écrire par-dessus les perdrait. `--overwrite` passe outre,
-après une confirmation `(o / N)` (Entrée, c'est non), le jour où une machine fait foi :
+le jour où une machine fait foi :
 
 ```sh
 namfoop export --overwrite     # la valise devient exactement cette machine
 namfoop import --overwrite     # cette machine devient exactement la valise (l'état d'avant est gardé)
 ```
+
+Avant d'écrire, namfoop dit ce qui devient quoi et nomme ce qui sera perdu, puis demande
+`Continuer ? (o / N)` :
+
+```
+ portable deviendra exactement la valise : 2 changements d'ici seront perdus (Big Delay, Slap couplet).
+ Continuer ? (o / N)
+```
+
+Seul `o` écrit. `n` ou `Entrée` abandonnent, et la réponse le confirme : `Import abandonné : rien
+n'est écrit, tes 2 changements d'ici sont gardés.` Après un `o`, `portable est exactement la
+valise : 2 changements d'ici remplacés (…)`, et `namfoop import --undo` les ramène.
 
 **Ce qui ne voyage pas** : la config de l'ordinateur — carte et `setup`, MIDI, mode de niveau,
 limiteur, accordeur, métronome, set du moment. Elle se règle une fois par machine, et `export` comme
