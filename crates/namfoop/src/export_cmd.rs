@@ -1,6 +1,7 @@
 //! `namfoop export` : met toute la bibliothèque dans la valise de la clé, ne recopie que ce qui a
-//! changé, et dit quoi, famille par famille. « Tu peux retirer la clé » ne s'affiche qu'une fois
-//! tout écrit pour de bon. L'écriture elle-même est dans `library::exchange::suitcase`.
+//! changé, et dit quoi, famille par famille. La clé est vidée en entier avant le bilan de fin, qui demande de
+//! l'éjecter : montée, elle ne se retire pas sans risque. L'écriture elle-même est dans
+//! `library::exchange::suitcase`.
 
 use anyhow::{bail, Result};
 use std::path::{Path, PathBuf};
@@ -129,6 +130,9 @@ pub fn run(a: &ExportArgs, conf: &LoadedConfig, ui: &mut dyn xchg::Ui) -> Result
     check_room(&folder, plan.bytes)?;
     let t = std::time::Instant::now();
     apply_export(&a.library, &suitcase, &plan, &mut |_| {}).map_err(lib_err)?;
+    if let Err(e) = flush_key(&folder) {
+        bail!("vidage de la clé impossible ({e}) : relance namfoop export avant de l'éjecter");
+    }
     let took = t.elapsed().as_secs_f64();
     remember(&mut machine)?;
     println!(
@@ -137,7 +141,7 @@ pub fn run(a: &ExportArgs, conf: &LoadedConfig, ui: &mut dyn xchg::Ui) -> Result
         xchg::seconds(took),
         xchg::totals(&local)
     );
-    println!(" {}", crate::theme::paint("Tu peux retirer la clé.", crate::theme::ok()));
+    println!(" {}", crate::theme::paint(EJECT, crate::theme::ok()));
     Ok(())
 }
 
@@ -153,6 +157,22 @@ fn unseen_list(unseen: &[(library::exchange::Change, library::exchange::Element)
         s.push_str(&format!("\n   {sign} {:<12} {}", e.kind.noun(1), e.name));
     }
     s
+}
+
+/// La dernière ligne d'un export. Rien ne promet qu'une clé montée se retire : le système garde
+/// sa table d'allocation ouverte tant qu'il ne l'a pas démontée.
+const EJECT: &str = "Éjecte la clé avant de la retirer.";
+
+/// Vide sur la clé tout ce que son système de fichiers retient encore : les fichiers et les
+/// dossiers le sont déjà un par un, pas sa table d'allocation.
+fn flush_key(folder: &Path) -> std::io::Result<()> {
+    use std::os::fd::AsRawFd;
+    let dir = std::fs::File::open(folder)?;
+    // SAFETY: `dir` est ouvert, son descripteur est valide le temps de l'appel.
+    match unsafe { libc::syncfs(dir.as_raw_fd()) } {
+        0 => Ok(()),
+        _ => Err(std::io::Error::last_os_error()),
+    }
 }
 
 /// La place libre sur la clé, vérifiée avant la première écriture.
@@ -186,6 +206,14 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn the_key_is_flushed_and_a_missing_one_says_so() {
+        let d = tmp("flush");
+        flush_key(&d).unwrap();
+        assert!(flush_key(&d.join("absente")).is_err());
+        assert!(EJECT.contains("Éjecte"), "une clé montée ne se retire pas");
     }
 
     /// Une bibliothèque jetable (jamais celle de l'utilisateur).

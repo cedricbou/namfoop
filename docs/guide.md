@@ -596,7 +596,7 @@ machine     studio
  instruments  = 4 instruments, 6 calibrations
 
  44 Mo copiés en 6 s. La valise est complète : 312 sons, 16 presets, 3 sets.
- Tu peux retirer la clé.
+ Éjecte la clé avant de la retirer.
 ```
 
 - **La première fois**, namfoop demande le nom de la machine (`studio`, `portable`, `pi`) en
@@ -607,8 +607,13 @@ machine     studio
   `+` nouveau, `~` modifié, `-` supprimé ; `=` et le compte quand rien ne bouge. Rien à emporter :
   `La valise est déjà à jour avec studio.`, et rien ne s'écrit sur la clé.
 - **Une suppression suit** : un preset supprimé ici est retiré de la valise.
-- **« Tu peux retirer la clé »** ne s'affiche qu'une fois tout écrit et vidé sur la clé. Une clé
-  retirée trop tôt laisse une valise marquée incomplète ; relancer `namfoop export` la répare.
+- **« Éjecte la clé avant de la retirer »** s'affiche une fois tout écrit et vidé sur la clé. Il
+  reste à l'éjecter : tant que le système la tient montée, la retirer peut l'abîmer, valise
+  comprise. Sur un bureau, le bouton d'éjection du gestionnaire de fichiers ; au clavier (le Pi),
+  `udisksctl unmount -b /dev/sda1` ou `sudo umount /run/media/moi/NAMFOOP` — `lsblk` donne le nom
+  de la clé.
+- **Un export interrompu** (`Ctrl-C`, clé pleine en route) laisse une valise marquée incomplète,
+  qui ne s'importe pas ; relancer `namfoop export` la répare.
 - **Les refus n'écrivent rien** : une clé pleine (`il manque 120 Mo sur la clé`), une clé protégée
   en écriture, ou un nom de fichier qu'une clé FAT refuse (`:`, `?`, `*`, `"`, `<`, `>`, `|`, un
   point ou une espace final, deux noms qui ne diffèrent que par la casse) — le message nomme le

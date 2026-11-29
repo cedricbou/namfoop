@@ -6,6 +6,12 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Correction (#485)
+- **`namfoop export` ne dit plus « Tu peux retirer la clé »** : une clé encore montée, retirée à ce
+  moment-là, pouvait sortir abîmée et perdre l'étiquette de la valise. L'export vide la clé en
+  entier, puis dit `Éjecte la clé avant de la retirer.` ; le guide dit comment l'éjecter, au bureau
+  comme au clavier.
+
 ### MIDI (#468)
 - **`setup` ne fige plus de port MIDI** : son étape MIDI disparaît, et son résumé renvoie vers
   `namfoop midi`. Sans réglage, namfoop écoute tous tes appareils, quelle que soit la carte son ;

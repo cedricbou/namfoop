@@ -2,11 +2,14 @@
 //!
 //! Un export rend la valise **identique** à la bibliothèque d'ici : seuls les fichiers dont
 //! l'empreinte diffère sont recopiés, ceux qui manquent ici sont retirés. L'ordre des
-//! écritures est ce qui permet de retirer la clé sans rien perdre :
+//! écritures est ce qui fait qu'un export interrompu ne perd rien :
 //! 1. l'étiquette passe à `complete = false` ;
 //! 2. chaque fichier s'écrit sous un nom temporaire, vidé sur le disque, puis renommé ;
 //! 3. les fichiers en trop sont retirés, chaque dossier touché est vidé ;
 //! 4. l'étiquette, complète, s'écrit en dernier.
+//!
+//! La clé elle-même reste à éjecter : montée, son système de fichiers n'est pas clos, et
+//! l'appelant le dit.
 //!
 //! Une valise incomplète n'a plus d'étiquette fiable : l'export suivant relit ses fichiers pour
 //! savoir ce qu'elle porte vraiment, et la répare.

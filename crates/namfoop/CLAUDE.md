@@ -164,8 +164,9 @@ import_ask.rs   la question d'un élément à trancher : les deux versions (mach
                 library::exchange::describe), `diffère`, puis i / v / I / V / a. TOUTES les
                 réponses avant la première écriture ; sans terminal (Ui::interactive), on abandonne
 export_cmd.rs   `export` : options clap, bilan, refus d'une valise en avance (suitcase::ahead ;
-                --overwrite après « (o / N) »), place libre sur la clé (statvfs) ; l'écriture est dans
-                library::exchange::suitcase
+                --overwrite après « (o / N) »), place libre sur la clé (statvfs), clé vidée en entier à la
+                fin (syncfs) puis « Éjecte la clé » : jamais « tu peux la retirer », elle est
+                encore montée ; l'écriture est dans library::exchange::suitcase
 exchange.rs     commun à `export` et `import` : la mémoire des échanges (`echanges/` À CÔTÉ du
                 fichier de config, jamais la config elle-même ; `--exchanges` sous --no-config), le
                 nom de la machine (demandé une fois), l'heure locale notée, le dossier de la clé
