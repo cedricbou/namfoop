@@ -6,6 +6,13 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Bibliothèque (#484)
+- **`--overwrite` dit ce qu'il va faire** : avant d'écrire, `namfoop import --overwrite` annonce
+  `portable deviendra exactement la valise : 2 changements d'ici seront perdus (…)`, par leur nom,
+  puis demande `Continuer ? (o / N)`. Un non répond que rien n'est écrit et que les changements
+  d'ici sont gardés ; un oui dit ce qui a été remplacé. `namfoop export --overwrite` suit la même
+  forme pour la valise.
+
 ### Correction (#485)
 - **`namfoop export` ne dit plus « Tu peux retirer la clé »** : une clé encore montée, retirée à ce
   moment-là, pouvait sortir abîmée et perdre l'étiquette de la valise. L'export vide la clé en

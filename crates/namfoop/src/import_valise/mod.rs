@@ -130,18 +130,17 @@ pub fn run(a: &ImportArgs, conf: &LoadedConfig, src: Source, ui: &mut dyn Ui) ->
         return Ok(());
     }
     let mut decided: BTreeMap<String, Side> = BTreeMap::new();
+    let mut replaced_here: Option<Vec<String>> = None;
     if a.overwrite && !mine.is_empty() {
-        // la machine devient la valise : ses changements sont remplacés, sans question
-        let n = mine.len();
-        let q = if n > 1 {
-            format!("Remplacer ces {n} changements d'ici ? (o / N)")
-        } else {
-            "Remplacer ce changement d'ici ? (o / N)".into()
-        };
-        if !xchg::confirm(ui, &format!(" {} ", theme::paint(&q, theme::warn())), false) {
-            println!(" Import abandonné : rien n'est écrit.");
+        // la machine devient la valise : ses changements sont remplacés, sans question par élément
+        let names: Vec<String> = mine.iter().map(|l| l.element().name.clone()).collect();
+        println!(" {}", theme::paint(&overwrite_warning(&machine.name, &names), theme::warn()));
+        let q = theme::paint("Continuer ? (o / N)", theme::warn());
+        if !xchg::confirm(ui, &format!(" {q} "), false) {
+            println!(" {}", overwrite_kept(names.len()));
             return Ok(());
         }
+        replaced_here = Some(names);
         decided = mine.iter().map(|l| (l.path.clone(), Side::Suitcase)).collect();
     } else {
         let question = format!(" {} ", theme::paint("Écrire ces changements ? (O / n)", theme::warn()));
@@ -203,6 +202,9 @@ pub fn run(a: &ImportArgs, conf: &LoadedConfig, src: Source, ui: &mut dyn Ui) ->
     xchg::remember(&mem, &mut machine, &label.id, suitcase.folder(), elements)?;
     println!();
     println!(" {}", done(&lines, &decided));
+    if let Some(names) = &replaced_here {
+        println!(" {}", overwrite_done(&machine.name, names));
+    }
     if fresh {
         println!(" Bibliothèque créée dans {}.", a.library.display());
     }
@@ -436,6 +438,34 @@ fn detail(arrive: &[(Change, &Element)]) -> Vec<String> {
         lines.push(format!("{:15}… et {more} autres", ""));
     }
     lines
+}
+
+/// Avant la confirmation de `--overwrite` : ce que la machine devient, et ce qu'elle perd, par nom.
+fn overwrite_warning(machine: &str, names: &[String]) -> String {
+    let lost = match names.len() {
+        1 => "1 changement d'ici sera perdu".to_string(),
+        n => format!("{n} changements d'ici seront perdus"),
+    };
+    format!("{machine} deviendra exactement la valise : {lost} ({}).", xchg::names(names))
+}
+
+/// Un non à `--overwrite` : rien n'a bougé, et on dit que les changements d'ici sont toujours là.
+fn overwrite_kept(n: usize) -> String {
+    let kept = if n > 1 {
+        format!("tes {n} changements d'ici sont gardés")
+    } else {
+        "ton changement d'ici est gardé".to_string()
+    };
+    format!("Import abandonné : rien n'est écrit, {kept}.")
+}
+
+/// Un oui à `--overwrite`, une fois l'import écrit.
+fn overwrite_done(machine: &str, names: &[String]) -> String {
+    let replaced = match names.len() {
+        1 => "1 changement d'ici remplacé".to_string(),
+        n => format!("{n} changements d'ici remplacés"),
+    };
+    format!("{machine} est exactement la valise : {replaced} ({}).", xchg::names(names))
 }
 
 /// « Importé : 2 modèles, 1 IR, 1 set. 1 preset supprimé. »

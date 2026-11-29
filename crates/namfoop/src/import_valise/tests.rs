@@ -255,15 +255,44 @@ fn overwrite_in_both_directions() {
         "name = \"Chill verse\"\n# studio\n"
     );
     assert!(!held.join("presets/Vieux test.preset.toml").exists());
-    // à l'import : la machine devient la valise
+    // à l'import : la machine devient la valise ; tout sauf « o » est un non, et n'écrit rien
     let w = diverged("ow-import");
     let mut a = w.args("studio", true);
     a.overwrite = true;
+    let before = w.files("studio");
+    for no in ["\n", "n", "N"] {
+        run(&a, &w.conf("studio"), Source::Folder(w.cle.clone()), &mut Script::new(&[no])).unwrap();
+        assert_eq!(w.files("studio"), before, "{no:?} est un non");
+    }
     run(&a, &w.conf("studio"), Source::Folder(w.cle.clone()), &mut Script::new(&["o"])).unwrap();
     assert_eq!(w.files("studio"), w.files("portable"));
     assert!(
         w.lib("studio").join(".avant-import/presets/Chill verse.preset.toml").is_file(),
         "l'état d'avant est gardé"
+    );
+}
+
+/// La question de `--overwrite` dit ce que la machine devient et nomme ce qu'elle perd ; ses deux
+/// fins disent si les changements d'ici sont encore là.
+#[test]
+fn overwrite_says_what_is_lost_and_what_happened() {
+    let two = ["Big Delay".to_string(), "Slap".to_string()];
+    assert_eq!(
+        overwrite_warning("portable", &two),
+        "portable deviendra exactement la valise : 2 changements d'ici seront perdus (Big Delay, Slap)."
+    );
+    assert_eq!(
+        overwrite_warning("portable", &two[..1]),
+        "portable deviendra exactement la valise : 1 changement d'ici sera perdu (Big Delay)."
+    );
+    assert_eq!(
+        overwrite_kept(2),
+        "Import abandonné : rien n'est écrit, tes 2 changements d'ici sont gardés."
+    );
+    assert_eq!(overwrite_kept(1), "Import abandonné : rien n'est écrit, ton changement d'ici est gardé.");
+    assert_eq!(
+        overwrite_done("portable", &two),
+        "portable est exactement la valise : 2 changements d'ici remplacés (Big Delay, Slap)."
     );
 }
 
