@@ -11,9 +11,11 @@ Matériel de travail du cadrage de l'issue 476. Ce dossier vit sur la branche
 |---|---|---|
 | Les décisions | l'issue 476, rubrique « Décisions déjà prises » | à jour |
 | Le changement de morceau au pied | `maquettes/changer-de-morceau.html` | maquette retenue, réglages par défaut = décisions |
-| Les quatre switchs et une banque (menu, pilotage, incidents) | `maquettes/quatre-switchs.html` | première maquette ; le changement de morceau y est dépassé par la seconde |
+| La couche d'outils et le retour au jeu | `maquettes/outils-et-retour.html` | maquette en essai : variantes à goûter |
+| Les quatre switchs et une banque (menu, pilotage, incidents) | `maquettes/quatre-switchs.html` | première maquette ; dépassée par les deux suivantes |
 | L'état de l'art | `recherches/Pilotage des multi effets du marché.md` | synthèse ; les notes par famille sont dans le dossier du même nom |
 | Le changement de morceau sur le marché | `recherches/Changer de morceau au pied/` | deux notes |
+| Les couches d'outils et le retour au jeu sur le marché | `recherches/Menu de scène et retour au jeu/` | une note |
 | Le point de départ | `contexte-cadrage-pilotage.md` | pré-cadrage hors dépôt, constats vérifiés depuis |
 
 Les maquettes s'ouvrent dans un navigateur, sans connexion. Les touches 1 à 4 font appui et relâcher
