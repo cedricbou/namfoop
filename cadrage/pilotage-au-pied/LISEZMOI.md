@@ -16,6 +16,7 @@ Matériel de travail du cadrage de l'issue 476. Ce dossier vit sur la branche
 | L'état de l'art | `recherches/Pilotage des multi effets du marché.md` | synthèse ; les notes par famille sont dans le dossier du même nom |
 | Le changement de morceau sur le marché | `recherches/Changer de morceau au pied/` | deux notes |
 | Les couches d'outils et le retour au jeu sur le marché | `recherches/Menu de scène et retour au jeu/` | une note |
+| La surface Question : non enregistré, confirmations, conventions | `recherches/Surface question/` | deux notes |
 | Le point de départ | `contexte-cadrage-pilotage.md` | pré-cadrage hors dépôt, constats vérifiés depuis |
 
 Les maquettes s'ouvrent dans un navigateur, sans connexion. Les touches 1 à 4 font appui et relâcher
