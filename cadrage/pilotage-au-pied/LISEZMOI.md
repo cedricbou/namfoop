@@ -18,6 +18,7 @@ Matériel de travail du cadrage de l'issue 476. Ce dossier vit sur la branche
 | Le changement de morceau sur le marché | `recherches/Changer de morceau au pied/` | deux notes |
 | Les couches d'outils et le retour au jeu sur le marché | `recherches/Menu de scène et retour au jeu/` | une note |
 | La surface Question : non enregistré, confirmations, conventions | `recherches/Surface question/` | deux notes |
+| Les longues listes au pied (presets, modèles, IR) sur le marché | `recherches/Listes au pied/` | une note |
 | Le point de départ | `contexte-cadrage-pilotage.md` | pré-cadrage hors dépôt, constats vérifiés depuis |
 
 Les maquettes s'ouvrent dans un navigateur, sans connexion. Les touches 1 à 4 font appui et relâcher
