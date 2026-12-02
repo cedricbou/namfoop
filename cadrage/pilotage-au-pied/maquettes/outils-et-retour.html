@@ -155,6 +155,10 @@
         <div class="opt" id="fouropt"></div>
       </section>
       <section class="card">
+        <h2 class="bl">Demain, plus d'outils</h2>
+        <div class="opt" id="moreopt"></div>
+      </section>
+      <section class="card">
         <h2 class="bl">Le 4 tenu devant une fenêtre du clavier</h2>
         <div class="opt" id="wallopt"></div>
       </section>
@@ -201,11 +205,12 @@ const G = ["①", "②", "③", "④"];
 const MODES = { stage: { l: "Sur scène : run --set", s: "la couche : clic, instrument, set" }, browse: { l: "En répétition : browse", s: "la couche gagne « espace » : Bibliothèque, Chaîne, Set" } };
 const CLOSES = { close: { l: "Exécute, puis referme la couche", s: "modèle Fractal « Reveal Hold » : un tap, et on est de retour au jeu" }, stay: { l: "Exécute, la couche reste", s: "modèle Kemper LOOPER / ZOIA : on sort par le 4" } };
 const FOURS = { exit: { l: "4 bref = sortir", s: "« any switch exits » : le 4 bref referme la couche" }, tuner: { l: "4 bref = accordeur", s: "la couche garde l'accordeur sous le 4 ; seul le 4 tenu sort" } };
+const MORES = { non: { l: "Les trois outils d'aujourd'hui", s: "clic, instrument, set" }, oui: { l: "Imaginer cinq outils", s: "plus « recalibrer » et « looper » : la couche se pagine, 4 tenu = page suivante" } };
 const WALLS = { close: { l: "La referme avec la réponse sûre", s: "« rester », et on est au jeu" }, ignore: { l: "L'ignore", s: "la fenêtre attend le clavier ; les sons passent dessous" } };
 
 /* ------------------------------------------------------------------ état */
 const S = {
-  step: 0, mode: "stage", close: "close", four: "exit", wall: "close",
+  step: 0, mode: "stage", close: "stay", four: "exit", wall: "close", more: "non",
   set: 0, song: 1, sound: 0, tuner: false, click: false, instr: 0, space: 2, loading: null,
   queue: null,                // morceau ciblé { song }
   tools: null,                // couche d'outils { page }
@@ -257,7 +262,9 @@ function toolItems(page) {
   const instr = { l: "instrument ▸", short: "instrument ▸", go: () => { S.list = { kind: "instr", cursor: S.instr }; say(`instruments : 1 ◀ 2 ▶ · 3 changer · 4 sortir`); } };
   const sets = { l: "set ▸", short: "set ▸", go: () => { S.list = { kind: "set", cursor: S.set }; say(`sets : 1 ◀ 2 ▶ · 3 ouvrir · 4 sortir`); } };
   const space = { l: "espace ▸", short: "espace ▸", go: () => { S.list = { kind: "space", cursor: S.space }; say(`espaces : 1 ◀ 2 ▶ · 3 aller · 4 sortir`); } };
-  const pages = S.mode === "browse" ? [[space, clic, instr], [sets]] : [[clic, instr, sets]];
+  const extra = S.more === "oui" ? [{ l: "recalibrer ▸", short: "recalibrer ▸", go: () => say("recalibrer : demain") }, { l: "looper", short: "looper", go: () => say("looper : demain") }] : [];
+  const all = (S.mode === "browse" ? [space, clic, instr, sets] : [clic, instr, sets]).concat(extra);
+  const pages = []; for (let i = 0; i < all.length; i += 3) pages.push(all.slice(i, i + 3));
   return { items: pages[page] || [], pages: pages.length };
 }
 function openTools(how) {
@@ -452,7 +459,7 @@ function render() {
   document.getElementById("st-title").textContent = `${S.step + 1}. ${st.l}`; document.getElementById("st-me").textContent = st.me; document.getElementById("st-nf").textContent = st.nf; document.getElementById("st-try").textContent = st.try;
   document.querySelectorAll("#frise button").forEach((b, i) => { if (i === S.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
   const opt = (id, table, key) => document.getElementById(id).innerHTML = Object.entries(table).map(([k, v]) => `<button type="button" class="${S[key] === k ? "on bl" : ""}" data-opt="${key}" data-val="${k}">${v.l}<small>${v.s}</small></button>`).join("");
-  opt("modeopt", MODES, "mode"); opt("closeopt", CLOSES, "close"); opt("fouropt", FOURS, "four"); opt("wallopt", WALLS, "wall");
+  opt("modeopt", MODES, "mode"); opt("closeopt", CLOSES, "close"); opt("fouropt", FOURS, "four"); opt("wallopt", WALLS, "wall"); opt("moreopt", MORES, "more");
   document.getElementById("ableton").innerHTML = set().songs.slice(0, 3).map((x, i) => `<button type="button" data-pc="${i + 1}">PC ${i + 1} · ${esc(x.t)}</button>`).join("");
   const foh = document.getElementById("o-foh"), ear = document.getElementById("o-ear");
   if (S.loading) { foh.textContent = ear.textContent = "silence · chargement"; foh.className = ear.className = "pill warn"; }
