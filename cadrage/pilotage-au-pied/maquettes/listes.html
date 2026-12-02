@@ -108,7 +108,7 @@
 <div class="page">
   <header>
     <h1>namfoop · maquette 5 : les listes au pied, de la Bibliothèque à la banque</h1>
-    <p class="sub">Acquis : au jeu, 1 · 2 · 3 les sons, 1 et 2 tenus visent le morceau voisin, 4 l'accordeur, 4 tenu les outils ou le retour au jeu. Ici, <b>toutes les listes se parcourent avec les mêmes gestes</b> : ① ② précédent / suivant, <b>① ② tenus sautent d'une page</b> (celle que l'écran affiche), ③ fait le verbe de la liste (mettre dans la chaîne, charger, jouer), ④ sort. Ce qui change d'une liste à l'autre, c'est ce que ①② font à l'oreille : dans la Bibliothèque on <b>entend en passant</b>, après le délai d'écoute ; dans la banque et le Set on <b>vise sans rien changer</b>, ③ joue. Le filtre tapé au clavier reste et s'affiche ; au pied on ne tape pas. Joue les parcours (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>, et le clavier).</p>
+    <p class="sub">Acquis : au jeu, 1 · 2 · 3 les sons, 1 et 2 tenus visent le morceau voisin, 4 l'accordeur, 4 tenu les outils ou le retour au jeu. Ici, <b>chaque espace se parcourt avec les mêmes gestes</b> : ① ② portent l'élément de l'espace (les sons au Set, le preset à la Chaîne, la ligne dans la Bibliothèque), <b>leurs maintiens le niveau au-dessus</b> (viser le morceau au Set, sauter d'une page ailleurs), et <b>③ ④ ne changent jamais</b> : 3 tenu tempo · clic, 4 l'accordeur, 4 tenu les outils. Le Set vise, les autres espaces choisissent directement et on entend en passant. « Mettre dans la chaîne » au pied viendra avec l'édition de la chaîne au pédalier ; au clavier, Entrée le fait. Le filtre tapé au clavier reste et s'affiche ; au pied on ne tape pas. Joue les parcours (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>, et le clavier).</p>
   </header>
 
   <nav class="frise" id="frise" aria-label="Parcours"></nav>
@@ -128,9 +128,9 @@
         <ul class="check">
           <li>Je passe du Set à la banque puis à la Bibliothèque : <b>est-ce que je réapprends quelque chose</b> ?</li>
           <li>120 modèles : combien de gestes pour atteindre le 87<sup>e</sup> ? Le saut de page suffit-il, ou je veux un défilement ?</li>
-          <li>Dans la Bibliothèque, entendre chaque pas après le délai : agréable, ou je préfère viser puis ③ ?</li>
-          <li>Le ④ dans la Bibliothèque : il me ramène d'où je viens, ou au jeu ?</li>
-          <li>La banque : viser puis ③ charger, comme le Set — c'est bien la même expérience ?</li>
+          <li>La Chaîne : ①② d'un preset à l'autre, entendu tout de suite — c'est bien « comme les modèles » ?</li>
+          <li>③ ④ et leurs maintiens, les mêmes dans les trois espaces : est-ce que ma main les trouve sans regarder ?</li>
+          <li>Changer d'espace par les outils (trois gestes) : acceptable en répétition ?</li>
         </ul>
       </section>
     </div>
@@ -146,14 +146,6 @@
       <section class="card">
         <h2 class="cy">① ② tenus dans une liste</h2>
         <div class="opt" id="jumpopt"></div>
-      </section>
-      <section class="card">
-        <h2 class="cy">Dans la Bibliothèque, ①② à l'oreille</h2>
-        <div class="opt" id="hearopt"></div>
-      </section>
-      <section class="card">
-        <h2 class="cy">④ dans la Bibliothèque</h2>
-        <div class="opt" id="fouropt"></div>
       </section>
       <section class="card">
         <h2>Au clavier</h2>
@@ -206,18 +198,10 @@ const JUMPS = {
   page: { l: "Sautent d'une page", s: "la page que l'écran affiche (10 lignes) ; on voit où l'on atterrit, rien ne se charge en route (le pas de 5 de Kemper, la Page Up du clavier)" },
   scroll: { l: "Défilent en continu", s: "4 lignes par seconde, puis 8 après deux secondes ; on lâche pour s'arrêter (Kemper « Holding will initiate scrolling »)" },
 };
-const HEARS = {
-  pas: { l: "On entend en passant", s: "chaque pas s'entend après le délai d'écoute, comme ↑↓ au clavier ; un saut de page ne s'entend qu'à l'arrivée" },
-  ok: { l: "On vise, ③ écoute", s: "①② ne changent rien à l'oreille ; ③ fait entendre, ③ encore met dans la chaîne (comme la banque)" },
-};
-const FOURS = {
-  back: { l: "④ ramène d'où je viens", s: "la Chaîne ou le Set, celui que j'avais quitté par les outils" },
-  home: { l: "④ ramène au jeu", s: "comme le 4 tenu : la Chaîne ou le Set, et la liste est oubliée" },
-};
 
 /* ------------------------------------------------------------------ état */
 const S = {
-  step: 0, jump: "page", hear: "pas", four: "back",
+  step: 0, jump: "page", click: false, bpm: null, taps: [],
   space: "chain", from: "chain", tab: "models", filter: "",
   cur: { models: 0, irs: 0, blend: 0 }, heard: { model: null, ir: null }, hearing: null,
   presets: [], preset: 2, chain: { model: "", ir: "" },
@@ -239,8 +223,9 @@ function libRows() {
 }
 /* la liste ouverte : ses lignes, son curseur, ce que ③ fait */
 function activeList() {
-  if (S.list && S.list.kind === "bank") return { kind: "bank", rows: S.presets.map(p => p.name), get cur() { return S.list.cursor; }, set cur(v) { S.list.cursor = v; }, loop: true };
-  if (S.space === "lib" && !S.tools && !S.list) return { kind: "lib", rows: libRows(), get cur() { return S.cur[S.tab]; }, set cur(v) { S.cur[S.tab] = v; }, loop: true };
+  if (S.tools || S.list) return null;
+  if (S.space === "chain") return { kind: "chain", rows: S.presets.map(p => p.name), get cur() { return S.preset; }, set cur(v) { S.preset = v; }, loop: true };
+  if (S.space === "lib") return { kind: "lib", rows: libRows(), get cur() { return S.cur[S.tab]; }, set cur(v) { S.cur[S.tab] = v; }, loop: true };
   return null;
 }
 function listStep(d, how) {
@@ -253,9 +238,8 @@ function listStep(d, how) {
 }
 function afterMove(L, how, kind) {
   const n = L.rows.length, name = L.rows[L.cur];
-  if (L.kind === "bank") { say(`→ ${name} (${L.cur + 1}/${n}) · ③ charger · ④ sortir`); return; }
-  if (S.hear === "pas") { armHear(); say(`${L.cur + 1}/${n} ${name} · écoute dans ${HEAR_MS} ms${kind === "saut" ? " (saut : on n'entend que l'arrivée)" : ""}`); }
-  else say(`${L.cur + 1}/${n} ${name} · ③ écouter`);
+  if (L.kind === "chain") { loadPreset(L.cur, how); S.msg += kind === "saut" ? " · saut de page : on entend l'arrivée" : " · banque préchargée : entendu tout de suite"; return; }
+  armHear(); say(`${L.cur + 1}/${n} ${name} · écoute dans ${HEAR_MS} ms${kind === "saut" ? " (saut : on n'entend que l'arrivée)" : ""}`);
 }
 function armHear() {
   clearTimeout(hearTimer); const L = activeList(); if (!L || L.kind !== "lib") return;
@@ -268,28 +252,20 @@ function hearNow() {
   if (S.tab === "models") S.heard.model = name; else S.heard.ir = name;
   say(`◀ écouté${S.tab === "models" ? "" : "e"} : ${name} (banc à nu : basse › ${S.heard.model || "son direct"} › ${S.heard.ir || "sans IR"})`);
 }
+/* Entrée au clavier dans la Bibliothèque : mettre dans la chaîne (au pied : plus tard, avec l'édition de la chaîne) */
 function listOk(how) {
-  const L = activeList(); if (!L) return;
+  const L = activeList(); if (!L || L.kind !== "lib") { say("rien ici"); return; }
   const name = L.rows[L.cur];
-  if (L.kind === "bank") {
-    const at = L.cur; S.list = null; S.tools = null; loadPreset(at, how); return;
-  }
-  if (S.hear === "ok" && S.hearing !== "done" && (S.tab === "models" ? S.heard.model : S.heard.ir) !== name) { clearTimeout(hearTimer); hearNow(); S.msg += " · ③ encore : dans la chaîne"; return; }
-  if (S.tab === "blend") { S.chain.ir = name; say(`mélange « ${name} » dans la chaîne, à la place de l'IR`); return; }
+  if (S.tab === "blend") { S.chain.ir = name; say(`mélange « ${name} » dans la chaîne, à la place de l'IR (${how})`); return; }
   const slot = S.tab === "models" ? "model" : "ir", old = S.chain[slot];
   S.chain[slot] = name;
-  say(`${S.tab === "models" ? "nam" : "ir"} · ${name} dans la chaîne (remplace ${old}) · ● le marque · tu restes dans la Bibliothèque`);
-}
-function listExit(how) {
-  if (S.list && S.list.kind === "bank") { S.list = { kind: "preset" }; say("retour à preset ▸"); return; }
-  if (S.space === "lib") { clearTimeout(hearTimer); S.hearing = null; const to = S.four === "home" ? (S.from === "set" ? "set" : "chain") : S.from; S.space = to; say(`retour à ${to === "set" ? "l'espace Set" : "la Chaîne"} (④) · tu entends la chaîne : ${chainText()}`); }
+  say(`${S.tab === "models" ? "nam" : "ir"} · ${name} dans la chaîne (remplace ${old}) · ● le marque · tu restes dans la Bibliothèque (${how})`);
 }
 function chainText() { return `basse › ${S.chain.model} › ${S.chain.ir}`; }
 
 /* ------------------------------------------------------------------ le jeu : sons, morceau visé, presets */
 function loadPreset(i, how) {
   const p = S.presets[i]; S.preset = i; S.chain = { model: p.model, ir: p.ir };
-  if (S.space === "lib") S.space = S.from;
   say(`preset « ${p.name} » chargé (${i + 1}/${S.presets.length})${how ? ` (${how})` : ""}`);
 }
 function playSong(i, k, how) {
@@ -314,11 +290,28 @@ function targetStep(dir) {
 function cancelQueue() { if (!S.queue) return false; S.queue = null; clearTimeout(queueTimer); say(`annulé : tu joues toujours ${song().t}`); return true; }
 function toggleTuner() { S.tuner = !S.tuner; say(S.tuner ? "basse coupée, accordeur · un son, un morceau ou le 4 rendent le son" : "son rendu"); }
 
+/* ------------------------------------------------------------------ tempo · clic (maquette 3) : 3 tenu de partout */
+function tapTempo(how) {
+  const now = performance.now();
+  S.taps = S.taps.filter(t => now - t < 2000); S.taps.push(now);
+  if (S.taps.length >= 2) { const d = []; for (let i = 1; i < S.taps.length; i++) d.push(S.taps[i] - S.taps[i - 1]); S.bpm = Math.round(60000 / (d.reduce((a, b) => a + b) / d.length)); say(`tap : ♩ ${S.bpm} (${how})`); }
+  else say(`tap… encore (${how})`);
+}
+function openTempo(how) {
+  const c = []; if (S.queue) { S.queue = null; clearTimeout(queueTimer); c.push("morceau ciblé oublié"); } if (S.tools || S.list) { S.tools = null; c.push("outils refermés"); }
+  S.list = { kind: "tempo" }; say(`tempo · clic (${how})${c.length ? " · " + c.join(" · ") : ""} : tape sur 1 ou 2 · 3 clic · 4 retour`);
+}
+function tempoTap(k) {
+  if (k === 3) { S.list = null; say(`tempo : ♩ ${S.bpm ?? song().bpm}${S.click ? " · clic allumé" : ""} · retour`); return; }
+  if (k === 2) { S.click = !S.click; say(S.click ? "clic allumé dans les in-ears" : "clic éteint"); return; }
+  tapTempo(`switch ${k + 1}`);
+}
+
 /* ------------------------------------------------------------------ la couche d'outils (maquette 3) : espace ▸ et preset ▸ */
 const stub = (l, short) => ({ l, short, go: () => say(`${short} : cadré dans la maquette 3`) });
 function toolItems(page) {
   const espace = { l: "espace ▸ (Modèles, IR, Mélange, Chaîne, Set)", short: "espace ▸", go: () => { S.list = { kind: "space", cursor: S.space === "lib" ? ["models", "irs", "blend"].indexOf(S.tab) : S.space === "chain" ? 3 : 4 }; say("espaces : 1 ◀ 2 ▶ · 3 aller · 4 sortir"); } };
-  const pr = { l: "preset ▸ (enregistrer, revenir, banque)", short: "preset ▸", go: () => { S.list = { kind: "preset" }; say(`preset « ${preset().name} » : 1 enregistrer · 2 revenir à l'enregistré · 3 banque ▸ · 4 sortir`); } };
+  const pr = { l: "preset ▸ (enregistrer, revenir à l'enregistré)", short: "preset ▸", go: () => { S.list = { kind: "preset" }; say(`preset « ${preset().name} » : 1 enregistrer · 2 revenir à l'enregistré · 4 sortir`); } };
   const pages = [[espace, stub("tempo · clic ▸", "tempo · clic ▸"), pr], [stub("instrument ▸", "instrument ▸"), stub("set ▸", "set ▸")]];
   return { items: pages[page] || [], pages: pages.length };
 }
@@ -336,38 +329,39 @@ function spaceTap(k) {
   if (k === 1) { L.cursor = (L.cursor + 1) % n; return; }
   if (k === 3) { S.list = null; say("liste refermée"); return; }
   const [id, label] = SPACE_ROWS[L.cursor]; S.list = null; S.tools = null;
-  if (id === "chain" || id === "set") { if (S.space === "lib") { clearTimeout(hearTimer); S.hearing = null; } S.space = id; S.from = id; say(`espace ${label} · tu entends la chaîne : ${chainText()}`); return; }
-  if (S.space !== "lib") S.from = S.space;
+  if (id === "chain" || id === "set") { if (S.space === "lib") { clearTimeout(hearTimer); S.hearing = null; } S.space = id; say(`espace ${label} · tu entends la chaîne : ${chainText()}${id === "chain" ? " · 1 ◀ 2 ▶ : preset précédent / suivant, entendu" : ""}`); return; }
   S.space = "lib"; S.tab = id; S.heard = { model: S.chain.model, ir: S.chain.ir };
   const rows = libRows(); const at = rows.indexOf(id === "models" ? S.chain.model : S.chain.ir); if (at >= 0) S.cur[id] = at;
-  say(`${label} · ${rows.length} ligne${rows.length > 1 ? "s" : ""}${S.filter ? ` (filtre « ${S.filter} »)` : ""} · 1 ◀ 2 ▶ (tenus : ${S.jump === "page" ? "page" : "défilement"}) · 3 mettre dans la chaîne · 4 ${S.four === "home" ? "retour au jeu" : "revenir"} · le banc joue d'abord ce que la chaîne utilise`);
+  say(`${label} · ${rows.length} ligne${rows.length > 1 ? "s" : ""}${S.filter ? ` (filtre « ${S.filter} »)` : ""} · 1 ◀ 2 ▶ (tenus : ${S.jump === "page" ? "page" : "défilement"}) · on entend en passant · le banc joue d'abord ce que la chaîne utilise`);
 }
 function presetTap(k) {
   if (k === 0) { say(`preset « ${preset().name} » enregistré (maquette 4)`); return; }
   if (k === 1) { say(`revenir à l'enregistré : une Question (maquette 4)`); return; }
-  if (k === 2) { S.list = { kind: "bank", cursor: S.preset }; say(`banque : ${S.presets.length} presets · 1 ◀ 2 ▶ visent (tenus : ${S.jump === "page" ? "page" : "défilement"}) · 3 charger · 4 sortir · le son ne change pas tant que tu vises`); return; }
+  if (k === 2) { say("rien sous ce switch"); return; }
   S.list = null; say("retour aux outils");
 }
 
 /* ------------------------------------------------------------------ le pied */
 function slots() {
-  if (S.list && S.list.kind === "bank") { const L = activeList(); return [{ tap: "lprev", l: "◀", hold: "pgprev", holdl: S.jump === "page" ? "page ◀" : "défiler ◀" }, { tap: "lnext", l: "▶", hold: "pgnext", holdl: S.jump === "page" ? "page ▶" : "défiler ▶" }, { tap: "lok", l: `charger · ${L.rows[L.cur]}` }, { tap: "lexit", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }]; }
-  if (S.list && S.list.kind === "preset") return [{ tap: "pr0", l: "enregistrer" }, { tap: "pr1", l: "revenir à l'enregistré" }, { tap: "pr2", l: "banque ▸" }, { tap: "pr3", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
+  if (S.list && S.list.kind === "tempo") return [{ tap: "tt0", l: "tape" }, { tap: "tt1", l: "tape" }, { tap: "tt2", l: S.click ? "clic ● éteindre" : "clic ○ allumer" }, { tap: "tt3", l: "✕ retour", hold: "home", holdl: "retour au jeu" }];
+  if (S.list && S.list.kind === "preset") return [{ tap: "pr0", l: "enregistrer" }, { tap: "pr1", l: "revenir à l'enregistré" }, { tap: "pr2", l: "—" }, { tap: "pr3", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
   if (S.list && S.list.kind === "space") return [{ tap: "sp0", l: "◀" }, { tap: "sp1", l: "▶" }, { tap: "sp2", l: `aller · ${SPACE_ROWS[S.list.cursor][1]}` }, { tap: "sp3", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
   if (S.tools) { const { items, pages } = toolItems(S.tools.page); return [0, 1, 2].map(k => ({ tap: "tool" + k, l: items[k] ? items[k].short : "—" })).concat([{ tap: "tool3", l: "✕ sortir", hold: "home", holdl: pages > 1 ? `page ${(S.tools.page + 1) % pages + 1}` : "retour au jeu" }]); }
-  if (S.space === "lib") {
-    const L = activeList(), verb = S.tab === "blend" ? "mettre dans la chaîne" : S.hear === "ok" && (S.tab === "models" ? S.heard.model : S.heard.ir) !== L.rows[L.cur] ? "écouter" : "mettre dans la chaîne";
-    return [{ tap: "lprev", l: "◀", hold: "pgprev", holdl: S.jump === "page" ? "page ◀" : "défiler ◀" }, { tap: "lnext", l: "▶", hold: "pgnext", holdl: S.jump === "page" ? "page ▶" : "défiler ▶" }, { tap: "lok", l: verb }, { tap: "lexit", l: S.four === "home" ? "✕ retour au jeu" : `✕ revenir · ${S.from === "set" ? "Set" : "Chaîne"}`, hold: "home", holdl: "outils" }];
+  if (S.space === "lib" || S.space === "chain") {
+    const what = S.space === "chain" ? "preset" : "ligne";
+    return [{ tap: "lprev", l: `◀ ${what}`, hold: "pgprev", holdl: S.jump === "page" ? "page ◀" : "défiler ◀" }, { tap: "lnext", l: `${what} ▶`, hold: "pgnext", holdl: S.jump === "page" ? "page ▶" : "défiler ▶" }, { tap: "free", l: "—", hold: "tempoclic", holdl: "tempo · clic" }, { tap: "tuner", l: "accordeur", hold: "home", holdl: S.tuner ? "retour au jeu" : "outils" }];
   }
   const qu = S.queue, s = qu ? SONGS[qu.song] : song();
   const son = k => ({ tap: `son${k}`, l: s.sounds[k] ? (qu ? `→ ${s.t} · ${s.sounds[k]}` : `son ${k + 1} · ${s.sounds[k]}`) : "—" });
   const fourth = qu ? { tap: "cancel", l: "✕ annuler" } : { tap: "tuner", l: "accordeur" };
-  return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, son(2), { ...fourth, hold: "home", holdl: qu || S.tuner ? "retour au jeu" : "outils" }];
+  return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, { ...son(2), hold: "tempoclic", holdl: "tempo · clic" }, { ...fourth, hold: "home", holdl: qu || S.tuner ? "retour au jeu" : "outils" }];
 }
 function act(sl, i, how) {
   received(`${how} → ${sl.l}`);
   switch (sl.tap) {
-    case "lprev": return listStep(-1, how); case "lnext": return listStep(1, how); case "lok": return listOk(how); case "lexit": return listExit(how);
+    case "lprev": return listStep(-1, how); case "lnext": return listStep(1, how);
+    case "free": return say(S.space === "lib" ? "③ libre ici · plus tard : mettre dans la chaîne, avec l'édition de la chaîne au pied (au clavier : Entrée)" : "③ libre ici");
+    case "tt0": case "tt1": case "tt2": case "tt3": return tempoTap(+sl.tap[2]);
     case "tool0": case "tool1": case "tool2": case "tool3": return toolTap(+sl.tap[4]);
     case "pr0": case "pr1": case "pr2": case "pr3": return presetTap(+sl.tap[2]);
     case "sp0": case "sp1": case "sp2": case "sp3": return spaceTap(+sl.tap[2]);
@@ -381,18 +375,17 @@ function home(how) {
   if (S.tools && !S.list) { const { pages } = toolItems(S.tools.page); if (pages > 1) { S.tools.page = (S.tools.page + 1) % pages; const { items } = toolItems(S.tools.page); say(`outils, page ${S.tools.page + 1}/${pages} : ${items.map((it, k) => `${G[k]} ${it.short}`).join(" · ")} · 4 sortir`); return; } }
   if (S.list) { S.list = null; closed.push("liste refermée"); }
   if (S.tools) { S.tools = null; closed.push("outils refermés"); }
-  // la Bibliothèque est un espace : le 4 tenu y ouvre les outils comme ailleurs ; `j` (retour au jeu) la quitte
-  if (S.space === "lib" && how !== "4 tenu") { clearTimeout(hearTimer); S.hearing = null; S.space = S.from; closed.push(`Bibliothèque quittée, ${S.from === "set" ? "l'espace Set" : "la Chaîne"} revient`); }
   if (S.queue) { S.queue = null; clearTimeout(queueTimer); closed.push("morceau ciblé oublié"); }
   if (S.tuner) { S.tuner = false; closed.push("son rendu"); }
-  if (!closed.length) { if (how === "4 tenu") openTools(); else say(`déjà au jeu : ${song().t} · ${song().sounds[S.sound]}`); return; }
-  say(`retour au jeu (${how}) : ${closed.join(" · ")} · tu entends ${chainText()}`);
+  if (!closed.length) { if (how === "4 tenu") openTools(); else say(`déjà au jeu : ${S.space === "set" ? `${song().t} · ${song().sounds[S.sound]}` : S.space === "lib" ? "le banc joue" : chainText()}`); return; }
+  say(`retour au jeu (${how}) : ${closed.join(" · ")} · ${S.space === "lib" ? "le banc joue" : "tu entends " + chainText()}`);
 }
 function actHold(sl, i, p) {
   received(`switch ${i + 1} tenu ${HOLD_MS} ms → ${sl.holdl || sl.hold}`);
   switch (sl.hold) {
     case "qprev": return targetStep(-1); case "qnext": return targetStep(1);
     case "home": return home("4 tenu");
+    case "tempoclic": return openTempo("3 tenu");
     case "pgprev": case "pgnext": {
       const d = sl.hold === "pgnext" ? 1 : -1;
       if (S.jump === "page") { listStep(d * PAGE, "page"); return; }
@@ -416,7 +409,7 @@ function up(i) {
   const p = press[i]; if (!p) return; press[i] = null; clearTimeout(p.timer); clearTimeout(p.repeat);
   received(`switch ${i + 1} = 0 (relâcher)`);
   if (p.sl.hold && !p.held) act(p.sl, i, `switch ${i + 1}, au relâcher (${Math.round(performance.now() - p.at)} ms)`);
-  else if (p.held && p.repeat) { say(S.msg.replace(/ · écoute dans.*$/, "") + " · défilement arrêté" + (S.hear === "pas" && S.space === "lib" ? ` · écoute dans ${HEAR_MS} ms` : "")); }
+  else if (p.held && p.repeat) { say(S.msg.replace(/ · écoute dans.*$/, "") + " · défilement arrêté" + (S.space === "lib" ? ` · écoute dans ${HEAR_MS} ms` : "")); }
   render();
 }
 
@@ -428,7 +421,7 @@ function key(k) {
   if (L) {
     if (k === "ArrowUp") listStep(-1, "↑"); else if (k === "ArrowDown") listStep(1, "↓");
     else if (k === "PageUp") listStep(-PAGE, "PgUp"); else if (k === "PageDown") listStep(PAGE, "PgDn");
-    else if (k === "Enter") listOk("Entrée"); else if (k === "Escape") listExit("Échap");
+    else if (k === "Enter") listOk("Entrée"); else if (k === "Escape") { if (S.tuner) toggleTuner(); else say("Échap ne quitte pas : 1 2 3 changent d'espace, q quitte"); }
     else if (k === "Tab" && S.space === "lib") { const t = ["models", "irs", "blend"]; S.tab = t[(t.indexOf(S.tab) + 1) % 3]; say(`onglet ${TABS[S.tab]}`); }
     else say(`touche ${k} : rien ici`);
     return render();
@@ -442,25 +435,23 @@ function key(k) {
     return render();
   }
   if (k === "Escape") { if (S.list) S.list = null; else if (S.tools) S.tools = null; else if (S.tuner) toggleTuner(); else if (!cancelQueue()) say("Échap ne quitte pas : q pour quitter"); }
-  else if (k === "PageDown" && S.space === "chain") loadPreset((S.preset + 1) % S.presets.length, "PgDn");
-  else if (k === "PageUp" && S.space === "chain") loadPreset((S.preset - 1 + S.presets.length) % S.presets.length, "PgUp");
   else say(`touche ${k} : rien ici`);
   render();
 }
-function setFilter(f) { S.filter = f; S.cur = { models: 0, irs: 0, blend: 0 }; clearTimeout(hearTimer); S.hearing = null; say(f ? `filtre « ${f} » tapé au clavier : ${libRows().length} ligne(s) · il reste tant qu'on ne l'efface pas` : "filtre effacé"); if (S.space === "lib" && S.hear === "pas") armHear(); render(); }
+function setFilter(f) { S.filter = f; S.cur = { models: 0, irs: 0, blend: 0 }; clearTimeout(hearTimer); S.hearing = null; say(f ? `filtre « ${f} » tapé au clavier : ${libRows().length} ligne(s) · il reste tant qu'on ne l'efface pas` : "filtre effacé"); if (S.space === "lib") armHear(); render(); }
 
 /* ------------------------------------------------------------------ la frise */
 const STEPS = [
-  { l: "Un modèle parmi 120", me: "En répétition, je veux essayer d'autres amplis sur « Fuzz », sans lâcher la basse.", nf: "4 tenu, ① espace ▸, la liste : ③ sur « Modèles ». La Bibliothèque s'ouvre sur le modèle que la chaîne utilise. ①② avancent et on entend après le délai ; ①② tenus sautent d'une page. ③ met le modèle dans la chaîne, ④ ramène à la Chaîne.", try: "Va chercher le 87e (« Trace Elliot · modern »). Compte les gestes. Compare « page » et « défilement ».", setup: () => {} },
-  { l: "Avec un filtre tapé au clavier", me: "J'ai tapé / svt au clavier avant de reprendre la basse.", nf: "Le filtre reste : la liste fait 10 lignes au lieu de 120, l'en-tête le dit. Au pied, mêmes gestes.", try: "Efface le filtre, remets « bass ». Est-ce assez pour ne jamais filtrer au pied ?", setup: () => { S.filter = "svt"; S.space = "lib"; S.from = "chain"; S.tab = "models"; S.heard = { model: S.chain.model, ir: S.chain.ir }; } },
-  { l: "Une IR, puis un mélange", me: "Même chose pour le baffle.", nf: "espace ▸ liste aussi IR et Mélange : pas d'onglet à changer au pied, on choisit l'onglet comme un espace.", try: "4 tenu, ①, ② jusqu'à IR, ③. Puis la même chose vers Mélange.", setup: () => {} },
-  { l: "La banque de presets", me: "Je veux « Grind », le 7e preset, sans passer par le set.", nf: "4 tenu, ③ preset ▸, ③ banque ▸. Comme le Set : ①② visent sans rien changer à l'oreille, ③ charge, ④ sort. La banque boucle.", try: "Vise Grind, charge. Puis ② tenu depuis le dernier : ça boucle au premier.", setup: () => {} },
-  { l: "Le Set, pour comparer", me: "Sur scène, les mêmes gestes ?", nf: "1 tenu / 2 tenu visent le morceau voisin, ①②③ jouent ses sons, ④ annule. Le Set ne boucle pas : fin de set, on reste.", try: "2 tenu trois fois, puis ①. Même sensation que la banque ?", setup: () => { S.space = "set"; S.from = "set"; } },
-  { l: "Je me perds : revenir", me: "Bibliothèque ouverte, défilement au milieu, je ne sais plus.", nf: "La Bibliothèque est un espace : ④ en sort (revenir, ou retour au jeu selon la variante), 4 tenu y ouvre les outils comme partout, et espace ▸ ramène à la Chaîne ou au Set. Au clavier, j ramène au jeu de partout (touche proposée).", try: "④. Puis rouvre la Bibliothèque (4 tenu, ①, ①×4, ③), ouvre les outils dessus, 4 tenu encore, et tape j.", setup: () => { S.space = "lib"; S.from = "chain"; S.tab = "models"; S.cur.models = 57; S.heard = { model: S.chain.model, ir: S.chain.ir }; } },
+  { l: "Un modèle parmi 120", me: "En répétition, je veux écouter d'autres amplis, sans lâcher la basse.", nf: "4 tenu, ① espace ▸, ③ sur « Modèles ». La Bibliothèque s'ouvre sur le modèle que la chaîne utilise. ①② avancent et on entend après le délai ; ①② tenus sautent d'une page. ③ est libre (au clavier, Entrée met dans la chaîne), ④ l'accordeur, 3 tenu tempo · clic, 4 tenu les outils : comme partout.", try: "Va chercher le 87e (« Trace Elliot · modern »). Compte les gestes. Compare « page » et « défilement ». Puis Entrée au clavier.", setup: () => {} },
+  { l: "Avec un filtre tapé au clavier", me: "J'ai tapé / svt au clavier avant de reprendre la basse.", nf: "Le filtre reste : la liste fait 10 lignes au lieu de 120, l'en-tête le dit. Au pied, mêmes gestes.", try: "Efface le filtre, remets « bass ». Est-ce assez pour ne jamais filtrer au pied ?", setup: () => { S.filter = "svt"; S.space = "lib"; S.tab = "models"; S.heard = { model: S.chain.model, ir: S.chain.ir }; } },
+  { l: "Une IR, puis un mélange", me: "Même chose pour le baffle.", nf: "espace ▸ liste aussi IR et Mélange : pas d'onglet à changer au pied, on choisit l'onglet comme un espace.", try: "4 tenu, ①, ① jusqu'à IR, ③. Puis la même chose vers Mélange.", setup: () => {} },
+  { l: "Les chaînes, comme les modèles", me: "Je veux « Grind », le 7e preset, sans passer par le set : un espace de recherche libre.", nf: "Dans la Chaîne, ①② sont le preset précédent / suivant, entendu tout de suite (la banque est préchargée), ①② tenus une page, et la banque boucle. ③ libre, ④ accordeur, 3 tenu tempo · clic, 4 tenu outils. Un preset avec un brouillon s'entend avec son brouillon (maquette 4).", try: "② jusqu'à Grind. Puis ② tenu depuis le dernier : ça boucle au premier. Puis la Bibliothèque par espace ▸, et reviens : même main.", setup: () => {} },
+  { l: "Le Set, pour comparer", me: "Sur scène, les mêmes gestes ?", nf: "①② sont les sons 1 et 2, leurs maintiens visent le morceau voisin, ③ le son 3 ; ④ et les maintiens de 3 et 4 : les mêmes qu'ailleurs. Le Set ne boucle pas : fin de set, on reste.", try: "2 tenu trois fois, puis ①. Puis 3 tenu : tempo · clic, comme dans la Chaîne.", setup: () => { S.space = "set"; } },
+  { l: "Le clic et l'accordeur, de partout", me: "Dans la Bibliothèque, au milieu de 120 modèles, je veux le clic, puis m'accorder.", nf: "3 tenu ouvre tempo · clic depuis n'importe quel espace, ④ l'accordeur, 4 tenu les outils puis espace ▸ pour changer d'espace. Au clavier, j referme tout ce qui est ouvert (touche proposée).", try: "3 tenu, tape sur 1 et 2, ③ clic, ④. Puis ④ : accordeur. Puis 4 tenu, ①, ①×2, ③ : la Chaîne.", setup: () => { S.space = "lib"; S.tab = "models"; S.cur.models = 57; S.heard = { model: S.chain.model, ir: S.chain.ir }; } },
 ];
 function goStep(i) {
   clearAll(); clearTimeout(queueTimer); clearTimeout(hearTimer); S.step = (i + STEPS.length) % STEPS.length;
-  Object.assign(S, { presets: PRESETS0.map(x => ({ ...x })), preset: 2, space: "chain", from: "chain", tab: "models", filter: "", cur: { models: 0, irs: 0, blend: 0 }, hearing: null, jumpHeld: false,
+  Object.assign(S, { presets: PRESETS0.map(x => ({ ...x })), preset: 2, space: "chain", tab: "models", click: false, bpm: null, taps: [], filter: "", cur: { models: 0, irs: 0, blend: 0 }, hearing: null, jumpHeld: false,
     song: 1, sound: 0, cursor: 1, queue: null, tuner: false, tools: null, list: null, loading: null, msg: "" });
   S.chain = { model: PRESETS0[2].model, ir: PRESETS0[2].ir }; S.heard = { ...S.chain };
   STEPS[S.step].setup();
@@ -483,7 +474,7 @@ function screenHtml() {
     ? `<span class="lib-on"> 1 Bibliothèque </span> ${Object.entries(TABS).map(([k, v]) => k === S.tab ? `<span class="lib-on">${v}</span>` : `<span class="dim">${v}</span>`).join(" · ")}   2 Chaîne   3 Set`
     : ` 1 Bibliothèque  ${SPACES.map(([k, v], i) => k === S.space ? `<span class="play"> ${i + 2} ${v} </span>` : ` ${i + 2} ${v} `).join(" ")}`;
   const head = ` <span class="b">namfoop browse</span>  ${tabs}` + (S.tuner ? `   <span class="mute"> 🔇 BASSE COUPÉE </span>` : "") + (S.queue ? `   <span class="att blink"> → ${S.queue.song + 1} ${esc(SONGS[S.queue.song].t)} </span>` : "") + (S.tools ? `   <span class="tool"> OUTILS${toolItems(0).pages > 1 ? " " + (S.tools.page + 1) + "/" + toolItems(0).pages : ""} </span>` : "") +
-    `<span class="grow"></span>${S.filter ? `<span class="warn">filtre « ${esc(S.filter)} »</span>   ` : ""}♩ ${s.bpm} ${s.sig}   <span class="dim">preset ${esc(p.name)}</span>   <span class="ok">BB 735A · iTwo</span>`;
+    `<span class="grow"></span>${S.filter ? `<span class="warn">filtre « ${esc(S.filter)} »</span>   ` : ""}♩ ${S.bpm ?? s.bpm} ${s.sig}${S.bpm ? ' <span class="ok">(tap)</span>' : ""}${S.click ? ' <span class="ok">· clic</span>' : ""}   <span class="dim">preset ${esc(p.name)}</span>   <span class="ok">BB 735A · iTwo</span>`;
   let left, ltitle, right, rtitle, lclass = "", rclass = "";
   if (S.space === "lib") {
     const L = activeList() || { rows: libRows(), cur: S.cur[S.tab] };
@@ -491,12 +482,13 @@ function screenHtml() {
     const used = S.tab === "models" ? S.chain.model : S.chain.ir, heard = S.tab === "models" ? S.heard.model : S.heard.ir;
     left = pagedRows(L, r => `${r === used ? '<span class="ok">●</span>' : " "}${r === heard ? ' <span class="cy">◀ écouté' + (S.tab === "models" ? "" : "e") + "</span>" : r === S.hearing ? ' <span class="dim">… écoute</span>' : ""}`);
     rclass = "lib"; rtitle = " BANC D'ESSAI · ce qu'on entend, à nu ";
-    right = `   basse › <span class="cy">${esc(S.heard.model || "son direct")}</span> › <span class="cy">${esc(S.heard.ir || "sans IR")}</span>\n\n   <span class="dim">● ce que la chaîne utilise · ◀ ce que le banc joue</span>\n   <span class="dim">${S.hear === "pas" ? `chaque pas s'entend ${HEAR_MS} ms après le dernier geste` : "③ fait entendre, ③ encore met dans la chaîne"}</span>\n\n   <span class="dim">la chaîne, elle, reste : </span>${esc(chainText())}\n\n   <span class="dim">④ : ${S.four === "home" ? "retour au jeu" : `revenir à ${S.from === "set" ? "l'espace Set" : "la Chaîne"}`}</span>`;
+    right = `   basse › <span class="cy">${esc(S.heard.model || "son direct")}</span> › <span class="cy">${esc(S.heard.ir || "sans IR")}</span>\n\n   <span class="dim">● ce que la chaîne utilise · ◀ ce que le banc joue</span>\n   <span class="dim">chaque pas s'entend ${HEAR_MS} ms après le dernier geste</span>\n   <span class="dim">Entrée au clavier : mettre dans la chaîne</span>\n\n   <span class="dim">la chaîne, elle, reste : </span>${esc(chainText())}\n\n   <span class="dim">③ libre · ④ accordeur · 3 tenu tempo · clic · 4 tenu outils\n   changer d'espace : outils › espace ▸</span>`;
   } else if (S.space === "chain") {
-    ltitle = ` PRESETS · ${S.presets.length} `;
-    left = S.presets.map((x, i) => `${i === S.preset ? '<span class="play">▶</span>' : " "} ${pad(x.name, 10)} <span class="dim">${esc(x.model)}</span>`).join("\n");
+    const L = activeList() || { rows: S.presets.map(x => x.name), cur: S.preset };
+    ltitle = ` PRESETS · ${S.presets.length} · en boucle `;
+    left = pagedRows(L, (r, i) => i === S.preset ? ' <span class="ok">◀ joué</span>' : "");
     rtitle = ` CHAÎNE · ${esc(p.name)} `;
-    right = `   basse › gate › <span class="ok">nam · ${esc(S.chain.model)}</span> › <span class="ok">ir · ${esc(S.chain.ir)}</span> › volume\n\n<span class="dim">tu entends la chaîne · PgDn / PgUp : preset suivant / précédent (le pied : outils › preset › banque)</span>`;
+    right = `   basse › gate › <span class="ok">nam · ${esc(S.chain.model)}</span> › <span class="ok">ir · ${esc(S.chain.ir)}</span> › volume\n\n<span class="dim">tu entends la chaîne · ①② ou PgDn / PgUp : preset suivant / précédent, entendu tout de suite\n(banque préchargée : fondu de 20 ms) · ①② tenus : ${S.jump === "page" ? "une page" : "défilement"}</span>`;
   } else {
     ltitle = ` ♪ ${esc(SET_NAME)} · ${S.song + 1}/${SONGS.length} `;
     left = SONGS.map((x, k) => {
@@ -510,8 +502,8 @@ function screenHtml() {
     else if (S.tuner) { rtitle = " ACCORDEUR · ma basse est coupée partout "; rclass = "cut"; right = `\n            ██████████\n            ██\n            ████████          <span class="dim">octave 1</span>\n            ██\n            ██████████\n\n     -50       -25        0        +25       +50\n      ┆·········┆·········┃·········┆·········┆\n                          ▲\n\n                 <span class="ok">+2 cents    juste</span>`; }
     else { rtitle = ` ♪ ${esc(s.t)} · ${esc(s.sounds[S.sound])} `; const nx = SONGS[S.song + 1]; right = `<span class="dim">prompteur</span>\n\n<span class="dim">↑↓ visent (›), Entrée joue · le son ne change pas tant qu'on vise</span>\n\n<span class="dim">── ensuite (2 tenu) : ${nx ? esc(`${S.song + 2} ${nx.t} · ${nx.sounds[0]}`) : "fin du set"}</span>`; }
   }
-  if (S.list && S.list.kind === "bank") { const L = activeList(); rclass = "tools"; rtitle = ` OUTILS › PRESET › BANQUE · ① ◀ ② ▶ · ③ charger · ④ sortir `; right = pagedRows(L, (r, i) => i === S.preset ? ' <span class="ok">● joué</span>' : "") + `\n<span class="dim">viser ne change rien à l'oreille · tenu : ${S.jump === "page" ? "page" : "défilement"} · la banque boucle</span>`; }
-  else if (S.list && S.list.kind === "preset") { rclass = "tools"; rtitle = ` OUTILS › PRESET · ${esc(p.name)} · ① enregistrer · ② revenir · ③ banque ▸ · ④ sortir `; right = `   <span class="bl">①</span> enregistrer « ${esc(p.name)} »\n   <span class="bl">②</span> revenir à l'enregistré\n   <span class="bl">③</span> banque ▸   <span class="dim">${S.presets.length} presets, viser puis charger</span>\n   <span class="bl">④</span> ✕ sortir`; }
+  if (S.list && S.list.kind === "tempo") { rclass = "tools"; rtitle = ` TEMPO · CLIC · ① ② tape · ③ clic ${S.click ? "●" : "○"} · ④ retour `; right = `\n        <span class="big">♩ ${S.bpm ?? s.bpm}</span>  <span class="dim">${S.bpm ? "tapé" : "du morceau"}</span>\n\n   <span class="dim">deux frappes suffisent · clic : </span>${S.click ? '<span class="ok">allumé dans les in-ears</span>' : '<span class="dim">éteint</span>'}\n\n<span class="dim">le son ne change pas</span>`; }
+  else if (S.list && S.list.kind === "preset") { rclass = "tools"; rtitle = ` OUTILS › PRESET · ${esc(p.name)} · ① enregistrer · ② revenir · ④ sortir `; right = `   <span class="bl">①</span> enregistrer « ${esc(p.name)} »\n   <span class="bl">②</span> revenir à l'enregistré\n   <span class="dim">③ —   (la banque, c'est l'espace Chaîne)</span>\n   <span class="bl">④</span> ✕ sortir`; }
   else if (S.list && S.list.kind === "space") { rclass = "tools"; rtitle = ` OUTILS › ESPACE · ① ◀ ② ▶ · ③ aller · ④ sortir `; right = SPACE_ROWS.map(([id, l], i) => i === S.list.cursor ? `<span class="sel"> ▶ ${esc(l)} </span>` : `   ${esc(l)}`).join("\n") + `\n\n<span class="dim">les onglets de la Bibliothèque sont des lignes : pas de geste pour changer d'onglet</span>`; }
   else if (S.tools) { rclass = "tools"; const { items, pages } = toolItems(S.tools.page); rtitle = ` OUTILS${pages > 1 ? ` · page ${S.tools.page + 1}/${pages}` : ""} · ${[0, 1, 2].map(k => `${G[k]} ${items[k] ? esc(items[k].short) : "—"}`).join(" · ")} · ④ sortir `; right = [0, 1, 2].map(k => items[k] ? `   <span class="bl">${G[k]}</span> ${esc(items[k].l)}` : `   <span class="dim">${G[k]} —</span>`).join("\n") + `\n   <span class="bl">④</span> ✕ sortir${pages > 1 ? `   <span class="dim">· tenu : page suivante, en boucle</span>` : ""}\n\n<span class="dim">le son ne change pas</span>`; }
   const sl = slots();
@@ -528,7 +520,7 @@ function screenHtml() {
 }
 function render() {
   document.getElementById("screen").innerHTML = screenHtml();
-  document.getElementById("capl").textContent = `① ② tenus : ${JUMPS[S.jump].l.toLowerCase()} · Bibliothèque : ${HEARS[S.hear].l.toLowerCase()} · ${FOURS[S.four].l}`;
+  document.getElementById("capl").textContent = `① ② tenus : ${JUMPS[S.jump].l.toLowerCase()} · 3 tenu tempo · clic, 4 accordeur, 4 tenu outils : partout`;
   document.getElementById("capr").textContent = `maintien ${HOLD_MS} ms · délai d'écoute ${HEAR_MS} ms · page ${PAGE} lignes · listes en boucle, sauf le Set`;
   const sl = slots(), cls = S.tools || S.list ? "tools" : S.space === "lib" ? "lib" : S.queue ? "queue" : "";
   document.getElementById("sw").innerHTML = sl.map((x, i) => `
@@ -539,20 +531,20 @@ function render() {
       <span class="alt">${x.hold ? `tenu : ${esc(x.holdl || x.hold)}` : "à l'appui"}</span>
       <div class="hold"><i data-hold="${i}"></i></div>
     </div>`).join("");
-  document.getElementById("pedhint").textContent = "Dans toute liste : ① ② précédent / suivant (tenus : une page), ③ le verbe de la liste, ④ sortir. 4 tenu : les outils, ou le retour au jeu depuis une liste.";
+  document.getElementById("pedhint").textContent = "Dans un espace : ① ② l'élément (tenus : le niveau au-dessus), 3 tenu tempo · clic, ④ accordeur, 4 tenu outils. Dans une liste des outils : ③ le verbe, ④ sortir.";
   const st = STEPS[S.step];
   document.getElementById("st-title").textContent = `${S.step + 1}. ${st.l}`; document.getElementById("st-me").textContent = st.me; document.getElementById("st-nf").textContent = st.nf; document.getElementById("st-try").textContent = st.try;
   document.querySelectorAll("#frise button").forEach((b, i) => { if (i === S.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
   const opt = (id, table, key) => document.getElementById(id).innerHTML = Object.entries(table).map(([k, v]) => `<button type="button" class="${S[key] === k ? "on cy" : ""}" data-opt="${key}" data-val="${k}">${v.l}<small>${v.s}</small></button>`).join("");
-  opt("jumpopt", JUMPS, "jump"); opt("hearopt", HEARS, "hear"); opt("fouropt", FOURS, "four");
+  opt("jumpopt", JUMPS, "jump");
   const L = activeList();
-  const kb = [["ArrowUp", "↑", !L && S.space !== "set"], ["ArrowDown", "↓", !L && S.space !== "set"], ["PageUp", "PgUp", S.space === "lib" && !L], ["PageDown", "PgDn", S.space === "lib" && !L], ["Enter", "Entrée", !L && S.space !== "set"], ["Escape", "Échap", false], ["Tab", "Tab · onglet", S.space !== "lib" || !L], ["j", "j · retour au jeu", false],
+  const kb = [["ArrowUp", "↑", !L && S.space !== "set"], ["ArrowDown", "↓", !L && S.space !== "set"], ["PageUp", "PgUp", !L], ["PageDown", "PgDn", !L], ["Enter", S.space === "lib" ? "Entrée · mettre dans la chaîne" : "Entrée", (!L && S.space !== "set") || S.space === "chain"], ["Escape", "Échap", false], ["Tab", "Tab · onglet", S.space !== "lib" || !L], ["j", "j · retour au jeu", false],
     ["/svt", "/ svt (filtre)", false], ["/bass", "/ bass (filtre)", false], ["/", "filtre effacé", !S.filter]];
   document.getElementById("kbd").innerHTML = kb.map(([k, l, dis]) => `<button type="button" data-key="${k}" ${dis ? "disabled" : ""}>${esc(l)}</button>`).join("");
   const foh = document.getElementById("o-foh"), ear = document.getElementById("o-ear");
   if (S.space === "lib") { foh.textContent = ear.textContent = `banc à nu · ${S.heard.model || "son direct"} › ${S.heard.ir || "sans IR"}`; foh.className = ear.className = "pill cy"; }
   else if (S.tuner) { foh.textContent = "silence (queue de réverbe)"; foh.className = "pill uv"; ear.textContent = "accordeur · micro"; ear.className = "pill uv"; }
-  else { foh.textContent = ear.textContent = `${preset().name} · ${S.chain.model} › ${S.chain.ir}`; foh.className = ear.className = "pill ok"; }
+  else { foh.textContent = `${preset().name} · ${S.chain.model} › ${S.chain.ir}`; ear.textContent = foh.textContent + (S.click ? " · clic" : ""); foh.className = ear.className = "pill ok"; }
   document.getElementById("log").innerHTML = S.log.map(l => `<li><b>${esc(l)}</b></li>`).join("");
 }
 function animateHold() {
