@@ -39,6 +39,9 @@
   .box>.t{position:absolute;top:-10px;left:10px;background:#08080c;padding:0 6px;font-weight:700;white-space:pre;color:var(--green)}
   #left{flex:0 0 46ch}#right{flex:1;margin-right:10px}
   .box.edit{border-color:var(--amber)}.box.edit>.t{color:var(--amber)}
+  .box.tools{border-color:var(--blue)}.box.tools>.t{color:var(--blue)}
+  .tool{background:var(--blue);color:var(--ink);font-weight:700}
+  .slot.tools .foot{border-color:var(--blue)}.slot.tools .mean{color:var(--blue)}
   .box.queue{border-color:var(--amber)}.box.queue>.t{color:var(--amber)}
   .box.cut{border-color:#6f2a94}.box.cut>.t{color:var(--uv)}
   pre{margin:0;padding:12px 10px 10px;white-space:pre;overflow:hidden;font:inherit}
@@ -220,7 +223,7 @@ const S = {
   step: 0, mode: "browse", draft: "keep", skip: "session", foot: "answer",
   songs: [], presets: [], instr: [], who: 0, skipOnce: false,
   song: 1, sound: 0, preset: "Fuzz", setDirty: false, cursor: 1,
-  tuner: false, queue: null, question: null, loading: null, off: false,
+  tuner: false, queue: null, question: null, loading: null, off: false, tools: null, list: null,
   msg: "", log: [],
 };
 let timers = []; const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; }; const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
@@ -327,9 +330,12 @@ function quit() {
   if (S.mode === "edit") { say("Échap finit l'édition d'abord"); return; }
   const lost = drafts().map(p => `  · preset « ${p.name} » — drive ${value(p).toFixed(1)} (enregistré ${p.drive.toFixed(1)})`).concat(S.setDirty ? [`  · le set « ${SET_NAME} » — un morceau retiré`] : []);
   if (!lost.length) { powerOff("quitté : rien n'était à enregistrer"); return; }
-  const p = cur(), answers = [{ l: "Rester", key: "", safe: true, go: () => say("on reste : rien n'est perdu") }];
-  if (p.draft !== null) answers.push({ l: `Enregistrer « ${p.name} » puis quitter`, key: "S", go: () => { save(p); if (drafts().length || S.setDirty) say(`${p.name} enregistré · il reste du non enregistré : q redemande`); else powerOff(`${p.name} enregistré, quitté`); } });
-  answers.push({ l: "Quitter sans enregistrer", key: "Q", go: () => powerOff("quitté : le non enregistré est perdu") });
+  const n = drafts().length + (S.setDirty ? 1 : 0);
+  const answers = [
+    { l: "Rester", key: "", safe: true, go: () => say("on reste : rien n'est perdu") },
+    { l: `Enregistrer tout (${n}) puis quitter`, key: "S", go: () => { const names = drafts().map(p => p.name); drafts().forEach(p => save(p)); if (S.setDirty) S.setDirty = false; powerOff(`enregistré : ${names.concat(names.length < n ? ["le set"] : []).join(", ")} · quitté`); } },
+    { l: "Quitter sans enregistrer", key: "Q", go: () => powerOff("quitté : le non enregistré est perdu") },
+  ];
   ask({ title: "Quitter ?", ctx: ["Ceci n'est pas enregistré :", ...lost], answers, pick: 0 });
 }
 function removeSong() {
@@ -348,9 +354,9 @@ function toggleEdit() {
 }
 
 /* ------------------------------------------------------------------ la session : s'éteindre, relancer, calibrer */
-function powerOff(why) { clearAll(); S.off = true; S.question = null; S.queue = null; S.tuner = false; say(why); }
+function powerOff(why) { clearAll(); S.off = true; S.question = null; S.queue = null; S.tuner = false; S.tools = null; S.list = null; say(why); }
 function relaunch(who, how) {
-  clearAll(); S.off = false; S.question = null; S.queue = null; S.tuner = false; S.loading = null;
+  clearAll(); S.off = false; S.question = null; S.queue = null; S.tuner = false; S.loading = null; S.tools = null; S.list = null;
   const lost = drafts().length;
   S.presets.forEach(p => p.draft = null); S.setDirty = false; S.songs = SONGS0.map(x => ({ ...x }));
   if (who !== undefined) S.who = who;
@@ -377,6 +383,30 @@ function prepare(how) {
 }
 function load(label, then) { clearAll(); S.loading = label; render(); later(() => { S.loading = null; then(); render(); }, 1500); }
 
+/* ------------------------------------------------------------------ la couche d'outils (maquette 3) : ici, l'entrée « preset » */
+const stub = (l, short) => ({ l, short, go: () => say(`${short} : cadré dans la maquette 3`) });
+function toolItems(page) {
+  const preset = { l: `preset ▸ (enregistrer, revenir à l'enregistré)`, short: "preset ▸", go: () => { S.list = { kind: "preset" }; say(`preset « ${cur().name} »${cur().draft !== null ? " ●" : ""} : 1 enregistrer · 2 revenir à l'enregistré · 4 sortir`); } };
+  const pages = S.mode === "stage"
+    ? [[stub("tempo · clic ▸", "tempo · clic ▸"), stub("instrument ▸", "instrument ▸"), stub("set ▸", "set ▸")]]
+    : [[stub("espace ▸", "espace ▸"), stub("tempo · clic ▸", "tempo · clic ▸"), preset], [stub("instrument ▸", "instrument ▸"), stub("set ▸", "set ▸")]];
+  return { items: pages[page] || [], pages: pages.length };
+}
+function openTools() { S.tools = { page: 0 }; const { items, pages } = toolItems(0); say(`outils (4 tenu) : ${items.map((it, k) => `${G[k]} ${it.short}`).join(" · ")} · 4 sortir${pages > 1 ? " · 4 tenu : page suivante" : ""}`); }
+function toolTap(k) {
+  const { items } = toolItems(S.tools.page);
+  if (k === 3) { S.tools = null; say("outils refermés : tu joues toujours " + song().t); return; }
+  const it = items[k]; if (!it) { say("rien sous ce switch"); return; }
+  it.go();
+}
+function presetTap(k) {
+  const p = cur();
+  if (k === 0) { save(p); return; }
+  if (k === 1) { revert(); return; }
+  if (k === 3) { S.list = null; say("retour aux outils"); return; }
+  say("rien sous ce switch");
+}
+
 /* ------------------------------------------------------------------ le pied */
 function slots() {
   if (S.off) return [{ tap: "none", l: "—" }, { tap: "none", l: "—" }, { tap: "none", l: "—" }, { tap: "none", l: "—" }];
@@ -385,22 +415,27 @@ function slots() {
     const pick = q.answers[q.pick], safe = q.answers[safeIdx(q)];
     return [{ tap: "qup", l: "▲" }, { tap: "qdown", l: "▼" }, { tap: "qok", l: `valider : ${pick.l}` }, { tap: "qsafe", l: safe.l, hold: "home", holdl: "la sûre, puis le jeu" }];
   }
+  if (S.list) { const p = cur(); return [{ tap: "pr0", l: p.draft !== null ? "enregistrer ●" : "enregistrer ✓" }, { tap: "pr1", l: "revenir à l'enregistré" }, { tap: "none2", l: "—" }, { tap: "pr3", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }]; }
+  if (S.tools) { const { items, pages } = toolItems(S.tools.page); return [0, 1, 2].map(k => ({ tap: "tool" + k, l: items[k] ? items[k].short : "—" })).concat([{ tap: "tool3", l: "✕ sortir", hold: "home", holdl: pages > 1 ? `page ${(S.tools.page + 1) % pages + 1}` : "retour au jeu" }]); }
   const qu = S.queue, s = qu ? S.songs[qu.song] : song();
   const son = k => ({ tap: `son${k}`, l: s.sounds[k] ? (qu ? `→ ${s.t} · ${s.sounds[k]}` : `son ${k + 1} · ${s.sounds[k]}`) : "—" });
   const fourth = qu ? { tap: "cancel", l: "✕ annuler" } : { tap: "tuner", l: "accordeur" };
-  return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, son(2), { ...fourth, hold: "home", holdl: "retour au jeu" }];
+  return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, son(2), { ...fourth, hold: "home", holdl: qu || S.tuner || S.mode === "edit" ? "retour au jeu" : "outils" }];
 }
 function act(sl, i, how) {
   received(`${how} → ${sl.l}`);
   const q = S.question;
   switch (sl.tap) {
     case "none": return say("namfoop est éteint : relance-le");
+    case "none2": return say("rien sous ce switch");
+    case "tool0": case "tool1": case "tool2": case "tool3": return toolTap(+sl.tap[4]);
+    case "pr0": case "pr1": case "pr3": return presetTap(+sl.tap[2]);
     case "qup": q.pick = (q.pick - 1 + q.answers.length) % q.answers.length; return;
     case "qdown": q.pick = (q.pick + 1) % q.answers.length; return;
     case "qok": return answer(q.pick, how);
     case "qsafe": return void answerSafe(how);
-    case "son0": case "son1": case "son2": { const closed = q ? (answerSafe(how), `fenêtre refermée (réponse sûre)`) : ""; playSound(+sl.tap[3], how); if (closed) say(S.msg + " · " + closed); return; }
-    case "tuner": { const closed = q ? (answerSafe(how), `fenêtre refermée (réponse sûre)`) : ""; toggleTuner(); if (closed) say(S.msg + " · " + closed); return; }
+    case "son0": case "son1": case "son2": { const c = []; if (q) { answerSafe(how); c.push("fenêtre refermée (réponse sûre)"); } if (S.tools || S.list) { S.tools = null; S.list = null; c.push("outils refermés"); } playSound(+sl.tap[3], how); if (c.length) say(S.msg + " · " + c.join(" · ")); return; }
+    case "tuner": { const c = []; if (q) { answerSafe(how); c.push("fenêtre refermée (réponse sûre)"); } if (S.tools || S.list) { S.tools = null; S.list = null; c.push("outils refermés"); } toggleTuner(); if (c.length) say(S.msg + " · " + c.join(" · ")); return; }
     case "cancel": return void cancelQueue();
   }
 }
@@ -412,10 +447,14 @@ function actHold(sl, i) {
       const closed = [];
       if (S.question) { const l = S.question.answers[safeIdx(S.question)].l; answerSafe("4 tenu"); closed.push(`« ${l} »`); }
       if (S.mode === "prep") { say("4 tenu : " + closed.join(" · ")); return; }
+      if (S.tools && !S.list && !closed.length) { const { pages } = toolItems(S.tools.page); if (pages > 1) { S.tools.page = (S.tools.page + 1) % pages; const { items } = toolItems(S.tools.page); say(`outils, page ${S.tools.page + 1}/${pages} : ${items.map((it, k) => `${G[k]} ${it.short}`).join(" · ")} · 4 sortir`); return; } }
+      if (S.list) { S.list = null; closed.push("preset refermé"); }
+      if (S.tools) { S.tools = null; closed.push("outils refermés"); }
       if (S.queue) { S.queue = null; clearTimeout(queueTimer); closed.push("morceau ciblé oublié"); }
       if (S.tuner) { S.tuner = false; closed.push("son rendu"); }
       if (S.mode === "edit") { S.mode = "browse"; closed.push("édition finie"); }
-      say(closed.length ? `retour au jeu (4 tenu) : ${closed.join(" · ")} · tu joues ${song().t} · ${song().sounds[S.sound]}` : `déjà au jeu : ${song().t} · ${song().sounds[S.sound]} (maquette 3 : ici s'ouvrent les outils)`);
+      if (!closed.length) { openTools(); return; }
+      say(`retour au jeu (4 tenu) : ${closed.join(" · ")} · tu joues ${song().t} · ${song().sounds[S.sound]}`);
       return;
     }
   }
@@ -468,7 +507,8 @@ function ablPC(n) {
   if (S.off) { say("namfoop est éteint : le PC tombe dans le vide"); return render(); }
   if (S.mode === "prep") { say(`PC ${n} ignoré : la carte n'est pas ouverte (au pied, un CC de son répondrait « jouer sans »)`); return render(); }
   if (n > S.songs.length) { say(`PC ${n} : aucun morceau ne le porte (ignoré)`); return render(); }
-  const closed = S.question ? (answerSafe("PC d'Ableton"), "fenêtre refermée (réponse sûre)") : "";
+  const c = []; if (S.question) { answerSafe("PC d'Ableton"); c.push("fenêtre refermée (réponse sûre)"); } if (S.list || S.tools) { S.list = null; S.tools = null; c.push("outils refermés"); }
+  const closed = c.join(" · ");
   playSong(n - 1, 0, "Ableton");
   if (closed) say(S.msg + " · " + closed);
   render();
@@ -477,8 +517,8 @@ function ablPC(n) {
 /* ------------------------------------------------------------------ la frise */
 const STEPS = [
   { l: "Un réglage, puis un autre son", mode: "browse", me: "Dans browse, je pousse le drive de Fuzz. Puis je passe sur Clair, puis je reviens.", nf: "Aucune question. Selon la variante : Fuzz garde mes réglages (● dans la banque, « tes réglages » quand j'y reviens), ou les perd comme sur le marché, ou namfoop demande avant chaque changement — y compris au pied et depuis Ableton.", try: "« + drive » deux fois, puis ②, puis ①. Essaie les trois variantes. Puis S pour enregistrer et voir le ● disparaître.", setup: () => {} },
-  { l: "Revenir au preset enregistré", mode: "browse", me: "Fuzz a un brouillon et je n'en veux plus.", nf: "R ouvre la Question « Revenir à Fuzz tel qu'enregistré ? » : Garder (sûre, proposée) ou Revenir (R). Au pied : ① ② choisir, ③ valider, ④ garder.", try: "Réponds une fois au clavier, une fois au pied. Puis 4 tenu devant la question.", setup: () => { P("Fuzz").draft = 8.5; } },
-  { l: "Quitter avec des brouillons", mode: "browse", me: "Fin de la répète, deux presets touchés, je tape q.", nf: "« Quitter ? » liste ce qui n'est pas enregistré. Rester (sûre), Enregistrer Fuzz puis quitter (S), Quitter sans enregistrer (Q). Sans brouillon, q quitte tout de suite.", try: "q, puis S : il reste Clair, q redemande. Puis Q. Relance : les brouillons sont partis avec l'extinction.", setup: () => { P("Fuzz").draft = 8.5; P("Clair").draft = 1.0; } },
+  { l: "Enregistrer ou revenir, au pied", mode: "browse", me: "Fuzz a un brouillon. Les mains sur la basse, je veux l'enregistrer — ou n'en plus vouloir.", nf: "Pas de geste neuf au jeu : 4 tenu ouvre les outils de la maquette 3, où browse gagne « preset ▸ » en ③. Puis ① enregistre, ② ouvre la Question « Revenir à Fuzz tel qu'enregistré ? » (Garder = sûre). Au clavier : S et R font pareil.", try: "4 tenu, ③, ① : trois gestes. Puis + drive, 4 tenu, ③, ②, et réponds au pied. Puis 4 tenu devant la Question : tout se referme.", setup: () => { P("Fuzz").draft = 8.5; } },
+  { l: "Quitter avec des brouillons", mode: "browse", me: "Fin de la répète, deux presets touchés, je tape q.", nf: "« Quitter ? » liste ce qui n'est pas enregistré. Rester (sûre), Enregistrer tout puis quitter (S), Quitter sans enregistrer (Q). Pour trier preset par preset, c'est avant : la banque montre les ●. Sans brouillon, q quitte tout de suite.", try: "q, puis S : les deux presets s'enregistrent et namfoop quitte. Relance, refais un brouillon, q puis Q. Relance : le brouillon est parti avec l'extinction.", setup: () => { P("Fuzz").draft = 8.5; P("Clair").draft = 1.0; } },
   { l: "Quitter la scène ?", mode: "stage", me: "Sur scène, quelqu'un tape q sur le clavier.", nf: "Le set joue : « Quitter la scène ? » Rester (sûre, proposée), Quitter la scène (Q). Pas d'autre question sur scène : rien ne s'y enregistre.", try: "q, puis ④ bref. q, puis 4 tenu. q, puis Q.", setup: () => {} },
   { l: "Retirer un morceau du set", mode: "edit", me: "J'édite le set : Néon saute ce soir.", nf: "x sur le morceau visé : « Retirer Néon du set ? » Garder (sûre), Retirer (X). Le set devient ● jusqu'à S. Pas d'Undo : c'est la confirmation qui protège.", try: "↓ sur Néon, x, X. Puis Échap pour finir, et q : le set est dans la liste du « Quitter ? ».", setup: () => { S.cursor = 2; } },
   { l: "Avant de jouer : calibrer ?", mode: "prep", me: "Je lance namfoop avec la fretless, jamais calibrée sur l'iTwo.", nf: "Plein écran, avant d'ouvrir la carte. Calibrer (proposée ; au pied : le geste de l'instrument), Jouer sans cette fois (sûre ; au pied : un bouton de son), et au clavier seulement « Ne plus demander ». Selon la variante, « Jouer sans » écrit pour de bon.", try: "Réponds ④, puis « Relancer » : la question revient ou non selon la variante. Puis N, relance. Puis Calibrer.", setup: () => { S.who = 1; S.resume = "browse"; } },
@@ -487,7 +527,7 @@ const STEPS = [
 function goStep(i) {
   clearAll(); clearTimeout(queueTimer); S.step = (i + STEPS.length) % STEPS.length;
   Object.assign(S, { songs: SONGS0.map(x => ({ ...x })), presets: PRESETS0.map(x => ({ ...x, draft: null })), instr: INSTR0.map(x => ({ ...x })), who: 0, skipOnce: false,
-    song: 1, sound: 0, preset: "Fuzz", setDirty: false, cursor: 1, tuner: false, queue: null, question: null, loading: null, off: false, msg: "", resume: null });
+    song: 1, sound: 0, preset: "Fuzz", setDirty: false, cursor: 1, tuner: false, queue: null, question: null, loading: null, off: false, tools: null, list: null, msg: "", resume: null });
   const st = STEPS[S.step]; S.mode = st.mode; st.setup();
   if (S.mode === "prep") prepare("lancement");
   render();
@@ -502,9 +542,9 @@ function screenHtml() {
   if (S.mode === "prep") return `<div class="plain"><span class="b">namfoop · avant de jouer</span>\n\n${questionLines(S.question || { title: "", ctx: [], answers: [], pick: 0 })}\n\n<span class="dim">${esc(S.msg)}</span></div>`;
   const s = song(), p = cur(), i = inst();
   const spaces = S.mode === "stage" ? `<span class="lock"> 🔒 SET </span> ${esc(SET_NAME)}` : ["Bibliothèque", "Chaîne", "Set"].map((x, k) => (S.mode === "edit" ? k === 2 : k === 1) ? `<span class="play"> ${k + 1} ${x} </span>` : ` ${k + 1} ${x} `).join(" ") + (S.mode === "edit" ? ` <span class="att"> ÉDITION </span>` : "");
-  const unsaved = (p.draft !== null ? `<span class="warn">● ${esc(p.name)} non enregistré</span>` : `<span class="dim">preset ✓</span>`) + (S.setDirty ? `  <span class="warn">● set</span>` : "");
+  const unsaved = (p.draft !== null ? `<span class="warn">● non enregistré</span>` : `<span class="dim">preset ✓</span>`) + (S.setDirty ? `  <span class="warn">● set</span>` : "");
   const cal = i.cal === "ok" ? `<span class="ok">${esc(i.n)} · ${CARD} · calibrée</span>` : `<span class="warn">${esc(i.n)} · ${CARD} · non calibrée${i.cal === "skipped" ? " (ne plus demander)" : S.skipOnce ? " (cette fois)" : ""}</span>`;
-  const head = ` <span class="b">namfoop ${S.mode === "stage" ? "run" : "browse"}</span>  ${spaces}` + (S.tuner ? `   <span class="mute"> 🔇 BASSE COUPÉE </span>` : "") + (S.queue ? `   <span class="att blink"> → ${S.queue.song + 1} ${esc(S.songs[S.queue.song].t)} </span>` : "") +
+  const head = ` <span class="b">namfoop ${S.mode === "stage" ? "run" : "browse"}</span>  ${spaces}` + (S.tuner ? `   <span class="mute"> 🔇 BASSE COUPÉE </span>` : "") + (S.queue ? `   <span class="att blink"> → ${S.queue.song + 1} ${esc(S.songs[S.queue.song].t)} </span>` : "") + (S.tools ? `   <span class="tool"> OUTILS${toolItems(0).pages > 1 ? " " + (S.tools.page + 1) + "/" + toolItems(0).pages : ""} </span>` : "") +
     `<span class="grow"></span>♩ ${s.bpm} ${s.sig}   ${unsaved}   ${cal}`;
   let left, ltitle, right, rtitle, rclass = "", lclass = "";
   if (S.mode === "browse") {
@@ -526,6 +566,8 @@ function screenHtml() {
     else if (S.tuner) { rtitle = " ACCORDEUR · ma basse est coupée partout "; rclass = "cut"; right = `\n            ██████████\n            ██\n            ████████          <span class="dim">octave 1</span>\n            ██\n            ██████████\n\n     -50       -25        0        +25       +50\n      ┆·········┆·········┃·········┆·········┆\n                          ▲\n\n                 <span class="ok">+2 cents    juste</span>`; }
     else { rtitle = ` ♪ ${esc(s.t)} · ${esc(s.sounds[S.sound])} `; const nx = S.songs[S.song + 1]; right = `<span class="dim">prompteur</span>\n\n${esc(s.next)}\n\n<span class="dim">── ensuite (2 tenu) : ${nx ? esc(`${S.song + 2} ${nx.t} · ${nx.sounds[0]}`) : "fin du set"}</span>`; }
   }
+  if (S.list) { rclass = "tools"; rtitle = ` OUTILS › PRESET · ${esc(p.name)}${p.draft !== null ? " ●" : ""} · ① enregistrer · ② revenir · ④ sortir `; right = `   <span class="bl">①</span> enregistrer « ${esc(p.name)} »${p.draft !== null ? `   <span class="warn">● drive ${value(p).toFixed(1)}, enregistré ${p.drive.toFixed(1)}</span>` : `   <span class="dim">déjà enregistré</span>`}\n   <span class="bl">②</span> revenir à l'enregistré${p.draft !== null ? "   <span class=\"dim\">(une Question : tes réglages seraient perdus)</span>" : ""}\n   <span class="dim">③ —</span>\n   <span class="bl">④</span> ✕ sortir\n\n<span class="dim">le son ne change pas · tu joues : </span><span class="ok">${esc(s.t)} · ${esc(p.name)}</span>`; }
+  else if (S.tools) { rclass = "tools"; const { items, pages } = toolItems(S.tools.page); rtitle = ` OUTILS${pages > 1 ? ` · page ${S.tools.page + 1}/${pages}` : ""} · ${[0, 1, 2].map(k => `${G[k]} ${items[k] ? esc(items[k].short) : "—"}`).join(" · ")} · ④ sortir `; right = [0, 1, 2].map(k => items[k] ? `   <span class="bl">${G[k]}</span> ${esc(items[k].l)}` : `   <span class="dim">${G[k]} —</span>`).join("\n") + `\n   <span class="bl">④</span> ✕ sortir${pages > 1 ? `   <span class="dim">· tenu : page suivante, en boucle</span>` : ""}\n\n<span class="dim">les entrées grisées sont cadrées dans la maquette 3 · le son ne change pas · tu joues : </span><span class="ok">${esc(s.t)} · ${esc(p.name)}</span>`; }
   const sl = slots();
   const foot = S.question
     ? (S.foot === "answer" ? `<b>①</b> ▲   <b>②</b> ▼   <b>③</b> Entrée : ${esc(S.question.answers[S.question.pick].l)}   <b>④</b> Échap : ${esc(S.question.answers[safeIdx(S.question)].l)} <span class="dim">· tenu : la sûre, puis le jeu</span>` : `<b>Échap</b> ${esc(S.question.answers[safeIdx(S.question)].l)} · lettres : ${esc(S.question.answers.filter(a => a.key).map(a => a.key + " " + a.l).join(" · "))}   <span class="dim">· un son ou le 4 tenu : la sûre, puis le jeu</span>`)
@@ -544,7 +586,7 @@ function render() {
   document.getElementById("screen").innerHTML = screenHtml();
   document.getElementById("capl").textContent = `réglages non enregistrés : ${DRAFTS[S.draft].l.toLowerCase()} · jouer sans calibrer : ${SKIPS[S.skip].l.toLowerCase()} · un son pendant une question : ${S.foot === "answer" ? "il répond" : "il passe"}`;
   document.getElementById("capr").textContent = `maintien ${HOLD_MS} ms · aucune question n'expire · Échap et le ④ : toujours la réponse sûre`;
-  const sl = slots(), cls = S.question ? "q" : S.queue ? "queue" : "";
+  const sl = slots(), cls = S.question ? "q" : S.tools || S.list ? "tools" : S.queue ? "queue" : "";
   document.getElementById("sw").innerHTML = sl.map((x, i) => `
     <div class="slot ${cls}">
       <span class="cc">${x.hold ? "tenu" : "pur"}</span>
@@ -553,7 +595,7 @@ function render() {
       <span class="alt">${x.hold ? `tenu : ${esc(x.holdl || x.hold)}` : "à l'appui"}</span>
       <div class="hold"><i data-hold="${i}"></i></div>
     </div>`).join("");
-  document.getElementById("pedhint").textContent = S.question ? "Une Question : ① ② choisissent, ③ valide, ④ répond la sûre ; 4 tenu répond la sûre et ramène au jeu." : "Le 4 tenu ramène au jeu de partout (et ouvrirait les outils, maquette 3).";
+  document.getElementById("pedhint").textContent = S.question ? "Une Question : ① ② choisissent, ③ valide, ④ répond la sûre ; 4 tenu répond la sûre et ramène au jeu." : "Le 4 tenu : depuis le jeu, les outils (maquette 3) ; depuis n'importe où ailleurs, le retour au jeu.";
   const st = STEPS[S.step];
   document.getElementById("st-title").textContent = `${S.step + 1}. ${st.l}`; document.getElementById("st-me").textContent = st.me; document.getElementById("st-nf").textContent = st.nf; document.getElementById("st-try").textContent = st.try;
   document.querySelectorAll("#frise button").forEach((b, i) => { if (i === S.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
