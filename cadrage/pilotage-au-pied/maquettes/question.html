@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>namfoop — maquette 4 : la surface Question, et ce qu'on ne demande plus</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --ink:#0F0F14; --graphite:#1E1E28; --edge:#2E2E3C; --steel:#8A8A9C; --text:#D7DAE0; --white:#FFFFFF;
+    --green:#00E676; --green-dim:#07854A; --amber:#FFD600; --red:#FF3B30; --cyan:#00F0FF; --mag:#FF007F; --uv:#BF40FF; --blue:#4D9FFF;
+    --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+    --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0}
+  body{background:var(--ink);color:var(--text);font:14px/1.5 var(--body);overflow-x:clip}
+  .page{max-width:1480px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+  h1{font:700 22px/1.2 var(--display);margin:0;color:var(--white);text-wrap:balance}
+  .sub{color:var(--steel);margin:6px 0 0;font-size:13px;max-width:92ch}
+  code{font:12px var(--mono);background:var(--graphite);border-radius:3px;padding:1px 5px;color:var(--text)}
+  kbd{font:12px var(--mono);border:1px solid var(--edge);border-radius:3px;padding:0 5px;color:var(--white)}
+  .frise{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .frise button{flex:1 0 auto;display:flex;gap:8px;align-items:center;text-align:left;padding:8px 12px;border-radius:6px}
+  .frise .n{font:700 13px var(--mono);color:var(--steel)}
+  .frise .l{font:600 13px var(--display);letter-spacing:.02em}
+  .frise button[aria-current="step"]{border-color:var(--green);background:#0d2a1c}
+  .frise button[aria-current="step"] .n,.frise button[aria-current="step"] .l{color:var(--green)}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  @media (max-width:1040px){.wrap{grid-template-columns:minmax(0,1fr)}}
+  .main,.side{display:flex;flex-direction:column;gap:14px}
+  .term{background:#08080c;border:1px solid var(--edge);border-radius:8px;overflow-x:auto;font:13px/1.4 var(--mono)}
+  .term .cap{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-bottom:1px solid var(--edge);color:var(--steel);font:500 11.5px var(--body)}
+  .inner{min-width:900px;min-height:27em;display:flex;flex-direction:column;position:relative}
+  .top{padding:8px 12px 0;white-space:pre;display:flex;gap:16px}.top .grow{flex:1}
+  .cols{display:flex;align-items:stretch;flex:1}
+  .box{border:1px solid var(--green-dim);margin:14px 4px 8px 10px;border-radius:2px;position:relative}
+  .box>.t{position:absolute;top:-10px;left:10px;background:#08080c;padding:0 6px;font-weight:700;white-space:pre;color:var(--green)}
+  #left{flex:0 0 46ch}#right{flex:1;margin-right:10px}
+  .box.edit{border-color:var(--amber)}.box.edit>.t{color:var(--amber)}
+  .box.queue{border-color:var(--amber)}.box.queue>.t{color:var(--amber)}
+  .box.cut{border-color:#6f2a94}.box.cut>.t{color:var(--uv)}
+  pre{margin:0;padding:12px 10px 10px;white-space:pre;overflow:hidden;font:inherit}
+  .listen,.msg,.help{padding:2px 14px;white-space:pre-wrap}
+  .msg{min-height:26px;color:var(--amber);padding-top:4px;font-weight:700}
+  .help{color:var(--steel);padding-bottom:12px;font-weight:700}
+  .help b{color:var(--white)}
+  .help.q{color:var(--amber)}
+  .dim{color:var(--steel)}.b{font-weight:700;color:var(--white)}.ok{color:var(--green)}.warn{color:var(--amber)}.err{color:var(--red)}.cy{color:var(--cyan)}.uv{color:var(--uv)}.bl{color:var(--blue)}
+  .play{background:var(--green);color:var(--ink);font-weight:700}
+  .lock{background:var(--green-dim);color:var(--ink);font-weight:700}
+  .mute{background:var(--uv);color:var(--ink);font-weight:700}
+  .att{background:var(--amber);color:var(--ink);font-weight:700}
+  .sel{background:var(--white);color:var(--ink);font-weight:700}
+  .blink{animation:bl 0.9s steps(2,start) infinite}
+  @keyframes bl{to{visibility:hidden}}
+  .qbox{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#08080c;border:1px solid var(--amber);padding:10px 18px 12px;white-space:pre;color:var(--text);box-shadow:0 0 0 6px #08080c;min-width:52ch}
+  .qbox .t,.plain .t{color:var(--amber);font-weight:700}
+  .ans{display:block;padding:1px 6px;margin:0 -6px}
+  .ans.sel{background:var(--white);color:var(--ink)}
+  .ans .k{color:var(--steel)}.ans.sel .k{color:#333}
+  .plain{padding:22px 22px 18px;white-space:pre-wrap;flex:1}
+  .big{font:700 20px/1.3 var(--display);color:var(--white)}
+  .card{background:var(--graphite);border:1px solid var(--edge);border-radius:8px;padding:14px 16px}
+  .card h2{font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px;color:var(--green)}
+  .card h2.am{color:var(--amber)}
+  .card p{margin:0 0 8px;font-size:13px}
+  .card p.note{color:var(--steel);font-size:12.5px}
+  .who{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin:10px 0 2px}
+  .try{border-left:2px solid var(--amber);padding-left:10px;font-size:13px;margin-top:10px}
+  button{font:inherit;background:var(--ink);color:var(--text);border:1px solid var(--edge);border-radius:6px;padding:8px 10px;cursor:pointer;min-height:40px}
+  button:hover{border-color:var(--steel)}
+  button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  button.on{border-color:var(--green);color:var(--green)}
+  button.on.am{border-color:var(--amber);color:var(--amber)}
+  button:disabled{opacity:.4;cursor:default}
+  .rowb{display:flex;gap:8px;flex-wrap:wrap}.rowb button{flex:1 1 auto}
+  .opt{display:flex;flex-direction:column;gap:6px}
+  .opt button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .opt button small{color:var(--steel);font-size:12px;font-weight:400}
+  .opt button.on small{color:var(--text)}
+  ul.check{margin:6px 0 0;padding-left:18px;font-size:13px}ul.check li{margin:3px 0}
+  .pedal{background:linear-gradient(#26262f,#1a1a22);border:1px solid #3a3a48;border-radius:12px;padding:14px 16px 16px}
+  .pedal .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .pedal .name{font:700 13px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+  .pedal .hint{color:var(--steel);font-size:12.5px}
+  .sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media (max-width:520px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:8px;background:#14141b;border:1px solid var(--edge);border-radius:8px;padding:10px 8px}
+  .slot .cc{font:500 11px var(--mono);color:var(--steel)}
+  .slot .foot{width:68px;height:68px;min-height:68px;border-radius:50%;border:3px solid #55556a;background:radial-gradient(circle at 35% 30%,#4a4a5c,#1c1c24);
+              font:700 20px var(--display);color:var(--white);touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0}
+  .slot .foot.down{transform:translateY(2px);border-color:var(--green);background:radial-gradient(circle at 35% 30%,#2f6b45,#1c1c24)}
+  .slot.q .foot{border-color:var(--amber)}.slot.queue .foot{border-color:var(--amber)}
+  .slot .mean{font:600 13px var(--display);text-align:center;min-height:2.6em;color:var(--white)}
+  .slot.q .mean{color:var(--amber)}.slot.queue .mean{color:var(--amber)}
+  .slot .alt{font-size:11.5px;color:var(--steel);text-align:center;min-height:1.4em}
+  .hold{width:100%;height:4px;background:#2a2a36;border-radius:2px;overflow:hidden}
+  .hold i{display:block;height:100%;width:0;background:var(--cyan)}
+  .out{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .pill{font:500 12px var(--mono);padding:4px 8px;border-radius:4px;border:1px solid var(--edge);color:var(--steel)}
+  .pill.uv{color:var(--uv);border-color:#6f2a94}.pill.ok{color:var(--green);border-color:var(--green-dim)}.pill.warn{color:var(--amber);border-color:#6b5a00}
+  .log{font:11.5px/1.45 var(--mono);color:var(--steel);max-height:9em;overflow:auto;margin:0;padding:0;list-style:none}
+  .log li b{color:var(--text);font-weight:500}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>namfoop · maquette 4 : la surface Question, et ce qu'on ne demande plus</h1>
+    <p class="sub">Acquis : 1 · 2 · 3 les sons, 1 et 2 tenus visent le morceau d'avant ou d'après, 4 l'accordeur, 4 tenu ramène au jeu de partout. Ici : <b>une seule forme de Question</b> pour tout ce que namfoop demande encore — un titre qui pose la question, deux ou trois réponses en verbes, la réponse <b>proposée</b> surlignée et la réponse <b>sûre</b> toujours sous <kbd>Échap</kbd> et le ④. Au clavier : <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Entrée</kbd> <kbd>Échap</kbd> et la lettre de chaque réponse ; au pied : ① ② choisir, ③ valider, ④ la sûre, 4 tenu la sûre puis le jeu. Aucune question n'expire. Et surtout : <b>changer de son ne demande plus rien</b> — choisis à droite ce qu'il advient des réglages non enregistrés, puis joue les parcours (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>, et le clavier).</p>
+  </header>
+
+  <nav class="frise" id="frise" aria-label="Parcours"></nav>
+
+  <div class="wrap">
+    <div class="main">
+      <div class="term" aria-live="polite">
+        <div class="cap"><span id="capl"></span><span id="capr"></span></div>
+        <div class="inner" id="screen" tabindex="0"></div>
+      </div>
+      <section class="pedal" aria-label="Pédalier">
+        <div class="head"><span class="name">Ampero Control · 4 switchs · Momentary</span><span class="hint" id="pedhint"></span></div>
+        <div class="sw" id="sw"></div>
+      </section>
+      <section class="card">
+        <h2>Ce que je note</h2>
+        <ul class="check">
+          <li>Devant une Question, est-ce que je sais <b>sans lire</b> quel switch est la sortie sûre ?</li>
+          <li>Mes réglages non enregistrés : <b>conservés</b> jusqu'à l'extinction, <b>jetés</b> comme sur le marché, ou <b>demandés</b> comme aujourd'hui — lequel me laisse jouer ?</li>
+          <li>Le ● dans la banque et l'en-tête suffisent-ils à me rappeler ce qui n'est pas enregistré ?</li>
+          <li>« Jouer sans calibrer » : pour cette fois, ou pour de bon ? Qu'est-ce qu'un bouton de son appuyé en concert a le droit d'écrire ?</li>
+          <li>Un son pendant une Question : il répond, ou il passe ?</li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card" id="story">
+        <h2 id="st-title"></h2>
+        <div class="who">Moi</div><p id="st-me"></p>
+        <div class="who">namfoop</div><p id="st-nf"></p>
+        <p class="try" id="st-try"></p>
+        <div class="rowb" style="margin-top:12px"><button id="st-prev" type="button">Parcours précédent</button><button id="st-next" type="button" class="on">Parcours suivant</button></div>
+      </section>
+      <section class="card">
+        <h2 class="am">Mes réglages non enregistrés, quand je change de son</h2>
+        <div class="opt" id="draftopt"></div>
+      </section>
+      <section class="card">
+        <h2 class="am">« Jouer sans calibrer »</h2>
+        <div class="opt" id="skipopt"></div>
+      </section>
+      <section class="card">
+        <h2 class="am">Un son pendant une Question</h2>
+        <div class="opt" id="footopt"></div>
+      </section>
+      <section class="card">
+        <h2>Au clavier</h2>
+        <div class="rowb" id="kbd"></div>
+        <p class="note" style="margin-top:8px">Les mêmes touches marchent au clavier réel quand l'écran a le focus : <kbd>+</kbd> <kbd>-</kbd> <kbd>S</kbd> <kbd>R</kbd> <kbd>q</kbd> <kbd>e</kbd> <kbd>x</kbd>, et dans une Question <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Entrée</kbd> <kbd>Échap</kbd> ou la lettre.</p>
+      </section>
+      <section class="card">
+        <h2>La session</h2>
+        <div class="rowb" id="session"></div>
+      </section>
+      <section class="card">
+        <h2>Ableton, sur la table</h2>
+        <div class="rowb" id="ableton"></div>
+      </section>
+      <section class="card">
+        <h2>Ce que la salle entend</h2>
+        <div class="out"><span>Façade</span><span class="pill" id="o-foh"></span></div>
+        <div class="out"><span>Mes in-ears</span><span class="pill" id="o-ear"></span></div>
+      </section>
+      <section class="card"><h2>Ce que namfoop a reçu</h2><ul class="log" id="log"></ul></section>
+    </aside>
+  </div>
+</div>
+
+<script>
+"use strict";
+const SONGS0 = [
+  { t: "Ouverture",   bpm: 96,  sig: "4/4", sounds: ["Clair", "Drive"],          next: "INTRO | Am . . . | Am . . . | F . . . | G . . . |" },
+  { t: "Le Phare",    bpm: 124, sig: "4/4", sounds: ["Fuzz", "Clair", "Octave"], next: "INTRO | E5 . . . | E5 . . . | G5 . E5 . | D5 C5 B4 . |" },
+  { t: "Néon",        bpm: 100, sig: "4/4", sounds: ["Octave"],                  next: "scénette : je présente le groupe, Léa lance la boucle" },
+  { t: "Marée basse", bpm: 82,  sig: "6/8", sounds: ["Clair"],                   next: "INTRO | Dm . . Dm . . | Bb . . C . . |" },
+  { t: "Sur le fil",  bpm: 117, sig: "4/4", sounds: ["Drive", "Fuzz"],           next: "RIFF | A5 . . . | C5 . D5 . |  ×2" },
+  { t: "Rappel",      bpm: 110, sig: "4/4", sounds: ["Fuzz", "Clair"],           next: "INTRO | G . . . | G . . . | C . . . | D . . . |" },
+];
+const PRESETS0 = [
+  { name: "Clair",  blocks: "basse › gate › NAM Bassman 800 › IR 410",            drive: 2.0 },
+  { name: "Drive",  blocks: "basse › gate › drive › NAM Bassman 800 › IR 410",    drive: 5.5 },
+  { name: "Fuzz",   blocks: "basse › gate › fuzz › NAM SVT › IR 810",             drive: 7.0 },
+  { name: "Octave", blocks: "basse › octave › NAM Bassman 800 › IR 410 › chorus", drive: 3.0 },
+];
+const INSTR0 = [{ n: "BB 735A", cal: "ok" }, { n: "Fretless", cal: "never" }];
+const SET_NAME = "Groupe 1 · Live Mairie", CARD = "iTwo";
+const HOLD_MS = 600, QUEUE_S = 6;
+const G = ["①", "②", "③", "④"];
+
+const DRAFTS = {
+  keep: { l: "Conservés jusqu'à l'extinction", s: "le preset garde son brouillon ; j'y reviens, je le retrouve ; ● dans la banque et l'en-tête ; « Quitter ? » les liste tous (MainStage « Keep current value »)" },
+  drop: { l: "Jetés sans demander (le marché)", s: "Kemper, Line 6, Boss, Neural : un son chargé au pied revient dans son état enregistré, les réglages sont des « temporary tweaks »" },
+  ask:  { l: "Demandés avant de changer (aujourd'hui)", s: "la fenêtre « n'est pas enregistré » à chaque changement de son — au pied, au clavier et depuis Ableton" },
+};
+const SKIPS = {
+  session: { l: "Pour cette fois, et « Ne plus demander » à part", s: "la réponse sûre vaut pour la session ; au clavier seulement, une troisième réponse l'écrit pour de bon" },
+  forever: { l: "Pour de bon (aujourd'hui)", s: "« Jouer sans » est retenu dans le fichier de l'instrument : la question ne reviendra pas, même répondue d'un coup de pied" },
+};
+const FOOTS = {
+  answer: { l: "Il répond : ① ② choisir, ③ valider, ④ la sûre", s: "la Question est une surface comme les listes ; 4 tenu : la sûre, puis le jeu" },
+  pass:   { l: "Il passe : la sûre, puis le son joue", s: "ADR 0009 : la pédale referme la fenêtre avec sa réponse sûre, puis agit ; seuls Échap et les lettres répondent" },
+};
+
+/* ------------------------------------------------------------------ état */
+const S = {
+  step: 0, mode: "browse", draft: "keep", skip: "session", foot: "answer",
+  songs: [], presets: [], instr: [], who: 0, skipOnce: false,
+  song: 1, sound: 0, preset: "Fuzz", setDirty: false, cursor: 1,
+  tuner: false, queue: null, question: null, loading: null, off: false,
+  msg: "", log: [],
+};
+let timers = []; const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; }; const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+let queueTimer = null;
+const song = () => S.songs[S.song], P = name => S.presets.find(p => p.name === name), cur = () => P(S.preset), inst = () => S.instr[S.who];
+const value = p => p.draft ?? p.drive;
+function say(m) { S.msg = m; }
+function received(w) { S.log.unshift(w); S.log = S.log.slice(0, 14); }
+function armQueue() { clearTimeout(queueTimer); if (S.queue) queueTimer = setTimeout(() => { if (S.queue) { S.queue = null; say(`oublié : tu joues toujours ${song().t}`); render(); } }, QUEUE_S * 1000); }
+const drafts = () => S.presets.filter(p => p.draft !== null);
+
+/* ------------------------------------------------------------------ la Question : une seule forme */
+/* { title, ctx: [lignes], answers: [{ l, key, safe, go, kb }], pick } — pick : la réponse proposée ; safe : celle d'Échap et du ④ */
+function ask(q) { q.pick = q.pick ?? q.answers.findIndex(a => a.safe); S.question = q; S.queue = null; clearTimeout(queueTimer); say(""); }
+const safeIdx = q => q.answers.findIndex(a => a.safe);
+function answer(i, how) {
+  const q = S.question; if (!q) return;
+  const a = q.answers[i]; S.question = null;
+  received(`${how} → « ${a.l} »`);
+  a.go(how);
+}
+function answerSafe(how) { const q = S.question; if (!q) return false; answer(safeIdx(q), how); return true; }
+function questionLines(q) {
+  const w = Math.max(...q.answers.map(a => a.l.length)) + 2;
+  const ans = q.answers.map((a, i) => {
+    const keys = [a.key, a.safe ? "Échap" : "", i === q.pick ? "Entrée" : ""].filter(Boolean).join(" · ");
+    const foot = S.mode === "prep" ? (a.foot || "") : (S.foot === "answer" ? (i === q.pick && a.safe ? "③ · ④" : i === q.pick ? "③" : a.safe ? "④" : "") : (a.safe ? "④ tenu" : ""));
+    const pad = " ".repeat(Math.max(1, w - a.l.length));
+    return `<span class="ans ${i === q.pick ? "sel" : ""}">${i === q.pick ? "▶" : " "} ${esc(a.l)}${pad}<span class="k">${esc(keys)}${foot ? "   " + esc(foot) : ""}</span></span>`;
+  }).join("");
+  return `<span class="t">${esc(q.title)}</span>\n${q.ctx.length ? "\n" + q.ctx.map(esc).join("\n") + "\n" : ""}\n${ans}`;
+}
+
+/* ------------------------------------------------------------------ le son : brouillons, changement, enregistrement */
+function tweak(d) {
+  if (S.mode === "stage") { say("sur scène, rien ne s'édite : les réglages sont dans browse"); return; }
+  if (S.mode === "edit") { say("pendant l'édition du set, la chaîne ne se règle pas (Échap : finir)"); return; }
+  const p = cur(), v = Math.round((value(p) + d) * 10) / 10;
+  p.draft = v === p.drive ? null : v; // comparaison d'états, jamais un drapeau : revenir à la valeur enregistrée efface le ●
+  say(p.draft === null ? `${p.name} · drive ${v.toFixed(1)} : comme enregistré` : `${p.name} · drive ${v.toFixed(1)} ● non enregistré (enregistré : ${p.drive.toFixed(1)})`);
+}
+function save(p = cur()) { if (p.draft === null) { say(`${p.name} : déjà enregistré`); return; } p.drive = p.draft; p.draft = null; say(`preset « ${p.name} » enregistré`); }
+/* changer de chaîne : ce qu'il advient du brouillon de celle qu'on quitte */
+function guard(toName, then, how) {
+  const from = cur();
+  if (from.name === toName || from.draft === null) { then(); return; }
+  if (S.draft === "keep") { then(); say(S.msg + ` · ${from.name} garde tes réglages ●`); return; }
+  if (S.draft === "drop") { from.draft = null; then(); say(S.msg + ` · réglages de ${from.name} perdus (non enregistrés)`); return; }
+  ask({
+    title: `« ${from.name} » n'est pas enregistré`, ctx: [`drive ${value(from).toFixed(1)}, enregistré ${from.drive.toFixed(1)}. Charger « ${toName} » perdrait ce réglage.`],
+    answers: [
+      { l: "Rester sur " + from.name, key: "", safe: true, go: () => say("on reste sur cette chaîne") },
+      { l: "Enregistrer puis changer", key: "S", go: () => { save(from); then(); } },
+      { l: "Changer sans enregistrer", key: "", go: () => { from.draft = null; then(); say(S.msg + ` · réglages de ${from.name} perdus`); } },
+    ], pick: 0,
+  });
+  say("le changement de son attend ta réponse");
+}
+function playSong(i, k, how) {
+  const s = S.songs[i], back = S.tuner;
+  guard(s.sounds[k], () => {
+    S.queue = null; clearTimeout(queueTimer);
+    S.song = i; S.sound = k; S.cursor = i; S.preset = s.sounds[k]; S.tuner = false;
+    const p = cur();
+    say(`${i + 1} ${s.t} · ${s.sounds[k]}${p.draft !== null ? " ● (tes réglages)" : ""}${back ? " · son rendu" : ""}${how ? ` (${how})` : ""}`);
+  }, how);
+}
+function playSound(k, how) {
+  if (S.queue) { const s = S.songs[S.queue.song]; if (k >= s.sounds.length) { say(`« ${s.t} » n'a pas de son ${k + 1}`); return; } return playSong(S.queue.song, k, how); }
+  const s = song(); if (k >= s.sounds.length) { say(`« ${s.t} » n'a pas de son ${k + 1} : le son ne change pas`); return; }
+  playSong(S.song, k, how);
+}
+function targetStep(dir) {
+  const c = S.queue ? S.queue.song : S.song, to = c + dir;
+  if (to < 0 || to >= S.songs.length) { say(dir > 0 ? "fin du set" : "début du set"); armQueue(); return; }
+  S.queue = { song: to }; const s = S.songs[to];
+  say(to === S.song ? `${s.t} : c'est le morceau joué` : `${to + 1} ${s.t} : ${s.sounds.map((x, k) => `${G[k]} ${x}`).join(" · ")} · 4 annule · ${QUEUE_S} s sans geste : oublié`);
+  armQueue();
+}
+function cancelQueue() { if (!S.queue) return false; S.queue = null; clearTimeout(queueTimer); say(`annulé : tu joues toujours ${song().t}`); return true; }
+function toggleTuner() { S.tuner = !S.tuner; say(S.tuner ? "basse coupée, accordeur · un son, un morceau ou le 4 rendent le son" : "son rendu"); }
+
+/* ------------------------------------------------------------------ les Questions qui restent */
+function revert() {
+  const p = cur();
+  if (S.mode !== "browse") { say("dans browse seulement"); return; }
+  if (p.draft === null) { say(`${p.name} est tel qu'enregistré : rien à reprendre`); return; }
+  ask({
+    title: `Revenir à « ${p.name} » tel qu'enregistré ?`, ctx: [`drive ${value(p).toFixed(1)} → ${p.drive.toFixed(1)}. Tes réglages seraient perdus.`],
+    answers: [
+      { l: "Garder mes réglages", key: "", safe: true, go: () => say(`on garde : ${p.name} ● drive ${value(p).toFixed(1)}`) },
+      { l: "Revenir à la version enregistrée", key: "R", go: () => { p.draft = null; say(`${p.name} rechargé tel qu'enregistré · drive ${p.drive.toFixed(1)}`); } },
+    ], pick: 0,
+  });
+}
+function quit() {
+  if (S.mode === "stage") {
+    ask({ title: "Quitter la scène ?", ctx: ["Le set joue. Rien ne s'enregistre ici."], answers: [
+      { l: "Rester", key: "", safe: true, go: () => say("on reste : le set joue") },
+      { l: "Quitter la scène", key: "Q", go: () => powerOff("scène quittée") },
+    ], pick: 0 });
+    return;
+  }
+  if (S.mode === "edit") { say("Échap finit l'édition d'abord"); return; }
+  const lost = drafts().map(p => `  · preset « ${p.name} » — drive ${value(p).toFixed(1)} (enregistré ${p.drive.toFixed(1)})`).concat(S.setDirty ? [`  · le set « ${SET_NAME} » — un morceau retiré`] : []);
+  if (!lost.length) { powerOff("quitté : rien n'était à enregistrer"); return; }
+  const p = cur(), answers = [{ l: "Rester", key: "", safe: true, go: () => say("on reste : rien n'est perdu") }];
+  if (p.draft !== null) answers.push({ l: `Enregistrer « ${p.name} » puis quitter`, key: "S", go: () => { save(p); if (drafts().length || S.setDirty) say(`${p.name} enregistré · il reste du non enregistré : q redemande`); else powerOff(`${p.name} enregistré, quitté`); } });
+  answers.push({ l: "Quitter sans enregistrer", key: "Q", go: () => powerOff("quitté : le non enregistré est perdu") });
+  ask({ title: "Quitter ?", ctx: ["Ceci n'est pas enregistré :", ...lost], answers, pick: 0 });
+}
+function removeSong() {
+  if (S.mode !== "edit") { say("x retire un morceau pendant l'édition du set (e)"); return; }
+  const i = S.cursor, s = S.songs[i];
+  ask({ title: `Retirer « ${s.t} » du set ?`, ctx: [`${S.songs.length} morceaux. Le fichier du set ne change qu'avec S.`], answers: [
+    { l: "Garder", key: "", safe: true, go: () => say(`« ${s.t} » reste dans le set`) },
+    { l: `Retirer « ${s.t} »`, key: "X", go: () => { S.songs.splice(i, 1); S.setDirty = true; if (S.song >= i && S.song > 0) S.song--; S.cursor = Math.min(i, S.songs.length - 1); say(`« ${s.t} » retiré · set ● non enregistré (S enregistre, Échap finit)`); } },
+  ], pick: 0 });
+}
+function saveSet() { if (!S.setDirty) { say("le set est tel qu'enregistré"); return; } S.setDirty = false; say(`set « ${SET_NAME} » enregistré`); }
+function toggleEdit() {
+  if (S.mode === "stage") { say("sur scène, le set ne s'édite pas"); return; }
+  if (S.mode === "edit") { S.mode = "browse"; say(S.setDirty ? "édition finie · set ● non enregistré (S dans l'édition, ou « Quitter ? » le dira)" : "édition finie"); return; }
+  S.mode = "edit"; S.cursor = S.song; say("édition du set : ↑↓ viser · x retirer · S enregistrer le set · Échap finir");
+}
+
+/* ------------------------------------------------------------------ la session : s'éteindre, relancer, calibrer */
+function powerOff(why) { clearAll(); S.off = true; S.question = null; S.queue = null; S.tuner = false; say(why); }
+function relaunch(who, how) {
+  clearAll(); S.off = false; S.question = null; S.queue = null; S.tuner = false; S.loading = null;
+  const lost = drafts().length;
+  S.presets.forEach(p => p.draft = null); S.setDirty = false; S.songs = SONGS0.map(x => ({ ...x }));
+  if (who !== undefined) S.who = who;
+  S.skipOnce = false;
+  const note = lost ? ` · ${lost} brouillon${lost > 1 ? "s" : ""} parti${lost > 1 ? "s" : ""} avec l'extinction` : "";
+  const i = inst();
+  if (i.cal === "never") { prepare(how + note); return; }
+  if (S.mode === "prep") S.mode = "browse";
+  say(`${how}${note} · ${i.n} · ${CARD} · ${i.cal === "ok" ? "calibrée" : "jouée sans calibrer (ne plus demander)"}`);
+}
+function prepare(how) {
+  S.mode = "prep"; const i = inst();
+  const back = () => { S.mode = S.resume || "browse"; };
+  const answers = [
+    { l: "Calibrer maintenant", key: "", foot: "geste de cet instrument", go: () => { back(); load(`${i.n} · je joue fort 15 s · calibration…`, () => { i.cal = "ok"; say(`${i.n} calibrée sur ${CARD} · même morceau, même son`); }); } },
+    S.skip === "session"
+      ? { l: "Jouer sans calibrer, cette fois", key: "", safe: true, foot: "un bouton de son", go: () => { S.skipOnce = true; back(); say(`${i.n} jouée sans calibrer · la question reviendra à la prochaine session`); } }
+      : { l: "Jouer sans calibrer", key: "", safe: true, foot: "un bouton de son", go: () => { i.cal = "skipped"; back(); say(`${i.n} jouée sans calibrer · retenu : la question ne reviendra pas`); } },
+  ];
+  if (S.skip === "session") answers.push({ l: `Ne plus demander pour ${i.n} sur ${CARD}`, key: "N", kb: true, go: () => { i.cal = "skipped"; back(); say(`retenu dans le fichier de l'instrument : ${i.n} jouée sans calibrer, pour de bon`); } });
+  answers.push({ l: "Ne pas jouer", key: "q", kb: true, go: () => powerOff("pas de session") });
+  ask({ title: `${i.n} n'est pas calibrée sur ${CARD}.`, ctx: ["Sans calibration, le niveau d'entrée des modèles est approximatif.", "Rien ne sort tant que tu n'as pas répondu ; jouer une note ne répond pas."], answers, pick: 0 });
+  say(how);
+}
+function load(label, then) { clearAll(); S.loading = label; render(); later(() => { S.loading = null; then(); render(); }, 1500); }
+
+/* ------------------------------------------------------------------ le pied */
+function slots() {
+  if (S.off) return [{ tap: "none", l: "—" }, { tap: "none", l: "—" }, { tap: "none", l: "—" }, { tap: "none", l: "—" }];
+  const q = S.question;
+  if (q && (S.foot === "answer" || S.mode === "prep")) {
+    const pick = q.answers[q.pick], safe = q.answers[safeIdx(q)];
+    return [{ tap: "qup", l: "▲" }, { tap: "qdown", l: "▼" }, { tap: "qok", l: `valider : ${pick.l}` }, { tap: "qsafe", l: safe.l, hold: "home", holdl: "la sûre, puis le jeu" }];
+  }
+  const qu = S.queue, s = qu ? S.songs[qu.song] : song();
+  const son = k => ({ tap: `son${k}`, l: s.sounds[k] ? (qu ? `→ ${s.t} · ${s.sounds[k]}` : `son ${k + 1} · ${s.sounds[k]}`) : "—" });
+  const fourth = qu ? { tap: "cancel", l: "✕ annuler" } : { tap: "tuner", l: "accordeur" };
+  return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, son(2), { ...fourth, hold: "home", holdl: "retour au jeu" }];
+}
+function act(sl, i, how) {
+  received(`${how} → ${sl.l}`);
+  const q = S.question;
+  switch (sl.tap) {
+    case "none": return say("namfoop est éteint : relance-le");
+    case "qup": q.pick = (q.pick - 1 + q.answers.length) % q.answers.length; return;
+    case "qdown": q.pick = (q.pick + 1) % q.answers.length; return;
+    case "qok": return answer(q.pick, how);
+    case "qsafe": return void answerSafe(how);
+    case "son0": case "son1": case "son2": { const closed = q ? (answerSafe(how), `fenêtre refermée (réponse sûre)`) : ""; playSound(+sl.tap[3], how); if (closed) say(S.msg + " · " + closed); return; }
+    case "tuner": { const closed = q ? (answerSafe(how), `fenêtre refermée (réponse sûre)`) : ""; toggleTuner(); if (closed) say(S.msg + " · " + closed); return; }
+    case "cancel": return void cancelQueue();
+  }
+}
+function actHold(sl, i) {
+  received(`switch ${i + 1} tenu ${HOLD_MS} ms → ${sl.holdl || sl.hold}`);
+  switch (sl.hold) {
+    case "qprev": return targetStep(-1); case "qnext": return targetStep(1);
+    case "home": {
+      const closed = [];
+      if (S.question) { const l = S.question.answers[safeIdx(S.question)].l; answerSafe("4 tenu"); closed.push(`« ${l} »`); }
+      if (S.mode === "prep") { say("4 tenu : " + closed.join(" · ")); return; }
+      if (S.queue) { S.queue = null; clearTimeout(queueTimer); closed.push("morceau ciblé oublié"); }
+      if (S.tuner) { S.tuner = false; closed.push("son rendu"); }
+      if (S.mode === "edit") { S.mode = "browse"; closed.push("édition finie"); }
+      say(closed.length ? `retour au jeu (4 tenu) : ${closed.join(" · ")} · tu joues ${song().t} · ${song().sounds[S.sound]}` : `déjà au jeu : ${song().t} · ${song().sounds[S.sound]} (maquette 3 : ici s'ouvrent les outils)`);
+      return;
+    }
+  }
+}
+const press = [null, null, null, null];
+function down(i) {
+  if (press[i]) return;
+  const sl = slots()[i]; const p = { at: performance.now(), held: false, timer: null, sl }; press[i] = p;
+  received(`switch ${i + 1} = 127 (appui)`);
+  if (sl.hold) p.timer = later(() => { p.held = true; actHold(sl, i); render(); }, HOLD_MS);
+  else act(sl, i, `switch ${i + 1}, à l'appui`);
+  render();
+}
+function up(i) {
+  const p = press[i]; if (!p) return; press[i] = null; clearTimeout(p.timer);
+  received(`switch ${i + 1} = 0 (relâcher)`);
+  if (p.sl.hold && !p.held) act(p.sl, i, `switch ${i + 1}, au relâcher (${Math.round(performance.now() - p.at)} ms)`);
+  render();
+}
+
+/* ------------------------------------------------------------------ le clavier, Ableton */
+function key(k) {
+  if (S.off) { say("namfoop est éteint : relance-le"); return render(); }
+  received(`clavier : ${k}`);
+  const q = S.question;
+  if (q) {
+    if (k === "ArrowUp") q.pick = (q.pick - 1 + q.answers.length) % q.answers.length;
+    else if (k === "ArrowDown") q.pick = (q.pick + 1) % q.answers.length;
+    else if (k === "Enter") answer(q.pick, "Entrée");
+    else if (k === "Escape") answerSafe("Échap");
+    else { const i = q.answers.findIndex(a => a.key && a.key === k); if (i >= 0) answer(i, `touche ${k}`); else say(`la fenêtre attend une réponse : ${q.answers.map(a => a.key || (a.safe ? "Échap" : "Entrée")).join(" · ")}`); }
+    return render();
+  }
+  if (S.mode === "prep") return render();
+  if (k === "+" || k === "=") tweak(0.5); else if (k === "-") tweak(-0.5);
+  else if (k === "S") { if (S.mode === "edit") saveSet(); else save(); }
+  else if (k === "R") revert();
+  else if (k === "q") quit();
+  else if (k === "e") toggleEdit();
+  else if (k === "x") removeSong();
+  else if (k === "Escape") { if (S.mode === "edit") toggleEdit(); else if (S.tuner) toggleTuner(); else if (!cancelQueue()) say("Échap ne quitte pas : q pour quitter"); }
+  else if (S.mode === "edit" && k === "ArrowUp") S.cursor = Math.max(0, S.cursor - 1);
+  else if (S.mode === "edit" && k === "ArrowDown") S.cursor = Math.min(S.songs.length - 1, S.cursor + 1);
+  else if (k === "Enter" && S.mode === "edit") playSong(S.cursor, 0, "Entrée");
+  else say(`touche ${k} : rien ici`);
+  render();
+}
+function ablPC(n) {
+  received(`PC ${n} (Ableton)`);
+  if (S.off) { say("namfoop est éteint : le PC tombe dans le vide"); return render(); }
+  if (S.mode === "prep") { say(`PC ${n} ignoré : la carte n'est pas ouverte (au pied, un CC de son répondrait « jouer sans »)`); return render(); }
+  if (n > S.songs.length) { say(`PC ${n} : aucun morceau ne le porte (ignoré)`); return render(); }
+  const closed = S.question ? (answerSafe("PC d'Ableton"), "fenêtre refermée (réponse sûre)") : "";
+  playSong(n - 1, 0, "Ableton");
+  if (closed) say(S.msg + " · " + closed);
+  render();
+}
+
+/* ------------------------------------------------------------------ la frise */
+const STEPS = [
+  { l: "Un réglage, puis un autre son", mode: "browse", me: "Dans browse, je pousse le drive de Fuzz. Puis je passe sur Clair, puis je reviens.", nf: "Aucune question. Selon la variante : Fuzz garde mes réglages (● dans la banque, « tes réglages » quand j'y reviens), ou les perd comme sur le marché, ou namfoop demande avant chaque changement — y compris au pied et depuis Ableton.", try: "« + drive » deux fois, puis ②, puis ①. Essaie les trois variantes. Puis S pour enregistrer et voir le ● disparaître.", setup: () => {} },
+  { l: "Revenir au preset enregistré", mode: "browse", me: "Fuzz a un brouillon et je n'en veux plus.", nf: "R ouvre la Question « Revenir à Fuzz tel qu'enregistré ? » : Garder (sûre, proposée) ou Revenir (R). Au pied : ① ② choisir, ③ valider, ④ garder.", try: "Réponds une fois au clavier, une fois au pied. Puis 4 tenu devant la question.", setup: () => { P("Fuzz").draft = 8.5; } },
+  { l: "Quitter avec des brouillons", mode: "browse", me: "Fin de la répète, deux presets touchés, je tape q.", nf: "« Quitter ? » liste ce qui n'est pas enregistré. Rester (sûre), Enregistrer Fuzz puis quitter (S), Quitter sans enregistrer (Q). Sans brouillon, q quitte tout de suite.", try: "q, puis S : il reste Clair, q redemande. Puis Q. Relance : les brouillons sont partis avec l'extinction.", setup: () => { P("Fuzz").draft = 8.5; P("Clair").draft = 1.0; } },
+  { l: "Quitter la scène ?", mode: "stage", me: "Sur scène, quelqu'un tape q sur le clavier.", nf: "Le set joue : « Quitter la scène ? » Rester (sûre, proposée), Quitter la scène (Q). Pas d'autre question sur scène : rien ne s'y enregistre.", try: "q, puis ④ bref. q, puis 4 tenu. q, puis Q.", setup: () => {} },
+  { l: "Retirer un morceau du set", mode: "edit", me: "J'édite le set : Néon saute ce soir.", nf: "x sur le morceau visé : « Retirer Néon du set ? » Garder (sûre), Retirer (X). Le set devient ● jusqu'à S. Pas d'Undo : c'est la confirmation qui protège.", try: "↓ sur Néon, x, X. Puis Échap pour finir, et q : le set est dans la liste du « Quitter ? ».", setup: () => { S.cursor = 2; } },
+  { l: "Avant de jouer : calibrer ?", mode: "prep", me: "Je lance namfoop avec la fretless, jamais calibrée sur l'iTwo.", nf: "Plein écran, avant d'ouvrir la carte. Calibrer (proposée ; au pied : le geste de l'instrument), Jouer sans cette fois (sûre ; au pied : un bouton de son), et au clavier seulement « Ne plus demander ». Selon la variante, « Jouer sans » écrit pour de bon.", try: "Réponds ④, puis « Relancer » : la question revient ou non selon la variante. Puis N, relance. Puis Calibrer.", setup: () => { S.who = 1; S.resume = "browse"; } },
+  { l: "Ableton pendant une Question", mode: "browse", me: "« Quitter ? » est ouverte, Ableton envoie son PC.", nf: "Le PC referme la fenêtre avec sa réponse sûre et joue : l'automatisme passe toujours. Avec la variante « demandés », le PC rouvre une question… et Ableton attend.", try: "PC 3. Puis bascule sur « demandés avant de changer », + drive, PC 1.", setup: () => { P("Fuzz").draft = 8.5; later(() => { quit(); render(); }, 50); } },
+];
+function goStep(i) {
+  clearAll(); clearTimeout(queueTimer); S.step = (i + STEPS.length) % STEPS.length;
+  Object.assign(S, { songs: SONGS0.map(x => ({ ...x })), presets: PRESETS0.map(x => ({ ...x, draft: null })), instr: INSTR0.map(x => ({ ...x })), who: 0, skipOnce: false,
+    song: 1, sound: 0, preset: "Fuzz", setDirty: false, cursor: 1, tuner: false, queue: null, question: null, loading: null, off: false, msg: "", resume: null });
+  const st = STEPS[S.step]; S.mode = st.mode; st.setup();
+  if (S.mode === "prep") prepare("lancement");
+  render();
+}
+
+/* ------------------------------------------------------------------ rendu */
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const pad = (s, n) => (s + " ".repeat(n)).slice(0, n);
+function screenHtml() {
+  if (S.off) return `<div class="plain"><span class="big">namfoop est éteint.</span>\n\n<span class="dim">${esc(S.msg)}</span>\n\n<span class="dim">« Relancer » dans la carte La session.</span></div>`;
+  if (S.loading) return `<div class="plain"><span class="big">${esc(S.loading)}</span>\n\n<span class="dim">Le son est coupé le temps de recharger les sons.</span></div>`;
+  if (S.mode === "prep") return `<div class="plain"><span class="b">namfoop · avant de jouer</span>\n\n${questionLines(S.question || { title: "", ctx: [], answers: [], pick: 0 })}\n\n<span class="dim">${esc(S.msg)}</span></div>`;
+  const s = song(), p = cur(), i = inst();
+  const spaces = S.mode === "stage" ? `<span class="lock"> 🔒 SET </span> ${esc(SET_NAME)}` : ["Bibliothèque", "Chaîne", "Set"].map((x, k) => (S.mode === "edit" ? k === 2 : k === 1) ? `<span class="play"> ${k + 1} ${x} </span>` : ` ${k + 1} ${x} `).join(" ") + (S.mode === "edit" ? ` <span class="att"> ÉDITION </span>` : "");
+  const unsaved = (p.draft !== null ? `<span class="warn">● ${esc(p.name)} non enregistré</span>` : `<span class="dim">preset ✓</span>`) + (S.setDirty ? `  <span class="warn">● set</span>` : "");
+  const cal = i.cal === "ok" ? `<span class="ok">${esc(i.n)} · ${CARD} · calibrée</span>` : `<span class="warn">${esc(i.n)} · ${CARD} · non calibrée${i.cal === "skipped" ? " (ne plus demander)" : S.skipOnce ? " (cette fois)" : ""}</span>`;
+  const head = ` <span class="b">namfoop ${S.mode === "stage" ? "run" : "browse"}</span>  ${spaces}` + (S.tuner ? `   <span class="mute"> 🔇 BASSE COUPÉE </span>` : "") + (S.queue ? `   <span class="att blink"> → ${S.queue.song + 1} ${esc(S.songs[S.queue.song].t)} </span>` : "") +
+    `<span class="grow"></span>♩ ${s.bpm} ${s.sig}   ${unsaved}   ${cal}`;
+  let left, ltitle, right, rtitle, rclass = "", lclass = "";
+  if (S.mode === "browse") {
+    ltitle = ` PRESETS · ${S.presets.length} · ${drafts().length ? `${drafts().length} ● non enregistré${drafts().length > 1 ? "s" : ""}` : "tout est enregistré"} `;
+    left = S.presets.map(x => `${x.name === S.preset ? '<span class="play">▶</span>' : " "} ${x.draft !== null ? '<span class="warn">●</span>' : " "} ${pad(x.name, 10)} <span class="dim">drive ${value(x).toFixed(1)}${x.draft !== null ? ` (enregistré ${x.drive.toFixed(1)})` : ""}</span>`).join("\n") + `\n\n<span class="dim">set : ${esc(SET_NAME)}\n${S.song + 1} ${esc(s.t)} · son ${S.sound + 1}</span>`;
+    rtitle = ` CHAÎNE · ${esc(p.name)}${p.draft !== null ? " ●" : ""} `;
+    right = `${esc(p.blocks)}\n\n   drive   <span class="${p.draft !== null ? "warn b" : "b"}">${value(p).toFixed(1)}</span>${p.draft !== null ? `   <span class="dim">← enregistré : ${p.drive.toFixed(1)}   R : y revenir</span>` : ""}\n   volume  0 dB\n\n<span class="dim">+ / − règlent le drive · S enregistre${p.draft !== null ? "" : " · le ● apparaît dès qu'une valeur diffère de l'enregistrée"}</span>`;
+  } else {
+    ltitle = ` ♪ ${esc(SET_NAME)} · ${S.song + 1}/${S.songs.length}${S.setDirty ? " ●" : ""} `;
+    left = S.songs.map((x, k) => {
+      const curS = k === S.song, inQ = S.queue && S.queue.song === k, vis = S.mode === "edit" && k === S.cursor;
+      let l = `${curS ? '<span class="play">▶</span>' : inQ ? '<span class="att blink">→</span>' : " "} ${vis ? `<span class="sel"> ${k + 1} ${pad(x.t, 14)} </span>` : `${k + 1} ${pad(x.t, 14)} `}♩${x.bpm}${x.sig !== "4/4" ? " " + x.sig : ""}\n`;
+      if (curS && !vis) x.sounds.forEach((snd, j) => { l += `      ${j === S.sound ? '<span class="ok">●</span>' : "○"} ${esc(snd)}\n`; });
+      if (inQ) x.sounds.forEach((snd, j) => { l += `      <span class="att blink">${G[j]}</span> ${esc(snd)}\n`; });
+      return l;
+    }).join("");
+    if (S.mode === "edit") { lclass = "edit"; rclass = "edit"; rtitle = " ÉDITION DU SET · ↑↓ viser · x retirer · S enregistrer · Échap finir "; right = `<span class="warn b">${S.cursor + 1} ${esc(S.songs[S.cursor].t)}</span>   ♩${S.songs[S.cursor].bpm}\n\n` + S.songs[S.cursor].sounds.map((snd, j) => `   son ${j + 1} · ${esc(snd)}`).join("\n") + `\n\n<span class="dim">${S.setDirty ? "le set a changé : S l'enregistre, « Quitter ? » le dira" : "le fichier du set ne change qu'avec S"}</span>\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`; }
+    else if (S.queue) { const q = S.songs[S.queue.song]; rclass = "queue"; rtitle = ` <span class="blink">→ ${S.queue.song + 1} ${esc(q.t)}</span>   ${[0, 1, 2].map(k => `${G[k]} ${q.sounds[k] ? esc(q.sounds[k]) : "—"}`).join(" · ")}   ④ annuler `; right = `<span class="warn b">${S.queue.song + 1} ${esc(q.t)}</span>   ♩${q.bpm} ${q.sig}\n\n` + q.sounds.map((snd, k) => `   <span class="warn blink">${G[k]}</span> ${esc(snd)}`).join("\n") + `\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`; }
+    else if (S.tuner) { rtitle = " ACCORDEUR · ma basse est coupée partout "; rclass = "cut"; right = `\n            ██████████\n            ██\n            ████████          <span class="dim">octave 1</span>\n            ██\n            ██████████\n\n     -50       -25        0        +25       +50\n      ┆·········┆·········┃·········┆·········┆\n                          ▲\n\n                 <span class="ok">+2 cents    juste</span>`; }
+    else { rtitle = ` ♪ ${esc(s.t)} · ${esc(s.sounds[S.sound])} `; const nx = S.songs[S.song + 1]; right = `<span class="dim">prompteur</span>\n\n${esc(s.next)}\n\n<span class="dim">── ensuite (2 tenu) : ${nx ? esc(`${S.song + 2} ${nx.t} · ${nx.sounds[0]}`) : "fin du set"}</span>`; }
+  }
+  const sl = slots();
+  const foot = S.question
+    ? (S.foot === "answer" ? `<b>①</b> ▲   <b>②</b> ▼   <b>③</b> Entrée : ${esc(S.question.answers[S.question.pick].l)}   <b>④</b> Échap : ${esc(S.question.answers[safeIdx(S.question)].l)} <span class="dim">· tenu : la sûre, puis le jeu</span>` : `<b>Échap</b> ${esc(S.question.answers[safeIdx(S.question)].l)} · lettres : ${esc(S.question.answers.filter(a => a.key).map(a => a.key + " " + a.l).join(" · "))}   <span class="dim">· un son ou le 4 tenu : la sûre, puis le jeu</span>`)
+    : sl.map((x, k) => `<b>${G[k]}</b> ${esc(x.l)}${x.hold ? ` <span class="dim">· tenu : ${esc(x.holdl || x.hold)}</span>` : ""}`).join("   ");
+  const q = S.question ? `<div class="qbox">${questionLines(S.question)}</div>` : "";
+  return `<div class="top">${head}</div>
+<div class="cols">
+  <div class="box ${lclass}" id="left"><span class="t">${ltitle}</span><pre>${left}</pre></div>
+  <div class="box ${rclass}" id="right"><span class="t">${rtitle}</span><pre>${right}</pre></div>
+</div>
+<div class="listen">${S.tuner ? '<span class="uv">♪ basse coupée</span>' : `♪ chaîne : basse › <span class="dim">${esc(p.name)} · drive ${value(p).toFixed(1)}</span>`}</div>
+<div class="msg">${esc(S.msg)}</div>
+<div class="help ${S.question ? "q" : ""}">${foot}</div>${q}`;
+}
+function render() {
+  document.getElementById("screen").innerHTML = screenHtml();
+  document.getElementById("capl").textContent = `réglages non enregistrés : ${DRAFTS[S.draft].l.toLowerCase()} · jouer sans calibrer : ${SKIPS[S.skip].l.toLowerCase()} · un son pendant une question : ${S.foot === "answer" ? "il répond" : "il passe"}`;
+  document.getElementById("capr").textContent = `maintien ${HOLD_MS} ms · aucune question n'expire · Échap et le ④ : toujours la réponse sûre`;
+  const sl = slots(), cls = S.question ? "q" : S.queue ? "queue" : "";
+  document.getElementById("sw").innerHTML = sl.map((x, i) => `
+    <div class="slot ${cls}">
+      <span class="cc">${x.hold ? "tenu" : "pur"}</span>
+      <button class="foot ${press[i] ? "down" : ""}" type="button" data-i="${i}" aria-label="switch ${i + 1}">${i + 1}</button>
+      <span class="mean">${esc(x.l)}</span>
+      <span class="alt">${x.hold ? `tenu : ${esc(x.holdl || x.hold)}` : "à l'appui"}</span>
+      <div class="hold"><i data-hold="${i}"></i></div>
+    </div>`).join("");
+  document.getElementById("pedhint").textContent = S.question ? "Une Question : ① ② choisissent, ③ valide, ④ répond la sûre ; 4 tenu répond la sûre et ramène au jeu." : "Le 4 tenu ramène au jeu de partout (et ouvrirait les outils, maquette 3).";
+  const st = STEPS[S.step];
+  document.getElementById("st-title").textContent = `${S.step + 1}. ${st.l}`; document.getElementById("st-me").textContent = st.me; document.getElementById("st-nf").textContent = st.nf; document.getElementById("st-try").textContent = st.try;
+  document.querySelectorAll("#frise button").forEach((b, i) => { if (i === S.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  const opt = (id, table, key) => document.getElementById(id).innerHTML = Object.entries(table).map(([k, v]) => `<button type="button" class="${S[key] === k ? "on am" : ""}" data-opt="${key}" data-val="${k}">${v.l}<small>${v.s}</small></button>`).join("");
+  opt("draftopt", DRAFTS, "draft"); opt("skipopt", SKIPS, "skip"); opt("footopt", FOOTS, "foot");
+  const inQ = !!S.question, prep = S.mode === "prep", edit = S.mode === "edit", off = S.off;
+  const kb = [["+", "+ drive", off || prep || inQ], ["-", "− drive", off || prep || inQ], ["S", edit ? "S enregistrer le set" : "S enregistrer le preset", off || prep || inQ], ["R", "R revenir au preset enregistré", off || prep || inQ || S.mode !== "browse"], ["q", "q quitter", off || prep || inQ], ["e", edit ? "Échap finir l'édition" : "e éditer le set", off || prep || inQ || S.mode === "stage"], ["x", "x retirer le morceau visé", off || prep || inQ || !edit], ["ArrowUp", "↑", off || prep || !(inQ || edit)], ["ArrowDown", "↓", off || prep || !(inQ || edit)], ["Enter", "Entrée", off || !inQ], ["Escape", "Échap", off || (prep && !inQ)]];
+  document.getElementById("kbd").innerHTML = kb.map(([k, l, dis]) => `<button type="button" data-key="${k === "e" && edit ? "Escape" : k}" ${dis ? "disabled" : ""}>${esc(l)}</button>`).join("");
+  document.getElementById("session").innerHTML = `<button type="button" data-relaunch="same">${off ? "Relancer namfoop" : "Éteindre et relancer"}</button><button type="button" data-relaunch="other">Changer d'instrument au pied → ${esc(S.instr[1 - S.who].n)}</button>`;
+  document.getElementById("ableton").innerHTML = SONGS0.slice(0, 3).map((x, i) => `<button type="button" data-pc="${i + 1}">PC ${i + 1} · ${esc(x.t)}</button>`).join("");
+  const foh = document.getElementById("o-foh"), ear = document.getElementById("o-ear");
+  if (off) { foh.textContent = ear.textContent = "silence · éteint"; foh.className = ear.className = "pill"; }
+  else if (prep || S.loading) { foh.textContent = ear.textContent = prep ? "silence · la carte n'est pas ouverte" : "silence · chargement"; foh.className = ear.className = "pill warn"; }
+  else if (S.tuner) { foh.textContent = "silence (queue de réverbe)"; foh.className = "pill uv"; ear.textContent = "accordeur · micro"; ear.className = "pill uv"; }
+  else { const p = cur(); foh.textContent = `${song().t} · ${p.name} · drive ${value(p).toFixed(1)}${p.draft !== null ? " (tes réglages)" : ""}`; foh.className = "pill ok"; ear.textContent = foh.textContent; ear.className = "pill ok"; }
+  document.getElementById("log").innerHTML = S.log.map(l => `<li><b>${esc(l)}</b></li>`).join("");
+}
+function animateHold() {
+  press.forEach((p, i) => { const bar = document.querySelector(`[data-hold="${i}"]`); if (!bar) return; bar.style.width = p && p.sl.hold && !p.held ? `${Math.min(100, (performance.now() - p.at) / HOLD_MS * 100)}%` : p && p.held ? "100%" : "0"; });
+  requestAnimationFrame(animateHold);
+}
+document.getElementById("frise").innerHTML = STEPS.map((s, i) => `<button type="button" data-step="${i}"><span class="n">${i + 1}</span><span class="l">${s.l}</span></button>`).join("");
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.step) goStep(+b.dataset.step);
+  else if (b.id === "st-prev") goStep(S.step - 1); else if (b.id === "st-next") goStep(S.step + 1);
+  else if (b.dataset.opt) { S[b.dataset.opt] = b.dataset.val; if (S.mode === "prep" && S.question) prepare("variante changée : la question est refaite"); say(S.msg || ""); render(); }
+  else if (b.dataset.pc) ablPC(+b.dataset.pc);
+  else if (b.dataset.key) key(b.dataset.key);
+  else if (b.dataset.relaunch) { relaunch(b.dataset.relaunch === "other" ? 1 - S.who : undefined, b.dataset.relaunch === "other" ? `instrument changé au pied : la session repart` : "relancé"); render(); }
+});
+const sw = document.getElementById("sw"); const idx = e => { const b = e.target.closest(".foot"); return b ? +b.dataset.i : null; };
+sw.addEventListener("pointerdown", e => { const i = idx(e); if (i !== null) { e.preventDefault(); e.target.setPointerCapture?.(e.pointerId); down(i); } });
+sw.addEventListener("pointerup", e => { const i = idx(e); if (i !== null) up(i); });
+sw.addEventListener("pointercancel", e => { const i = idx(e); if (i !== null) up(i); });
+document.addEventListener("keydown", e => {
+  if (e.repeat || e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.altKey) return;
+  const i = "1234".indexOf(e.key); if (i >= 0) { e.preventDefault(); down(i); return; }
+  if (["ArrowUp", "ArrowDown", "Enter", "Escape", "+", "=", "-", "S", "R", "q", "Q", "e", "x", "X", "N"].includes(e.key)) { if (e.target.tagName === "BUTTON" && (e.key === "Enter" || e.key === " ")) return; e.preventDefault(); key(e.key); }
+});
+document.addEventListener("keyup", e => { const i = "1234".indexOf(e.key); if (i >= 0) up(i); });
+goStep(0); animateHold();
+</script>
+</body>
+</html>
