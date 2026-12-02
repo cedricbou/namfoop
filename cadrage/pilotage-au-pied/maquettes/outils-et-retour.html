@@ -210,12 +210,12 @@ const MODES = { stage: { l: "Sur scène : run --set", s: "la couche : clic, inst
 const CLOSES = { close: { l: "Exécute, puis referme la couche", s: "modèle Fractal « Reveal Hold » : un tap, et on est de retour au jeu" }, stay: { l: "Exécute, la couche reste", s: "modèle Kemper LOOPER / ZOIA : on sort par le 4" } };
 const FOURS = { exit: { l: "4 bref = sortir", s: "« any switch exits » : le 4 bref referme la couche" }, tuner: { l: "4 bref = accordeur", s: "la couche garde l'accordeur sous le 4 ; seul le 4 tenu sort" } };
 const MORES = { non: { l: "Les trois outils d'aujourd'hui", s: "clic, instrument, set" }, oui: { l: "Imaginer cinq outils", s: "plus « recalibrer » et « looper » : la couche se pagine ; 4 tenu fait le tour des pages, 1 et 2 tenus vont à la page d'avant ou d'après" } };
-const TAPS = { outils: { l: "Dans les outils seulement", s: "4 tenu, ① tempo · clic ▸ : 1 et 2 tapent, 3 allume le clic (le menu Tempo & Metronome du Quad Cortex mini)" }, quatre: { l: "4 bref = tap tempo", s: "l'accordeur passe en ① des outils ; le tap compte à l'enfoncement (Fractal « Tempo / — / Tuner »)" }, trois: { l: "3 = tap tempo quand le set le dit", s: "un réglage du set : ce set n'a pas de son 3, le switch 3 tape" } };
+const TAPS = { troistenu: { l: "Dans les outils, et 3 tenu comme raccourci", s: "3 tenu ouvre tempo · clic directement ; 4 bref en sort vers le jeu ; le son 3 part au relâcher" }, outils: { l: "Dans les outils seulement", s: "4 tenu, ① tempo · clic ▸ : 1 et 2 tapent, 3 allume le clic (le menu Tempo & Metronome du Quad Cortex mini)" }, quatre: { l: "4 bref = tap tempo", s: "l'accordeur passe en ① des outils ; le tap compte à l'enfoncement (Fractal « Tempo / — / Tuner »)" }, trois: { l: "3 = tap tempo quand le set le dit", s: "un réglage du set : ce set n'a pas de son 3, le switch 3 tape" } };
 const WALLS = { close: { l: "La referme avec la réponse sûre", s: "« rester », et on est au jeu" }, ignore: { l: "L'ignore", s: "la fenêtre attend le clavier ; les sons passent dessous" } };
 
 /* ------------------------------------------------------------------ état */
 const S = {
-  step: 0, mode: "stage", close: "stay", four: "exit", wall: "close", more: "non", tapw: "outils", taps: [], bpm: null,
+  step: 0, mode: "stage", close: "stay", four: "exit", wall: "close", more: "non", tapw: "troistenu", taps: [], bpm: null,
   set: 0, song: 1, sound: 0, tuner: false, click: false, instr: 0, space: 2, loading: null,
   queue: null,                // morceau ciblé { song }
   tools: null,                // couche d'outils { page }
@@ -322,7 +322,7 @@ function toolHold(dir = 1) {
 function listRows() { const L = S.list; return L.kind === "tempo" ? [] : L.kind === "instr" ? INSTR.map((n, i) => `${i + 1} ${n}${i === S.instr ? " (joué)" : ""}`) : L.kind === "set" ? SETS.map((s, i) => `${s.name}${i === S.set ? " (joué)" : ""}`) : SPACES.map((s, i) => `${i + 1} ${s}${i === S.space ? " (ici)" : ""}`); }
 function listTap(k) {
   const L = S.list, n = listRows().length;
-  if (L.kind === "tempo") { if (k === 3) { S.list = null; say(`tempo : ♩ ${S.bpm ?? song().bpm}${S.click ? " · clic allumé" : ""} · retour aux outils`); return; } if (k === 2) { S.click = !S.click; say(S.click ? "clic allumé dans les in-ears" : "clic éteint"); return; } tapTempo(`switch ${k + 1}`); return; }
+  if (L.kind === "tempo") { if (k === 3) { const direct = L.direct; S.list = null; if (direct) S.tools = null; say(`tempo : ♩ ${S.bpm ?? song().bpm}${S.click ? " · clic allumé" : ""} · ${direct ? "retour au jeu" : "retour aux outils"}`); return; } if (k === 2) { S.click = !S.click; say(S.click ? "clic allumé dans les in-ears" : "clic éteint"); return; } tapTempo(`switch ${k + 1}`); return; }
   if (k === 0) { L.cursor = (L.cursor - 1 + n) % n; L.confirm = null; return; }
   if (k === 1) { L.cursor = (L.cursor + 1) % n; L.confirm = null; return; }
   if (k === 3) { S.list = null; if (S.close === "close") S.tools = null; say(`liste refermée${S.tools ? "" : " · retour au jeu"}`); return; }
@@ -350,12 +350,12 @@ function load(label, then) { clearAll(); S.loading = label; render(); later(() =
 
 /* ------------------------------------------------------------------ ce que font les switchs maintenant */
 function slots() {
-  if (S.list && S.list.kind === "tempo") return [{ tap: "ltap", l: "tape" }, { tap: "ltap", l: "tape" }, { tap: "ltap", l: S.click ? "clic ● éteindre" : "clic ○ allumer" }, { tap: "lexit", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
+  if (S.list && S.list.kind === "tempo") return [{ tap: "ltap", l: "tape" }, { tap: "ltap", l: "tape" }, { tap: "ltap", l: S.click ? "clic ● éteindre" : "clic ○ allumer" }, { tap: "lexit", l: S.list.direct ? "✕ retour au jeu" : "✕ sortir", hold: "home", holdl: "retour au jeu" }];
   if (S.list) return [{ tap: "lprev", l: "◀" }, { tap: "lnext", l: "▶" }, { tap: "lgo", l: S.list.kind === "set" ? "ouvrir" : S.list.kind === "instr" ? (S.list.confirm ? "3 encore : oui" : "changer") : "aller" }, { tap: "lexit", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
   if (S.tools) { const { items, pages } = toolItems(S.tools.page); const pg = pages > 1; return [{ tap: "tool", l: items[0] ? items[0].short : "—", hold: pg ? "pprev" : undefined, holdl: "◀ page" }, { tap: "tool", l: items[1] ? items[1].short : "—", hold: pg ? "pnext" : undefined, holdl: "page ▶" }, { tap: "tool", l: items[2] ? items[2].short : "—" }].concat([{ tap: "tool4", l: S.four === "exit" ? "✕ sortir" : "accordeur", hold: "home", holdl: pg ? `page ${(S.tools.page + 1) % pages + 1}` : "retour au jeu" }]); }
   const q = S.queue, s = q ? set().songs[q.song] : song();
   const son = k => ({ tap: `son${k}`, l: s.sounds[k] ? (q ? `→ ${s.t} · ${s.sounds[k]}` : `son ${k + 1} · ${s.sounds[k]}`) : "—" });
-  const third = S.tapw === "trois" && !q ? { tap: "tap", l: "tap tempo" } : son(2);
+  const third = S.tapw === "trois" && !q ? { tap: "tap", l: "tap tempo" } : S.tapw === "troistenu" && !q ? { ...son(2), hold: "tempoclic", holdl: "tempo · clic" } : son(2);
   const fourth = q ? { tap: "cancel", l: "✕ annuler" } : S.tapw === "quatre" ? { tap: "tap", l: "tap tempo" } : { tap: "tuner", l: "accordeur" };
   return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, third, { ...fourth, hold: "tools", holdl: "outils" }];
 }
@@ -378,6 +378,7 @@ function actHold(sl, i) {
     case "tools": return openTools(`4 tenu`);
     case "home": return S.tools && !S.list ? toolHold(1) : exitAll("4 tenu");
     case "pprev": return toolHold(-1); case "pnext": return toolHold(1);
+    case "tempoclic": { const closed = closeCancellable(); if (S.queue) { S.queue = null; clearTimeout(queueTimer); closed.push("morceau ciblé oublié"); } S.tools = { page: 0 }; S.list = { kind: "tempo", cursor: 0, direct: true }; say(`tempo · clic (3 tenu)${closed.length ? " · " + closed.join(" · ") : ""} : tape sur 1 ou 2 · 3 clic · 4 retour au jeu`); return; }
   }
 }
 
@@ -410,7 +411,7 @@ const STEPS = [
   { l: "Changer de set", me: "Deuxième partie : le trio.", nf: "4 tenu, ③ set : la liste des sets, ③ ouvre. Le premier morceau du set joue.", try: "Et le set en cours (joué) ? ③ dessus ne fait rien et revient au jeu.", setup: () => { S.set = 0; S.song = 4; S.sound = 0; } },
   { l: "Changer d'espace (browse)", me: "En répétition, je veux passer de la Chaîne au Set sans lâcher la basse.", nf: "Dans browse, la couche gagne « espace » en ①, et le set passe en page 2 (4 tenu encore). 1 ◀ 2 ▶, ③ aller.", try: "Bascule « Où je suis » sur browse. La page 2 : utile, ou le set n'a rien à faire au pied en répétition ?", setup: () => { S.mode = "browse"; S.space = 1; } },
   { l: "Je me perds : revenir", me: "J'ai une liste ouverte, un morceau ciblé, l'accordeur… ou quelqu'un a laissé « Quitter ? » au clavier.", nf: "4 tenu depuis n'importe où : tout se referme avec sa réponse sûre, le clic continue, le son revient, et je joue.", try: "Ouvre plusieurs choses d'affilée (1 tenu, puis 4 bref, puis le bouton du clavier), puis 4 tenu. Essaie la variante « l'ignore ».", setup: () => { S.click = true; } },
-  { l: "Taper le tempo", me: "Sans Ableton ce soir : je tape le tempo du morceau avant d'attaquer.", nf: "Selon la variante : 4 bref tape, à l'enfoncement, même si on le tient ensuite (l'accordeur est dans les outils) ; ou 3 tape si le set le dit ; ou 4 tenu, ① tempo · clic, puis 1 et 2 tapent. Le tempo tapé s'affiche dans l'en-tête.", try: "Tape quatre fois à la noire. Combien de gestes avant la première frappe ? Est-ce que ça tombe sur le temps ?", setup: () => { S.song = 1; } },
+  { l: "Taper le tempo", me: "Sans Ableton ce soir : je tape le tempo du morceau avant d'attaquer.", nf: "Par défaut : 3 tenu ouvre tempo · clic, 1 et 2 tapent, 4 ramène au jeu. Selon la variante : 4 bref tape, à l'enfoncement, même si on le tient ensuite (l'accordeur est dans les outils) ; ou 3 tape si le set le dit ; ou 4 tenu, ① tempo · clic, puis 1 et 2 tapent. Le tempo tapé s'affiche dans l'en-tête.", try: "Tape quatre fois à la noire. Combien de gestes avant la première frappe ? Est-ce que ça tombe sur le temps ?", setup: () => { S.song = 1; } },
   { l: "PC d'Ableton pendant la couche", me: "La couche est ouverte, j'hésite, Ableton envoie son PC.", nf: "Le PC referme la couche et joue : l'automatisme passe toujours.", try: "4 tenu, puis PC 3.", setup: () => { S.song = 1; } },
 ];
 function goStep(i) { clearAll(); clearTimeout(queueTimer); S.step = (i + STEPS.length) % STEPS.length; Object.assign(S, { queue: null, tools: null, list: null, question: null, tuner: false, loading: null, msg: "" }); if (S.step !== 3) S.mode = "stage"; STEPS[S.step].setup(); render(); }
@@ -434,7 +435,7 @@ function screenHtml() {
   });
   let right, rtitle, rclass = "";
   if (S.list && S.list.kind === "tempo") {
-    rclass = "tools"; rtitle = ` OUTILS › TEMPO · CLIC · ① ② tape · ③ clic ${S.click ? "●" : "○"} · ④ sortir `;
+    rclass = "tools"; rtitle = ` ${S.list.direct ? "" : "OUTILS › "}TEMPO · CLIC · ① ② tape · ③ clic ${S.click ? "●" : "○"} · ④ ${S.list.direct ? "retour au jeu" : "sortir"} `;
     right = `\n        <span class="big">♩ ${S.bpm ?? s.bpm}</span>  <span class="dim">${S.bpm ? "tapé" : "du morceau"}</span>\n\n   <span class="dim">deux frappes suffisent · une frappe isolée après 2 s repart une séquence</span>\n   <span class="dim">clic : </span>${S.click ? '<span class="ok">allumé dans les in-ears</span>' : '<span class="dim">éteint</span>'}\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
   } else if (S.list) {
     rclass = "tools"; const titles = { instr: "INSTRUMENT", set: "SET", space: "ESPACE" };
