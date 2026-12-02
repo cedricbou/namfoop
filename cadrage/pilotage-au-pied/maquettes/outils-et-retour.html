@@ -205,7 +205,7 @@ const G = ["①", "②", "③", "④"];
 const MODES = { stage: { l: "Sur scène : run --set", s: "la couche : clic, instrument, set" }, browse: { l: "En répétition : browse", s: "la couche gagne « espace » : Bibliothèque, Chaîne, Set" } };
 const CLOSES = { close: { l: "Exécute, puis referme la couche", s: "modèle Fractal « Reveal Hold » : un tap, et on est de retour au jeu" }, stay: { l: "Exécute, la couche reste", s: "modèle Kemper LOOPER / ZOIA : on sort par le 4" } };
 const FOURS = { exit: { l: "4 bref = sortir", s: "« any switch exits » : le 4 bref referme la couche" }, tuner: { l: "4 bref = accordeur", s: "la couche garde l'accordeur sous le 4 ; seul le 4 tenu sort" } };
-const MORES = { non: { l: "Les trois outils d'aujourd'hui", s: "clic, instrument, set" }, oui: { l: "Imaginer cinq outils", s: "plus « recalibrer » et « looper » : la couche se pagine, 4 tenu = page suivante" } };
+const MORES = { non: { l: "Les trois outils d'aujourd'hui", s: "clic, instrument, set" }, oui: { l: "Imaginer cinq outils", s: "plus « recalibrer » et « looper » : la couche se pagine ; 4 tenu fait le tour des pages, 1 et 2 tenus vont à la page d'avant ou d'après" } };
 const WALLS = { close: { l: "La referme avec la réponse sûre", s: "« rester », et on est au jeu" }, ignore: { l: "L'ignore", s: "la fenêtre attend le clavier ; les sons passent dessous" } };
 
 /* ------------------------------------------------------------------ état */
@@ -296,10 +296,12 @@ function toolTap(k) {
   it.go();
   if (!S.list && S.close === "close") { S.tools = null; say(S.msg + " · retour au jeu"); }
 }
-function toolHold() {
+function toolHold(dir = 1) {
   const { pages } = toolItems(S.tools.page);
-  if (pages > 1 && S.tools.page + 1 < pages) { S.tools.page++; const { items } = toolItems(S.tools.page); say(`outils, page ${S.tools.page + 1} : ${items.map((it, k) => `${G[k]} ${it.short}`).join(" · ")} · 4 sortir`); return; }
-  S.tools = null; say("outils refermés : tu joues toujours " + song().t);
+  if (pages < 2) { exitAll("4 tenu"); return; }
+  S.tools.page = (S.tools.page + dir + pages) % pages;
+  const { items } = toolItems(S.tools.page);
+  say(`outils, page ${S.tools.page + 1}/${pages} : ${items.map((it, k) => `${G[k]} ${it.short}`).join(" · ")} · 4 sortir`);
 }
 
 /* ------------------------------------------------------------------ les listes : viser puis jouer */
@@ -334,7 +336,7 @@ function load(label, then) { clearAll(); S.loading = label; render(); later(() =
 /* ------------------------------------------------------------------ ce que font les switchs maintenant */
 function slots() {
   if (S.list) return [{ tap: "lprev", l: "◀" }, { tap: "lnext", l: "▶" }, { tap: "lgo", l: S.list.kind === "set" ? "ouvrir" : S.list.kind === "instr" ? (S.list.confirm ? "3 encore : oui" : "changer") : "aller" }, { tap: "lexit", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
-  if (S.tools) { const { items, pages } = toolItems(S.tools.page); return [0, 1, 2].map(k => ({ tap: "tool", l: items[k] ? items[k].short : "—" })).concat([{ tap: "tool4", l: S.four === "exit" ? "✕ sortir" : "accordeur", hold: "home", holdl: pages > 1 && S.tools.page + 1 < pages ? `page ${S.tools.page + 2}` : "sortir" }]); }
+  if (S.tools) { const { items, pages } = toolItems(S.tools.page); const pg = pages > 1; return [{ tap: "tool", l: items[0] ? items[0].short : "—", hold: pg ? "pprev" : undefined, holdl: "◀ page" }, { tap: "tool", l: items[1] ? items[1].short : "—", hold: pg ? "pnext" : undefined, holdl: "page ▶" }, { tap: "tool", l: items[2] ? items[2].short : "—" }].concat([{ tap: "tool4", l: S.four === "exit" ? "✕ sortir" : "accordeur", hold: "home", holdl: pg ? `page ${(S.tools.page + 1) % pages + 1}` : "retour au jeu" }]); }
   const q = S.queue, s = q ? set().songs[q.song] : song();
   const son = k => ({ tap: `son${k}`, l: s.sounds[k] ? (q ? `→ ${s.t} · ${s.sounds[k]}` : `son ${k + 1} · ${s.sounds[k]}`) : "—" });
   return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, son(2), { tap: q ? "cancel" : "tuner", l: q ? "✕ annuler" : "accordeur", hold: "tools", holdl: "outils" }];
@@ -354,7 +356,8 @@ function actHold(sl, i) {
   switch (sl.hold) {
     case "qprev": return targetStep(-1); case "qnext": return targetStep(1);
     case "tools": return openTools(`4 tenu`);
-    case "home": return S.tools && !S.list ? toolHold() : exitAll("4 tenu");
+    case "home": return S.tools && !S.list ? toolHold(1) : exitAll("4 tenu");
+    case "pprev": return toolHold(-1); case "pnext": return toolHold(1);
   }
 }
 
@@ -416,7 +419,7 @@ function screenHtml() {
     rclass = "tools"; const { items, pages } = toolItems(S.tools.page);
     rtitle = ` OUTILS${pages > 1 ? ` · page ${S.tools.page + 1}/${pages}` : ""} · ${[0, 1, 2].map(k => `${G[k]} ${items[k] ? esc(items[k].short) : "—"}`).join(" · ")} · ④ ${S.four === "exit" ? "sortir" : "accordeur"} `;
     right = items.map((it, k) => `   <span class="bl">${G[k]}</span> ${esc(it.l)}`).join("\n") + ([0, 1, 2].slice(items.length).map(k => `   <span class="dim">${G[k]} —</span>`).join("\n") ? "\n" + [0, 1, 2].slice(items.length).map(k => `   <span class="dim">${G[k]} —</span>`).join("\n") : "") +
-      `\n   <span class="bl">④</span> ${S.four === "exit" ? "✕ sortir" : "accordeur"}   <span class="dim">· tenu : ${pages > 1 && S.tools.page + 1 < pages ? "page " + (S.tools.page + 2) : "sortir"}</span>\n\n<span class="dim">le son ne change pas · tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
+      `\n   <span class="bl">④</span> ${S.four === "exit" ? "✕ sortir" : "accordeur"}${pages > 1 ? `   <span class="dim">· tenu : page suivante, en boucle · ① ② tenus : page ◀ ▶</span>` : ""}\n\n<span class="dim">le son ne change pas · tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
   } else if (S.queue) {
     const q = set().songs[S.queue.song]; rclass = "queue";
     rtitle = ` <span class="blink">→ ${S.queue.song + 1} ${esc(q.t)}</span>   ${[0, 1, 2].map(k => `${G[k]} ${q.sounds[k] ? esc(q.sounds[k]) : "—"}`).join(" · ")}   ④ annuler `;
