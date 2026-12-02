@@ -13,7 +13,7 @@ Matériel de travail du cadrage de l'issue 476. Ce dossier vit sur la branche
 | Le changement de morceau au pied | `maquettes/changer-de-morceau.html` | maquette retenue, réglages par défaut = décisions |
 | La couche d'outils et le retour au jeu | `maquettes/outils-et-retour.html` | maquette retenue, réglages par défaut = décisions |
 | La surface Question, et le sort des réglages non enregistrés | `maquettes/question.html` | maquette retenue, réglages par défaut = décisions |
-| Les listes au pied : Bibliothèque, banque, Set | `maquettes/listes.html` | maquette à l'essai : ① ② l'élément de l'espace, ③ ④ les mêmes partout ; reste le saut de page ou le défilement |
+| Les listes au pied : Bibliothèque, banque, Set | `maquettes/listes.html` | maquette retenue, réglages par défaut = décisions |
 | Les quatre switchs et une banque (menu, pilotage, incidents) | `maquettes/quatre-switchs.html` | première maquette ; dépassée par les deux suivantes |
 | L'état de l'art | `recherches/Pilotage des multi effets du marché.md` | synthèse ; les notes par famille sont dans le dossier du même nom |
 | Le changement de morceau sur le marché | `recherches/Changer de morceau au pied/` | deux notes |
