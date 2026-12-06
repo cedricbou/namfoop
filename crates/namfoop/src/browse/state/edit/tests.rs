@@ -674,31 +674,30 @@ fn the_help_line_says_what_the_note_is_worth() {
     assert_eq!(s.field_help(feedback), feedback.help());
 }
 
-/// Le **banc d'essai n'est pas un preset** : y taper ne doit rien modifier, et la touche dit où
-/// elle agit.
+/// `*` **tape dans tous les espaces** (`pilotage-au-pied.md` § 7) ; mais le **banc d'essai n'est
+/// pas un preset** : dans la Bibliothèque, le tempo tapé est celui du soir, et rien n'est marqué
+/// modifié.
 #[test]
-fn the_tap_does_nothing_in_the_library_space() {
+fn the_tap_gives_the_tempo_in_the_library_without_touching_the_preset() {
     let mut s = with_chain(vec![fx_block("delay:division=1/8.")]);
     s.mark_start();
     s.on_key(Key::Char('1')); // espace Bibliothèque
-    let before = s.heard_tempo_bpm();
     s.tick(0);
     s.on_key(Key::Char('*'));
     s.tick(500);
     s.on_key(Key::Char('*'));
-    assert_eq!(s.heard_tempo_bpm(), before, "le tempo n'a pas bougé");
-    assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Preset);
+    assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Tap);
+    assert!((s.heard_tempo_bpm() - 120.0).abs() < 0.2, "{} BPM", s.heard_tempo_bpm());
     assert!(s.unsaved().is_empty(), "rien ne doit être marqué modifié : {:?}", s.unsaved());
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("Chaîne")), "{:?}", s.message);
 
-    // dans la Chaîne, en revanche, il agit
+    // dans la Chaîne, en revanche, le tap modifie le preset, que `S` enregistre
     s.on_key(Key::Char('2'));
     s.tick(1000);
     s.on_key(Key::Char('*'));
-    s.tick(1500);
+    s.tick(1600);
     s.on_key(Key::Char('*'));
     assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Tap);
-    assert_eq!(s.heard_tempo_bpm(), 120.0);
+    assert!(!s.unsaved().is_empty(), "le preset est modifié");
 }
 
 /// `k` allume le clic du métronome — et **le dit** quand aucune sortie ne le reçoit, au lieu

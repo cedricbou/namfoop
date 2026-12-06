@@ -383,6 +383,20 @@ fn contexts() -> Vec<Ctx> {
             },
             check: |s| s.tools.as_ref().is_some_and(|t| t.list.is_some()),
         },
+        Ctx {
+            name: "outils · « tempo · clic » (4 tenu puis ②)",
+            build: || {
+                let mut s = sample();
+                s.on_midi(midi_io::Event::Control { cc: 108, value: 127 }, 0, 0);
+                s.tick(700);
+                s.on_midi(midi_io::Event::Control { cc: 108, value: 0 }, 750_000, 0);
+                s.on_midi(midi_io::Event::Control { cc: 106, value: 127 }, 1_000_000, 0);
+                s.on_midi(midi_io::Event::Control { cc: 106, value: 0 }, 1_100_000, 0);
+                s.message = None;
+                s
+            },
+            check: |s| s.tools.as_ref().is_some_and(|t| t.tempo),
+        },
     ]
 }
 
@@ -790,6 +804,7 @@ fn every_measured_context_is_named_correctly() {
         ("chaîne · sortie d'un parallèle (◇)", Context::ChainMerge),
         ("outils · 4 tenu au pied", Context::Tools),
         ("outils · liste « espace ▸ » (4 tenu puis ①)", Context::ToolsList),
+        ("outils · « tempo · clic » (4 tenu puis ②)", Context::ToolsTempo),
     ];
     for (ctx, case) in context_cases() {
         let expected = want

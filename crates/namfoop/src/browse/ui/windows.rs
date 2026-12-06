@@ -194,6 +194,18 @@ pub(super) fn render_tools(s: &State, f: &mut Frame, area: Rect) {
     let blue = Style::new().fg(theme::tools());
     let mut lines: Vec<Line> = Vec::new();
     let title = match t.list {
+        None if t.tempo => {
+            let clic = if s.metronome { "allumé" } else { "éteint" };
+            lines.push(Line::styled(
+                format!("   ♩ {:.0} ({})", s.heard_tempo_bpm(), s.tempo_source().label()),
+                blue.add_modifier(Modifier::BOLD),
+            ));
+            lines.push(Line::raw(""));
+            lines.push(Line::styled("   ① ② taper le tempo", blue));
+            lines.push(Line::styled(format!("   ③ clic {clic}"), blue));
+            lines.push(Line::styled("   ④ retour au jeu", blue));
+            " OUTILS · tempo · clic ".to_string()
+        }
         Some(cur) => {
             for (i, (_, _, label)) in SPACES.iter().enumerate() {
                 let on = i == cur;
@@ -336,6 +348,7 @@ fn help_title(s: &State, ctx: Context) -> String {
         Context::ConfirmSwitch => "Modifications non enregistrées".into(),
         Context::Tools => "Outils".into(),
         Context::ToolsList => "Outils · espace".into(),
+        Context::ToolsTempo => "Outils · tempo · clic".into(),
         Context::Send => "Mettre le son du banc dans la chaîne".into(),
         Context::Place => "Où poser le bloc".into(),
         Context::Editor | Context::EditorTyping => "Modifier et calibrer le modèle (e)".into(),

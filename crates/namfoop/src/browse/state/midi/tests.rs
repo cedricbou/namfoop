@@ -282,7 +282,7 @@ pub(in crate::browse::state) fn scene() -> State {
     s
 }
 
-fn at(s: &State) -> Option<(usize, usize)> {
+pub(super) fn at(s: &State) -> Option<(usize, usize)> {
     s.set.as_ref().and_then(|x| x.at)
 }
 

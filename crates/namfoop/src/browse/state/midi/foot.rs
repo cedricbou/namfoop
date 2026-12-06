@@ -58,6 +58,12 @@ impl State {
 
     fn on_gesture(&mut self, g: Gesture, now_ms: u64) -> Action {
         let ctx = self.context();
+        // l'instant du geste : celui de l'**appui** pour une frappe, même partie au relâcher —
+        // c'est ce qui garde le tap tempo juste (ADR 0014)
+        let at_ms = match g {
+            Gesture::Tap { at_us, .. } => at_us / 1000,
+            Gesture::Hold { .. } => now_ms,
+        };
         let key = match g {
             Gesture::Tap { switch, .. } => FootGesture::Tap(switch),
             Gesture::Hold { switch } => FootGesture::Hold(switch),
@@ -72,8 +78,11 @@ impl State {
                 ctx,
                 Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend
             ) {
-                self.message = Some("le pédalier joue dans l'espace Set (3) · 4 tenu : les outils".into());
-            } else if !matches!(ctx, Context::Tools | Context::ToolsList | Context::Set | Context::Stage) {
+                self.message = Some("① ② : dans l'espace Set (3) pour l'instant".into());
+            } else if !matches!(
+                ctx,
+                Context::Tools | Context::ToolsList | Context::ToolsTempo | Context::Set | Context::Stage
+            ) {
                 self.message = Some("cette fenêtre se ferme au clavier, ou 4 tenu".into());
             }
             return Action::None;
@@ -82,10 +91,17 @@ impl State {
             Some(FootCommand::PlaySound(k)) => self.foot_play(k),
             Some(FootCommand::AimPrev) => self.aim_step(false, now_ms),
             Some(FootCommand::AimNext) => self.aim_step(true, now_ms),
-            Some(FootCommand::ForgetAim) => {
-                self.forget_aim(true);
+            Some(FootCommand::TapTempo) => self.foot_tap(at_ms),
+            Some(FootCommand::Tuner) => {
+                self.message = Some(if self.restore_sound() {
+                    "son rendu".into()
+                } else {
+                    self.cut_bass();
+                    "accordeur · basse coupée".into()
+                });
                 Action::None
             }
+            Some(FootCommand::Click) => self.toggle_metronome(),
             Some(FootCommand::OpenTools) => self.open_tools(),
             Some(FootCommand::ToolEntry(i)) => self.tools_entry(i),
             Some(FootCommand::ToolsPrev) => self.tools_page(false),
@@ -99,6 +115,20 @@ impl State {
             Some(FootCommand::ReturnToGame) => self.return_to_game(),
             None => Action::None,
         }
+    }
+
+    /// **④ au jeu** : le tap tempo, daté de l'appui. Pendant une visée, ④ l'oublie ; à l'accordeur,
+    /// il rend le son (`pilotage-au-pied.md` § 5 et § 7).
+    fn foot_tap(&mut self, at_ms: u64) -> Action {
+        if self.restore_sound() {
+            self.message = Some("son rendu".into());
+            return Action::None;
+        }
+        if self.aim.is_some() {
+            self.forget_aim(true);
+            return Action::None;
+        }
+        self.tap_tempo_at(at_ms)
     }
 
     /// **Le son k du morceau joué**, ou du morceau visé : tout de suite, sur ce son-là.
@@ -159,5 +189,142 @@ impl State {
                 None => "rien n'a changé".into(),
             });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::super::space::Space;
+    use super::super::tests::{at, scene};
+    use super::*;
+    use midi_io::Event;
+
+    const MS: u64 = 1000;
+
+    /// Un switch frappé : 127 à `t` ms, 0 à `t + 100` ms.
+    fn tap(s: &mut State, cc: u8, t: u64) -> Action {
+        s.on_midi(Event::Control { cc, value: 127 }, t * MS, 0);
+        s.on_midi(Event::Control { cc, value: 0 }, (t + 100) * MS, 0)
+    }
+
+    /// Un switch tenu : 127 à `t` ms, le tour de boucle à `t + 650`, 0 à `t + 700`.
+    fn hold(s: &mut State, cc: u8, t: u64) {
+        s.on_midi(Event::Control { cc, value: 127 }, t * MS, 0);
+        s.tick(t + 650);
+        s.on_midi(Event::Control { cc, value: 0 }, (t + 700) * MS, 0);
+    }
+
+    fn msg(s: &State) -> String {
+        s.message.clone().unwrap_or_default()
+    }
+
+    #[test]
+    fn les_switchs_jouent_les_sons_du_morceau_joue_au_relacher() {
+        let mut s = scene();
+        assert!(!s.pedal.seen);
+        assert_eq!(s.on_midi(Event::Control { cc: 106, value: 127 }, 0, 0), Action::None, "rien à l'appui");
+        assert!(s.pedal.seen, "un pédalier est là");
+        assert!(matches!(s.on_midi(Event::Control { cc: 106, value: 0 }, 100 * MS, 0), Action::Play { .. }));
+        assert_eq!(at(&s), Some((0, 1)));
+        assert_eq!(tap(&mut s, 107, 1_000), Action::None);
+        assert_eq!(msg(&s), "« Le Phare » n'a pas de son 3");
+        assert_eq!(at(&s), Some((0, 1)), "le son n'a pas changé");
+    }
+
+    #[test]
+    fn deux_tenu_vise_sans_rien_changer_puis_un_son_joue_le_morceau_vise() {
+        let mut s = scene();
+        hold(&mut s, 106, 0);
+        assert_eq!(s.aim.map(|a| a.song), Some(1));
+        assert_eq!(msg(&s), "→ 2 Marée basse");
+        assert_eq!(at(&s), Some((0, 0)), "rien ne change à l'oreille");
+        assert_eq!(s.set.as_ref().map(|x| x.cursor), Some(1), "la set list montre le morceau visé");
+        assert!(matches!(tap(&mut s, 106, 1_000), Action::Play { .. }));
+        assert_eq!(at(&s), Some((1, 1)), "le son 2 du morceau visé, tout de suite");
+        assert_eq!(s.aim, None);
+    }
+
+    #[test]
+    fn la_visee_s_oublie_par_quatre_ou_apres_six_secondes() {
+        let mut s = scene();
+        hold(&mut s, 106, 0);
+        tap(&mut s, 108, 1_000);
+        assert_eq!((s.aim, msg(&s).as_str()), (None, "tu joues toujours 1 Le Phare"));
+        assert_eq!(s.set.as_ref().map(|x| x.cursor), Some(0), "le curseur revient au morceau joué");
+        assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Preset, "④ n'a pas tapé");
+        hold(&mut s, 106, 2_000); // le maintien part au tour de boucle de 2 650 ms
+        s.tick(2_650 + AIM_FORGET_MS - 1);
+        assert!(s.aim.is_some());
+        s.tick(2_650 + AIM_FORGET_MS);
+        assert_eq!((s.aim, msg(&s).as_str()), (None, "tu joues toujours 1 Le Phare"));
+        assert_eq!(at(&s), Some((0, 0)));
+    }
+
+    #[test]
+    fn le_set_ne_boucle_pas_et_un_program_change_oublie_la_visee() {
+        let mut s = scene();
+        hold(&mut s, 105, 0);
+        assert_eq!((s.aim, msg(&s).as_str()), (None, "début du set"));
+        hold(&mut s, 106, 1_000);
+        hold(&mut s, 106, 2_000);
+        assert_eq!(msg(&s), "fin du set");
+        assert_eq!(s.aim.map(|a| a.song), Some(1), "la visée reste où elle est");
+        s.on_midi(Event::ProgramChange(2), 3_000 * MS, 0);
+        assert_eq!(s.aim, None, "un automatisme passe toujours");
+    }
+
+    #[test]
+    fn hors_du_set_un_et_deux_le_disent() {
+        let mut s = scene();
+        s.space = Space::Chain;
+        tap(&mut s, 105, 0);
+        assert_eq!(msg(&s), "① ② : dans l'espace Set (3) pour l'instant");
+        assert_eq!(at(&s), Some((0, 0)));
+    }
+
+    /// ④ tape le tempo, **daté de l'appui** : les relâchers irréguliers ne le faussent pas.
+    #[test]
+    fn quatre_tape_le_tempo_date_de_l_appui() {
+        let mut s = scene();
+        s.on_midi(Event::Control { cc: 108, value: 127 }, 0, 0);
+        s.on_midi(Event::Control { cc: 108, value: 0 }, 300 * MS, 0);
+        assert!(msg(&s).contains("tape encore"), "une frappe ne change rien : {}", msg(&s));
+        s.on_midi(Event::Control { cc: 108, value: 127 }, 500 * MS, 0);
+        s.on_midi(Event::Control { cc: 108, value: 0 }, 550 * MS, 0);
+        assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Tap);
+        assert!((s.heard_tempo_bpm() - 120.0).abs() < 0.2, "{} BPM", s.heard_tempo_bpm());
+    }
+
+    /// 3 tenu coupe la basse ; ④ la rend ; un son la rend aussi, et joue.
+    #[test]
+    fn trois_tenu_ouvre_l_accordeur_et_quatre_ou_un_son_le_referment() {
+        let mut s = scene();
+        hold(&mut s, 107, 0);
+        assert!(s.bass_cut());
+        assert_eq!(msg(&s), "accordeur · basse coupée");
+        tap(&mut s, 108, 1_000);
+        assert!(!s.bass_cut() && msg(&s) == "son rendu");
+        hold(&mut s, 107, 2_000);
+        assert!(matches!(tap(&mut s, 106, 3_000), Action::Play { .. }));
+        assert!(!s.bass_cut(), "un son rend le son, et joue");
+    }
+
+    /// « tempo · clic » : ① ② tapent (à l'appui, sans maintien à attendre), ③ le clic, ④ le jeu.
+    #[test]
+    fn tempo_clic_dans_les_outils() {
+        let mut s = scene();
+        s.metronome_routed = true;
+        hold(&mut s, 108, 0);
+        tap(&mut s, 106, 1_000); // ② tempo · clic ▸
+        assert_eq!(s.context(), Context::ToolsTempo);
+        s.on_midi(Event::Control { cc: 105, value: 127 }, 2_000 * MS, 0);
+        s.on_midi(Event::Control { cc: 106, value: 127 }, 2_500 * MS, 0);
+        assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Tap, "① puis ② : deux frappes");
+        s.on_midi(Event::Control { cc: 105, value: 0 }, 2_600 * MS, 0);
+        s.on_midi(Event::Control { cc: 106, value: 0 }, 2_600 * MS, 0);
+        tap(&mut s, 107, 3_000);
+        assert!(s.metronome, "③ allume le clic");
+        tap(&mut s, 108, 4_000);
+        assert_eq!(s.tools, None, "④ ramène au jeu");
     }
 }

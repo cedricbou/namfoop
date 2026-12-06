@@ -580,28 +580,14 @@ impl State {
     /// Un **tap** (`*`) : il donne le tempo *et*, dans l'espace Chaîne, modifie le preset, comme
     /// tout autre réglage — l'étoile « non enregistré » apparaît, `S` l'enregistre, une bascule de
     /// preset restaure celui du preset suivant. Dans l'espace Set, il ne vaut que pour le son joué.
-    fn tap_tempo(&mut self) -> Action {
+    pub(super) fn tap_tempo(&mut self) -> Action {
         self.tap_tempo_at(self.now)
     }
 
     /// Le tap, à un instant **donné** : une frappe au clavier tombe au tour de boucle, un tap du
     /// pédalier porte l'instant où le message est arrivé — à 30 ms près, un tap à 120 BPM se
     /// tromperait de 7 BPM.
-    fn tap_tempo_at(&mut self, now_ms: u64) -> Action {
-        // Le banc d'essai n'est pas un preset : il n'a ni volume ni tempo propres, et y taper un
-        // **tempo** ferait apparaître « non enregistré » alors qu'on écoute seulement des modèles.
-        // Mais un tap fait deux choses, et la seconde — recaler le temps 1 — ne touche à aucun
-        // preset : le clic n'est enregistré nulle part et `k` l'allume depuis n'importe quel écran
-        // (étage pédale). Le refuser entièrement laissait un clic qu'on ne pouvait plus recaler.
-        if self.space == space::Space::Library {
-            self.tempo.realign_downbeat(now_ms * 1000);
-            let ticks = self.clock_elapsed_ticks().unwrap_or(0);
-            if let Some(set) = self.set.as_mut() {
-                set.beat.realign(now_ms, ticks);
-            }
-            self.message = Some("temps 1 recalé — le tempo se tape dans l'espace Chaîne (2)".into());
-            return Action::None;
-        }
+    pub(super) fn tap_tempo_at(&mut self, now_ms: u64) -> Action {
         self.tempo.tap(now_ms * 1000);
         // **le tap recale le tempo et le temps, pas la mesure** (§ 11 du mode Set) : on se
         // raccroche au groupe sans perdre le compte des mesures de la section.
@@ -615,9 +601,11 @@ impl State {
             self.fx.chain.tempo_bpm = bpm;
             // **dans l'espace Set** (et sur scène, `run --set`), un tap est le tempo du soir, pas
             // un réglage du preset : il ne rend rien « non enregistré », si bien que le morceau
-            // suivant ne demande rien, et le changement de son l'oublie (ADR 0008). Dans l'espace
-            // Chaîne, il modifie le preset, et `S` l'enregistre.
-            if self.space == space::Space::Set {
+            // suivant ne demande rien, et le changement de son l'oublie (ADR 0008). Dans la
+            // Bibliothèque non plus : on y écoute le banc d'essai, qui n'est pas un preset, et le
+            // tap ne sert qu'au clic et aux delays. Dans l'espace Chaîne, il modifie le preset, et
+            // `S` l'enregistre.
+            if self.space != space::Space::Chain {
                 self.start_fx.tempo_bpm = bpm;
             }
             self.message = Some(format!("tempo {bpm:.1} BPM (tap)"));

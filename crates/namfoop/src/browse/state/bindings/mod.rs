@@ -210,6 +210,7 @@ pub fn bindings(ctx: Context) -> &'static [Binding] {
         C::ConfirmSwitch => windows::CONFIRM_SWITCH,
         C::Tools => windows::TOOLS,
         C::ToolsList => windows::TOOLS_LIST,
+        C::ToolsTempo => windows::TOOLS_TEMPO,
         C::Naming => windows::NAMING,
         C::Filtering => windows::FILTERING,
         C::PickerFiltering => windows::PICKER_FILTERING,

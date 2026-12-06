@@ -28,6 +28,8 @@ pub enum Context {
     /// (« espace ▸ ») : des modales, dans `browse` comme sur scène.
     Tools,
     ToolsList,
+    /// « tempo · clic » ouvert depuis la couche d'outils.
+    ToolsTempo,
     /// L'éditeur d'un modèle (`e`), et sa saisie de texte.
     EditorTyping,
     Editor,
@@ -80,11 +82,7 @@ impl State {
             return if self.confirm_quit {
                 Context::StageQuit
             } else if let Some(t) = self.tools.as_ref() {
-                if t.list.is_some() {
-                    Context::ToolsList
-                } else {
-                    Context::Tools
-                }
+                t.context()
             } else {
                 Context::Stage
             };
@@ -103,7 +101,7 @@ impl State {
             return Context::ConfirmSwitch;
         }
         if let Some(t) = self.tools.as_ref() {
-            return if t.list.is_some() { Context::ToolsList } else { Context::Tools };
+            return t.context();
         }
         if let Some(e) = self.editor.as_ref() {
             return if e.typing.is_some() { Context::EditorTyping } else { Context::Editor };
@@ -177,6 +175,7 @@ impl Context {
         Context::ConfirmSwitch,
         Context::Tools,
         Context::ToolsList,
+        Context::ToolsTempo,
         Context::EditorTyping,
         Context::Editor,
         Context::Naming,

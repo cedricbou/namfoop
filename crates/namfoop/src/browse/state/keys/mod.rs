@@ -53,11 +53,22 @@ impl State {
             && !self.typing()
             && matches!(
                 ctx,
-                C::Bank | C::Send | C::Place | C::Picker | C::SetPicker | C::Tools | C::ToolsList
+                C::Bank
+                    | C::Send
+                    | C::Place
+                    | C::Picker
+                    | C::SetPicker
+                    | C::Tools
+                    | C::ToolsList
+                    | C::ToolsTempo
             )
         {
+            // « tempo · clic » : `*` et `k` y sont chez eux, ils agissent sans rien refermer
+            if ctx == C::ToolsTempo && matches!(key, Key::Char('*') | Key::Char('k')) {
+                return if key == Key::Char('*') { self.tap_tempo() } else { self.toggle_metronome() };
+            }
             // la couche d'outils : `j` est son retour au jeu, les autres touches la referment
-            if matches!(ctx, C::Tools | C::ToolsList) {
+            if matches!(ctx, C::Tools | C::ToolsList | C::ToolsTempo) {
                 if key == Key::Char('j') {
                     return self.return_to_game();
                 }
@@ -87,7 +98,7 @@ impl State {
             // tout contexte nouveau
             C::Stage | C::StageQuit | C::Help => Action::None,
             C::ConfirmQuit | C::ConfirmQuitEmpty | C::ConfirmSwitch => Action::None,
-            C::Tools | C::ToolsList => self.tools_key(key),
+            C::Tools | C::ToolsList | C::ToolsTempo => self.tools_key(key),
             C::Editor | C::EditorTyping => self.editor_key(key),
             C::Naming => self.naming_key(key),
             // le sélecteur sur place prend toutes les touches : valider ou annuler d'abord (§ 5)
