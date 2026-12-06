@@ -66,6 +66,29 @@ nommée et **vérifiée** : `scripts/check-arch.sh` refuse `ratatui` et `crosste
 code de `crates/namfoop/src/browse/state/`. Un second rendu ne touche que la couche des
 gestes et le dessin.
 
+### Une pile de surfaces, dessinée dans son ordre
+
+**Complément** (décision de l'utilisateur, à l'essai de l'accordeur au pied). Une surface est ce que
+`State::context()` nomme, et rien d'autre : un état dessiné en surimpression sans être un contexte
+— l'accordeur l'était — reçoit les gestes de la surface du dessous et cache ce qui s'ouvre sous
+lui. Les surfaces forment une **pile** :
+
+| De bas en haut | Ce qui s'y trouve |
+|---|---|
+| le jeu | les trois espaces, la scène |
+| l'accordeur | la basse coupée ; l'écran du jeu passe en gris dessous |
+| les fenêtres et les questions | la couche d'outils, la banque, « Quitter ? »… |
+| l'aide | `h` |
+
+- **Le dessin suit la pile** : chaque surface se dessine après celles qu'elle recouvre ; le gris de
+  l'accordeur ne touche que le jeu.
+- **Une surface qui doit rester visible ne s'ouvre qu'au-dessus du jeu** : ouvrir l'accordeur
+  referme d'abord ce qui est ouvert, avec sa réponse sûre (`State::close_surfaces`, le même chemin
+  que le retour au jeu). Depuis l'accordeur, seules la question « Quitter ? » et l'aide s'ouvrent.
+- **Une surface qui en recouvre une autre peut en reprendre des gestes**, en le déclarant : à
+  l'accordeur, la liaison au pied reprend du jeu dessous les seules commandes qui jouent
+  (`bindings::foot::command_in`), comme l'aide explique le contexte du dessous.
+
 ### Quatre CC pour les switchs
 
 namfoop réserve **`cc_switch = [105, 106, 107, 108]`** aux quatre switchs : **127 à l'appui, 0 au

@@ -681,22 +681,30 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
 
     // un pédalier entendu : la barre dit ce que font ses switchs, à la place des touches — à
     // l'accordage aussi, où ④ et les sons rendent le son
-    let keys = if let Some(sw) = footer::switches(s) {
-        sw
-    } else if s.bass_cut() {
-        // pendant l'accordage, la barre dit d'abord comment rendre le son (§ 9)
-        let u = s.tuner_key.label();
-        if s.space == Space::Set {
-            format!("{u} rendre le son   →/← morceau (rend le son)   PgDn/PgUp son (rend le son)   q quitter")
-        } else {
-            let usual = footer::keys(s, lib).replace(&format!("{u} accordeur   "), "");
-            format!("{u} rendre le son   {usual}")
-        }
-    } else {
-        format!("{}{}", footer::keys(s, lib), footer::window_suffix(s))
-    };
+    // la barre de la surface où l'on est : ses touches, tirées de sa table — l'accordeur compris —,
+    // ou ses switchs une fois un pédalier entendu
+    let keys = footer::switches(s)
+        .unwrap_or_else(|| format!("{}{}", footer::keys(s, lib), footer::window_suffix(s)));
     f.render_widget(Paragraph::new(help_bar(&keys, foot.width)), foot);
 
+    // **La pile des surfaces se dessine dans son ordre** (ADR 0014) : le jeu, puis l'accordeur,
+    // puis les fenêtres et les questions, puis l'aide. La basse coupée (`docs/design/accordeur.md`
+    // § 7) : l'écran du jeu passe en gris, puis l'accordeur, le bandeau et la ligne d'écoute se
+    // dessinent par-dessus ; une question ouverte au-dessus de l'accordeur (« Quitter ? ») se
+    // dessine ensuite, en couleur, au-dessus de lui.
+    if s.bass_cut() {
+        tuner::grey_out(f.buffer_mut());
+        match (s.space == Space::Set && s.editor.is_none()).then(|| set::tuner_column(s, body)).flatten() {
+            Some((area, below)) => tuner::render_column(s, f, area, below),
+            None => tuner::render_window(s, f, body),
+        }
+        f.render_widget(Paragraph::new(heard_cut), Rect { height: 1, ..now });
+    }
+    if let Some((x, b)) = banner {
+        let w = Line::from(b.clone()).width() as u16;
+        let r = Rect { x: spaces.x + x, width: w.min(spaces.width.saturating_sub(x)), height: 1, ..spaces };
+        f.render_widget(Paragraph::new(Line::from(b)), r);
+    }
     if s.confirm_quit {
         windows::render_confirm_quit(s, body, f);
     }
@@ -724,21 +732,6 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         } else if e.confirm_remove {
             set::render_confirm_remove(s, f, body);
         }
-    }
-    // **la basse coupée** (`docs/design/accordeur.md` § 7) : tout l'écran passe en gris, puis
-    // l'accordeur, le bandeau et la ligne d'écoute se dessinent par-dessus
-    if s.bass_cut() {
-        tuner::grey_out(f.buffer_mut());
-        match (s.space == Space::Set && s.editor.is_none()).then(|| set::tuner_column(s, body)).flatten() {
-            Some((area, below)) => tuner::render_column(s, f, area, below),
-            None => tuner::render_window(s, f, body),
-        }
-        f.render_widget(Paragraph::new(heard_cut), Rect { height: 1, ..now });
-    }
-    if let Some((x, b)) = banner {
-        let w = Line::from(b.clone()).width() as u16;
-        let r = Rect { x: spaces.x + x, width: w.min(spaces.width.saturating_sub(x)), height: 1, ..spaces };
-        f.render_widget(Paragraph::new(Line::from(b)), r);
     }
     // l'aide passe par-dessus tout (y compris le catalogue et le sélecteur)
     if s.help {

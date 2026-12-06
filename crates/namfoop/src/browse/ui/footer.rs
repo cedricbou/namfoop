@@ -62,18 +62,17 @@ fn shown(s: &State, ctx: Context, b: &Binding) -> bool {
 /// surface où l'on est. Elle se calcule depuis la liaison du contexte : un switch sans commande
 /// montre `—`. `None` : pas de pédalier entendu, ou rien au pied ici — la barre du clavier reste.
 pub(super) fn switches(s: &State) -> Option<String> {
-    use crate::browse::state::bindings::foot::{command, foot_bindings, FootGesture as G};
+    use crate::browse::state::bindings::foot::{command_in, foot_bindings, FootGesture as G};
     let ctx = s.context();
     // une fenêtre restée au clavier garde la barre de ses touches (`window_suffix` y ajoute 4 tenu)
-    let surface =
-        crate::browse::state::tools::is_game(ctx) || matches!(ctx, Context::Tools | Context::ToolsList);
-    if !s.pedal.seen || !surface || foot_bindings(ctx).is_empty() {
+    if !s.pedal.seen || !pedal_surface(ctx) || foot_bindings(ctx).is_empty() {
         return None;
     }
     let segs: Vec<String> = (0..crate::browse::state::pedal::SWITCHES)
         .map(|i| {
-            let tap = command(ctx, G::Tap(i)).and_then(|c| foot_text(s, c));
-            let held = command(ctx, G::Hold(i)).and_then(|c| foot_text(s, c));
+            let under = s.game_context();
+            let tap = command_in(ctx, under, G::Tap(i)).and_then(|c| foot_text(s, c));
+            let held = command_in(ctx, under, G::Hold(i)).and_then(|c| foot_text(s, c));
             let mut seg = format!("{} {}", windows::foot_label(G::Tap(i)), tap.as_deref().unwrap_or("—"));
             if let Some(h) = held {
                 seg.push_str(&format!(" · tenu : {h}"));
@@ -100,10 +99,10 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
         }
         C::AimPrev => set.map(|_| "◀ morceau".into()),
         C::AimNext => set.map(|_| "morceau ▶".into()),
-        C::TapTempo if s.bass_cut() => Some("rendre le son".into()),
         C::TapTempo if s.aim.is_some() => Some("✕ annuler".into()),
         C::TapTempo => Some("♩ tap tempo".into()),
-        C::Tuner => Some(if s.bass_cut() { "rendre le son" } else { "accordeur" }.into()),
+        C::Tuner => Some("accordeur".into()),
+        C::RestoreSound => Some("rendre le son".into()),
         C::Click => Some(if s.metronome { "clic : éteindre" } else { "clic : allumer" }.into()),
         C::OpenTools => Some("outils".into()),
         C::ToolEntry(i) => {
@@ -127,12 +126,16 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
 /// Dans une fenêtre restée au clavier, un pédalier entendu : la barre des touches gagne le seul
 /// geste qui y vaut, 4 tenu (`pilotage-au-pied.md` § 10).
 pub(super) fn window_suffix(s: &State) -> &'static str {
-    let ctx = s.context();
-    let surface =
-        crate::browse::state::tools::is_game(ctx) || matches!(ctx, Context::Tools | Context::ToolsList);
-    if s.pedal.seen && !surface {
+    if s.pedal.seen && !pedal_surface(s.context()) {
         "   4 tenu : retour au jeu"
     } else {
         ""
     }
+}
+
+/// Les surfaces qui se pilotent au pied, dont la barre montre les switchs : le jeu, la couche
+/// d'outils, l'accordeur. Les fenêtres restées au clavier gardent la barre de leurs touches.
+fn pedal_surface(ctx: Context) -> bool {
+    crate::browse::state::tools::is_game(ctx)
+        || matches!(ctx, Context::Tools | Context::ToolsList | Context::ToolsTempo | Context::Tuner)
 }

@@ -57,6 +57,9 @@ L'accordeur lit la basse **avant** la chaîne : une fuzz ne trompe pas la lectur
 | Geste | Entre | Sort |
 |---|---|---|
 | la touche `u` (réglable) | oui | oui |
+| `Échap`, `j` (le retour au jeu) | — | oui |
+| au pied : 3 tenu ([`pilotage-au-pied.md`](pilotage-au-pied.md) § 7) | oui | oui |
+| au pied : ④, 4 tenu (le retour au jeu) | — | oui |
 | CC 15 de valeur 64 ou plus (réglable) | oui | — |
 | CC 15 de valeur inférieure à 64 | — | oui |
 | un changement de morceau : Program Change, `→` / `←`, `Entrée` sur un morceau, les CC de morceau précédent / suivant ([`instruments.md`](instruments.md) § 9) | — | oui |
@@ -64,6 +67,9 @@ L'accordeur lit la basse **avant** la chaîne : une fuzz ne trompe pas la lectur
 | `Start` du transport | — | oui |
 | `Continue`, l'horloge, le tap | — | non |
 
+- **L'accordeur ne s'ouvre qu'au-dessus du jeu** : ce qui était ouvert (une fenêtre, la couche
+  d'outils, un panneau) se referme d'abord avec sa réponse sûre, sans rien changer d'autre. Rien ne
+  reste ainsi caché sous lui.
 - **Le CC 15 n'est pas une bascule** : un CC 15 ≥ 64 alors que la basse est déjà coupée ne change
   rien, et le dit. Seule la touche `u` bascule.
 - **Un Program Change suivi d'un CC 34** ne fait qu'un retour, comme il ne fait qu'un changement.
@@ -97,14 +103,15 @@ reste sous l'accordeur avec ses premières lignes : pendant une scénette, sa cu
 └──────────────────────────────────────────┘└──────────────────────────────────────────────────────────────────────┘
  ♪ basse coupée · la queue de la réverbe finit de sonner (0,8 s) · micro et clic continuent
  CC 15 = 127 → basse coupée, accordeur
- u rendre le son   →/← morceau (rend le son)   PgDn/PgUp son (rend le son)   q quitter
+ u/Échap rendre le son   PgDn/PgUp son   →/← morceau   j jeu   h aide   q quitter
 ```
 
 - **En-tête** : le bandeau `🔇 BASSE COUPÉE`, en aplat violet, s'ajoute après le nom du set ; il ne
   remplace ni le set, ni le tempo.
 - **Set list** : inchangée, mais grise (§ 7). Le son joué garde sa surbrillance, en gris.
 - **Ligne d'écoute** : `♪ basse coupée` en violet ; tant que la queue sonne, le temps qui lui reste.
-- `run --set` garde son verrou : `u` y entre et sort comme `*` y tape (étage pédale, ADR 0009).
+- `run --set` garde son verrou : `u` y entre et sort comme `*` y tape (étage pédale, ADR 0009) ;
+  l'accordeur y a la même liste blanche qu'ailleurs (§ 9).
 
 ## 5. Ailleurs : une fenêtre
 
@@ -131,8 +138,8 @@ terminal.
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
-Les touches de l'écran derrière restent actives : on peut changer de bloc dans la Chaîne, et un
-changement de son rend le son (§ 3).
+L'accordeur a la main tant qu'il est ouvert (§ 9) : rien ne s'ouvre et rien ne se retouche
+derrière lui, et un changement de son rend le son (§ 3).
 
 ## 6. L'accordeur
 
@@ -198,16 +205,28 @@ en dessous. Sa fenêtre « Régler » le capture sans l'appliquer, comme tout me
 
 ## 9. Le clavier
 
-| Touche | Ici | Étage (ADR 0009) |
-|---|---|---|
-| `u` | entre dans l'accordeur, ou en sort | pédale : agit sous toute fenêtre, et dans `run --set` |
-| `→` / `←`, `PgDn` / `PgUp`, `Entrée` sur un morceau | leur geste habituel, qui rend le son | inchangé |
-| toute autre touche | son geste habituel ; la basse reste coupée | inchangé |
+**L'accordeur est une surface** ([`pilotage-au-pied.md`](pilotage-au-pied.md) § 2) : tant qu'il est
+ouvert, il a la main, au clavier comme au pied. Son clavier est une **liste blanche**, comme celui de
+la scène verrouillée :
 
-Barre d'aide pendant l'accordage, sur scène :
-`u rendre le son   →/← morceau (rend le son)   PgDn/PgUp son (rend le son)   q quitter`. Ailleurs :
-`u rendre le son` suivi de la barre habituelle de l'écran. Hors accordage, `u accordeur` entre
-dans la barre de chaque écran.
+| Touche | À l'accordeur |
+|---|---|
+| `u`, `Échap` | rendent le son |
+| `j` | le retour au jeu : rend le son |
+| `→` / `←`, `PgDn` / `PgUp`, `Entrée` sur un morceau | leur geste habituel, qui rend le son |
+| `↑` / `↓` dans le Set, le prompteur, la battue, `*`, `k` | leur geste habituel ; la basse reste coupée |
+| `q` | la question « Quitter ? », par-dessus l'accordeur, la basse coupée jusqu'à la réponse |
+| `h` | l'aide de l'accordeur |
+| toute autre touche | refusée : `l'accordeur coupe la basse : u ou Échap rend le son` |
+
+**Rien ne s'ouvre et rien ne se retouche pendant l'accordage** (décision de l'utilisateur) : la
+fenêtre ou la colonne de l'accordeur couvre ce qu'on retoucherait, et une fenêtre ouverte dessous
+ne se verrait pas. Seule la question « Quitter ? » et l'aide s'ouvrent au-dessus de lui.
+
+Barre d'aide pendant l'accordage : `u/Échap rendre le son   PgDn/PgUp son   →/← morceau   j jeu
+h aide   q quitter`, tirée de la table de l'accordeur. Un pédalier entendu, la barre montre ses
+switchs : ④ et 3 tenu « rendre le son », 4 tenu « retour au jeu », les sons sous ① ② ③. Hors
+accordage, `u accordeur` entre dans la barre de chaque écran.
 
 ## 10. La config
 

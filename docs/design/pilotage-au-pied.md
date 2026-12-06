@@ -262,8 +262,12 @@ s'oublient en entrant et en sortant.
   tempo, affiché `♩ 118 (tap)` dans l'en-tête. Le tempo tapé suit l'[ADR 0008](../adr/0008-tempo-et-divisions.md).
   La frappe est datée à l'appui (§ 3).
 - **3 tenu** coupe la basse et affiche l'accordeur, tel que le décrit [`accordeur.md`](accordeur.md)
-  (§ 2 à § 8). ④ rend le son ; tout geste de jeu — un son, un preset, une ligne — rend le son et
-  agit ; 4 tenu ramène au jeu. Le clic continue.
+  (§ 2 à § 9). ④ ou 3 tenu rendent le son ; tout geste de jeu — un son, un preset, une ligne — rend
+  le son et agit ; viser un morceau ne le rend pas ; 4 tenu ramène au jeu. Le clic continue.
+- **L'accordeur est une surface** : il ne s'ouvre qu'au-dessus du jeu (ce qui était ouvert se
+  referme d'abord), et rien ne s'ouvre sous lui — ni la couche d'outils, ni une fenêtre. Seules la
+  question « Quitter ? » et l'aide s'ouvrent par-dessus. Son clavier est dans
+  [`accordeur.md`](accordeur.md) § 9.
 - **Le clic** vit dans les outils, `tempo · clic ▸`.
 - Au clavier, `*`, `u`, `k` gardent leurs touches, et `*` tape dans tous les espaces.
 

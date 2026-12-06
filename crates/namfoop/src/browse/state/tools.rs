@@ -231,8 +231,19 @@ impl State {
     /// pour revenir à ce qu'il était (un essai du sélecteur annulé, par exemple) : c'est l'action
     /// rendue.
     pub fn return_to_game(&mut self) -> Action {
-        self.tools = None;
         self.forget_aim(false);
+        let last = self.close_surfaces();
+        self.message = Some(self.playing_line());
+        last
+    }
+
+    /// **Referme toutes les surfaces au-dessus du jeu** (`pilotage-au-pied.md` § 2) : la couche
+    /// d'outils, l'aide, puis chaque fenêtre avec sa réponse sûre — celle d'`Échap` —, et
+    /// l'accordeur, dont `Échap` rend le son. Sert au retour au jeu, et à l'ouverture de
+    /// l'accordeur, qui ne s'ouvre qu'au-dessus du jeu. Rend la dernière action qu'une fenêtre a
+    /// demandée en se refermant (un essai du sélecteur annulé rejoue l'ancien son).
+    pub(super) fn close_surfaces(&mut self) -> Action {
+        self.tools = None;
         self.help = false;
         let mut last = Action::None;
         // chaque `Échap` remonte d'un niveau ; huit suffisent largement (l'éditeur et sa saisie
@@ -246,7 +257,6 @@ impl State {
                 last = a;
             }
         }
-        self.message = Some(self.playing_line());
         last
     }
 

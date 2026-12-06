@@ -314,7 +314,7 @@
   'r'      « A/B : sans effets (r pour les remettre) »
   's'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   't'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   focus chaîne: Params → Chain
   'v'      « vumètres masqués »   vumètres: true → false
   'x'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'z'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
@@ -455,7 +455,7 @@
   'p'      « n° de Program Change : tape puis Entrée (Échap annule) »   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 0)), Some((Pc, "", true)), None, false))
   'q'      → Quit
   'r'      « titre : tape puis Entrée (Échap annule) »   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 0)), Some((Title, "A", true)), None, false))
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   édition: Some((Sound((0, 0)), None, None, false)) → None
   'x'      « son « Punk chorus » retiré »   set: Some((Some((0, 0)), 0, [])) → Some((None, 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
   '{'      « déjà le premier »
   '}'      « son déplacé en 2 (CC 69 = 1) »   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, None, false))
@@ -1327,3 +1327,63 @@
   '}'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'é'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   inertes : 
+
+## accordeur · dans le Set (u)
+  ↓        set: Some((None, 0, [])) → Some((None, 1, []))
+  ←        → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  →        → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  Maj+←    « l'accordeur coupe la basse : u ou Échap rend le son »
+  Maj+→    « l'accordeur coupe la basse : u ou Échap rend le son »
+  PgUp     → Play   « 2/2 · B · son 1/1 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((None, 0, [])) → Some((Some((1, 0)), 1, []))
+  PgDn     → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  Entrée   → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  Tab      « l'accordeur coupe la basse : u ou Échap rend le son »
+  Maj+Tab  « l'accordeur coupe la basse : u ou Échap rend le son »
+  Échap    « Échap → son rendu »
+  Retour   « l'accordeur coupe la basse : u ou Échap rend le son »
+  Fin      « pas de prompteur pour ce morceau : t l'écrit »
+  Début    « pas de prompteur pour ce morceau : t l'écrit »
+  Espace   « aucun son joué : Entrée joue le morceau visé »
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '+'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  ','      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '-'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '.'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '/'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '1'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '2'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '3'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '='      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '?'      aide: false → true
+  'L'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'P'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'Q'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'S'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'T'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'X'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '['      « l'accordeur coupe la basse : u ou Échap rend le son »
+  ']'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'a'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'b'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'c'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'e'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'h'      aide: false → true
+  'i'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'j'      « tu joues la chaîne »
+  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'm'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'n'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'o'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'p'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'q'      → Quit
+  'r'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  's'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  't'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'u'      « u → son rendu »
+  'v'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'x'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'z'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '{'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  '}'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'é'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  inertes : ↑

@@ -525,7 +525,7 @@ fn the_tuner_takes_the_prompter_column_on_stage() {
         assert!(out.contains("+7 cents") && out.contains("▼ descends"), "{w}×{h}\n{out}");
         assert!(out.contains("octave 2"), "{w}×{h} : la note en grand\n{out}");
         assert!(out.contains("basse coupée · ni traitée ni en DI"), "{w}×{h} : l'écoute\n{out}");
-        assert!(out.contains("u rendre le son"), "{w}×{h} : la barre\n{out}");
+        assert!(out.contains("u/Échap rendre le son"), "{w}×{h} : la barre\n{out}");
     }
 }
 

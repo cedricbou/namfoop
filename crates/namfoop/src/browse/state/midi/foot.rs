@@ -32,7 +32,7 @@ impl State {
     pub(super) fn midi_switch(&mut self, switch: usize, value: u8, at_us: u64) -> Action {
         let ctx = self.context();
         let gesture = if value >= 64 {
-            self.pedal.press(switch, at_us, foot::holds(ctx, switch))
+            self.pedal.press(switch, at_us, foot::holds_in(ctx, self.game_context(), switch))
         } else {
             self.pedal.release(switch, at_us)
         };
@@ -68,7 +68,7 @@ impl State {
             Gesture::Tap { switch, .. } => FootGesture::Tap(switch),
             Gesture::Hold { switch } => FootGesture::Hold(switch),
         };
-        let command = foot::command(ctx, key);
+        let command = foot::command_in(ctx, self.game_context(), key);
         // pendant une saisie, on est au clavier : seul le retour au jeu passe
         if self.typing() && command != Some(FootCommand::ReturnToGame) {
             return Action::None;
@@ -79,6 +79,8 @@ impl State {
                 Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend
             ) {
                 self.message = Some("① ② : dans l'espace Set (3) pour l'instant".into());
+            } else if ctx == Context::Tuner {
+                self.message = Some("l'accordeur coupe la basse : ④ rend le son".into());
             } else if !matches!(
                 ctx,
                 Context::Tools | Context::ToolsList | Context::ToolsTempo | Context::Set | Context::Stage
@@ -93,12 +95,13 @@ impl State {
             Some(FootCommand::AimNext) => self.aim_step(true, now_ms),
             Some(FootCommand::TapTempo) => self.foot_tap(at_ms),
             Some(FootCommand::Tuner) => {
-                self.message = Some(if self.restore_sound() {
-                    "son rendu".into()
-                } else {
-                    self.cut_bass();
-                    "accordeur · basse coupée".into()
-                });
+                let a = self.open_tuner();
+                self.message = Some("accordeur · basse coupée".into());
+                a
+            }
+            Some(FootCommand::RestoreSound) => {
+                self.restore_sound();
+                self.message = Some("son rendu".into());
                 Action::None
             }
             Some(FootCommand::Click) => self.toggle_metronome(),
@@ -117,13 +120,9 @@ impl State {
         }
     }
 
-    /// **④ au jeu** : le tap tempo, daté de l'appui. Pendant une visée, ④ l'oublie ; à l'accordeur,
-    /// il rend le son (`pilotage-au-pied.md` § 5 et § 7).
+    /// **④ au jeu** : le tap tempo, daté de l'appui. Pendant une visée, ④ l'oublie
+    /// (`pilotage-au-pied.md` § 5 et § 7). À l'accordeur, ④ est une autre surface : il rend le son.
     fn foot_tap(&mut self, at_ms: u64) -> Action {
-        if self.restore_sound() {
-            self.message = Some("son rendu".into());
-            return Action::None;
-        }
         if self.aim.is_some() {
             self.forget_aim(true);
             return Action::None;
@@ -326,5 +325,43 @@ mod tests {
         assert!(s.metronome, "③ allume le clic");
         tap(&mut s, 108, 4_000);
         assert_eq!(s.tools, None, "④ ramène au jeu");
+    }
+
+    /// À l'accordeur, 4 tenu ramène au jeu et rend le son : les outils ne s'ouvrent pas sous lui.
+    /// 3 tenu rend aussi le son ; viser un morceau ne le rend pas.
+    #[test]
+    fn a_l_accordeur_quatre_tenu_ramene_au_jeu_et_viser_ne_rend_pas_le_son() {
+        let mut s = scene();
+        hold(&mut s, 107, 0);
+        assert_eq!(s.context(), Context::Tuner);
+        hold(&mut s, 106, 1_000);
+        assert!(s.bass_cut() && s.aim.is_some(), "viser ne rend pas le son");
+        hold(&mut s, 108, 2_000);
+        assert!(!s.bass_cut() && s.tools.is_none(), "4 tenu : retour au jeu, pas les outils");
+        hold(&mut s, 107, 3_000);
+        hold(&mut s, 107, 4_000);
+        assert!(!s.bass_cut(), "3 tenu rend le son");
+    }
+
+    /// Ouvrir l'accordeur referme d'abord ce qui est ouvert : rien ne reste caché sous lui.
+    #[test]
+    fn ouvrir_l_accordeur_referme_les_outils_et_les_fenetres() {
+        let mut s = scene();
+        hold(&mut s, 108, 0);
+        assert!(s.tools.is_some());
+        s.on_midi(Event::Control { cc: 15, value: 127 }, 1_000 * MS, 0);
+        assert_eq!(
+            (s.tools.clone(), s.context()),
+            (None, Context::Tuner),
+            "Ableton : les outils se referment"
+        );
+        s.on_key(crate::tui::Key::Char('u'));
+        s.on_key(crate::tui::Key::Char('L'));
+        assert!(s.set_picker.is_some(), "hors accordage, L ouvre les sets");
+        s.on_key(crate::tui::Key::Char('u'));
+        assert!(s.set_picker.is_none() && s.context() == Context::Tuner, "u referme la fenêtre, puis coupe");
+        s.on_key(crate::tui::Key::Char('L'));
+        assert!(s.set_picker.is_none(), "à l'accordeur, L est refusé");
+        assert_eq!(msg(&s), "l'accordeur coupe la basse : u ou Échap rend le son");
     }
 }

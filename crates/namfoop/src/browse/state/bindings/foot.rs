@@ -35,6 +35,8 @@ pub enum FootCommand {
     Tuner,
     /// Dans « tempo · clic » : allumer ou éteindre le clic.
     Click,
+    /// À l'accordeur : rendre le son, sans rien changer d'autre.
+    RestoreSound,
     /// Ouvrir la couche d'outils (§ 6).
     OpenTools,
     /// L'entrée n (0 = la première) de la page des outils.
@@ -119,6 +121,14 @@ const LIST: &[Foot] = &[
     foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
 ];
 
+/// **L'accordeur** (§ 7) : ④ et 3 tenu rendent le son, 4 tenu ramène au jeu (le son revient).
+/// Les autres gestes sont ceux du jeu dessous, s'ils jouent ([`command_in`]).
+const TUNER: &[Foot] = &[
+    foot(G::Tap(3), C::RestoreSound, "rendre le son"),
+    foot(G::Hold(2), C::RestoreSound, "rendre le son"),
+    foot(G::Hold(3), C::ReturnToGame, "retour au jeu : le son revient"),
+];
+
 /// Toute autre surface — une fenêtre, une saisie, un panneau : un seul geste, le retour au jeu
 /// (§ 10). Les autres switchs disent que la fenêtre se ferme au clavier.
 const WINDOW: &[Foot] =
@@ -132,6 +142,7 @@ pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
         Context::Tools => TOOLS,
         Context::ToolsList => LIST,
         Context::ToolsTempo => TEMPO,
+        Context::Tuner => TUNER,
         _ => WINDOW,
     }
 }
@@ -141,10 +152,21 @@ pub fn command(ctx: Context, g: FootGesture) -> Option<FootCommand> {
     foot_bindings(ctx).iter().find(|f| f.gesture == g).map(|f| f.command)
 }
 
-/// Le switch porte-t-il un maintien dans ce contexte ? S'il n'en porte pas, son appui bref part à
-/// l'appui ; sinon, au relâcher (ADR 0014).
-pub fn holds(ctx: Context, switch: usize) -> bool {
-    foot_bindings(ctx).iter().any(|f| f.gesture == G::Hold(switch))
+/// **La commande d'un geste sur la surface où l'on est**, `under` étant le jeu qu'elle recouvre :
+/// celle de la surface, et à l'accordeur, à défaut, celle du jeu dessous — pour les seules
+/// commandes qui jouent un son ou visent un morceau (un son rend le son, viser ne change rien).
+pub fn command_in(ctx: Context, under: Context, g: FootGesture) -> Option<FootCommand> {
+    command(ctx, g).or_else(|| {
+        (ctx == Context::Tuner)
+            .then(|| command(under, g))
+            .flatten()
+            .filter(|c| matches!(c, C::PlaySound(_) | C::AimPrev | C::AimNext))
+    })
+}
+
+/// Le switch porte-t-il un maintien sur la surface où l'on est (voir [`command_in`]) ?
+pub fn holds_in(ctx: Context, under: Context, switch: usize) -> bool {
+    command_in(ctx, under, G::Hold(switch)).is_some()
 }
 
 #[cfg(test)]

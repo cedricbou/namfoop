@@ -4,7 +4,7 @@
 //! Chacune prend **tout** le clavier, sauf les touches de la pédale, qui la referment d'abord
 //! (ADR 0009). Ce qu'elles déclarent est donc ce qu'elles font, sans étage en dessous.
 
-use super::{bind, k, n, Binding, Key, ARROWS, ENTER, ESC, UP_DOWN};
+use super::{bind, k, n, Binding, Key, KeySpec, ARROWS, ENTER, ESC, UP_DOWN};
 
 pub(super) const HELP: &[Binding] =
     &[bind!(&[], "n'importe quelle touche", "fermer l'aide", "h ou n'importe quelle touche : fermer l'aide")];
@@ -54,6 +54,41 @@ pub(super) const TOOLS_TEMPO: &[Binding] = &[
     bind!(&[k('k')], "k", "clic allumé / éteint (③ au pied)", "k clic"),
     bind!(ESC, "Échap", "retour au jeu (④ au pied)", "Échap jeu"),
     bind!(&[k('j')], "j", "retour au jeu", "j jeu"),
+];
+
+/// **L'accordeur** (`accordeur.md` § 9) : une liste blanche. Ce qui change de son rend le son ;
+/// rien ne s'ouvre et rien ne se retouche pendant l'accordage.
+pub(super) const TUNER: &[Binding] = &[
+    bind!(
+        &[KeySpec::Tuner, n(Key::Esc)],
+        "u / Échap",
+        "rendre le son (④ ou 3 tenu au pied)",
+        "u/Échap rendre le son"
+    ),
+    bind!(
+        &[n(Key::PageDown), n(Key::PageUp)],
+        "PgDn / PgUp",
+        "son suivant / précédent (dans la Chaîne : preset) — rend le son",
+        "PgDn/PgUp son"
+    ),
+    bind!(
+        &[KeySpec::NextSong, KeySpec::PrevSong],
+        "morceau",
+        "morceau suivant / précédent, sur son premier son — rend le son",
+        "→/← morceau"
+    ),
+    bind!(UP_DOWN, "↑↓", "viser un morceau (dans le Set) — la basse reste coupée", ""),
+    bind!(ENTER, "Entrée", "jouer le morceau visé — rend le son", ""),
+    bind!(
+        &[KeySpec::PromptNext, KeySpec::PromptPrev, KeySpec::PromptPlay],
+        "Fin / Début / Espace",
+        "le prompteur et la battue du morceau, comme d'habitude",
+        ""
+    ),
+    bind!(&[k('*'), k('k')], "* / k", "tap tempo · clic du métronome", ""),
+    bind!(&[k('j')], "j", "retour au jeu : rend le son (4 tenu au pied)", "j jeu"),
+    bind!(&[k('h'), k('?')], "h", "cette aide", "h aide"),
+    bind!(&[k('q')], "q", "quitter : la question s'ouvre par-dessus l'accordeur", "q quitter"),
 ];
 
 pub(super) const NAMING: &[Binding] = &[

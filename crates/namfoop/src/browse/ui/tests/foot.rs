@@ -62,3 +62,28 @@ fn a_l_accordage_la_barre_dit_encore_ce_que_font_les_switchs() {
     assert!(t.contains("④ rendre le son") && t.contains("tenu : rendre le son"), "{t}");
     assert!(t.contains("① son 1 · fuzz"), "{t}");
 }
+
+/// La pile des surfaces se dessine dans son ordre : « Quitter la scène ? », ouverte à l'accordeur,
+/// passe **au-dessus** de lui, au lieu de disparaître grisée dessous.
+#[test]
+fn la_question_de_sortie_passe_au_dessus_de_l_accordeur() {
+    use crate::tui::Key;
+    let mut s = staged(concert(), Some((1, 0)));
+    s.locked = true;
+    s.on_key(Key::Char('u'));
+    s.on_key(Key::Char('q'));
+    assert!(s.bass_cut() && s.confirm_quit, "la basse reste coupée pendant la question");
+    let t = shot(&s, 120, 30);
+    assert!(t.contains("Q quitter la scène"), "la question est là :\n{t}");
+    // et elle n'est pas grisée : la ligne de son titre garde une autre couleur que le gris
+    let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(120, 30)).unwrap();
+    term.draw(|f| super::super::render(&s, &super::super::Status::default(), f)).unwrap();
+    let buf = term.backend().buffer();
+    let row = (0..30u16)
+        .find(|y| {
+            (0..120u16).map(|x| buf[(x, *y)].symbol()).collect::<String>().contains("Quitter la scène ?")
+        })
+        .expect("la ligne du titre");
+    let grey = crate::theme::dim();
+    assert!((0..120u16).any(|x| buf[(x, row)].fg != grey), "la question est grisée sous l'accordeur");
+}
