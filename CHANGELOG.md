@@ -6,6 +6,14 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Ajouté (#497)
+- **Un pédalier à quatre switchs** en mode Momentary (CC 105 à 108 par défaut, `[midi] cc_switch`,
+  réglables par canal) : dans l'espace Set et sur scène, ① ② ③ jouent les sons 1, 2 et 3 du
+  morceau, 1 tenu et 2 tenu **visent** le morceau précédent ou suivant sans changer le son — il
+  clignote en ambre —, et ① ② ③ jouent alors le son choisi du morceau visé ; ④, six secondes sans
+  geste ou un Program Change oublient la visée. Dès le premier switch reçu, la barre du bas montre
+  ce que font les quatre switchs, et `h` donne les gestes au pied.
+
 ### Documentation (#489)
 - **Le pilotage au pied a sa spécification** (`docs/design/pilotage-au-pied.md`, et ses quatre
   maquettes à côté) : un pédalier à quatre switchs en Momentary sur les CC 105 à 108, le maintien

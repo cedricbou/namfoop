@@ -242,6 +242,13 @@ fn help_lines(s: &State) -> (String, Vec<Line<'static>>) {
             "volume aligné sur le DI : l'étage grisé annule les blocs gain (reste la saturation)",
         ));
     }
+    // le pédalier : ses gestes, sous les touches, avec leur numéro de switch (ADR 0014)
+    let feet = crate::browse::state::bindings::foot::foot_bindings(ctx);
+    if !feet.is_empty() {
+        v.push(Line::raw(""));
+        v.push(Line::styled("au pied", Style::new().fg(theme::dim())));
+        v.extend(feet.iter().map(|f| key_line(foot_label(f.gesture), f.what)));
+    }
     let notes = help_notes(s, ctx);
     if !notes.is_empty() {
         v.push(Line::raw(""));
@@ -250,6 +257,18 @@ fn help_lines(s: &State) -> (String, Vec<Line<'static>>) {
         }
     }
     (help_title(s, ctx), v)
+}
+
+/// Le nom d'un geste au pied tel que l'écran l'écrit : ① pour un appui bref, « 1 tenu » pour un
+/// maintien.
+pub(super) fn foot_label(g: crate::browse::state::bindings::foot::FootGesture) -> &'static str {
+    use crate::browse::state::bindings::foot::FootGesture as G;
+    const TAP: [&str; 4] = ["①", "②", "③", "④"];
+    const HOLD: [&str; 4] = ["1 tenu", "2 tenu", "3 tenu", "4 tenu"];
+    match g {
+        G::Tap(i) => TAP.get(i).copied().unwrap_or("?"),
+        G::Hold(i) => HOLD.get(i).copied().unwrap_or("?"),
+    }
 }
 
 /// Le titre de l'overlay : il dit **où l'on est**, ce que la liste de touches ne dit pas.

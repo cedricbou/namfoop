@@ -58,6 +58,9 @@ pub struct MidiKeys {
     pub cc_prev_song: u8,
     pub cc_next_song: u8,
     pub cc_instrument: u8,
+    /// Les CC des **quatre switchs** (ADR 0014) : l'appui et le relâcher, d'où namfoop tire
+    /// l'appui bref et le maintien ([`super::pedal`]).
+    pub cc_switch: [u8; 4],
     /// Écouter l'horloge et le transport ? Coupée, le tempo ne vient plus que du preset et du tap
     /// — et le tap, lui, marche toujours : ce n'est pas le MIDI qu'on coupe, c'est l'horloge.
     pub clock: bool,
@@ -75,6 +78,7 @@ impl Default for MidiKeys {
             cc_prev_song: m.cc_prev_song,
             cc_next_song: m.cc_next_song,
             cc_instrument: m.cc_instrument,
+            cc_switch: m.cc_switch,
             clock: m.clock,
             muted: Default::default(),
         }
@@ -108,6 +112,7 @@ impl State {
                 cc_prev_song: n.cc_prev_song,
                 cc_next_song: n.cc_next_song,
                 cc_instrument: n.cc_instrument,
+                cc_switch: n.cc_switch,
                 muted: n.muted,
                 ..self.midi
             },
@@ -133,6 +138,8 @@ impl State {
             }
             Event::ProgramChange(n) => {
                 self.abandon_instrument();
+                // un automatisme passe toujours : il oublie ce qu'on visait au pied, puis agit
+                self.forget_aim(false);
                 self.midi_program(n, at_us)
             }
             Event::Control { cc, value } => self.midi_control(keys, cc, value, at_us),
@@ -305,6 +312,10 @@ impl State {
     /// Les CC que namfoop connaît. Les autres ne disent rien ici et sont ignorés sans bruit : un
     /// pédalier en envoie à chaque pression, et noyer la ligne d'état les rendrait inutiles tous.
     fn midi_control(&mut self, keys: MidiKeys, cc: u8, value: u8, at_us: u64) -> Action {
+        // les switchs d'abord : un geste au pied, pas un message à traduire tel quel (ADR 0014)
+        if let Some(switch) = keys.cc_switch.iter().position(|n| *n == cc) {
+            return self.midi_switch(switch, value, at_us);
+        }
         let coupe = [
             (keys.cc_tap, keys.muted.tap, "le tap tempo"),
             (keys.cc_tuner, keys.muted.tuner, "l'accordeur"),
@@ -320,9 +331,11 @@ impl State {
         if cc == keys.cc_instrument {
             return self.midi_instrument(cc, value, at_us);
         }
-        // un autre geste connu pendant qu'un changement d'instrument attend : il l'abandonne
+        // un autre geste connu pendant qu'un changement d'instrument attend : il l'abandonne ; et
+        // il oublie le morceau visé au pied, comme un Program Change
         if coupe.iter().any(|(n, _, _)| *n == cc) {
             self.abandon_instrument();
+            self.forget_aim(false);
         }
         if cc == keys.cc_tap {
             // le tap du pédalier EST la touche `*` : mêmes règles, même message, même recalage
@@ -348,6 +361,7 @@ impl State {
     }
 }
 
+pub mod foot;
 pub mod instrument;
 
 #[cfg(test)]

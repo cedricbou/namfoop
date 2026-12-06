@@ -318,6 +318,7 @@ fn the_spectrum_panel_appears_from_128_columns() {
 /// La bande de battue (§ 11) : les mesures, le compte à rebours, les deux tailles d'écran.
 mod beat;
 mod chain;
+mod foot;
 mod prompt;
 mod set;
 

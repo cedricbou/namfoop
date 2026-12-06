@@ -40,7 +40,7 @@ Quatre piliers portent tout ce qu'on dessine :
 | **Magenta Électrique** | `#FF007F` | 255, 0, 127 | `Magenta` | Signature : l'onde ; dans l'app, l'espace **Bibliothèque** |
 | **Cyan Néon** | `#00F0FF` | 0, 240, 255 | `Cyan` | Accent : les chevrons ; dans l'app, l'espace **Chaîne** et l'écoute A |
 | **Vert Signal** | `#00E676` | 0, 230, 118 | `Green` | Espace **Set** (vue scène), vumètres sains |
-| **Jaune Ambre** | `#FFD600` | 255, 214, 0 | `Yellow` | Mode **Édition**, référence B, cues du prompteur |
+| **Jaune Ambre** | `#FFD600` | 255, 214, 0 | `Yellow` | Mode **Édition**, référence B, cues du prompteur, le **morceau visé** au pied (il clignote) |
 | **Rouge Clip** | `#FF3B30` | 255, 59, 48 | `Red` | Saturation (`[CLIP]`), limiteur actif, IR coupée, erreurs |
 | **Violet UV** | `#BF40FF` | 191, 64, 255 | `LightBlue` | **Basse coupée** : l'accordeur et son bandeau dans l'en-tête |
 | **Bleu Outils** | `#4D9FFF` | 77, 159, 255 | `Blue` | La **couche d'outils** du pilotage au pied et ses listes ([`pilotage-au-pied.md`](../design/pilotage-au-pied.md) § 6) |

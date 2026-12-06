@@ -508,6 +508,84 @@ def scenario_midi(binaire, lignes, colonnes):
             ec.tuer()
 
 
+def scenario_pedalier(binaire, lignes, colonnes):
+    """**Le pédalier à quatre switchs**, sur la scène verrouillée (`docs/design/pilotage-au-pied.md`
+    § 3 à § 5) : un switch en Momentary envoie 127 à l'appui et 0 au relâcher sur les CC 105 à 108.
+    Un appui bref joue un son du morceau, un maintien vise un morceau, et la barre du bas montre les
+    switchs dès le premier reçu. Le délai entre l'appui et le relâcher vient d'ici, du tube."""
+    taille = f"{lignes}×{colonnes}"
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-pedalier-") as tmp:
+        bib = set_de_concert(bibliotheque_jetable(os.path.join(tmp, "library")))
+        trace = os.path.join(tmp, "trace.log")
+        tube = os.path.join(tmp, "pedalier")
+        os.mkfifo(tube)
+        ec = Ecran(
+            binaire,
+            ["--no-config", "--backend", "sim", "--device", "4x6", "--midi-in", f"sim:{tube}",
+             "run", "--set", "concert", "--library", bib, "--master-db", "-120"],
+            lignes, colonnes, trace,
+        )
+        try:
+            ec.lire(3.0)
+            fd = None
+            for _ in range(50):
+                try:
+                    fd = os.open(tube, os.O_WRONLY | os.O_NONBLOCK)
+                    break
+                except OSError:
+                    ec.lire(0.1)
+            verifier(fd is not None, f"{taille} : namfoop a ouvert le tube du pédalier")
+            if fd is None:
+                return
+            verifier("① son" not in ec.voir(), f"{taille} : sans switch reçu, la barre est celle du clavier")
+
+            def frappe(cc, tenu=0.1):
+                os.write(fd, f"cc {cc} 127\n".encode())
+                ec.lire(tenu)
+                os.write(fd, f"cc {cc} 0\n".encode())
+                ec.lire(0.8)
+
+            def chaines():
+                return [l for l in ec.lignes_de_trace() if "chaîne=" in l]
+
+            # ② : le son 2 du morceau, « fuzz », le seul qui porte une réverbe
+            avant = len(chaines())
+            frappe(106)
+            verifier(
+                len(chaines()) > avant and "reverb" in chaines()[-1],
+                f"{taille} : ② joue le son 2 du morceau ({chaines()[-1:]})",
+            )
+            # le relevé du terminal perd des espaces (ratatui ne réécrit que les cellules changées) :
+            # on compare sans eux
+            def vu_serre():
+                return ec.voir().replace(" ", "")
+            verifier("①son1" in vu_serre() and "③—" in vu_serre(), f"{taille} : la barre montre les switchs")
+            # ① : retour au son 1
+            avant = len(chaines())
+            frappe(105)
+            verifier(
+                len(chaines()) > avant and "reverb" not in chaines()[-1],
+                f"{taille} : ① joue le son 1 ({chaines()[-1:]})",
+            )
+            # ③ : le morceau n'a que deux sons, rien ne change et l'écran le dit
+            avant = len(chaines())
+            frappe(107)
+            verifier(len(chaines()) == avant, f"{taille} : ③ sans son 3 ne change rien")
+            verifier("pasdeson3" in vu_serre(), f"{taille} : et le dit")
+            # 2 tenu : viser le morceau suivant ; le set n'en a qu'un, il ne boucle pas
+            avant = len(chaines())
+            frappe(106, tenu=0.9)
+            verifier(len(chaines()) == avant, f"{taille} : un maintien ne joue aucun son")
+            verifier("fin du set" in ec.voir(), f"{taille} : 2 tenu au dernier morceau dit « fin du set »")
+            os.close(fd)
+            ec.taper("q", 0.8)
+            ec.taper("Q", 0.6)
+            code = ec.attendre_fin(4.0)
+            verifier(code == 0, f"{taille} : la scène se quitte proprement ({code})")
+        finally:
+            ec.tuer()
+
+
 def scenario_midi_set(binaire, lignes, colonnes):
     """**Le set piloté depuis Ableton**, sur l'écran de scène verrouillé (`run --set`) : un Program
     Change appelle le morceau, un CC son son, et le transport place la battue.
@@ -1242,6 +1320,7 @@ def main():
     scenario_midi(binaire, 25, 80)
     scenario_midi_horloge(binaire, 25, 80)
     scenario_midi_set(binaire, 25, 80)
+    scenario_pedalier(binaire, 25, 80)
     scenario_instrument_au_pied(binaire, 25, 80)
     scenario_midi_canal(binaire, 25, 80)
     scenario_midi_canaux(binaire, 25, 80)

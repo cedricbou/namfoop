@@ -21,6 +21,8 @@ use crate::tui::Key;
 /// Une table par famille d'écrans : un fichier qu'on lit d'un bloc, et une seule édition par
 /// touche ajoutée.
 mod chain;
+/// La liaison du pédalier : geste vers commande, par contexte (ADR 0014).
+pub mod foot;
 mod library;
 mod set;
 /// Les touches de l'édition d'un set (`e`, § 8) : nombreuses, et groupées par ce qu'elles visent.

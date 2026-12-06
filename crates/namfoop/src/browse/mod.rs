@@ -369,6 +369,7 @@ pub fn run(
             cc_prev_song: m.cc_prev_song,
             cc_next_song: m.cc_next_song,
             cc_instrument: m.cc_instrument,
+            cc_switch: m.cc_switch,
             clock: m.clock,
             muted: crate::cli_midi::Muted::from_list(&m.muted),
         };
