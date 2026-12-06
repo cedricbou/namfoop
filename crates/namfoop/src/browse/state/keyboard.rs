@@ -541,6 +541,7 @@ fn fingerprint(s: &State) -> Vec<(&'static str, String)> {
         ("catalogue", s.fx.catalog.is_some().to_string()),
         ("fenêtre L", s.set_picker.is_some().to_string()),
         ("quitter?", s.confirm_quit.to_string()),
+        ("réponse", s.question_cursor.map(|i| i.to_string()).unwrap_or_default()),
         ("bascule?", s.confirm_switch.to_string()),
         ("aide", s.help.to_string()),
         ("modèle", format!("{:?}", s.model)),

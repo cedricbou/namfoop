@@ -120,6 +120,15 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
         C::ListChoose => Some("choisir".into()),
         C::ListBack => Some("outils".into()),
         C::ReturnToGame => Some("retour au jeu".into()),
+        C::Answer(c) => Some(
+            match c {
+                crate::question::Choice::Prev => "▲ réponse",
+                crate::question::Choice::Next => "▼ réponse",
+                crate::question::Choice::Validate => "valider",
+                crate::question::Choice::Safe => "la réponse sûre",
+            }
+            .into(),
+        ),
     }
 }
 
@@ -137,5 +146,15 @@ pub(super) fn window_suffix(s: &State) -> &'static str {
 /// d'outils, l'accordeur. Les fenêtres restées au clavier gardent la barre de leurs touches.
 fn pedal_surface(ctx: Context) -> bool {
     crate::browse::state::tools::is_game(ctx)
-        || matches!(ctx, Context::Tools | Context::ToolsList | Context::ToolsTempo | Context::Tuner)
+        || matches!(
+            ctx,
+            Context::Tools
+                | Context::ToolsList
+                | Context::ToolsTempo
+                | Context::Tuner
+                | Context::StageQuit
+                | Context::ConfirmQuit
+                | Context::ConfirmQuitEmpty
+                | Context::SetEditRemove
+        )
 }

@@ -25,6 +25,7 @@ mod models_cmd;
 mod offline;
 mod prepare;
 mod presets_cmd;
+mod question;
 mod sets_cmd;
 mod setup;
 mod stage;

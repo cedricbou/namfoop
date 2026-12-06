@@ -177,6 +177,13 @@ visée** (`State::aim`) déplace `ActiveSet::cursor` et s'oublie sur ④, après
 joué change par un autre chemin (PC, CC, clavier) — `tick` compare `set.at` au son du moment où
 l'on a visé. `Pedal::seen` fait passer la barre du bas aux switchs (`ui/footer.rs::switches`).
 
+**Les questions** (`state/question.rs`, forme dans `crate::question`) : « Quitter ? », sa variante
+chaîne vide, « Quitter la scène ? », « Retirer du set ? ». Leur **sujet** reste l'état qui les ouvre
+(`confirm_quit`, `Edit::confirm_remove`) ; `State::asked` en tire la `Question`, et une réponse est
+rejouée comme la touche que la fenêtre traitait (`confirm_quit_key`, `locked_key`,
+`set_remove_key`) : ce que fait une réponse n'a pas changé d'endroit. Au clavier, toute touche
+hors ↑ ↓, `Entrée` et les lettres donne la réponse sûre, comme ces fenêtres l'ont toujours fait.
+
 **La couche d'outils et le retour au jeu** (`state/tools.rs`) : deux contextes modaux, `Tools` et
 `ToolsList`, dans `browse` comme sur scène (où ils passent avant `Stage`) ; leurs pages sont
 `State::tool_pages` (une seule sur scène). Une touche de la pédale les referme puis agit — sur

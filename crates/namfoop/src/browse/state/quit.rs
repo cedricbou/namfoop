@@ -210,7 +210,8 @@ mod tests {
         assert!(s.confirm_quit, "fenêtre de confirmation ouverte");
         // `S` a maintenant un sens ici (enregistrer puis quitter) : il n'est pas dans la
         // liste des « toute autre touche »
-        for key in [Key::Esc, Key::Char('q'), Key::Down, Key::Char('v')] {
+        // ↑ ↓ choisissent une réponse (la Question, `pilotage-au-pied.md` § 8) : pas dans la liste
+        for key in [Key::Esc, Key::Char('q'), Key::Char('v')] {
             assert_eq!(s.on_key(key), Action::None, "{key:?} ne quitte pas");
             assert!(!s.confirm_quit, "{key:?} referme la fenêtre");
             assert_eq!(s.on_key(Key::Char('q')), Action::None, "q la rouvre");

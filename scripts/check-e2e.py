@@ -1281,10 +1281,11 @@ def scenario_niveau_de_l_instrument(binaire):
 def scenario_question(binaire):
     """**La question du lancement** (`docs/design/instruments.md` § 5) : un instrument jamais
     calibré sur la carte branchée fait poser la question **avant** d'ouvrir la carte. On la vise
-    avec un device ALSA qui n'existe pas, donné par `--device` : la question passe, `Échap` retient « jouée sans » dans
-    le fichier de l'instrument, puis l'ouverture de la carte échoue — c'est le signe que rien
-    n'a été ouvert avant la réponse. Relancé, namfoop ne repose pas la question. En carte
-    simulée, aucune question."""
+    avec un device ALSA qui n'existe pas, donné par `--device` : la question passe, `Échap` (la
+    réponse sûre) joue sans **cette fois** et n'écrit rien, puis l'ouverture de la carte échoue —
+    c'est le signe que rien n'a été ouvert avant la réponse. Relancé, la question revient ; `N`
+    (ne plus demander) retient « jouée sans » dans le fichier de l'instrument, et la question ne
+    revient plus. En carte simulée, aucune question."""
     with tempfile.TemporaryDirectory(prefix="namfoop-e2e-question-") as tmp:
         bib = bibliotheque_jetable(os.path.join(tmp, "library"))
         os.makedirs(os.path.join(bib, "instruments"))
@@ -1316,7 +1317,12 @@ def scenario_question(binaire):
         verifier("1 Guitare n'est pas calibrée sur nulle" in vu, "question : l'instrument et la carte sont nommés")
         verifier("Rien ne sort" in vu, "question : rien ne sort avant la réponse")
         with open(fiche, encoding="utf-8") as f:
-            verifier("skipped = true" in f.read(), "question : `Échap` retient « jouée sans »")
+            verifier("skipped" not in f.read(), "question : `Échap` joue sans cette fois, rien n'est écrit")
+        vu, ec = lancer("alsa", "N")
+        ec.tuer()
+        verifier("avant de jouer" in vu, "question : elle revient après « cette fois »")
+        with open(fiche, encoding="utf-8") as f:
+            verifier("skipped = true" in f.read(), "question : `N` retient « jouée sans »")
         vu, ec = lancer("alsa")
         ec.tuer()
         verifier("avant de jouer" not in vu, "question : elle ne revient pas une fois répondue")

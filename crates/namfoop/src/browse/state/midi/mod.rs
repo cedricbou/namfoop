@@ -141,6 +141,7 @@ impl State {
                 // un automatisme passe toujours : il referme les outils, oublie ce qu'on visait au
                 // pied, puis agit
                 self.tools = None;
+                self.dismiss_question();
                 self.forget_aim(false);
                 self.midi_program(n, at_us)
             }
@@ -340,6 +341,7 @@ impl State {
         if coupe.iter().any(|(n, _, _)| *n == cc) {
             self.abandon_instrument();
             self.tools = None;
+            self.dismiss_question();
             self.forget_aim(false);
         }
         if cc == keys.cc_tap {

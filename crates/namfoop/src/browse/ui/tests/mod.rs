@@ -268,12 +268,11 @@ fn the_quit_window_signals_an_empty_chain() {
     s.listen(); // 800D Modern + IR conseillée, chaîne vide
     s.on_key(Key::Char('q'));
     let t = screen(&s);
-    assert!(t.contains("La chaîne est vide"), "{t}");
+    assert!(t.contains("Quitter ?"), "{t}");
     assert!(t.contains("Tu écoutes au banc 800D Modern › Powerhouse 410"), "{t}");
     assert!(t.contains("ne le jouera pas"), "{t}");
-    assert!(t.contains("Entrée  le mettre dans la chaîne et rester (2 pour la voir)"), "{t}");
-    assert!(t.contains("Q       quitter quand même"), "{t}");
-    assert!(t.contains("Échap   rester (par défaut)"), "{t}");
+    assert!(t.contains("▶ Mettre le son du banc dans la chaîne et rester   Entrée"), "proposée :\n{t}");
+    assert!(t.contains("Quitter quand même") && t.contains("Rester"), "{t}");
     assert!(
         t.contains("Entrée mettre dans la chaîne et rester") && t.contains("Q quitter quand même"),
         "aide :\n{t}"
@@ -285,7 +284,7 @@ fn the_quit_window_signals_an_empty_chain() {
     s.on_key(Key::Char(' '));
     s.on_key(Key::Char('q'));
     let t = screen(&s);
-    assert!(t.contains("La chaîne est vide") && t.contains("Ceci n'est pas enregistré :"), "{t}");
+    assert!(t.contains("Quitter ?") && t.contains("Ceci n'est pas enregistré :"), "{t}");
     assert!(t.contains("mélange d'IR"), "{t}");
 }
 

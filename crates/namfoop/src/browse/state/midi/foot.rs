@@ -105,6 +105,7 @@ impl State {
                 Action::None
             }
             Some(FootCommand::Click) => self.toggle_metronome(),
+            Some(FootCommand::Answer(c)) => self.question_foot(c),
             Some(FootCommand::OpenTools) => self.open_tools(),
             Some(FootCommand::ToolEntry(i)) => self.tools_entry(i),
             Some(FootCommand::ToolsPrev) => self.tools_page(false),
@@ -363,5 +364,50 @@ mod tests {
         s.on_key(crate::tui::Key::Char('L'));
         assert!(s.set_picker.is_none(), "à l'accordeur, L est refusé");
         assert_eq!(msg(&s), "l'accordeur coupe la basse : u ou Échap rend le son");
+    }
+
+    /// Une Question se répond au pied : ① ② choisissent, ③ valide, ④ la sûre ; les switchs ne
+    /// jouent aucun son pendant ce temps.
+    #[test]
+    fn une_question_se_repond_au_pied() {
+        let mut s = scene();
+        s.locked = true;
+        s.on_key(crate::tui::Key::Char('q'));
+        assert_eq!(s.context(), Context::StageQuit);
+        assert_eq!(tap(&mut s, 108, 0), Action::None, "④ : rester");
+        assert!(!s.confirm_quit && at(&s) == Some((0, 0)));
+        s.on_key(crate::tui::Key::Char('q'));
+        tap(&mut s, 106, 1_000); // ② : « Quitter la scène »
+        assert_eq!(at(&s), Some((0, 0)), "② n'a pas joué de son");
+        // une Question ne porte aucun maintien : ③ part à l'appui
+        assert_eq!(
+            s.on_midi(Event::Control { cc: 107, value: 127 }, 2_000 * MS, 0),
+            Action::Quit,
+            "③ valide"
+        );
+    }
+
+    /// Au pied, une réponse n'écrit jamais rien : « Enregistrer puis quitter » se refuse.
+    #[test]
+    fn au_pied_une_reponse_qui_ecrit_se_refuse() {
+        let mut s = scene();
+        s.on_key(crate::tui::Key::Char('2'));
+        s.on_key(crate::tui::Key::Char('x')); // la chaîne change : il y a à perdre
+        s.on_key(crate::tui::Key::Char('q'));
+        assert_eq!(s.context(), Context::ConfirmQuit);
+        tap(&mut s, 106, 0); // ② : « Enregistrer puis quitter »
+        assert_eq!(tap(&mut s, 107, 1_000), Action::None);
+        assert_eq!(msg(&s), "au pied, rien ne s'écrit : S au clavier");
+        assert!(s.confirm_quit, "la question attend toujours");
+    }
+
+    /// Un Program Change referme la question avec sa réponse sûre, puis agit.
+    #[test]
+    fn un_program_change_referme_la_question() {
+        let mut s = scene();
+        s.locked = true;
+        s.on_key(crate::tui::Key::Char('q'));
+        s.on_midi(Event::ProgramChange(4), 0, 0);
+        assert!(!s.confirm_quit);
     }
 }

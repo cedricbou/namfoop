@@ -26,7 +26,11 @@ impl State {
         // Les **murs**, qui passent avant l'aide elle-même : la scène verrouillée (`run --set`,
         // § 9) n'a pas de parent, et une confirmation garde l'état jusqu'à la réponse.
         match ctx {
-            C::Stage | C::StageQuit => return self.locked_key(key),
+            C::Stage => return self.locked_key(key),
+            // les questions (`question.rs`) : une seule forme, dans `browse` comme sur scène
+            C::StageQuit | C::ConfirmQuit | C::ConfirmQuitEmpty | C::SetEditRemove => {
+                return self.question_key(key)
+            }
             // l'accordeur : une liste blanche, dans `browse` comme sur scène
             C::Tuner => return self.tuner_key(key),
             // l'aide se referme sur n'importe quelle touche
@@ -34,7 +38,6 @@ impl State {
                 self.help = false;
                 return Action::None;
             }
-            C::ConfirmQuit | C::ConfirmQuitEmpty => return self.confirm_quit_key(key),
             C::ConfirmSwitch => return self.confirm_switch_key(key),
             _ => {}
         }
@@ -478,7 +481,7 @@ impl State {
     ///
     /// La liste est **blanche** (ce qui est permis), jamais noire : une touche ajoutée ailleurs
     /// dans `browse` n'arrive donc pas par accident sur scène.
-    fn locked_key(&mut self, key: Key) -> Action {
+    pub(super) fn locked_key(&mut self, key: Key) -> Action {
         // quitter la scène demande confirmation — mais pas celle de `browse` : ici rien ne
         // s'enregistre, donc `Q` quitte et tout le reste reste
         if self.confirm_quit {

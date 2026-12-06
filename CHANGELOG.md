@@ -6,6 +6,16 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#500)
+- **Tout ce que namfoop demande a une seule forme**, et se répond au pied : « Quitter ? »,
+  « Quitter la scène ? », « Retirer « … » du set ? » et la question de calibration. Un titre, le
+  contexte, des réponses en verbes ; ↑ ↓ choisissent, `Entrée` valide la réponse surlignée,
+  `Échap` donne la réponse sûre ; au pied, ① ② choisissent, ③ valide, ④ la réponse sûre, et une
+  réponse qui écrit (enregistrer, « ne plus demander ») reste au clavier. Un Program Change
+  referme la question avec sa réponse sûre.
+- **La question de calibration propose « Jouer sans calibrer, cette fois »** (`Échap`), qui ne
+  retient rien ; « Ne plus demander » (`N`) le retient.
+
 ### Changé (#513)
 - **L'accordeur a la main tant qu'il est ouvert**, au clavier comme au pied. `Échap` rend le son
   comme `u`, `j` et 4 tenu ramènent au jeu, ④ et 3 tenu rendent le son ; les gestes qui changent de

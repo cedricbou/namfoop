@@ -522,8 +522,8 @@
   inertes : ← → Maj+← Maj+→ Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · édition · retirer un morceau (X)
-  ↑        « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
-  ↓        « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
+  ↑        réponse:  → 0
+  ↓        réponse:  → 1
   ←        « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   →        « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   Maj+←    « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
@@ -548,7 +548,7 @@
   '2'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   '3'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   '='      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
-  '?'      aide: false → true
+  '?'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'L'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'P'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'Q'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
@@ -561,7 +561,7 @@
   'b'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'c'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'e'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
-  'h'      aide: false → true
+  'h'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'i'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'j'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'k'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
@@ -792,8 +792,8 @@
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Fin Début
 
 ## confirmation « quitter » (q)
-  ↑        « on reste : rien n'est perdu »   quitter?: true → false
-  ↓        « on reste : rien n'est perdu »   quitter?: true → false
+  ↑        réponse:  → 0
+  ↓        réponse:  → 1
   ←        « on reste : rien n'est perdu »   quitter?: true → false
   →        « on reste : rien n'est perdu »   quitter?: true → false
   Maj+←    « on reste : rien n'est perdu »   quitter?: true → false
@@ -974,8 +974,8 @@
   inertes : ↑
 
 ## scène · fenêtre « quitter la scène » (q)
-  ↑        quitter?: true → false
-  ↓        quitter?: true → false
+  ↑        réponse:  → 0
+  ↓        réponse:  → 1
   ←        quitter?: true → false
   →        quitter?: true → false
   Maj+←    quitter?: true → false
@@ -1035,8 +1035,8 @@
   inertes : 
 
 ## confirmation « quitter » · chaîne vide, le banc joue (q)
-  ↑        « on reste : rien n'est perdu »   quitter?: true → false
-  ↓        « on reste : rien n'est perdu »   quitter?: true → false
+  ↑        réponse:  → 0
+  ↓        réponse:  → 2
   ←        « on reste : rien n'est perdu »   quitter?: true → false
   →        « on reste : rien n'est perdu »   quitter?: true → false
   Maj+←    « on reste : rien n'est perdu »   quitter?: true → false

@@ -108,6 +108,8 @@ pub const PICKING: &[Binding] = &[
 ];
 
 pub const REMOVE: &[Binding] = &[
+    bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
+    bind!(ENTER, "Entrée", "la réponse surlignée (③ au pied)", ""),
     bind!(&[k('X')], "X", "retirer ce morceau du set", "X retirer"),
-    bind!(ESC, "Échap", "le garder", "Échap garder"),
+    bind!(ESC, "Échap", "le garder, la réponse sûre — toute autre touche aussi (④ au pied)", "Échap garder"),
 ];

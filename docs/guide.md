@@ -1392,23 +1392,33 @@ L'écran de `browse` et la scène le rappellent à droite de l'en-tête — en v
 question, et rien ne sort tant que tu n'as pas répondu.
 
 ```
- namfoop · avant de jouer
-
-   2 Fretless n'est pas calibrée sur itwo.
-
-   Entrée    calibrer maintenant : je joue fort 15 s (au pied : le geste de cet instrument)
-   Échap     jouer sans calibrer, la question ne reviendra pas (au pied : un bouton de son)
-   q         ne pas jouer
+┌ 2 Fretless n'est pas calibrée sur itwo. ──────────────────────────────────┐
+│ Calibrer : je joue fort 15 s (au pied : le geste de cet instrument).      │
+│ Rien ne sort tant que je n'ai pas répondu.                                │
+│                                                                           │
+│   Jouer sans calibrer, cette fois          Échap              ④           │
+│ ▶ Calibrer maintenant                      Entrée             ③           │
+│   Ne plus demander pour 2 Fretless sur itwo N                             │
+│   Ne pas jouer                             q                              │
+└───────────────────────────────────────────────────────────────────────────┘
 ```
 
-- `Entrée` lance la mesure de `calibrate` ; une fois la calibration rangée, l'écran s'ouvre. Une
-  mesure refusée (entrée saturée, signal trop faible) dit quoi corriger et repose la question.
-- `Échap` joue **sans calibration** (trim nul, pas de repère sur le vumètre d'entrée, `non
-  calibrée` dans l'en-tête) et le retient dans le fichier de l'instrument : les lancements
-  suivants ne demandent plus rien. La première calibration efface ce choix. Si la bibliothèque est
-  protégée en écriture, la réponse vaut pour la session.
-- **Au pied** : le geste de cet instrument (CC 102, voir plus bas) calibre, un bouton de son
-  (CC 34) joue sans. Le geste d'un autre instrument ne répond pas, et l'écran le dit.
+C'est la forme de toutes les questions de namfoop (§ 12) : ↑ ↓ choisissent, `Entrée` valide la
+réponse surlignée, `Échap` donne la réponse sûre, la lettre d'une réponse la donne directement.
+
+- **Calibrer maintenant** (`Entrée`) lance la mesure de `calibrate` ; une fois la calibration
+  rangée, l'écran s'ouvre. Une mesure refusée (entrée saturée, signal trop faible) dit quoi
+  corriger et repose la question.
+- **Jouer sans calibrer, cette fois** (`Échap`) joue sans calibration (trim nul, pas de repère sur
+  le vumètre d'entrée, `non calibrée` dans l'en-tête), **sans rien retenir** : la question reviendra
+  au prochain lancement.
+- **Ne plus demander** (`N`, au clavier seulement) joue sans et le retient dans le fichier de
+  l'instrument : les lancements suivants ne demandent plus rien. La première calibration efface ce
+  choix. Si la bibliothèque est protégée en écriture, la réponse vaut pour la session.
+- **Au pied** : les switchs répondent comme à toute question (① ② choisissent, ③ valide, ④ la
+  réponse sûre) ; le geste de cet instrument (CC 102, voir plus bas) calibre, un bouton de son
+  (CC 34) joue sans, cette fois. Au pied, rien ne s'écrit : « Ne plus demander » reste au clavier.
+  Le geste d'un autre instrument ne répond pas, et l'écran le dit.
 - Jouer une note ne répond pas : seul un geste répond.
 - **Sans clavier** (namfoop lancé par un service, sur le Pi), personne ne peut répondre : il joue
   sans calibration et le dit dans ses lignes de démarrage, sans rien retenir.

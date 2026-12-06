@@ -123,27 +123,20 @@ carte       PreSonus AudioBox iTwo — aussi branchée : MTK (--card mtk)
 
 ## 5. La question
 
-Elle occupe tout l'écran, en couleurs neutres, et **rien ne sort** tant qu'elle attend.
-
-```
- namfoop · avant de jouer
-
-   2 Fretless n'est pas calibrée sur iTwo.
-
-   Entrée, ou le geste de cet instrument au pied    calibrer maintenant : je joue fort 15 s
-   Échap, ou un bouton de son au pied               jouer sans calibrer
-
-   Rien ne sort tant que je n'ai pas répondu.
-```
+Elle a la forme unique de toutes les questions de namfoop
+([`pilotage-au-pied.md`](pilotage-au-pied.md) § 8), sur un écran neutre, et **rien ne sort** tant
+qu'elle attend.
 
 | Réponse | Au clavier | Au pied | Suite |
 |---|---|---|---|
-| calibrer | `Entrée` | le CC de l'instrument, avec son numéro | la calibration (§ 6), puis l'écran |
-| jouer sans | `Échap` | le CC du son | l'écran, avec « non calibrée » dans l'en-tête |
+| jouer sans calibrer, cette fois (la sûre) | `Échap` | ④, ou le CC du son | l'écran, avec « non calibrée » dans l'en-tête ; rien n'est écrit, la question reviendra |
+| calibrer maintenant (proposée) | `Entrée` | ③, ou le CC de l'instrument avec son numéro | la calibration (§ 6), puis l'écran |
+| ne plus demander pour cet instrument sur cette carte | `N` | — (au pied, rien ne s'écrit) | comme « jouer sans », et retenu dans le fichier de l'instrument |
+| ne pas jouer | `q` | — | le lancement s'arrête |
 
-- **« Jouer sans » est retenu** pour cet instrument sur cette carte : les lancements suivants ne
-  reposent pas la question, et un redémarrage après une coupure de courant rejoue aussitôt. La
-  première calibration efface ce choix.
+- **« Ne plus demander » est retenu** pour cet instrument sur cette carte : les lancements
+  suivants ne reposent pas la question, et un redémarrage après une coupure de courant rejoue
+  aussitôt. La première calibration efface ce choix.
 - **`q` renonce au lancement** : rien n'est retenu, la question reviendra.
 - **Jouer une note ne répond pas.** Une note jouée pour vérifier le son lancerait une mesure
   fausse : seul un geste répond.

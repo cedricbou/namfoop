@@ -464,7 +464,7 @@ impl State {
     }
 
     /// `X` confirmé : retirer le morceau visé.
-    fn set_remove_key(&mut self, key: Key) -> Action {
+    pub(in crate::browse::state) fn set_remove_key(&mut self, key: Key) -> Action {
         self.edit_mut().confirm_remove = false;
         if key != Key::Char('X') {
             self.message = Some("morceau gardé".into());

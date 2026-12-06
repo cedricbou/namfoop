@@ -705,8 +705,9 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         let r = Rect { x: spaces.x + x, width: w.min(spaces.width.saturating_sub(x)), height: 1, ..spaces };
         f.render_widget(Paragraph::new(Line::from(b)), r);
     }
-    if s.confirm_quit {
-        windows::render_confirm_quit(s, body, f);
+    // les questions (`crate::question`) : une seule forme, un seul dessin
+    if let Some((_, q)) = s.asked() {
+        crate::question::ui::render(&q, s.question_cursor(), body, f);
     }
     if s.send.is_some() {
         windows::render_send(s, body, f);
@@ -729,8 +730,6 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             set::render_typing(s, f, body);
         } else if e.picking.is_some() {
             set::render_picking(s, f, body);
-        } else if e.confirm_remove {
-            set::render_confirm_remove(s, f, body);
         }
     }
     // l'aide passe par-dessus tout (y compris le catalogue et le sélecteur)

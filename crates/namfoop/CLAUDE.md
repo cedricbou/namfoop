@@ -46,11 +46,19 @@ amp.rs          options CLI de la chaîne -> dsp::chain::AmpSpec (CLI > config >
 config.rs       glue de la config (types dans crates/model)
 prepare.rs      LA PRÉPARATION d'une session qui joue (docs/design/instruments.md § 4-5), appelée
                 par main (`on_card`, et `offline` hors carte, sans question) AVANT d'ouvrir la carte : `decide`, pure (état de la
-                calibration, clavier) -> jouer | demander | jouer sans et le dire ; la question en
-                plein écran (Entrée : calibrate::run puis relecture ; Échap : `skipped` dans le
-                fichier de l'instrument, une écriture impossible ne vaut que pour la session) ;
-                AU PIED, `Prep::midi` (le port déjà ouvert) : le geste de cet instrument
-                calibre, le CC du son joue sans (`foot_answer`, pure) ; `recalibrate` pour stage.rs
+                calibration, clavier) -> jouer | demander | jouer sans et le dire ; la question,
+                une `crate::question` (Échap : jouer sans cette fois, rien d'écrit ; Entrée :
+                calibrate::run puis relecture ; N : `skipped` dans le fichier de l'instrument, une
+                écriture impossible ne vaut que pour la session ; q : ne pas jouer) ;
+                AU PIED, `Prep::midi` (le port déjà ouvert) : les switchs répondent comme à toute
+                Question (`browse::question_choice`, à l'appui), le geste de cet instrument
+                calibre, le CC du son joue sans cette fois (`foot_answer`, pure) ; `recalibrate`
+                pour stage.rs
+question/       LA QUESTION (docs/design/pilotage-au-pied.md § 8), la seule forme de ce que namfoop
+                demande : mod.rs (pur : titre, lignes, réponses dont la sûre en premier, la
+                proposée ; ce que font une touche et une intention au pied ; une réponse qui écrit
+                ne se valide pas au pied), ui.rs (le dessin). browse (state/question.rs) et
+                prepare.rs la posent ; ce que fait chaque réponse reste chez eux
 stage.rs        LA SESSION QUI JOUE ET SES RELANCES (`browse`, `run --set`) : préparation, écran,
                 et, quand l'écran rend `Outcome::relaunch` (un autre instrument confirmé au pied,
                 ou le même à recalibrer, docs/design/instruments.md § 8), on recommence avec cet
