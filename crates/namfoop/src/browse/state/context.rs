@@ -24,6 +24,10 @@ pub enum Context {
     /// La même, quand la chaîne est vide alors que le banc joue un son (§ 9).
     ConfirmQuitEmpty,
     ConfirmSwitch,
+    /// **La couche d'outils** (4 tenu, `pilotage-au-pied.md` § 6) et une liste ouverte depuis elle
+    /// (« espace ▸ ») : des modales, dans `browse` comme sur scène.
+    Tools,
+    ToolsList,
     /// L'éditeur d'un modèle (`e`), et sa saisie de texte.
     EditorTyping,
     Editor,
@@ -73,7 +77,17 @@ impl State {
 
     fn context_at(&self, with_help: bool) -> Context {
         if self.locked {
-            return if self.confirm_quit { Context::StageQuit } else { Context::Stage };
+            return if self.confirm_quit {
+                Context::StageQuit
+            } else if let Some(t) = self.tools.as_ref() {
+                if t.list.is_some() {
+                    Context::ToolsList
+                } else {
+                    Context::Tools
+                }
+            } else {
+                Context::Stage
+            };
         }
         if with_help && self.help {
             return Context::Help;
@@ -87,6 +101,9 @@ impl State {
         }
         if self.confirm_switch {
             return Context::ConfirmSwitch;
+        }
+        if let Some(t) = self.tools.as_ref() {
+            return if t.list.is_some() { Context::ToolsList } else { Context::Tools };
         }
         if let Some(e) = self.editor.as_ref() {
             return if e.typing.is_some() { Context::EditorTyping } else { Context::Editor };
@@ -158,6 +175,8 @@ impl Context {
         Context::ConfirmQuit,
         Context::ConfirmQuitEmpty,
         Context::ConfirmSwitch,
+        Context::Tools,
+        Context::ToolsList,
         Context::EditorTyping,
         Context::Editor,
         Context::Naming,

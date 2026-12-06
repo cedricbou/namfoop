@@ -138,7 +138,9 @@ impl State {
             }
             Event::ProgramChange(n) => {
                 self.abandon_instrument();
-                // un automatisme passe toujours : il oublie ce qu'on visait au pied, puis agit
+                // un automatisme passe toujours : il referme les outils, oublie ce qu'on visait au
+                // pied, puis agit
+                self.tools = None;
                 self.forget_aim(false);
                 self.midi_program(n, at_us)
             }
@@ -335,6 +337,7 @@ impl State {
         // il oublie le morceau visé au pied, comme un Program Change
         if coupe.iter().any(|(n, _, _)| *n == cc) {
             self.abandon_instrument();
+            self.tools = None;
             self.forget_aim(false);
         }
         if cc == keys.cc_tap {
@@ -365,4 +368,4 @@ pub mod foot;
 pub mod instrument;
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

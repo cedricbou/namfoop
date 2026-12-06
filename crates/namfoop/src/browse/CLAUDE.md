@@ -64,7 +64,7 @@ contexte **du dessous**.
 Le `match` est **exhaustif**, donc un `Context` nouveau sans preneur ne compile pas. Un **mode**
 (scène verrouillée, confirmations, aide, éditeur, saisies, fenêtres modales) a sa fonction, qui ne
 retombe jamais ; un contexte d'**espace** descend les quatre étages de `tiers` : **la pédale**
-(`1 2 3 q h * k`, qu'un espace ne peut **pas** éclipser : un risque live, pas une esthétique) >
+(`1 2 3 q h * k j`, qu'un espace ne peut **pas** éclipser : un risque live, pas une esthétique) >
 **l'espace** (`set_key` / `fx_key` / `library_key`) > **les communes** (`S P n`, éclipsables par un
 espace **qui le déclare**) > **le dernier recours** (`Échap`, et la touche sans propriétaire posée
 dans `State::unhandled`, que la boucle trace). L'espace passe avant les communes : seule issue
@@ -74,7 +74,7 @@ se traverse pas, et `h` ouvre l'aide hors saisie.
 Quatre règles à ne pas casser :
 
 - **une modale ne retombe jamais** — sauf devant la **pédale**, qui la **referme** d'abord (comme
-  `Échap`, avec l'annulation que la fenêtre connaît) puis agit : `1 2 3 q * k` répondent pareil
+  `Échap`, avec l'annulation que la fenêtre connaît) puis agit : `1 2 3 q * k j` répondent pareil
   partout, et rester coincé dans une fenêtre est un risque en concert. Une touche qui *traverse* une
   modale, elle, agirait derrière elle ;
 - **un panneau non plus.** Les réglages d'un effet (`FxFocus::Params`) gardent une liste
@@ -176,6 +176,16 @@ maintien part du **tic** de la boucle (`foot_tick` dans `tick`), sans attendre l
 visée** (`State::aim`) déplace `ActiveSet::cursor` et s'oublie sur ④, après 6 s, et dès que le son
 joué change par un autre chemin (PC, CC, clavier) — `tick` compare `set.at` au son du moment où
 l'on a visé. `Pedal::seen` fait passer la barre du bas aux switchs (`ui/footer.rs::switches`).
+
+**La couche d'outils et le retour au jeu** (`state/tools.rs`) : deux contextes modaux, `Tools` et
+`ToolsList`, dans `browse` comme sur scène (où ils passent avant `Stage`) ; leurs pages sont
+`State::tool_pages` (une seule sur scène). Une touche de la pédale les referme puis agit — sur
+scène, par `locked_key`, sinon `1` changerait d'espace. **`return_to_game`** est le seul retour au
+jeu (4 tenu, `j`, la dernière page d'une couche d'une page) : il rejoue `Échap` jusqu'à un contexte
+du jeu (`tools::is_game`), parce qu'`Échap` est la réponse sûre de chaque fenêtre ; ne pas
+recopier ce que chaque fenêtre ferme. Toute surface a une liaison au pied, au moins 4 tenu
+(`bindings/foot.rs`, test `quatre_tenu_ramene_toujours_quelque_part`). Dans une fenêtre, la barre
+reste celle du clavier, plus `4 tenu : retour au jeu` (`footer::window_suffix`).
 
 **L'instrument** (`state/midi/instrument.rs`, `CC cc_instrument`) : un geste pose
 `State::instrument` en attente (5 s, libérée par `tick`), le même confirme et rend

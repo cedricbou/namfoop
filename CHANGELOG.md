@@ -6,6 +6,14 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Ajouté (#498)
+- **La couche d'outils au pied** : 4 tenu ouvre ce qui n'a pas de switch, trois entrées par page
+  (`OUTILS 1/2` dans l'en-tête, en bleu outils) ; « espace ▸ » change d'espace ou d'onglet de la
+  Bibliothèque au pied ; ④ sort, 4 tenu change de page. Sur scène, une seule page.
+- **Le retour au jeu de partout** : 4 tenu au pied, `j` au clavier, referment toute fenêtre avec
+  sa réponse sûre, sans changer le son, et disent ce qui joue. Un Program Change referme les
+  outils puis agit.
+
 ### Ajouté (#497)
 - **Un pédalier à quatre switchs** en mode Momentary (CC 105 à 108 par défaut, `[midi] cc_switch`,
   réglables par canal) : dans l'espace Set et sur scène, ① ② ③ jouent les sons 1, 2 et 3 du

@@ -320,6 +320,8 @@ pub struct State {
     /// Le morceau **visé au pied** (`docs/design/pilotage-au-pied.md` § 5) : il clignote, rien ne
     /// change à l'oreille. `None` : on ne vise rien.
     pub aim: Option<midi::foot::Aim>,
+    /// **La couche d'outils** ouverte (4 tenu, `tools.rs`) : sa page et sa liste. `None` : fermée.
+    pub tools: Option<tools::Tools>,
 }
 
 impl State {
@@ -379,6 +381,7 @@ impl State {
             instrument: Default::default(),
             pedal: Default::default(),
             aim: None,
+            tools: None,
             tuner: None,
             tuner_key: Key::Char('u'),
             sound_back_at: None,
@@ -714,6 +717,8 @@ pub mod set;
 pub mod space;
 mod target;
 /// L'accordeur et la basse coupée.
+/// La couche d'outils et le retour au jeu (`pilotage-au-pied.md` § 6).
+pub mod tools;
 pub mod tuner;
 
 #[cfg(test)]

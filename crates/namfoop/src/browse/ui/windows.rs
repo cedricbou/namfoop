@@ -185,6 +185,61 @@ fn key_line(keys: &str, what: &str) -> Line<'static> {
     ])
 }
 
+/// **La couche d'outils** (`pilotage-au-pied.md` § 6) : les entrées de la page sous leur switch,
+/// ou la liste ouverte, la ligne visée surlignée. Le son ne change pas, et la fenêtre le dit.
+pub(super) fn render_tools(s: &State, f: &mut Frame, area: Rect) {
+    use crate::browse::state::tools::SPACES;
+    let Some(t) = s.tools.as_ref() else { return };
+    let pages = s.tool_pages();
+    let blue = Style::new().fg(theme::tools());
+    let mut lines: Vec<Line> = Vec::new();
+    let title = match t.list {
+        Some(cur) => {
+            for (i, (_, _, label)) in SPACES.iter().enumerate() {
+                let on = i == cur;
+                lines.push(Line::styled(
+                    format!(" {} {label}", if on { "▶" } else { " " }),
+                    if on {
+                        Style::new().fg(theme::on_accent()).bg(theme::tools()).add_modifier(Modifier::BOLD)
+                    } else {
+                        Style::new().fg(theme::text())
+                    },
+                ));
+            }
+            lines.push(Line::raw(""));
+            lines.push(Line::styled(" ① ② viser · ③ choisir · ④ outils · 4 tenu : retour au jeu", blue));
+            " OUTILS · espace ".to_string()
+        }
+        None => {
+            let entries = pages.get(t.page).copied().unwrap_or(&[]);
+            for (i, e) in entries.iter().enumerate() {
+                lines.push(Line::from(vec![
+                    Span::styled(
+                        format!("   {} {}", ["①", "②", "③"][i], e.label()),
+                        blue.add_modifier(Modifier::BOLD),
+                    ),
+                    Span::styled(format!(" ({})", e.hint()), Style::new().fg(theme::dim())),
+                ]));
+            }
+            let more = if pages.len() > 1 { "page suivante, en boucle" } else { "retour au jeu" };
+            lines.push(Line::styled(format!("   ④ ✕ sortir   · tenu : {more}"), blue));
+            lines.push(Line::raw(""));
+            lines.push(Line::styled(" le son ne change pas", Style::new().fg(theme::dim())));
+            format!(" OUTILS · page {}/{} ", t.page + 1, pages.len())
+        }
+    };
+    let h = (lines.len() as u16 + 2).min(area.height);
+    let w = 76.min(area.width);
+    let win = Rect {
+        x: area.x + (area.width.saturating_sub(w)) / 2,
+        y: area.y + (area.height.saturating_sub(h)) / 2,
+        width: w,
+        height: h,
+    };
+    f.render_widget(Clear, win);
+    f.render_widget(Paragraph::new(lines).block(Block::bordered().title(title).border_style(blue)), win);
+}
+
 /// Le titre et les touches de l'écran où l'on est (`h`, § 11 de `browse-espaces.md`).
 /// **`L` : choisir le set** (§ 7 de `docs/design/set.md`). `aucun set` rend la banque entière,
 /// `＋ nouveau set…` en crée un vide (la suite du geste est l'US 4).
@@ -242,9 +297,10 @@ fn help_lines(s: &State) -> (String, Vec<Line<'static>>) {
             "volume aligné sur le DI : l'étage grisé annule les blocs gain (reste la saturation)",
         ));
     }
-    // le pédalier : ses gestes, sous les touches, avec leur numéro de switch (ADR 0014)
+    // le pédalier : ses gestes, sous les touches, avec leur numéro de switch (ADR 0014) — une fois
+    // qu'un pédalier a parlé : sans lui, ces lignes ne servent à rien et poussent les touches
     let feet = crate::browse::state::bindings::foot::foot_bindings(ctx);
-    if !feet.is_empty() {
+    if s.pedal.seen && !feet.is_empty() {
         v.push(Line::raw(""));
         v.push(Line::styled("au pied", Style::new().fg(theme::dim())));
         v.extend(feet.iter().map(|f| key_line(foot_label(f.gesture), f.what)));
@@ -278,6 +334,8 @@ fn help_title(s: &State, ctx: Context) -> String {
         Context::Help => "Aide".into(),
         Context::ConfirmQuit | Context::ConfirmQuitEmpty => "Quitter ?".into(),
         Context::ConfirmSwitch => "Modifications non enregistrées".into(),
+        Context::Tools => "Outils".into(),
+        Context::ToolsList => "Outils · espace".into(),
         Context::Send => "Mettre le son du banc dans la chaîne".into(),
         Context::Place => "Où poser le bloc".into(),
         Context::Editor | Context::EditorTyping => "Modifier et calibrer le modèle (e)".into(),

@@ -30,6 +30,24 @@ pub enum FootCommand {
     AimNext,
     /// Oublier le morceau visé : rien n'a changé.
     ForgetAim,
+    /// Ouvrir la couche d'outils (§ 6).
+    OpenTools,
+    /// L'entrée n (0 = la première) de la page des outils.
+    ToolEntry(usize),
+    /// La page des outils d'avant / d'après, sans boucler.
+    ToolsPrev,
+    ToolsNext,
+    /// La page suivante en boucle ; sur une couche d'une page, le retour au jeu.
+    ToolsCycle,
+    /// Sortir des outils.
+    ExitTools,
+    /// Dans une liste des outils : la ligne d'avant / d'après, la choisir, revenir aux outils.
+    ListPrev,
+    ListNext,
+    ListChoose,
+    ListBack,
+    /// Le retour au jeu : tout se referme avec sa réponse sûre (§ 1, règle 1).
+    ReturnToGame,
 }
 
 /// Une liaison : un geste, sa commande, l'explication longue (aide `h`).
@@ -55,13 +73,45 @@ const SET: &[Foot] = &[
     foot(G::Hold(0), C::AimPrev, "viser le morceau précédent — rien ne change à l'oreille"),
     foot(G::Hold(1), C::AimNext, "viser le morceau suivant — rien ne change à l'oreille"),
     foot(G::Tap(3), C::ForgetAim, "pendant la visée : l'oublier, rien ne change"),
+    foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
 ];
 
-/// Les liaisons au pied d'un contexte. Vide : le pédalier n'y fait rien encore.
+/// La Chaîne et la Bibliothèque : les outils seulement, en attendant leurs listes au pied.
+const GAME: &[Foot] = &[foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch")];
+
+/// La couche d'outils : trois entrées par page, ④ sort (§ 6).
+const TOOLS: &[Foot] = &[
+    foot(G::Tap(0), C::ToolEntry(0), "la première entrée de la page"),
+    foot(G::Tap(1), C::ToolEntry(1), "la deuxième entrée de la page"),
+    foot(G::Tap(2), C::ToolEntry(2), "la troisième entrée de la page"),
+    foot(G::Tap(3), C::ExitTools, "sortir des outils : le son n'a pas changé"),
+    foot(G::Hold(0), C::ToolsPrev, "la page d'avant"),
+    foot(G::Hold(1), C::ToolsNext, "la page d'après"),
+    foot(G::Hold(3), C::ToolsCycle, "la page suivante, en boucle (une seule page : retour au jeu)"),
+];
+
+/// Une liste des outils : ① ② visent, ③ choisit, ④ revient aux outils (§ 6).
+const LIST: &[Foot] = &[
+    foot(G::Tap(0), C::ListPrev, "la ligne d'avant — rien ne change"),
+    foot(G::Tap(1), C::ListNext, "la ligne d'après — rien ne change"),
+    foot(G::Tap(2), C::ListChoose, "choisir la ligne visée"),
+    foot(G::Tap(3), C::ListBack, "revenir aux outils"),
+    foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
+];
+
+/// Toute autre surface — une fenêtre, une saisie, un panneau : un seul geste, le retour au jeu
+/// (§ 10). Les autres switchs disent que la fenêtre se ferme au clavier.
+const WINDOW: &[Foot] =
+    &[foot(G::Hold(3), C::ReturnToGame, "retour au jeu : la fenêtre se referme sans rien changer")];
+
+/// Les liaisons au pied d'un contexte. Toute surface en a au moins une : 4 tenu.
 pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
     match ctx {
         Context::Set | Context::Stage => SET,
-        _ => &[],
+        Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend => GAME,
+        Context::Tools => TOOLS,
+        Context::ToolsList => LIST,
+        _ => WINDOW,
     }
 }
 
@@ -79,6 +129,21 @@ pub fn holds(ctx: Context, switch: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 4 tenu n'est lié qu'aux outils depuis le jeu, à la page suivante dans la couche, et au
+    /// retour au jeu partout ailleurs (`pilotage-au-pied.md` § 15, règle 4) : jamais coincé.
+    #[test]
+    fn quatre_tenu_ramene_toujours_quelque_part() {
+        for ctx in Context::ALL {
+            let c = command(*ctx, G::Hold(3));
+            let ok = match ctx {
+                Context::Tools => c == Some(C::ToolsCycle),
+                c2 if crate::browse::state::tools::is_game(*c2) => c == Some(C::OpenTools),
+                _ => c == Some(C::ReturnToGame),
+            };
+            assert!(ok, "{ctx:?} : 4 tenu donne {c:?}");
+        }
+    }
 
     /// Un geste n'a qu'une commande par contexte : sans quoi laquelle part serait un pari.
     #[test]

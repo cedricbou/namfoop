@@ -2622,6 +2622,7 @@ ici. Ne répondent que les **gestes de scène** :
 | `i` | déplier le détail du morceau visé |
 | `Fin` / `Début` | section suivante / précédente du prompteur |
 | `*` | tap tempo · `k` : clic du métronome |
+| `j` | retour au jeu : referme tout, oublie le morceau visé |
 | `h` | l'aide · `q` puis `Q` : quitter la scène |
 
 **Toute autre touche est refusée** et le dit : `🔒 run --set : rien ne s'édite ici (…)`. Rien ne
@@ -2985,7 +2986,28 @@ Dans l'espace Set (`3`) et sur scène (`run --set`) :
 - **La barre du bas montre les switchs** dès le premier reçu dans la session, à la place des
   touches : ce que fait chaque switch, appui bref et tenu, avec le nom du son. Rien ne
   s'enregistre ; `h` donne aussi les gestes au pied.
-- Hors de l'espace Set, les switchs ne font encore rien, et l'écran le dit.
+- Hors de l'espace Set, les switchs ne font encore que 4 tenu, et l'écran le dit.
+
+**4 tenu ouvre les outils** : ce qui n'a pas de switch, trois entrées par page, sous ① ② ③. La
+couche ne coupe jamais le son et ne se referme pas d'elle-même ; ④ en sort. 4 tenu y fait le tour
+des pages, 1 tenu et 2 tenu vont à la page d'avant ou d'après, et l'en-tête dit `OUTILS 1/2`.
+
+| Page | `browse` | Scène (`run --set`) |
+|---|---|---|
+| 1 | ① espace ▸ · ② tempo · clic ▸ · ③ preset ▸ | ① tempo · clic ▸ · ② instrument ▸ · ③ set ▸ |
+| 2 | ① instrument ▸ · ② set ▸ | — |
+
+- **espace ▸** liste Bibliothèque › Modèles, IR et Mélange, la Chaîne et le Set : ① ② visent la
+  ligne, ③ y va, ④ revient aux outils. La couche reste ouverte après le choix.
+- Les autres entrées arrivent ; d'ici là, elles disent quelle touche fait déjà la chose.
+- Sur scène, la couche n'a qu'une page : 4 tenu y ramène au jeu.
+- Un Program Change ou un CC d'Ableton referme les outils, puis agit.
+
+**On n'est jamais coincé.** De n'importe où — les outils, une liste, une fenêtre ouverte au
+clavier, une saisie —, **4 tenu** ou la touche **`j`** referment tout avec la réponse sûre (celle
+d'`Échap`), sans rien changer, et l'écran dit ce qui joue. Dans une fenêtre restée au clavier, les
+autres switchs disent `cette fenêtre se ferme au clavier, ou 4 tenu`. Pendant une saisie, `j` est
+une lettre : seul 4 tenu la referme.
 
 Les numéros se règlent par `[midi] cc_switch`, et par canal dans `[[midi.channels]]` (§ 16). Les
 CC directs (34, 14, 15, 102 à 104) restent : c'est la voie d'Ableton et d'un switch qui n'envoie

@@ -48,11 +48,28 @@ impl State {
         // `Échap`, donc avec l'annulation que cette fenêtre connaît — **puis** agit : elle n'agit
         // jamais *derrière* elle, ce qui est la règle des modales. Restent au-dessus de la pédale
         // les **saisies** (une lettre y est une lettre) et les **murs** (une confirmation attend sa
-        // réponse). Aucune de ces fenêtres ne lie `1 2 3 q * k` : rien ne lui est volé.
+        // réponse). Aucune de ces fenêtres ne lie `1 2 3 q * k j` : rien ne lui est volé.
         if self.pedal_owns(key)
             && !self.typing()
-            && matches!(ctx, C::Bank | C::Send | C::Place | C::Picker | C::SetPicker)
+            && matches!(
+                ctx,
+                C::Bank | C::Send | C::Place | C::Picker | C::SetPicker | C::Tools | C::ToolsList
+            )
         {
+            // la couche d'outils : `j` est son retour au jeu, les autres touches la referment
+            if matches!(ctx, C::Tools | C::ToolsList) {
+                if key == Key::Char('j') {
+                    return self.return_to_game();
+                }
+                self.tools = None;
+                self.message = None;
+                // sur scène, la touche passe par le verrou : `1` n'y change pas d'espace
+                return if self.locked {
+                    self.locked_key(key)
+                } else {
+                    self.pedal_key(key).unwrap_or(Action::None)
+                };
+            }
             match ctx {
                 C::Bank => self.bank_key(Key::Esc),
                 C::Send => self.send_key(Key::Esc),
@@ -70,6 +87,7 @@ impl State {
             // tout contexte nouveau
             C::Stage | C::StageQuit | C::Help => Action::None,
             C::ConfirmQuit | C::ConfirmQuitEmpty | C::ConfirmSwitch => Action::None,
+            C::Tools | C::ToolsList => self.tools_key(key),
             C::Editor | C::EditorTyping => self.editor_key(key),
             C::Naming => self.naming_key(key),
             // le sélecteur sur place prend toutes les touches : valider ou annuler d'abord (§ 5)
@@ -104,7 +122,7 @@ impl State {
     /// `the_pedal_list_matches_the_dispatch` vérifie que cette liste est exactement celle de
     /// [`State::pedal_key`] — deux listes qui divergent sont le défaut que l'ADR 0009 a chassé.
     fn pedal_owns(&self, key: Key) -> bool {
-        key == self.tuner_key || matches!(key, Key::Char('1' | '2' | '3' | '*' | 'k' | 'q' | 'h' | '?'))
+        key == self.tuner_key || matches!(key, Key::Char('1' | '2' | '3' | '*' | 'k' | 'q' | 'h' | '?' | 'j'))
     }
 
     /// **Les quatre étages** de l'ADR 0009, pour les seuls contextes d'espace. Une touche les
@@ -207,6 +225,8 @@ impl State {
             // `k` : le clic du métronome (ADR 0008)
             Key::Char('k') => self.toggle_metronome(),
             Key::Char('q') => self.quit_or_confirm(),
+            // `j` : le retour au jeu (`pilotage-au-pied.md` § 11, ADR 0009 amendé par l'ADR 0014)
+            Key::Char('j') => self.return_to_game(),
             Key::Char('h') | Key::Char('?') => {
                 self.help = true;
                 self.message = None;
@@ -426,6 +446,7 @@ impl State {
             Key::Up | Key::Down | Key::Enter | Key::Char('i') => self.set_key(key).unwrap_or(Action::None),
             Key::Char('*') => self.tap_tempo(),
             Key::Char('k') => self.toggle_metronome(),
+            Key::Char('j') => self.return_to_game(),
             Key::Char('h') | Key::Char('?') => {
                 self.help = true;
                 self.message = None;
