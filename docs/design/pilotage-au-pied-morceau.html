@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>namfoop — maquette 2 : changer de morceau au pied</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --ink:#0F0F14; --graphite:#1E1E28; --edge:#2E2E3C; --steel:#8A8A9C; --text:#D7DAE0; --white:#FFFFFF;
+    --green:#00E676; --green-dim:#07854A; --amber:#FFD600; --red:#FF3B30; --cyan:#00F0FF; --mag:#FF007F; --uv:#BF40FF;
+    --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+    --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0}
+  body{background:var(--ink);color:var(--text);font:14px/1.5 var(--body);overflow-x:clip}
+  .page{max-width:1480px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+  h1{font:700 22px/1.2 var(--display);margin:0;color:var(--white);text-wrap:balance}
+  .sub{color:var(--steel);margin:6px 0 0;font-size:13px;max-width:92ch}
+  code{font:12px var(--mono);background:var(--graphite);border-radius:3px;padding:1px 5px;color:var(--text)}
+  kbd{font:12px var(--mono);border:1px solid var(--edge);border-radius:3px;padding:0 5px;color:var(--white)}
+  a{color:var(--cyan)}
+
+  .frise{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .frise button{flex:1 0 auto;display:flex;gap:8px;align-items:center;text-align:left;padding:8px 12px;border-radius:6px}
+  .frise .n{font:700 13px var(--mono);color:var(--steel)}
+  .frise .l{font:600 13px var(--display);letter-spacing:.02em}
+  .frise button[aria-current="step"]{border-color:var(--green);background:#0d2a1c}
+  .frise button[aria-current="step"] .n,.frise button[aria-current="step"] .l{color:var(--green)}
+
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  @media (max-width:1040px){.wrap{grid-template-columns:minmax(0,1fr)}}
+  .main,.side{display:flex;flex-direction:column;gap:14px}
+
+  .term{background:#08080c;border:1px solid var(--edge);border-radius:8px;overflow-x:auto;font:13px/1.4 var(--mono)}
+  .term .cap{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-bottom:1px solid var(--edge);color:var(--steel);font:500 11.5px var(--body)}
+  .inner{min-width:900px;min-height:27em;display:flex;flex-direction:column;position:relative}
+  .top{padding:8px 12px 0;white-space:pre;display:flex;gap:16px}.top .grow{flex:1}
+  .cols{display:flex;align-items:stretch;flex:1}
+  .box{border:1px solid var(--green-dim);margin:14px 4px 8px 10px;border-radius:2px;position:relative}
+  .box>.t{position:absolute;top:-10px;left:10px;background:#08080c;padding:0 6px;font-weight:700;white-space:pre;color:var(--green)}
+  #left{flex:0 0 40ch}#right{flex:1;margin-right:10px}
+  .box.pilot{border-color:var(--cyan)}.box.pilot>.t{color:var(--cyan)}
+  .box.queue{border-color:var(--amber)}.box.queue>.t{color:var(--amber)}
+  .box.cut{border-color:#6f2a94}.box.cut>.t{color:var(--uv)}
+  pre{margin:0;padding:12px 10px 10px;white-space:pre;overflow:hidden;font:inherit}
+  .listen,.msg,.help{padding:2px 14px;white-space:pre-wrap}
+  .msg{min-height:26px;color:var(--amber);padding-top:4px;font-weight:700}
+  .help{color:var(--steel);padding-bottom:12px;font-weight:700}
+  .help b{color:var(--white)}
+  .dim{color:var(--steel)}.b{font-weight:700;color:var(--white)}.ok{color:var(--green)}.warn{color:var(--amber)}.err{color:var(--red)}.cy{color:var(--cyan)}.uv{color:var(--uv)}
+  .play{background:var(--green);color:var(--ink);font-weight:700}
+  .lock{background:var(--green-dim);color:var(--ink);font-weight:700}
+  .mute{background:var(--uv);color:var(--ink);font-weight:700}
+  .pil{background:var(--cyan);color:var(--ink);font-weight:700}
+  .att{background:var(--amber);color:var(--ink);font-weight:700}
+  .sel{background:var(--white);color:var(--ink);font-weight:700}
+  .blink{animation:bl 0.9s steps(2,start) infinite}
+  @keyframes bl{to{visibility:hidden}}
+  .plain{padding:22px 22px 18px;white-space:pre-wrap;flex:1}
+  .big{font:700 20px/1.3 var(--display);color:var(--white)}
+
+  .card{background:var(--graphite);border:1px solid var(--edge);border-radius:8px;padding:14px 16px}
+  .card h2{font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px;color:var(--green)}
+  .card h2.cy{color:var(--cyan)}.card h2.am{color:var(--amber)}
+  .card p{margin:0 0 8px;font-size:13px}
+  .card p.note{color:var(--steel);font-size:12.5px}
+  .who{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin:10px 0 2px}
+  .try{border-left:2px solid var(--amber);padding-left:10px;font-size:13px;margin-top:10px}
+  button{font:inherit;background:var(--ink);color:var(--text);border:1px solid var(--edge);border-radius:6px;padding:8px 10px;cursor:pointer;min-height:40px}
+  button:hover{border-color:var(--steel)}
+  button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  button.on{border-color:var(--green);color:var(--green)}
+  button.on.cy{border-color:var(--cyan);color:var(--cyan)}
+  button.on.am{border-color:var(--amber);color:var(--amber)}
+  .rowb{display:flex;gap:8px;flex-wrap:wrap}.rowb button{flex:1 1 auto}
+  .opt{display:flex;flex-direction:column;gap:6px}
+  .opt button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .opt button small{color:var(--steel);font-size:12px;font-weight:400}
+  .opt button.on small{color:var(--text)}
+  .inline{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .inline button{min-height:34px;padding:4px 10px}
+  ul.check{margin:6px 0 0;padding-left:18px;font-size:13px}ul.check li{margin:3px 0}
+
+  .pedal{background:linear-gradient(#26262f,#1a1a22);border:1px solid #3a3a48;border-radius:12px;padding:14px 16px 16px}
+  .pedal .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .pedal .name{font:700 13px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+  .pedal .hint{color:var(--steel);font-size:12.5px}
+  .sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media (max-width:520px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:8px;background:#14141b;border:1px solid var(--edge);border-radius:8px;padding:10px 8px}
+  .slot .cc{font:500 11px var(--mono);color:var(--steel)}
+  .slot .foot{width:68px;height:68px;min-height:68px;border-radius:50%;border:3px solid #55556a;background:radial-gradient(circle at 35% 30%,#4a4a5c,#1c1c24);
+              font:700 20px var(--display);color:var(--white);touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0}
+  .slot .foot.down{transform:translateY(2px);border-color:var(--green);background:radial-gradient(circle at 35% 30%,#2f6b45,#1c1c24)}
+  .slot.pilot .foot.down{border-color:var(--cyan)}
+  .slot.queue .foot{border-color:var(--amber)}
+  .slot .mean{font:600 13px var(--display);text-align:center;min-height:2.6em;color:var(--white)}
+  .slot.pilot .mean{color:var(--cyan)}.slot.queue .mean{color:var(--amber)}
+  .slot .alt{font-size:11.5px;color:var(--steel);text-align:center;min-height:1.4em}
+  .hold{width:100%;height:4px;background:#2a2a36;border-radius:2px;overflow:hidden}
+  .hold i{display:block;height:100%;width:0;background:var(--cyan)}
+  .out{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .pill{font:500 12px var(--mono);padding:4px 8px;border-radius:4px;border:1px solid var(--edge);color:var(--steel)}
+  .pill.uv{color:var(--uv);border-color:#6f2a94}.pill.ok{color:var(--green);border-color:var(--green-dim)}.pill.warn{color:var(--amber);border-color:#6b5a00}
+  .log{font:11.5px/1.45 var(--mono);color:var(--steel);max-height:9em;overflow:auto;margin:0;padding:0;list-style:none}
+  .log li b{color:var(--text);font-weight:500}
+  .chrono{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+  .chrono div{background:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:8px 4px}
+  .chrono b{display:block;font:700 18px var(--display);color:var(--white)}
+  .chrono span{font-size:11px;color:var(--steel);text-transform:uppercase;letter-spacing:.06em}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>namfoop · maquette 2 : changer de morceau au pied, vite et sans se tromper</h1>
+    <p class="sub">Ce que fait le marché : on ne charge pas un morceau lointain d'un coup, on le <b>vise</b> d'abord (son nom s'affiche, le son courant continue), puis <b>le switch du son</b> le joue, comme ↑↓ puis Entrée au clavier. Ici : les switchs 1 à 3 sont les sons, le 4 l'accordeur ; les appuis tenus sont lus par namfoop sur des switchs en Momentary. Choisis une <b>mécanique de morceau</b> et une <b>couche</b> à droite, puis joue les parcours (clic, ou touches <kbd>1</kbd> à <kbd>4</kbd> : appuyer et relâcher comme un pied). Le chrono compte les gestes et le temps jusqu'au son.</p>
+  </header>
+
+  <nav class="frise" id="frise" aria-label="Parcours"></nav>
+
+  <div class="wrap">
+    <div class="main">
+      <div class="term" aria-live="polite">
+        <div class="cap"><span id="capl"></span><span id="capr"></span></div>
+        <div class="inner" id="screen"></div>
+      </div>
+
+      <section class="pedal" aria-label="Pédalier">
+        <div class="head">
+          <span class="name">Ampero Control · 4 switchs · Momentary (CC réservés)</span>
+          <span class="hint" id="pedhint"></span>
+        </div>
+        <div class="sw" id="sw"></div>
+      </section>
+
+      <section class="card">
+        <h2>Ce que je note, mécanique par mécanique</h2>
+        <ul class="check">
+          <li>Le son du morceau joué change <b>d'un geste</b>, sans attendre.</li>
+          <li>Le morceau suivant arrive en <b>un geste</b> ; un morceau lointain en peu de gestes, <b>son nom lu avant</b> de le charger.</li>
+          <li>Je peux me tromper de cible et <b>annuler</b> sans changer de son.</li>
+          <li>Je sais à chaque instant ce que font les quatre switchs, et ce qui joue.</li>
+          <li>Les sons qui portent un maintien partent au relâcher : <b>est-ce gênant</b> sur ce son-là ?</li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card" id="story">
+        <h2 id="st-title"></h2>
+        <div class="who">Moi</div><p id="st-me"></p>
+        <div class="who">namfoop</div><p id="st-nf"></p>
+        <p class="try" id="st-try"></p>
+        <div class="rowb" style="margin-top:12px">
+          <button id="st-prev" type="button">Parcours précédent</button>
+          <button id="st-next" type="button" class="on">Parcours suivant</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Chrono du dernier changement de morceau</h2>
+        <div class="chrono"><div><b id="c-gestes">–</b><span>gestes</span></div><div><b id="c-temps">–</b><span>secondes</span></div><div><b id="c-cible">–</b><span>cible</span></div></div>
+        <p class="note" style="margin:8px 0 0">Du premier appui au son installé.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="am">Mécanique de morceau</h2>
+        <div class="opt" id="mech"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="am">Ce que montrent les switchs 1 · 2 · 3</h2>
+        <div class="opt" id="showopt"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="cy">Couche : où sont les maintiens</h2>
+        <div class="opt" id="layout"></div>
+        <p class="note" style="margin:10px 0 6px">Délai du maintien : <span class="inline" id="holdopt"></span></p>
+        <p class="note" style="margin:6px 0 6px">Oubli du morceau ciblé : <span class="inline" id="timeoutopt"></span></p>
+        <p class="note" style="margin:6px 0 0">Défilement tenu : <span class="inline" id="scrollopt"></span></p>
+        <p class="note" style="margin:8px 0 0">Sur le marché, seuls Eventide et Kemper oublient une visée (« quelques secondes ») ; les autres la gardent jusqu'au choix. Le défilement trop rapide ou trop lent à partir est le reproche n°1 fait à Kemper et Morningstar.</p>
+      </section>
+
+      <section class="card">
+        <h2>Ableton, sur la table</h2>
+        <div class="rowb" id="ableton"></div>
+        <p class="note" style="margin:8px 0 0">Un PC d'Ableton annule ce qui attend et agit.</p>
+      </section>
+
+      <section class="card">
+        <h2>Ce que la salle entend</h2>
+        <div class="out"><span>Façade</span><span class="pill" id="o-foh"></span></div>
+      </section>
+
+      <section class="card">
+        <h2>Ce que namfoop a reçu</h2>
+        <ul class="log" id="log"></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ données fictives : un set de dix morceaux */
+const SONGS = [
+  { t: "Ouverture",    bpm: 96,  sig: "4/4", sounds: ["Clair", "Drive"],          next: "INTRO | Am . . . | Am . . . | F . . . | G . . . |" },
+  { t: "Le Phare",     bpm: 124, sig: "4/4", sounds: ["Fuzz", "Clair", "Octave"], next: "INTRO | E5 . . . | E5 . . . | G5 . E5 . | D5 C5 B4 . |" },
+  { t: "Néon",         bpm: 100, sig: "4/4", sounds: ["Octave"],                  next: "scénette : je présente le groupe, Léa lance la boucle" },
+  { t: "Marée basse",  bpm: 82,  sig: "6/8", sounds: ["Clair"],                   next: "INTRO | Dm . . Dm . . | Bb . . C . . |" },
+  { t: "Sur le fil",   bpm: 117, sig: "4/4", sounds: ["Drive", "Fuzz"],           next: "RIFF | A5 . . . | C5 . D5 . |  ×2" },
+  { t: "Lune rousse",  bpm: 72,  sig: "4/4", sounds: ["Clair"],                   next: "INTRO | Em . . . | C . . . | G . . . | D . . . |" },
+  { t: "Cavale",       bpm: 140, sig: "4/4", sounds: ["Drive"],                   next: "RIFF | E5 . . . | G5 . A5 . |  ×4" },
+  { t: "Dernier bus",  bpm: 92,  sig: "4/4", sounds: ["Clair", "Synth"],          next: "COUPLET | Am . . . | F . . . | C . . . | G . . . |" },
+  { t: "Brasier",      bpm: 150, sig: "4/4", sounds: ["Fuzz"],                    next: "INTRO | D5 . . . | D5 . . . | F5 . . . | G5 . . . |" },
+  { t: "Rappel",       bpm: 110, sig: "4/4", sounds: ["Fuzz", "Clair"],           next: "INTRO | G . . . | G . . . | C . . . | D . . . |" },
+];
+
+const MECHS = {
+  direct:  { l: "Direct", s: "le maintien charge le morceau voisin tout de suite, sur son son 1 ; pas d'aperçu (la maquette 1)" },
+  attente: { l: "Viser puis jouer, un maintien par pas", s: "le maintien vise le morceau voisin ; chaque nouveau maintien avance d'un pas ; un switch de son le joue (HX Stomp, Quad Cortex, Strymon)" },
+  defile:  { l: "Viser puis jouer, défilement tenu", s: "comme ci-dessus, mais garder le pied enfoncé fait défiler la visée, de plus en plus vite (Kemper)" },
+  pilot:   { l: "Pilotage", s: "les sons restent purs ; le maintien du 4 passe en pilotage : 1 ◀ 2 ▶ parcourent avec aperçu, 3 charge, 4 annule (la maquette 1, avec aperçu)" },
+};
+const SHOWS = {
+  un:    { l: "Un morceau, ses sons sous 1 · 2 · 3", s: "je le joue directement avec le bon son" },
+  trois: { l: "Trois morceaux sous 1 · 2 · 3", s: "une page de trois : j'atteins un morceau lointain trois fois plus vite, sur son son 1 (banque HX Stomp)" },
+};
+const LAYOUTS = {
+  droite: { l: "Maintiens à droite : 3 = précédent, 4 = suivant", s: "sons 1 et 2 purs (à l'appui) ; son 3 au relâcher" },
+  gauche: { l: "Maintiens à gauche : 1 = précédent, 2 = suivant", s: "sons 1 et 2 au relâcher ; son 3 et accordeur purs" },
+  quatre: { l: "Un seul maintien : 4 = suivant", s: "4 tenu avance la visée, 4 bref la recule (jusqu'au morceau joué, puis avant) ; la visée s'oublie seule ; sons tous purs" },
+};
+const HOLDS = [400, 600, 800];
+const TIMEOUTS = [3, 6, 10, 0];          // 0 : jamais (Line 6, Boss, Hotone, Quad Cortex, Fractal, Strymon n'expirent pas)
+const SCROLLS = { lent: [700, 500, 400], moyen: [500, 320, 200], rapide: [250, 150, 100] };   // ms entre deux pas, puis accélération
+const CC = { son1: "CC 34=0", son2: "CC 34=1", son3: "CC 34=2", tuner: "CC 15", hold: "" };
+
+/* ------------------------------------------------------------------ état */
+const S = {
+  step: 0, mech: "attente", show: "un", layout: "gauche", holdMs: 600, timeoutS: 6, scroll: "moyen",
+  song: 1, sound: 0, tuner: false, msg: "", log: [],
+  queue: null,       // { song, dir } : le morceau en attente (ou la page : première ligne)
+  pilot: false,      // mécanique « pilotage » : les switchs sont ◀ ▶ OK ✕
+  chrono: null,      // { t0, gestes }
+  last: { gestes: "–", temps: "–", cible: "–" },
+};
+const song = () => SONGS[S.song];
+let timers = [];
+const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+let queueTimer = null;
+function say(m) { S.msg = m; }
+function received(what) { S.log.unshift(what); S.log = S.log.slice(0, 14); }
+function gesture() { if (!S.chrono) S.chrono = { t0: performance.now(), gestes: 0 }; S.chrono.gestes++; }
+function chronoDone(label) {
+  if (!S.chrono) return;
+  S.last = { gestes: String(S.chrono.gestes), temps: ((performance.now() - S.chrono.t0) / 1000).toFixed(1), cible: label };
+  S.chrono = null;
+}
+function chronoDrop() { S.chrono = null; }
+
+/* ------------------------------------------------------------------ l'attente */
+function armQueueTimeout() {
+  clearTimeout(queueTimer);
+  if (S.queue && S.timeoutS > 0) queueTimer = setTimeout(() => { if (S.queue) { S.queue = null; S.pilot = false; say(`oublié : tu joues toujours ${song().t}`); chronoDrop(); render(); } }, S.timeoutS * 1000);
+}
+function pageStart(i) { return Math.floor(i / 3) * 3; }
+function queueStep(dir) {
+  gesture();
+  const cur = S.queue ? S.queue.song : (S.show === "trois" && S.mech !== "pilot" ? pageStart(S.song) : S.song);
+  const step = (S.show === "trois" && S.mech !== "pilot") ? 3 : 1;
+  let to = cur + dir * step;
+  if (to < 0 || to >= SONGS.length) { say(dir > 0 ? "fin du set" : "début du set"); armQueueTimeout(); return; }
+  if (S.show === "trois" && S.mech !== "pilot") to = pageStart(to);
+  S.queue = { song: to, dir };
+  const s = SONGS[to];
+  say(S.show === "trois" && S.mech !== "pilot"
+    ? `morceaux ${to + 1}–${Math.min(to + 3, SONGS.length)} : ${[0, 1, 2].map(k => SONGS[to + k] ? `${["①", "②", "③"][k]} ${SONGS[to + k].t}` : "").filter(Boolean).join(" · ")} · ${cancelLabel()}`
+    : to === S.song
+      ? `${s.t} : c'est le morceau joué · ${cancelLabel()}`
+      : `${to + 1} ${s.t} : ${s.sounds.map((x, k) => `${["①", "②", "③"][k]} ${x}`).join(" · ")} · ${cancelLabel()}`);
+  armQueueTimeout();
+}
+function cancelLabel() { const t = S.timeoutS > 0 ? ` · ${S.timeoutS} s sans geste : oublié` : " · reste affiché"; return S.pilot ? "4 annule" + t : S.layout === "quatre" && S.mech !== "pilot" ? "4 bref recule" + t : "4 annule" + t; }
+function cancelQueue(why) { if (!S.queue) return false; S.queue = null; S.pilot = false; clearTimeout(queueTimer); say(why); chronoDrop(); return true; }
+function loadQueued(k) {
+  /* k : le switch 1-3 pressé pendant l'attente */
+  if (S.show === "trois" && S.mech !== "pilot") {
+    const idx = S.queue.song + k;
+    if (idx >= SONGS.length) { say("pas de morceau sous ce switch"); return; }
+    return playSong(idx, 0, "attente");
+  }
+  const s = SONGS[S.queue.song];
+  if (k >= s.sounds.length) { say(`« ${s.t} » n'a pas de son ${k + 1}`); return; }
+  playSong(S.queue.song, k, "attente");
+}
+
+/* ------------------------------------------------------------------ jouer */
+function playSong(i, k, how) {
+  const s = SONGS[i];
+  const back = S.tuner;
+  S.queue = null; S.pilot = false; clearTimeout(queueTimer);
+  const changed = i !== S.song;
+  S.song = i; S.sound = k; S.tuner = false;
+  say(`${i + 1} ${s.t} · ${s.sounds[k]}${back ? " · son rendu" : ""}${how === "Ableton" ? " (Ableton)" : ""}`);
+  if (changed) chronoDone(`${i + 1} ${s.t}`); else chronoDrop();
+}
+function playSound(k, how) {
+  if (S.queue) return loadQueued(k);
+  gesture();
+  const s = song();
+  if (k >= s.sounds.length) { say(`« ${s.t} » n'a pas de son ${k + 1} : le son ne change pas`); chronoDrop(); return; }
+  const back = S.tuner;
+  S.sound = k; S.tuner = false; chronoDrop();
+  say(`${s.t} · ${s.sounds[k]} (${how})${back ? " · son rendu" : ""}`);
+}
+function directStep(dir) {
+  gesture();
+  const to = S.song + dir;
+  if (to < 0 || to >= SONGS.length) { say(dir > 0 ? "dernier morceau" : "premier morceau"); chronoDrop(); return; }
+  playSong(to, 0, "direct");
+}
+function toggleTuner() {
+  if (cancelQueue(`annulé : tu joues toujours ${song().t}`)) return;
+  gesture(); chronoDrop();
+  S.tuner = !S.tuner; say(S.tuner ? "basse coupée, accordeur · un son ou un morceau rend le son" : "son rendu");
+}
+
+/* ------------------------------------------------------------------ ce que font les quatre switchs : tap et hold */
+/* chaque entrée : { tap, hold } ; tap/hold = nom de geste ou null */
+function slots() {
+  if (S.pilot) return [{ tap: "prev" }, { tap: "next" }, { tap: "ok" }, { tap: "cancel" }];
+  const q = !!S.queue;
+  const son = k => ({ tap: q ? `load${k}` : `son${k}` });
+  const base = [son(0), son(1), son(2), { tap: q ? "cancel" : "tuner" }];
+  if (S.mech === "pilot") { base[3].hold = "pilot"; return base; }
+  const prev = S.mech === "direct" ? "dprev" : "qprev", next = S.mech === "direct" ? "dnext" : "qnext";
+  if (S.layout === "droite") { base[2].hold = prev; base[3].hold = next; }
+  else if (S.layout === "gauche") { base[0].hold = prev; base[1].hold = next; }
+  else { base[3] = { tap: q ? "qback" : "tuner", hold: next }; }
+  return base;
+}
+const LABEL = {
+  son0: "son 1", son1: "son 2", son2: "son 3", tuner: "accordeur",
+  load0: "→ son 1", load1: "→ son 2", load2: "→ son 3", cancel: "✕ annuler",
+  dprev: "◀ morceau", dnext: "morceau ▶", qprev: "◀ morceau", qnext: "morceau ▶", qback: "◀ recule", pilot: "pilotage",
+  prev: "◀ précédent", next: "▶ suivant", ok: "OK jouer",
+};
+function labelOf(sl, k) {
+  if (!sl) return "";
+  if (S.show === "trois" && S.queue && !S.pilot && sl.tap?.startsWith("load")) { const i = S.queue.song + k; return SONGS[i] ? `→ ${i + 1} ${SONGS[i].t}` : "—"; }
+  if (S.queue && !S.pilot && sl.tap?.startsWith("load")) { const s = SONGS[S.queue.song]; return s.sounds[k] ? `→ ${s.t} · ${s.sounds[k]}` : "—"; }
+  if (!S.queue && sl.tap?.startsWith("son")) { const s = song(); return s.sounds[k] ? `son ${k + 1} · ${s.sounds[k]}` : `(pas de son ${k + 1})`; }
+  return LABEL[sl.tap] || "";
+}
+function act(g, how) {
+  received(`${how} → ${LABEL[g] || g}`);
+  switch (g) {
+    case "son0": case "son1": case "son2": return playSound(+g[3], how);
+    case "load0": case "load1": case "load2": gesture(); return loadQueued(+g[4]);
+    case "tuner": return toggleTuner();
+    case "cancel": return void (cancelQueue(`annulé : tu joues toujours ${song().t}`) || toggleTuner());
+    case "dprev": return directStep(-1);
+    case "dnext": return directStep(1);
+    case "qprev": return queueStep(-1);
+    case "qnext": return queueStep(1);
+    case "qback": return queueStep(-1);
+    case "pilot": gesture(); S.pilot = true; S.queue = { song: S.song, dir: 0 }; say(`pilotage : 1 ◀ 2 ▶ parcourent, 3 joue, 4 annule · ${S.timeoutS} s oublie`); armQueueTimeout(); return;
+    case "prev": return queueStep(-1);
+    case "next": return queueStep(1);
+    case "ok": gesture(); if (S.queue.song === S.song) { cancelQueue("déjà sur ce morceau : rien n'a changé"); return; } return playSong(S.queue.song, 0, "pilotage");
+  }
+}
+
+/* appui / relâcher : la lecture du Momentary, et la règle Fractal (un tap sous un hold part au relâcher) */
+const press = [null, null, null, null];
+function down(i) {
+  if (press[i]) return;
+  const sl = slots()[i];
+  const p = { at: performance.now(), held: false, timer: null, repeat: null, sl };
+  press[i] = p;
+  received(`switch ${i + 1} = 127 (appui)`);
+  if (sl.hold) {
+    p.timer = later(() => {
+      p.held = true; act(sl.hold, `switch ${i + 1} tenu ${S.holdMs} ms`); render();
+      if (S.mech === "defile" && (sl.hold === "qnext" || sl.hold === "qprev" || sl.hold === "qback")) {
+        let n = 0; const dir = sl.hold === "qnext" ? 1 : -1;
+        const sp = SCROLLS[S.scroll];
+        const tick = () => { if (!press[i]) return; n++; queueStep(dir); render(); p.repeat = later(tick, n < 3 ? sp[0] : n < 8 ? sp[1] : sp[2]); };
+        p.repeat = later(tick, sp[0]);
+      }
+    }, S.holdMs);
+  } else {
+    act(sl.tap, `switch ${i + 1}, à l'appui`);
+  }
+  render();
+}
+function up(i) {
+  const p = press[i]; if (!p) return;
+  press[i] = null; clearTimeout(p.timer); clearTimeout(p.repeat);
+  received(`switch ${i + 1} = 0 (relâcher)`);
+  if (p.sl.hold && !p.held) act(p.sl.tap, `switch ${i + 1}, au relâcher (${Math.round(performance.now() - p.at)} ms)`);
+  render();
+}
+
+/* ------------------------------------------------------------------ Ableton */
+function ablPC(n) { received(`PC ${n} (Ableton)`); const had = cancelQueue(""); playSong(n - 1, 0, "Ableton"); if (had) say(S.msg + " · le morceau ciblé est oublié"); render(); }
+
+/* ------------------------------------------------------------------ la frise */
+const STEPS = [
+  { l: "Un son", me: "Je joue « Le Phare », je passe au son 2 puis je reviens au son 1.", nf: "Avec les maintiens à droite, les sons 1 et 2 partent à l'appui ; le son 3 au relâcher.", try: "Change la couche : les sons 1 et 2 au relâcher, est-ce que tu le sens ?",
+    setup: () => { S.song = 1; S.sound = 0; } },
+  { l: "Le morceau suivant", me: "Fin du « Phare » : « Néon », tout de suite.", nf: "Direct : un maintien et c'est joué. Viser puis jouer : un maintien vise « Néon », puis le switch 1 le joue.", try: "Deux gestes au lieu d'un : qu'est-ce que l'aperçu t'apporte ici ?",
+    setup: () => { S.song = 1; S.sound = 0; } },
+  { l: "Un morceau lointain", me: "On me demande « Brasier », le neuvième, pendant « Le Phare ».", nf: "Viser puis jouer : chaque maintien avance d'un morceau, le nom s'affiche. Défilement tenu : un seul maintien et ça défile. Page de trois : trois fois moins de pas.", try: "Compare le chrono entre les quatre mécaniques et les deux affichages.",
+    setup: () => { S.song = 1; S.sound = 0; } },
+  { l: "Arriver sur le son 2", me: "« Dernier bus » commence sur son son 2, « Synth ».", nf: "Avec « le morceau visé, ses sons », le switch 2 le joue directement avec le bon son. Avec la page de trois, j'arrive sur le son 1 puis je change.", try: "Un geste de plus ou de moins : lequel des deux affichages te sert le plus souvent ?",
+    setup: () => { S.song = 6; S.sound = 0; } },
+  { l: "Je me trompe de cible", me: "Je voulais « Cavale », la visée est sur « Lune rousse ».", nf: "Je recule d'un pas, ou j'annule avec le 4, ou je laisse la visée s'oublier : le son courant n'a pas bougé.", try: "Essaie les trois façons d'annuler. L'oubli automatique est-il réglé juste ?",
+    setup: () => { S.song = 4; S.sound = 0; } },
+  { l: "PC d'Ableton pendant une visée", me: "Je prépare le rappel, et Ableton envoie le PC du morceau suivant.", nf: "Le PC annule la visée et joue son morceau : l'automatisme passe toujours.", try: "Vise un morceau, puis envoie PC 3.",
+    setup: () => { S.song = 1; S.sound = 0; } },
+  { l: "Accordeur puis morceau", me: "Entre deux morceaux je m'accorde, puis je passe au suivant.", nf: "Un morceau chargé rend le son. Pendant une visée, le 4 annule au lieu de couper la basse.", try: "Accordeur, viser, puis jouer : le son revient-il au bon moment ?",
+    setup: () => { S.song = 2; S.sound = 0; } },
+];
+function goStep(i) { clearAll(); clearTimeout(queueTimer); S.step = (i + STEPS.length) % STEPS.length; S.queue = null; S.pilot = false; S.tuner = false; S.msg = ""; S.chrono = null; STEPS[S.step].setup(); render(); }
+
+/* ------------------------------------------------------------------ rendu */
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const pad = (s, n) => (s + " ".repeat(n)).slice(0, n);
+function qPageTitle() { const q = S.queue.song; return S.show === "trois" && S.mech !== "pilot" ? `morceaux ${q + 1} à ${Math.min(q + 3, SONGS.length)}` : `${q + 1} ${esc(SONGS[q].t)}`; }
+function screenHtml() {
+  const s = song();
+  const head = ` <span class="b">namfoop run</span>  <span class="lock"> 🔒 SET </span> Groupe 1 · Live Mairie` +
+    (S.tuner ? `   <span class="mute"> 🔇 BASSE COUPÉE </span>` : "") + (S.queue && !S.pilot ? `   <span class="att blink"> → ${qPageTitle()} </span>` : "") + (S.pilot ? `   <span class="pil"> PILOTAGE </span>` : "") +
+    `<span class="grow"></span>♩ ${s.bpm} ${s.sig}   <span class="dim">preset ✓</span>   <span class="ok">1 BB 735A · iTwo · calibrée</span>`;
+  const qPage = S.show === "trois" && S.queue && !S.pilot;
+  let left = "";
+  SONGS.forEach((x, i) => {
+    const cur = i === S.song;
+    const inQ = S.queue && !S.pilot && (qPage ? i >= S.queue.song && i < S.queue.song + 3 : i === S.queue.song);
+    const inP = S.pilot && S.queue && i === S.queue.song;
+    const mark = cur ? '<span class="play">▶</span>' : inQ ? '<span class="att blink">→</span>' : inP ? '<span class="pil">▸</span>' : " ";
+    const num = qPage && inQ ? `<span class="warn">${["①", "②", "③"][i - S.queue.song]}</span>` : `${i + 1}`;
+    left += `${mark} ${num} ${pad(x.t, 14)} ♩${x.bpm}${x.sig !== "4/4" ? " " + x.sig : ""}\n`;
+    if (cur) x.sounds.forEach((snd, k) => { left += `      ${k === S.sound ? '<span class="ok">●</span>' : "○"} ${esc(snd)}\n`; });
+    if (inQ && !qPage) x.sounds.forEach((snd, k) => { left += `      <span class="att blink">${["①", "②", "③"][k]}</span> ${esc(snd)}\n`; });
+  });
+  let right, rtitle, rclass = "";
+  if (S.queue && !qPage) {
+    const q = SONGS[S.queue.song]; rclass = S.pilot ? "pilot" : "queue";
+    rtitle = S.pilot ? ` PILOTAGE · → ${S.queue.song + 1} ${esc(q.t)} · 1 ◀ 2 ▶ · 3 jouer · 4 annuler ` : ` <span class="blink">→ ${S.queue.song + 1} ${esc(q.t)}</span>   ${[0, 1, 2].map(k => `${["①", "②", "③"][k]} ${q.sounds[k] ? esc(q.sounds[k]) : "—"}`).join(" · ")}   ④ annuler `;
+    right = `<span class="warn b">${S.queue.song + 1} ${esc(q.t)}</span>   ♩${q.bpm} ${q.sig}\n\n` +
+      q.sounds.map((snd, k) => S.pilot ? `   ${k === 0 ? "▶" : " "} ${esc(snd)}${k === 0 ? "  (son 1 au chargement)" : ""}` : `   <span class="warn blink">${["①", "②", "③"][k]}</span> ${esc(snd)}`).join("\n") +
+      `\n\n<span class="dim">${esc(q.next)}</span>\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
+  } else if (qPage) {
+    rclass = "queue"; rtitle = ` <span class="blink">→ morceaux ${S.queue.song + 1} à ${Math.min(S.queue.song + 3, SONGS.length)}</span>   ④ annuler `;
+    right = [0, 1, 2].map(k => { const x = SONGS[S.queue.song + k]; return x ? `   <span class="warn blink">${["①", "②", "③"][k]}</span> ${pad(x.t, 14)} ♩${x.bpm}  <span class="dim">${esc(x.sounds[0])}${x.sounds.length > 1 ? " (+" + (x.sounds.length - 1) + ")" : ""}</span>` : `   <span class="dim">${["①", "②", "③"][k]} —</span>`; }).join("\n") +
+      `\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
+  } else if (S.tuner) {
+    rtitle = " ACCORDEUR · ma basse est coupée partout · micro et clic continuent "; rclass = "cut";
+    right = `\n            ██████████\n            ██\n            ████████          <span class="dim">octave 1</span>\n            ██\n            ██████████\n\n     -50       -25        0        +25       +50\n      ┆·········┆·········┃·········┆·········┆\n                          ▲\n\n                 <span class="ok">+2 cents    juste</span>\n\n<span class="dim"> ── ensuite (→) : ${esc(SONGS[S.song + 1]?.t ?? "fin du set")}</span>`;
+  } else {
+    rtitle = ` ♪ ${esc(s.t)} · ${esc(s.sounds[S.sound])} `;
+    const nx = SONGS[S.song + 1];
+    right = `<span class="dim">prompteur</span>\n\n${esc(s.next)}\n\n<span class="dim">── ensuite (tenir ▶) : ${nx ? esc(`${S.song + 2} ${nx.t} · ${nx.sounds[0]}`) : "fin du set"}</span>`;
+  }
+  const sl = slots();
+  const foot = sl.map((x, i) => `<b>${["①", "②", "③", "④"][i]}</b> ${esc(labelOf(x, i))}${x.hold ? ` <span class="dim">· tenu : ${LABEL[x.hold]}</span>` : ""}`).join("   ");
+  return `<div class="top">${head}</div>
+<div class="cols">
+  <div class="box" id="left"><span class="t"> ♪ Groupe 1 · ${S.song + 1}/${SONGS.length} </span><pre>${left}</pre></div>
+  <div class="box ${rclass}" id="right"><span class="t">${rtitle}</span><pre>${right}</pre></div>
+</div>
+<div class="listen">${S.tuner ? '<span class="uv">♪ basse coupée</span>' : `♪ chaîne : basse › <span class="dim">${esc(s.sounds[S.sound])}</span>`}</div>
+<div class="msg">${esc(S.msg)}</div>
+<div class="help">${foot}</div>`;
+}
+function render() {
+  document.getElementById("screen").innerHTML = screenHtml();
+  document.getElementById("capl").textContent = `namfoop run --set · ${MECHS[S.mech].l} · ${SHOWS[S.show].l} · ${LAYOUTS[S.layout].l}`;
+  document.getElementById("capr").textContent = `maintien ${S.holdMs} ms · oubli ${S.timeoutS > 0 ? S.timeoutS + " s" : "jamais"} · défilement ${S.scroll}`;
+  const sl = slots();
+  document.getElementById("sw").innerHTML = sl.map((x, i) => `
+    <div class="slot ${S.pilot ? "pilot" : S.queue ? "queue" : ""}">
+      <span class="cc">${S.pilot || S.queue ? "" : (CC["son" + (i + 1)] || CC.tuner)}${x.hold ? " · tenu" : ""}</span>
+      <button class="foot ${press[i] ? "down" : ""}" type="button" data-i="${i}" aria-label="switch ${i + 1}">${i + 1}</button>
+      <span class="mean">${esc(labelOf(x, i))}</span>
+      <span class="alt">${x.hold ? `tenu : ${LABEL[x.hold]}` : "pur : à l'appui"}</span>
+      <div class="hold"><i data-hold="${i}"></i></div>
+    </div>`).join("");
+  document.getElementById("pedhint").textContent = S.mech === "defile" ? "Garde le pied : après le délai, ça défile de plus en plus vite." : "Un switch avec un maintien agit au relâcher s'il est bref.";
+  const st = STEPS[S.step];
+  document.getElementById("st-title").textContent = `${S.step + 1}. ${st.l}`;
+  document.getElementById("st-me").textContent = st.me; document.getElementById("st-nf").textContent = st.nf; document.getElementById("st-try").textContent = st.try;
+  document.querySelectorAll("#frise button").forEach((b, i) => { if (i === S.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  const opt = (id, table, key, cls) => document.getElementById(id).innerHTML = Object.entries(table).map(([k, v]) =>
+    `<button type="button" class="${S[key] === k ? "on " + (cls || "") : ""}" data-opt="${key}" data-val="${k}">${v.l}${v.s ? `<small>${v.s}</small>` : ""}</button>`).join("");
+  opt("mech", MECHS, "mech", "am"); opt("showopt", SHOWS, "show", "am"); opt("layout", LAYOUTS, "layout", "cy");
+  document.getElementById("holdopt").innerHTML = HOLDS.map(h => `<button type="button" class="${S.holdMs === h ? "on cy" : ""}" data-hold="${h}">${h} ms</button>`).join("");
+  document.getElementById("timeoutopt").innerHTML = TIMEOUTS.map(t => `<button type="button" class="${S.timeoutS === t ? "on cy" : ""}" data-timeout="${t}">${t > 0 ? t + " s" : "jamais"}</button>`).join("");
+  document.getElementById("scrollopt").innerHTML = Object.keys(SCROLLS).map(k => `<button type="button" class="${S.scroll === k ? "on cy" : ""}" data-scroll="${k}">${k}</button>`).join("");
+  document.getElementById("ableton").innerHTML = [1, 3, 5].map(n => `<button type="button" data-pc="${n}">PC ${n} · ${esc(SONGS[n - 1].t)}</button>`).join("");
+  const foh = document.getElementById("o-foh");
+  if (S.tuner) { foh.textContent = "silence (queue de réverbe)"; foh.className = "pill uv"; }
+  else { foh.textContent = `${song().t} · ${song().sounds[S.sound]}`; foh.className = "pill ok"; }
+  document.getElementById("c-gestes").textContent = S.last.gestes; document.getElementById("c-temps").textContent = S.last.temps; document.getElementById("c-cible").textContent = S.last.cible;
+  document.getElementById("log").innerHTML = S.log.map(l => `<li><b>${esc(l)}</b></li>`).join("");
+}
+function animateHold() {
+  press.forEach((p, i) => { const bar = document.querySelector(`[data-hold="${i}"]`); if (!bar) return;
+    bar.style.width = p && p.sl.hold && !p.held ? `${Math.min(100, (performance.now() - p.at) / S.holdMs * 100)}%` : p && p.held ? "100%" : "0"; });
+  requestAnimationFrame(animateHold);
+}
+
+/* ------------------------------------------------------------------ branchements */
+document.getElementById("frise").innerHTML = STEPS.map((s, i) => `<button type="button" data-step="${i}"><span class="n">${i + 1}</span><span class="l">${s.l}</span></button>`).join("");
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.step) goStep(+b.dataset.step);
+  else if (b.id === "st-prev") goStep(S.step - 1); else if (b.id === "st-next") goStep(S.step + 1);
+  else if (b.dataset.opt) { S[b.dataset.opt] = b.dataset.val; S.queue = null; S.pilot = false; S.chrono = null; say(""); render(); }
+  else if (b.dataset.hold) { S.holdMs = +b.dataset.hold; render(); }
+  else if (b.dataset.timeout !== undefined) { S.timeoutS = +b.dataset.timeout; render(); }
+  else if (b.dataset.scroll) { S.scroll = b.dataset.scroll; render(); }
+  else if (b.dataset.pc) ablPC(+b.dataset.pc);
+});
+const sw = document.getElementById("sw");
+const idx = e => { const b = e.target.closest(".foot"); return b ? +b.dataset.i : null; };
+sw.addEventListener("pointerdown", e => { const i = idx(e); if (i !== null) { e.preventDefault(); e.target.setPointerCapture?.(e.pointerId); down(i); } });
+sw.addEventListener("pointerup", e => { const i = idx(e); if (i !== null) up(i); });
+sw.addEventListener("pointercancel", e => { const i = idx(e); if (i !== null) up(i); });
+document.addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "INPUT") return; const i = "1234".indexOf(e.key); if (i >= 0) { e.preventDefault(); down(i); } });
+document.addEventListener("keyup", e => { const i = "1234".indexOf(e.key); if (i >= 0) up(i); });
+goStep(0); animateHold();
+</script>
+</body>
+</html>

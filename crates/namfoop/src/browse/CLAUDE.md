@@ -14,7 +14,9 @@ Spécifications : [`browse-espaces.md`](../../../../docs/design/browse-espaces.m
 et l'ajout depuis un prompteur y restent à construire),
 [`accordeur.md`](../../../../docs/design/accordeur.md) (l'accordeur et la basse coupée),
 [`instruments.md`](../../../../docs/design/instruments.md) (instruments, cartes et gestes au pied,
-cible à construire). Le reste
+cible à construire), [`pilotage-au-pied.md`](../../../../docs/design/pilotage-au-pied.md)
+(commandes, gestes et liaisons ; le pédalier à quatre switchs ; la Question ; cible à construire).
+Le reste
 du binaire (CLI, commandes, `setup`) : [`crates/namfoop/CLAUDE.md`](../../CLAUDE.md).
 
 ## Les trois espaces — `state/space/`

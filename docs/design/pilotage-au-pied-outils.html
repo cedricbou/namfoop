@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>namfoop — maquette 3 : la couche d'outils et le retour au jeu</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --ink:#0F0F14; --graphite:#1E1E28; --edge:#2E2E3C; --steel:#8A8A9C; --text:#D7DAE0; --white:#FFFFFF;
+    --green:#00E676; --green-dim:#07854A; --amber:#FFD600; --red:#FF3B30; --cyan:#00F0FF; --mag:#FF007F; --uv:#BF40FF; --blue:#4D9FFF;
+    --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+    --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0}
+  body{background:var(--ink);color:var(--text);font:14px/1.5 var(--body);overflow-x:clip}
+  .page{max-width:1480px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+  h1{font:700 22px/1.2 var(--display);margin:0;color:var(--white);text-wrap:balance}
+  .sub{color:var(--steel);margin:6px 0 0;font-size:13px;max-width:92ch}
+  code{font:12px var(--mono);background:var(--graphite);border-radius:3px;padding:1px 5px;color:var(--text)}
+  kbd{font:12px var(--mono);border:1px solid var(--edge);border-radius:3px;padding:0 5px;color:var(--white)}
+  .frise{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .frise button{flex:1 0 auto;display:flex;gap:8px;align-items:center;text-align:left;padding:8px 12px;border-radius:6px}
+  .frise .n{font:700 13px var(--mono);color:var(--steel)}
+  .frise .l{font:600 13px var(--display);letter-spacing:.02em}
+  .frise button[aria-current="step"]{border-color:var(--green);background:#0d2a1c}
+  .frise button[aria-current="step"] .n,.frise button[aria-current="step"] .l{color:var(--green)}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+  @media (max-width:1040px){.wrap{grid-template-columns:minmax(0,1fr)}}
+  .main,.side{display:flex;flex-direction:column;gap:14px}
+  .term{background:#08080c;border:1px solid var(--edge);border-radius:8px;overflow-x:auto;font:13px/1.4 var(--mono)}
+  .term .cap{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-bottom:1px solid var(--edge);color:var(--steel);font:500 11.5px var(--body)}
+  .inner{min-width:900px;min-height:27em;display:flex;flex-direction:column;position:relative}
+  .top{padding:8px 12px 0;white-space:pre;display:flex;gap:16px}.top .grow{flex:1}
+  .cols{display:flex;align-items:stretch;flex:1}
+  .box{border:1px solid var(--green-dim);margin:14px 4px 8px 10px;border-radius:2px;position:relative}
+  .box>.t{position:absolute;top:-10px;left:10px;background:#08080c;padding:0 6px;font-weight:700;white-space:pre;color:var(--green)}
+  #left{flex:0 0 40ch}#right{flex:1;margin-right:10px}
+  .box.tools{border-color:var(--blue)}.box.tools>.t{color:var(--blue)}
+  .box.queue{border-color:var(--amber)}.box.queue>.t{color:var(--amber)}
+  .box.cut{border-color:#6f2a94}.box.cut>.t{color:var(--uv)}
+  pre{margin:0;padding:12px 10px 10px;white-space:pre;overflow:hidden;font:inherit}
+  .listen,.msg,.help{padding:2px 14px;white-space:pre-wrap}
+  .msg{min-height:26px;color:var(--amber);padding-top:4px;font-weight:700}
+  .help{color:var(--steel);padding-bottom:12px;font-weight:700}
+  .help b{color:var(--white)}
+  .help.tools{color:var(--blue)}.help.tools b{color:var(--white)}
+  .dim{color:var(--steel)}.b{font-weight:700;color:var(--white)}.ok{color:var(--green)}.warn{color:var(--amber)}.err{color:var(--red)}.cy{color:var(--cyan)}.uv{color:var(--uv)}.bl{color:var(--blue)}
+  .play{background:var(--green);color:var(--ink);font-weight:700}
+  .lock{background:var(--green-dim);color:var(--ink);font-weight:700}
+  .mute{background:var(--uv);color:var(--ink);font-weight:700}
+  .tool{background:var(--blue);color:var(--ink);font-weight:700}
+  .att{background:var(--amber);color:var(--ink);font-weight:700}
+  .sel{background:var(--white);color:var(--ink);font-weight:700}
+  .blink{animation:bl 0.9s steps(2,start) infinite}
+  @keyframes bl{to{visibility:hidden}}
+  .q{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#08080c;border:1px solid var(--amber);padding:10px 16px;white-space:pre;color:var(--text);box-shadow:0 0 0 6px #08080c}
+  .q .t{color:var(--amber);font-weight:700}
+  .plain{padding:22px 22px 18px;white-space:pre-wrap;flex:1}
+  .big{font:700 20px/1.3 var(--display);color:var(--white)}
+  .card{background:var(--graphite);border:1px solid var(--edge);border-radius:8px;padding:14px 16px}
+  .card h2{font:600 13px var(--display);letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px;color:var(--green)}
+  .card h2.bl{color:var(--blue)}
+  .card p{margin:0 0 8px;font-size:13px}
+  .card p.note{color:var(--steel);font-size:12.5px}
+  .who{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--steel);margin:10px 0 2px}
+  .try{border-left:2px solid var(--amber);padding-left:10px;font-size:13px;margin-top:10px}
+  button{font:inherit;background:var(--ink);color:var(--text);border:1px solid var(--edge);border-radius:6px;padding:8px 10px;cursor:pointer;min-height:40px}
+  button:hover{border-color:var(--steel)}
+  button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  button.on{border-color:var(--green);color:var(--green)}
+  button.on.bl{border-color:var(--blue);color:var(--blue)}
+  .rowb{display:flex;gap:8px;flex-wrap:wrap}.rowb button{flex:1 1 auto}
+  .opt{display:flex;flex-direction:column;gap:6px}
+  .opt button{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .opt button small{color:var(--steel);font-size:12px;font-weight:400}
+  .opt button.on small{color:var(--text)}
+  ul.check{margin:6px 0 0;padding-left:18px;font-size:13px}ul.check li{margin:3px 0}
+  .pedal{background:linear-gradient(#26262f,#1a1a22);border:1px solid #3a3a48;border-radius:12px;padding:14px 16px 16px}
+  .pedal .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .pedal .name{font:700 13px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--white)}
+  .pedal .hint{color:var(--steel);font-size:12.5px}
+  .sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  @media (max-width:520px){.sw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:8px;background:#14141b;border:1px solid var(--edge);border-radius:8px;padding:10px 8px}
+  .slot .cc{font:500 11px var(--mono);color:var(--steel)}
+  .slot .foot{width:68px;height:68px;min-height:68px;border-radius:50%;border:3px solid #55556a;background:radial-gradient(circle at 35% 30%,#4a4a5c,#1c1c24);
+              font:700 20px var(--display);color:var(--white);touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0}
+  .slot .foot.down{transform:translateY(2px);border-color:var(--green);background:radial-gradient(circle at 35% 30%,#2f6b45,#1c1c24)}
+  .slot.tools .foot{border-color:var(--blue)}.slot.queue .foot{border-color:var(--amber)}
+  .slot .mean{font:600 13px var(--display);text-align:center;min-height:2.6em;color:var(--white)}
+  .slot.tools .mean{color:var(--blue)}.slot.queue .mean{color:var(--amber)}
+  .slot .alt{font-size:11.5px;color:var(--steel);text-align:center;min-height:1.4em}
+  .hold{width:100%;height:4px;background:#2a2a36;border-radius:2px;overflow:hidden}
+  .hold i{display:block;height:100%;width:0;background:var(--cyan)}
+  .out{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .pill{font:500 12px var(--mono);padding:4px 8px;border-radius:4px;border:1px solid var(--edge);color:var(--steel)}
+  .pill.uv{color:var(--uv);border-color:#6f2a94}.pill.ok{color:var(--green);border-color:var(--green-dim)}.pill.warn{color:var(--amber);border-color:#6b5a00}
+  .log{font:11.5px/1.45 var(--mono);color:var(--steel);max-height:9em;overflow:auto;margin:0;padding:0;list-style:none}
+  .log li b{color:var(--text);font-weight:500}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>namfoop · maquette 3 : la couche d'outils, et revenir au jeu de partout</h1>
+    <p class="sub">Acquis de la maquette 2 : 1 · 2 · 3 les sons, 4 l'accordeur, 1 et 2 tenus visent le morceau d'avant ou d'après, le switch du son le joue. Ici : <b>le 4 tenu 600 ms ouvre la couche d'outils</b>, le seul geste réservé, le même partout, et c'est lui qui ramène au jeu depuis n'importe où. Comme sur le marché, la couche remplace les étiquettes des switchs ; elle ne coupe jamais le son ; elle n'expire pas. Choisis les variantes à droite, puis joue les parcours (clic, ou touches <kbd>1</kbd> à <kbd>4</kbd>). Demain, un pédalier à 2, 3 ou 5 switchs changerait le nombre d'actions par page de la couche, pas la mécanique.</p>
+  </header>
+
+  <nav class="frise" id="frise" aria-label="Parcours"></nav>
+
+  <div class="wrap">
+    <div class="main">
+      <div class="term" aria-live="polite">
+        <div class="cap"><span id="capl"></span><span id="capr"></span></div>
+        <div class="inner" id="screen"></div>
+      </div>
+      <section class="pedal" aria-label="Pédalier">
+        <div class="head"><span class="name">Ampero Control · 4 switchs · Momentary</span><span class="hint" id="pedhint"></span></div>
+        <div class="sw" id="sw"></div>
+      </section>
+      <section class="card">
+        <h2>Ce que je note</h2>
+        <ul class="check">
+          <li>Depuis n'importe quel état (outils, liste, accordeur, morceau ciblé, fenêtre du clavier), <b>le 4 tenu me ramène au jeu</b> sans rien casser.</li>
+          <li>Dans la couche, je sais <b>ce que fait chaque switch</b> et comment je sors, sans lire une phrase.</li>
+          <li>Allumer le clic, changer d'instrument, changer de set : <b>combien de gestes</b>, et est-ce que je garde mon son ?</li>
+          <li>Un appui qui referme la couche, ou une couche qui reste : laquelle me va ?</li>
+          <li>Dans <code>browse</code>, changer d'espace au pied : utile, ou superflu ?</li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card" id="story">
+        <h2 id="st-title"></h2>
+        <div class="who">Moi</div><p id="st-me"></p>
+        <div class="who">namfoop</div><p id="st-nf"></p>
+        <p class="try" id="st-try"></p>
+        <div class="rowb" style="margin-top:12px"><button id="st-prev" type="button">Parcours précédent</button><button id="st-next" type="button" class="on">Parcours suivant</button></div>
+      </section>
+      <section class="card">
+        <h2 class="bl">Où je suis</h2>
+        <div class="opt" id="modeopt"></div>
+      </section>
+      <section class="card">
+        <h2 class="bl">Un appui dans la couche</h2>
+        <div class="opt" id="closeopt"></div>
+      </section>
+      <section class="card">
+        <h2 class="bl">Le 4 bref pendant la couche</h2>
+        <div class="opt" id="fouropt"></div>
+      </section>
+      <section class="card">
+        <h2 class="bl">Le tap tempo</h2>
+        <div class="opt" id="tapopt"></div>
+      </section>
+      <section class="card">
+        <h2 class="bl">Demain, plus d'outils</h2>
+        <div class="opt" id="moreopt"></div>
+      </section>
+      <section class="card">
+        <h2 class="bl">Le 4 tenu devant une fenêtre du clavier</h2>
+        <div class="opt" id="wallopt"></div>
+      </section>
+      <section class="card">
+        <h2>Le clavier, oublié sur la table</h2>
+        <div class="rowb"><button type="button" id="k-quit">Ouvrir « Quitter ? » et partir</button></div>
+      </section>
+      <section class="card">
+        <h2>Ableton, sur la table</h2>
+        <div class="rowb" id="ableton"></div>
+      </section>
+      <section class="card">
+        <h2>Ce que la salle entend</h2>
+        <div class="out"><span>Façade</span><span class="pill" id="o-foh"></span></div>
+        <div class="out"><span>Mes in-ears</span><span class="pill" id="o-ear"></span></div>
+      </section>
+      <section class="card"><h2>Ce que namfoop a reçu</h2><ul class="log" id="log"></ul></section>
+    </aside>
+  </div>
+</div>
+
+<script>
+"use strict";
+const SETS = [
+  { name: "Groupe 1 · Live Mairie", songs: [
+    { t: "Ouverture",   bpm: 96,  sig: "4/4", sounds: ["Clair", "Drive"],          next: "INTRO | Am . . . | Am . . . | F . . . | G . . . |" },
+    { t: "Le Phare",    bpm: 124, sig: "4/4", sounds: ["Fuzz", "Clair", "Octave"], next: "INTRO | E5 . . . | E5 . . . | G5 . E5 . | D5 C5 B4 . |" },
+    { t: "Néon",        bpm: 100, sig: "4/4", sounds: ["Octave"],                  next: "scénette : je présente le groupe, Léa lance la boucle" },
+    { t: "Marée basse", bpm: 82,  sig: "6/8", sounds: ["Clair"],                   next: "INTRO | Dm . . Dm . . | Bb . . C . . |" },
+    { t: "Sur le fil",  bpm: 117, sig: "4/4", sounds: ["Drive", "Fuzz"],           next: "RIFF | A5 . . . | C5 . D5 . |  ×2" },
+    { t: "Rappel",      bpm: 110, sig: "4/4", sounds: ["Fuzz", "Clair"],           next: "INTRO | G . . . | G . . . | C . . . | D . . . |" },
+  ]},
+  { name: "Trio acoustique", songs: [
+    { t: "Valse lente", bpm: 90,  sig: "3/4", sounds: ["Clair"],           next: "| C . . | Am . . | F . . | G . . |" },
+    { t: "Bossa",       bpm: 128, sig: "4/4", sounds: ["Clair", "Octave"], next: "| Dm7 . G7 . | Cmaj7 . . . |" },
+    { t: "Final",       bpm: 104, sig: "4/4", sounds: ["Drive"],           next: "| E . . . | A . . . |" },
+  ]},
+];
+const INSTR = ["BB 735A", "Fretless"];
+const SPACES = ["Bibliothèque", "Chaîne", "Set"];
+const HOLD_MS = 600, QUEUE_S = 6, CONFIRM_S = 5;
+const G = ["①", "②", "③", "④"];
+
+const MODES = { stage: { l: "Sur scène : run --set", s: "la couche : clic, instrument, set" }, browse: { l: "En répétition : browse", s: "la couche gagne « espace » : Bibliothèque, Chaîne, Set" } };
+const CLOSES = { close: { l: "Exécute, puis referme la couche", s: "modèle Fractal « Reveal Hold » : un tap, et on est de retour au jeu" }, stay: { l: "Exécute, la couche reste", s: "modèle Kemper LOOPER / ZOIA : on sort par le 4" } };
+const FOURS = { exit: { l: "4 bref = sortir", s: "« any switch exits » : le 4 bref referme la couche" }, tuner: { l: "4 bref = accordeur", s: "la couche garde l'accordeur sous le 4 ; seul le 4 tenu sort" } };
+const MORES = { non: { l: "Les trois outils d'aujourd'hui", s: "clic, instrument, set" }, oui: { l: "Imaginer cinq outils", s: "plus « recalibrer » et « looper » : la couche se pagine ; 4 tenu fait le tour des pages, 1 et 2 tenus vont à la page d'avant ou d'après" } };
+const TAPS = { troistenu: { l: "Dans les outils, et 3 tenu comme raccourci", s: "3 tenu ouvre tempo · clic directement ; 4 bref en sort vers le jeu ; le son 3 part au relâcher" }, outils: { l: "Dans les outils seulement", s: "4 tenu, ① tempo · clic ▸ : 1 et 2 tapent, 3 allume le clic (le menu Tempo & Metronome du Quad Cortex mini)" }, quatre: { l: "4 bref = tap tempo", s: "l'accordeur passe en ① des outils ; le tap compte à l'enfoncement (Fractal « Tempo / — / Tuner »)" }, trois: { l: "3 = tap tempo quand le set le dit", s: "un réglage du set : ce set n'a pas de son 3, le switch 3 tape" } };
+const WALLS = { close: { l: "La referme avec la réponse sûre", s: "« rester », et on est au jeu" }, ignore: { l: "L'ignore", s: "la fenêtre attend le clavier ; les sons passent dessous" } };
+
+/* ------------------------------------------------------------------ état */
+const S = {
+  step: 0, mode: "stage", close: "stay", four: "exit", wall: "close", more: "non", tapw: "troistenu", taps: [], bpm: null,
+  set: 0, song: 1, sound: 0, tuner: false, click: false, instr: 0, space: 2, loading: null,
+  queue: null,                // morceau ciblé { song }
+  tools: null,                // couche d'outils { page }
+  list: null,                 // liste ouverte { kind: "instr"|"set"|"space", cursor, confirm?: until }
+  question: null,             // fenêtre du clavier { title, lines, ok }
+  msg: "", log: [],
+};
+let timers = []; const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; }; const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+let queueTimer = null;
+const set = () => SETS[S.set], song = () => set().songs[S.song], who = (i = S.instr) => `${i + 1} ${INSTR[i]}`;
+function say(m) { S.msg = m; }
+function received(w) { S.log.unshift(w); S.log = S.log.slice(0, 14); }
+function armQueue() { clearTimeout(queueTimer); if (S.queue) queueTimer = setTimeout(() => { if (S.queue) { S.queue = null; say(`oublié : tu joues toujours ${song().t}`); render(); } }, QUEUE_S * 1000); }
+
+/* ------------------------------------------------------------------ le jeu : sons, morceau ciblé, accordeur */
+function playSong(i, k, how) {
+  const s = set().songs[i], back = S.tuner;
+  S.queue = null; clearTimeout(queueTimer);
+  S.song = i; S.sound = k; S.tuner = false; S.bpm = null; S.taps = [];
+  say(`${i + 1} ${s.t} · ${s.sounds[k]}${back ? " · son rendu" : ""}${how ? ` (${how})` : ""}`);
+}
+function playSound(k, how) {
+  if (S.queue) { const s = set().songs[S.queue.song]; if (k >= s.sounds.length) { say(`« ${s.t} » n'a pas de son ${k + 1}`); return; } return playSong(S.queue.song, k, how); }
+  const s = song(); if (k >= s.sounds.length) { say(`« ${s.t} » n'a pas de son ${k + 1} : le son ne change pas`); return; }
+  const back = S.tuner; S.sound = k; S.tuner = false; say(`${s.t} · ${s.sounds[k]} (${how})${back ? " · son rendu" : ""}`);
+}
+function targetStep(dir) {
+  const cur = S.queue ? S.queue.song : S.song, to = cur + dir;
+  if (to < 0 || to >= set().songs.length) { say(dir > 0 ? "fin du set" : "début du set"); armQueue(); return; }
+  S.queue = { song: to }; const s = set().songs[to];
+  say(to === S.song ? `${s.t} : c'est le morceau joué` : `${to + 1} ${s.t} : ${s.sounds.map((x, k) => `${G[k]} ${x}`).join(" · ")} · 4 annule · ${QUEUE_S} s sans geste : oublié`);
+  armQueue();
+}
+function cancelQueue() { if (!S.queue) return false; S.queue = null; clearTimeout(queueTimer); say(`annulé : tu joues toujours ${song().t}`); return true; }
+function tapTempo(how) {
+  const now = performance.now();
+  S.taps = S.taps.filter(t => now - t < 2000); S.taps.push(now);
+  if (S.taps.length >= 2) { const d = []; for (let i = 1; i < S.taps.length; i++) d.push(S.taps[i] - S.taps[i - 1]); S.bpm = Math.round(60000 / (d.reduce((a, b) => a + b) / d.length)); say(`tap : ♩ ${S.bpm} (${how})`); }
+  else say(`tap… encore (${how})`);
+}
+function toggleTuner() { S.tuner = !S.tuner; say(S.tuner ? "basse coupée, accordeur · un son, un morceau ou le 4 rendent le son" : "son rendu"); }
+
+/* un geste de scène (son, morceau, PC) referme ce qui est annulable, puis agit */
+function closeCancellable() {
+  const c = [];
+  if (S.tools) { S.tools = null; c.push("outils refermés"); }
+  if (S.list) { S.list = null; c.push("liste refermée"); }
+  if (S.question) { S.question = null; c.push("fenêtre du clavier refermée (réponse sûre : rester)"); }
+  return c;
+}
+
+/* ------------------------------------------------------------------ la couche d'outils */
+function toolItems(page) {
+  const clic = { l: `clic : ${S.click ? "allumé → éteindre" : "éteint → allumer"}`, short: S.click ? "clic ● éteindre" : "clic ○ allumer", go: () => { S.click = !S.click; say(S.click ? "clic allumé dans les in-ears · ♩ dans l'en-tête" : "clic éteint"); } };
+  const instr = { l: "instrument ▸", short: "instrument ▸", go: () => { S.list = { kind: "instr", cursor: S.instr }; say(`instruments : 1 ◀ 2 ▶ · 3 changer · 4 sortir`); } };
+  const sets = { l: "set ▸", short: "set ▸", go: () => { S.list = { kind: "set", cursor: S.set }; say(`sets : 1 ◀ 2 ▶ · 3 ouvrir · 4 sortir`); } };
+  const space = { l: "espace ▸", short: "espace ▸", go: () => { S.list = { kind: "space", cursor: S.space }; say(`espaces : 1 ◀ 2 ▶ · 3 aller · 4 sortir`); } };
+  const extra = S.more === "oui" ? [{ l: "recalibrer ▸", short: "recalibrer ▸", go: () => say("recalibrer : demain") }, { l: "looper", short: "looper", go: () => say("looper : demain") }] : [];
+  const tempo = { l: "tempo · clic ▸ (taper le tempo, allumer le clic)", short: "tempo · clic ▸", go: () => { S.list = { kind: "tempo", cursor: 0 }; say("tempo : tape sur 1 ou 2 · 3 clic · 4 sortir"); } };
+  const tuner = { l: "accordeur", short: "accordeur", go: () => { S.tools = null; toggleTuner(); } };
+  const base = S.mode === "browse" ? [space, tempo, instr, sets] : [tempo, instr, sets];
+  const all = (S.tapw === "quatre" ? [tuner] : []).concat(base, extra);
+  const pages = []; for (let i = 0; i < all.length; i += 3) pages.push(all.slice(i, i + 3));
+  return { items: pages[page] || [], pages: pages.length };
+}
+function openTools(how) {
+  if (S.question && S.wall === "ignore") { say("une fenêtre du clavier attend : réponds au clavier (les sons passent dessous)"); return; }
+  const closed = [];
+  if (S.question) { S.question = null; closed.push("fenêtre du clavier refermée (réponse sûre : rester)"); }
+  if (S.queue) { S.queue = null; clearTimeout(queueTimer); closed.push("morceau ciblé oublié"); }
+  if (S.tuner) { S.tuner = false; closed.push("son rendu"); }
+  if (S.list) { S.list = null; closed.push("liste refermée"); }
+  if (closed.length) { say(`retour au jeu (${how}) : ${closed.join(" · ")} · tu joues ${song().t} · ${song().sounds[S.sound]} · 4 tenu encore : les outils`); return; }
+  S.tools = { page: 0 };
+  const { items } = toolItems(0);
+  say(`outils (${how}) : ${items.map((it, k) => `${G[k]} ${it.short}`).join(" · ")} · 4 sortir`);
+}
+function exitAll(how) {
+  /* le 4 tenu depuis n'importe où : retour au jeu */
+  const closed = [];
+  if (S.list) { S.list = null; closed.push("liste refermée"); }
+  if (S.tools) { S.tools = null; closed.push("outils refermés"); }
+  if (S.queue) { S.queue = null; clearTimeout(queueTimer); closed.push("morceau ciblé oublié"); }
+  if (S.tuner) { S.tuner = false; closed.push("son rendu"); }
+  if (S.question) { if (S.wall === "close") { S.question = null; closed.push("fenêtre du clavier refermée (réponse sûre : rester)"); } else closed.push("la fenêtre du clavier attend toujours"); }
+  say(closed.length ? `retour au jeu (${how}) : ${closed.join(" · ")} · tu joues ${song().t} · ${song().sounds[S.sound]}${S.click ? " · le clic continue" : ""}` : `déjà au jeu : ${song().t} · ${song().sounds[S.sound]}`);
+}
+function toolTap(k) {
+  const { items, pages } = toolItems(S.tools.page);
+  if (k === 3) { if (S.four === "exit") { S.tools = null; say("outils refermés : tu joues toujours " + song().t); } else { toggleTuner(); } return; }
+  const it = items[k]; if (!it) { say("rien sous ce switch"); return; }
+  it.go();
+  if (!S.list && S.close === "close") { S.tools = null; say(S.msg + " · retour au jeu"); }
+}
+function toolHold(dir = 1) {
+  const { pages } = toolItems(S.tools.page);
+  if (pages < 2) { exitAll("4 tenu"); return; }
+  S.tools.page = (S.tools.page + dir + pages) % pages;
+  const { items } = toolItems(S.tools.page);
+  say(`outils, page ${S.tools.page + 1}/${pages} : ${items.map((it, k) => `${G[k]} ${it.short}`).join(" · ")} · 4 sortir`);
+}
+
+/* ------------------------------------------------------------------ les listes : viser puis jouer */
+function listRows() { const L = S.list; return L.kind === "tempo" ? [] : L.kind === "instr" ? INSTR.map((n, i) => `${i + 1} ${n}${i === S.instr ? " (joué)" : ""}`) : L.kind === "set" ? SETS.map((s, i) => `${s.name}${i === S.set ? " (joué)" : ""}`) : SPACES.map((s, i) => `${i + 1} ${s}${i === S.space ? " (ici)" : ""}`); }
+function listTap(k) {
+  const L = S.list, n = listRows().length;
+  if (L.kind === "tempo") { if (k === 3) { const direct = L.direct; S.list = null; if (direct) S.tools = null; say(`tempo : ♩ ${S.bpm ?? song().bpm}${S.click ? " · clic allumé" : ""} · ${direct ? "retour au jeu" : "retour aux outils"}`); return; } if (k === 2) { S.click = !S.click; say(S.click ? "clic allumé dans les in-ears" : "clic éteint"); return; } tapTempo(`switch ${k + 1}`); return; }
+  if (k === 0) { L.cursor = (L.cursor - 1 + n) % n; L.confirm = null; return; }
+  if (k === 1) { L.cursor = (L.cursor + 1) % n; L.confirm = null; return; }
+  if (k === 3) { S.list = null; if (S.close === "close") S.tools = null; say(`liste refermée${S.tools ? "" : " · retour au jeu"}`); return; }
+  /* 3 : jouer / changer / ouvrir */
+  if (L.kind === "space") { S.space = L.cursor; S.list = null; if (S.close === "close") S.tools = null; say(`espace ${SPACES[S.space]}`); return; }
+  if (L.kind === "set") {
+    const i = L.cursor; S.list = null; S.tools = null;
+    if (i === S.set) { say("c'est déjà ce set · retour au jeu"); return; }
+    load(`set « ${SETS[i].name} » · chargement…`, () => { S.set = i; S.song = 0; S.sound = 0; say(`${SETS[i].name} · 1 ${SETS[i].songs[0].t} · ${SETS[i].songs[0].sounds[0]}`); });
+    return;
+  }
+  if (L.kind === "instr") {
+    const i = L.cursor, same = i === S.instr;
+    if (L.confirm && Date.now() <= L.confirm) {
+      S.list = null; S.tools = null;
+      load(`${who(i)} · ${same ? "calibration 15 s puis " : ""}chargement…`, () => { S.instr = i; say(`${who(i)} · iTwo · calibrée · même morceau, même son`); });
+      return;
+    }
+    L.confirm = Date.now() + CONFIRM_S * 1000;
+    say(same ? `Recalibrer ${who(i)} sur iTwo ? 3 encore (${CONFIRM_S} s) · 4 non` : `Passer à ${who(i)} ? 3 encore (${CONFIRM_S} s) · 4 non · le son se coupe le temps de recharger`);
+    later(() => { if (S.list && S.list.confirm && Date.now() >= S.list.confirm) { S.list.confirm = null; say("Geste oublié : rien n'a changé"); render(); } }, CONFIRM_S * 1000 + 50);
+  }
+}
+function load(label, then) { clearAll(); S.loading = label; render(); later(() => { S.loading = null; then(); render(); }, 1500); }
+
+/* ------------------------------------------------------------------ ce que font les switchs maintenant */
+function slots() {
+  if (S.list && S.list.kind === "tempo") return [{ tap: "ltap", l: "tape" }, { tap: "ltap", l: "tape" }, { tap: "ltap", l: S.click ? "clic ● éteindre" : "clic ○ allumer" }, { tap: "lexit", l: S.list.direct ? "✕ retour au jeu" : "✕ sortir", hold: "home", holdl: "retour au jeu" }];
+  if (S.list) return [{ tap: "lprev", l: "◀" }, { tap: "lnext", l: "▶" }, { tap: "lgo", l: S.list.kind === "set" ? "ouvrir" : S.list.kind === "instr" ? (S.list.confirm ? "3 encore : oui" : "changer") : "aller" }, { tap: "lexit", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
+  if (S.tools) { const { items, pages } = toolItems(S.tools.page); const pg = pages > 1; return [{ tap: "tool", l: items[0] ? items[0].short : "—", hold: pg ? "pprev" : undefined, holdl: "◀ page" }, { tap: "tool", l: items[1] ? items[1].short : "—", hold: pg ? "pnext" : undefined, holdl: "page ▶" }, { tap: "tool", l: items[2] ? items[2].short : "—" }].concat([{ tap: "tool4", l: S.four === "exit" ? "✕ sortir" : "accordeur", hold: "home", holdl: pg ? `page ${(S.tools.page + 1) % pages + 1}` : "retour au jeu" }]); }
+  const q = S.queue, s = q ? set().songs[q.song] : song();
+  const son = k => ({ tap: `son${k}`, l: s.sounds[k] ? (q ? `→ ${s.t} · ${s.sounds[k]}` : `son ${k + 1} · ${s.sounds[k]}`) : "—" });
+  const third = S.tapw === "trois" && !q ? { tap: "tap", l: "tap tempo" } : S.tapw === "troistenu" && !q ? { ...son(2), hold: "tempoclic", holdl: "tempo · clic" } : son(2);
+  const fourth = q ? { tap: "cancel", l: "✕ annuler" } : S.tapw === "quatre" ? { tap: "tap", l: "tap tempo" } : { tap: "tuner", l: "accordeur" };
+  return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, third, { ...fourth, hold: "tools", holdl: "outils" }];
+}
+function act(sl, i, how) {
+  received(`${how} → ${sl.l}`);
+  switch (sl.tap) {
+    case "son0": case "son1": case "son2": { const closed = closeCancellable(); playSound(+sl.tap[3], how); if (closed.length) say(S.msg + " · " + closed.join(" · ")); return; }
+    case "tuner": { const closed = closeCancellable(); toggleTuner(); if (closed.length) say(S.msg + " · " + closed.join(" · ")); return; }
+    case "cancel": return void cancelQueue();
+    case "tap": return tapTempo(how);
+    case "ltap": return listTap(i);
+    case "tool": return toolTap(i); case "tool4": return toolTap(3);
+    case "lprev": return listTap(0); case "lnext": return listTap(1); case "lgo": return listTap(2); case "lexit": return listTap(3);
+  }
+}
+function actHold(sl, i) {
+  received(`switch ${i + 1} tenu ${HOLD_MS} ms → ${sl.holdl || sl.hold}`);
+  switch (sl.hold) {
+    case "qprev": return targetStep(-1); case "qnext": return targetStep(1);
+    case "tools": return openTools(`4 tenu`);
+    case "home": return S.tools && !S.list ? toolHold(1) : exitAll("4 tenu");
+    case "pprev": return toolHold(-1); case "pnext": return toolHold(1);
+    case "tempoclic": { const closed = closeCancellable(); if (S.queue) { S.queue = null; clearTimeout(queueTimer); closed.push("morceau ciblé oublié"); } S.tools = { page: 0 }; S.list = { kind: "tempo", cursor: 0, direct: true }; say(`tempo · clic (3 tenu)${closed.length ? " · " + closed.join(" · ") : ""} : tape sur 1 ou 2 · 3 clic · 4 retour au jeu`); return; }
+  }
+}
+
+/* appui / relâcher */
+const press = [null, null, null, null];
+function down(i) {
+  if (press[i]) return;
+  const sl = slots()[i]; const p = { at: performance.now(), held: false, timer: null, sl }; press[i] = p;
+  received(`switch ${i + 1} = 127 (appui)`);
+  if (sl.tap === "tap") { act(sl, i, `switch ${i + 1}, à l'appui`); p.tapped = true; }
+  if (sl.hold) p.timer = later(() => { p.held = true; actHold(sl, i); render(); }, HOLD_MS);
+  else if (!p.tapped) act(sl, i, `switch ${i + 1}, à l'appui`);
+  render();
+}
+function up(i) {
+  const p = press[i]; if (!p) return; press[i] = null; clearTimeout(p.timer);
+  received(`switch ${i + 1} = 0 (relâcher)`);
+  if (p.sl.hold && !p.held && !p.tapped) act(p.sl, i, `switch ${i + 1}, au relâcher (${Math.round(performance.now() - p.at)} ms)`);
+  render();
+}
+
+/* ------------------------------------------------------------------ Ableton, clavier */
+function ablPC(n) { received(`PC ${n} (Ableton)`); const closed = closeCancellable(); playSong(n - 1, 0, "Ableton"); if (closed.length) say(S.msg + " · " + closed.join(" · ")); render(); }
+function kbdQuit() { S.question = { title: "Quitter ? (ouverte au clavier, puis laissée là)", lines: ["Q      quitter sans enregistrer", "Échap  rester (par défaut)", "", "Au pied : 4 tenu, un son ou un morceau → rester"] }; say("quelqu'un a laissé une fenêtre ouverte au clavier"); render(); }
+
+/* ------------------------------------------------------------------ la frise */
+const STEPS = [
+  { l: "Allumer le clic", me: "Avant « Le Phare », je veux le clic dans mes in-ears.", nf: "4 tenu : les switchs deviennent tempo · clic, instrument, set, sortir. ① ouvre tempo · clic, ③ allume le clic. L'en-tête montre ♩ et « clic ».", try: "Compare « exécute puis referme » et « la couche reste ». Puis éteins-le.", setup: () => {} },
+  { l: "Changer d'instrument", me: "Je prends la fretless.", nf: "4 tenu, ② instrument : une liste. 1 ◀ 2 ▶ visent, ③ demande « Passer à Fretless ? 3 encore (5 s) · 4 non », ③ encore relance avec le même morceau. Le son se coupe le temps de recharger.", try: "Compte les gestes. Puis essaie ④ pour renoncer au milieu.", setup: () => { S.instr = 0; } },
+  { l: "Changer de set", me: "Deuxième partie : le trio.", nf: "4 tenu, ③ set : la liste des sets, ③ ouvre. Le premier morceau du set joue.", try: "Et le set en cours (joué) ? ③ dessus ne fait rien et revient au jeu.", setup: () => { S.set = 0; S.song = 4; S.sound = 0; } },
+  { l: "Changer d'espace (browse)", me: "En répétition, je veux passer de la Chaîne au Set sans lâcher la basse.", nf: "Dans browse, la couche gagne « espace » en ①, et le set passe en page 2 (4 tenu encore). 1 ◀ 2 ▶, ③ aller.", try: "Bascule « Où je suis » sur browse. La page 2 : utile, ou le set n'a rien à faire au pied en répétition ?", setup: () => { S.mode = "browse"; S.space = 1; } },
+  { l: "Je me perds : revenir", me: "J'ai une liste ouverte, un morceau ciblé, l'accordeur… ou quelqu'un a laissé « Quitter ? » au clavier.", nf: "4 tenu depuis n'importe où : tout se referme avec sa réponse sûre, le clic continue, le son revient, et je joue.", try: "Ouvre plusieurs choses d'affilée (1 tenu, puis 4 bref, puis le bouton du clavier), puis 4 tenu. Essaie la variante « l'ignore ».", setup: () => { S.click = true; } },
+  { l: "Taper le tempo", me: "Sans Ableton ce soir : je tape le tempo du morceau avant d'attaquer.", nf: "Par défaut : 3 tenu ouvre tempo · clic, 1 et 2 tapent, 4 ramène au jeu. Selon la variante : 4 bref tape, à l'enfoncement, même si on le tient ensuite (l'accordeur est dans les outils) ; ou 3 tape si le set le dit ; ou 4 tenu, ① tempo · clic, puis 1 et 2 tapent. Le tempo tapé s'affiche dans l'en-tête.", try: "Tape quatre fois à la noire. Combien de gestes avant la première frappe ? Est-ce que ça tombe sur le temps ?", setup: () => { S.song = 1; } },
+  { l: "PC d'Ableton pendant la couche", me: "La couche est ouverte, j'hésite, Ableton envoie son PC.", nf: "Le PC referme la couche et joue : l'automatisme passe toujours.", try: "4 tenu, puis PC 3.", setup: () => { S.song = 1; } },
+];
+function goStep(i) { clearAll(); clearTimeout(queueTimer); S.step = (i + STEPS.length) % STEPS.length; Object.assign(S, { queue: null, tools: null, list: null, question: null, tuner: false, loading: null, msg: "" }); if (S.step !== 3) S.mode = "stage"; STEPS[S.step].setup(); render(); }
+
+/* ------------------------------------------------------------------ rendu */
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const pad = (s, n) => (s + " ".repeat(n)).slice(0, n);
+function screenHtml() {
+  if (S.loading) return `<div class="plain"><span class="big">${esc(S.loading)}</span>\n\n<span class="dim">Le son est coupé le temps de recharger les sons.</span></div>`;
+  const s = song();
+  const spaces = S.mode === "browse" ? SPACES.map((x, i) => i === S.space ? `<span class="play"> ${i + 1} ${x} </span>` : ` ${i + 1} ${x} `).join(" ") + "  " : `<span class="lock"> 🔒 SET </span> ${esc(set().name)}`;
+  const head = ` <span class="b">namfoop ${S.mode === "browse" ? "browse" : "run"}</span>  ${spaces}` +
+    (S.tuner ? `   <span class="mute"> 🔇 BASSE COUPÉE </span>` : "") + (S.queue ? `   <span class="att blink"> → ${S.queue.song + 1} ${esc(set().songs[S.queue.song].t)} </span>` : "") + (S.tools ? `   <span class="tool"> OUTILS${toolItems(0).pages > 1 ? " " + (S.tools.page + 1) + "/" + toolItems(0).pages : ""} </span>` : "") +
+    `<span class="grow"></span>♩ ${S.bpm ?? s.bpm} ${s.sig}${S.bpm ? ' <span class="ok">(tap)</span>' : ""}${S.click ? ' <span class="ok">· clic</span>' : ""}   <span class="dim">preset ✓</span>   <span class="ok">${esc(who())} · iTwo · calibrée</span>`;
+  let left = "";
+  set().songs.forEach((x, i) => {
+    const cur = i === S.song, inQ = S.queue && S.queue.song === i;
+    left += `${cur ? '<span class="play">▶</span>' : inQ ? '<span class="att blink">→</span>' : " "} ${i + 1} ${pad(x.t, 14)} ♩${x.bpm}${x.sig !== "4/4" ? " " + x.sig : ""}\n`;
+    if (cur) x.sounds.forEach((snd, k) => { left += `      ${k === S.sound ? '<span class="ok">●</span>' : "○"} ${esc(snd)}\n`; });
+    if (inQ) x.sounds.forEach((snd, k) => { left += `      <span class="att blink">${G[k]}</span> ${esc(snd)}\n`; });
+  });
+  let right, rtitle, rclass = "";
+  if (S.list && S.list.kind === "tempo") {
+    rclass = "tools"; rtitle = ` ${S.list.direct ? "" : "OUTILS › "}TEMPO · CLIC · ① ② tape · ③ clic ${S.click ? "●" : "○"} · ④ ${S.list.direct ? "retour au jeu" : "sortir"} `;
+    right = `\n        <span class="big">♩ ${S.bpm ?? s.bpm}</span>  <span class="dim">${S.bpm ? "tapé" : "du morceau"}</span>\n\n   <span class="dim">deux frappes suffisent · une frappe isolée après 2 s repart une séquence</span>\n   <span class="dim">clic : </span>${S.click ? '<span class="ok">allumé dans les in-ears</span>' : '<span class="dim">éteint</span>'}\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
+  } else if (S.list) {
+    rclass = "tools"; const titles = { instr: "INSTRUMENT", set: "SET", space: "ESPACE" };
+    rtitle = ` OUTILS › ${titles[S.list.kind]} · ① ◀ ② ▶ · ③ ${slots()[2].l} · ④ sortir `;
+    right = listRows().map((r, i) => i === S.list.cursor ? `<span class="sel"> ▶ ${esc(r)} </span>` : `   ${esc(r)}`).join("\n") + (S.list.kind === "instr" ? `\n\n<span class="dim">changer d'instrument relance la session : même morceau, même son, un silence le temps de charger</span>` : "") + `\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
+  } else if (S.tools) {
+    rclass = "tools"; const { items, pages } = toolItems(S.tools.page);
+    rtitle = ` OUTILS${pages > 1 ? ` · page ${S.tools.page + 1}/${pages}` : ""} · ${[0, 1, 2].map(k => `${G[k]} ${items[k] ? esc(items[k].short) : "—"}`).join(" · ")} · ④ ${S.four === "exit" ? "sortir" : "accordeur"} `;
+    right = items.map((it, k) => `   <span class="bl">${G[k]}</span> ${esc(it.l)}`).join("\n") + ([0, 1, 2].slice(items.length).map(k => `   <span class="dim">${G[k]} —</span>`).join("\n") ? "\n" + [0, 1, 2].slice(items.length).map(k => `   <span class="dim">${G[k]} —</span>`).join("\n") : "") +
+      `\n   <span class="bl">④</span> ${S.four === "exit" ? "✕ sortir" : "accordeur"}${pages > 1 ? `   <span class="dim">· tenu : page suivante, en boucle · ① ② tenus : page ◀ ▶</span>` : ""}\n\n<span class="dim">le son ne change pas · tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
+  } else if (S.queue) {
+    const q = set().songs[S.queue.song]; rclass = "queue";
+    rtitle = ` <span class="blink">→ ${S.queue.song + 1} ${esc(q.t)}</span>   ${[0, 1, 2].map(k => `${G[k]} ${q.sounds[k] ? esc(q.sounds[k]) : "—"}`).join(" · ")}   ④ annuler `;
+    right = `<span class="warn b">${S.queue.song + 1} ${esc(q.t)}</span>   ♩${q.bpm} ${q.sig}\n\n` + q.sounds.map((snd, k) => `   <span class="warn blink">${G[k]}</span> ${esc(snd)}`).join("\n") + `\n\n<span class="dim">${esc(q.next)}</span>\n\n<span class="dim">tu joues : </span><span class="ok">${esc(s.t)} · ${esc(s.sounds[S.sound])}</span>`;
+  } else if (S.tuner) {
+    rtitle = " ACCORDEUR · ma basse est coupée partout · micro et clic continuent "; rclass = "cut";
+    right = `\n            ██████████\n            ██\n            ████████          <span class="dim">octave 1</span>\n            ██\n            ██████████\n\n     -50       -25        0        +25       +50\n      ┆·········┆·········┃·········┆·········┆\n                          ▲\n\n                 <span class="ok">+2 cents    juste</span>`;
+  } else {
+    rtitle = ` ♪ ${esc(s.t)} · ${esc(s.sounds[S.sound])} `;
+    const nx = set().songs[S.song + 1];
+    right = `<span class="dim">prompteur</span>\n\n${esc(s.next)}\n\n<span class="dim">── ensuite (2 tenu) : ${nx ? esc(`${S.song + 2} ${nx.t} · ${nx.sounds[0]}`) : "fin du set"}</span>`;
+  }
+  const sl = slots();
+  const foot = sl.map((x, i) => `<b>${G[i]}</b> ${esc(x.l)}${x.hold ? ` <span class="dim">· tenu : ${esc(x.holdl || x.hold)}</span>` : ""}`).join("   ");
+  const q = S.question ? `<div class="q"><span class="t">${esc(S.question.title)}</span>\n\n${S.question.lines.map(esc).join("\n")}</div>` : "";
+  return `<div class="top">${head}</div>
+<div class="cols">
+  <div class="box" id="left"><span class="t"> ♪ ${esc(set().name)} · ${S.song + 1}/${set().songs.length} </span><pre>${left}</pre></div>
+  <div class="box ${rclass}" id="right"><span class="t">${rtitle}</span><pre>${right}</pre></div>
+</div>
+<div class="listen">${S.tuner ? '<span class="uv">♪ basse coupée</span>' : `♪ chaîne : basse › <span class="dim">${esc(s.sounds[S.sound])}</span>`}${S.click ? ' · <span class="ok">clic dans les in-ears</span>' : ""}</div>
+<div class="msg">${esc(S.msg)}</div>
+<div class="help ${S.tools || S.list ? "tools" : ""}">${foot}</div>${q}`;
+}
+function render() {
+  document.getElementById("screen").innerHTML = screenHtml();
+  document.getElementById("capl").textContent = `${MODES[S.mode].l} · ${CLOSES[S.close].l} · ${FOURS[S.four].l} · fenêtre du clavier : ${WALLS[S.wall].l.toLowerCase()}`;
+  document.getElementById("capr").textContent = `maintien ${HOLD_MS} ms · morceau ciblé oublié à ${QUEUE_S} s · la couche n'expire pas`;
+  const sl = slots(), cls = S.tools || S.list ? "tools" : S.queue ? "queue" : "";
+  document.getElementById("sw").innerHTML = sl.map((x, i) => `
+    <div class="slot ${cls}">
+      <span class="cc">${x.hold ? "tenu" : "pur"}</span>
+      <button class="foot ${press[i] ? "down" : ""}" type="button" data-i="${i}" aria-label="switch ${i + 1}">${i + 1}</button>
+      <span class="mean">${esc(x.l)}</span>
+      <span class="alt">${x.hold ? `tenu : ${esc(x.holdl || x.hold)}` : "à l'appui"}</span>
+      <div class="hold"><i data-hold="${i}"></i></div>
+    </div>`).join("");
+  document.getElementById("pedhint").textContent = "Le 4 tenu : depuis le jeu, les outils ; depuis n'importe où ailleurs, le retour au jeu.";
+  const st = STEPS[S.step];
+  document.getElementById("st-title").textContent = `${S.step + 1}. ${st.l}`; document.getElementById("st-me").textContent = st.me; document.getElementById("st-nf").textContent = st.nf; document.getElementById("st-try").textContent = st.try;
+  document.querySelectorAll("#frise button").forEach((b, i) => { if (i === S.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+  const opt = (id, table, key) => document.getElementById(id).innerHTML = Object.entries(table).map(([k, v]) => `<button type="button" class="${S[key] === k ? "on bl" : ""}" data-opt="${key}" data-val="${k}">${v.l}<small>${v.s}</small></button>`).join("");
+  opt("modeopt", MODES, "mode"); opt("closeopt", CLOSES, "close"); opt("fouropt", FOURS, "four"); opt("wallopt", WALLS, "wall"); opt("moreopt", MORES, "more"); opt("tapopt", TAPS, "tapw");
+  document.getElementById("ableton").innerHTML = set().songs.slice(0, 3).map((x, i) => `<button type="button" data-pc="${i + 1}">PC ${i + 1} · ${esc(x.t)}</button>`).join("");
+  const foh = document.getElementById("o-foh"), ear = document.getElementById("o-ear");
+  if (S.loading) { foh.textContent = ear.textContent = "silence · chargement"; foh.className = ear.className = "pill warn"; }
+  else if (S.tuner) { foh.textContent = "silence (queue de réverbe)"; foh.className = "pill uv"; ear.textContent = "accordeur · micro" + (S.click ? " · clic" : ""); ear.className = "pill uv"; }
+  else { foh.textContent = `${song().t} · ${song().sounds[S.sound]}`; foh.className = "pill ok"; ear.textContent = foh.textContent + (S.click ? " · clic" : ""); ear.className = "pill ok"; }
+  document.getElementById("log").innerHTML = S.log.map(l => `<li><b>${esc(l)}</b></li>`).join("");
+}
+function animateHold() {
+  press.forEach((p, i) => { const bar = document.querySelector(`[data-hold="${i}"]`); if (!bar) return; bar.style.width = p && p.sl.hold && !p.held ? `${Math.min(100, (performance.now() - p.at) / HOLD_MS * 100)}%` : p && p.held ? "100%" : "0"; });
+  requestAnimationFrame(animateHold);
+}
+document.getElementById("frise").innerHTML = STEPS.map((s, i) => `<button type="button" data-step="${i}"><span class="n">${i + 1}</span><span class="l">${s.l}</span></button>`).join("");
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.step) goStep(+b.dataset.step);
+  else if (b.id === "st-prev") goStep(S.step - 1); else if (b.id === "st-next") goStep(S.step + 1);
+  else if (b.dataset.opt) { S[b.dataset.opt] = b.dataset.val; S.tools = null; S.list = null; say(""); render(); }
+  else if (b.dataset.pc) ablPC(+b.dataset.pc);
+  else if (b.id === "k-quit") kbdQuit();
+});
+const sw = document.getElementById("sw"); const idx = e => { const b = e.target.closest(".foot"); return b ? +b.dataset.i : null; };
+sw.addEventListener("pointerdown", e => { const i = idx(e); if (i !== null) { e.preventDefault(); e.target.setPointerCapture?.(e.pointerId); down(i); } });
+sw.addEventListener("pointerup", e => { const i = idx(e); if (i !== null) up(i); });
+sw.addEventListener("pointercancel", e => { const i = idx(e); if (i !== null) up(i); });
+document.addEventListener("keydown", e => { if (e.repeat || e.target.tagName === "INPUT") return; const i = "1234".indexOf(e.key); if (i >= 0) { e.preventDefault(); down(i); } });
+document.addEventListener("keyup", e => { const i = "1234".indexOf(e.key); if (i >= 0) up(i); });
+goStep(0); animateHold();
+</script>
+</body>
+</html>
