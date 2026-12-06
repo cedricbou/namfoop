@@ -13,6 +13,12 @@ section prend le numéro de version.
   accordeur, une seule forme de Question, les brouillons de preset gardés jusqu'à l'extinction,
   `j` pour revenir au jeu, et la table des commandes au clavier, au pied et par les outils.
 
+### Documentation (#490)
+- **Les décisions du pilotage au pied sont écrites en ADR** (`docs/adr/0014-commandes-gestes-liaisons.md`) :
+  des commandes déclarées par surface, des gestes tirés de l'appui et du relâcher des switchs, des
+  liaisons par appareil dans un gabarit, les CC 105 à 108 réservés aux switchs, pas de side-car.
+  Les ADR 0009 et 0011 portent leur amendement.
+
 ## 0.9.0 — 2026-12-06
 
 ### Documentation (#492)

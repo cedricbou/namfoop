@@ -91,6 +91,18 @@ if hits=$(grep -rnE '\bstd::thread\b|\bthread::(spawn|Builder)\b' crates/dsp/src
 fi
 echo "dsp sans thread"
 
+# La logique des surfaces de `browse` ne connaît aucun rendu (ADR 0014) : `state/` décide, `ui/`
+# dessine. Un second affichage ne touche ainsi que le dessin et la couche des gestes.
+# Les commentaires peuvent nommer ratatui ; c'est le code qui ne doit pas s'en servir.
+if hits=$(grep -rnE '\b(ratatui|crossterm)\b' crates/namfoop/src/browse/state --include='*.rs' \
+  | grep -vE '^[^:]+:[0-9]+:[[:space:]]*//'); then
+  echo "✗ browse/state dépend d'un rendu (ratatui, crossterm) :" >&2
+  echo "$hits" >&2
+  echo "Garder l'état et les commandes sans dessin : le rendu va dans browse/ui. Voir docs/adr/0014." >&2
+  exit 1
+fi
+echo "browse/state sans rendu"
+
 # Toutes les couleurs des écrans viennent de `namfoop::theme` : une teinte s'y change une fois, et
 # elle change partout où elle a ce sens. `Color` reste un **type** utilisable (un paramètre, un
 # champ) ; c'est nommer une teinte en dur qui est refusé.

@@ -2,7 +2,8 @@
 
 **Responsabilité.** L'écran plein écran `browse` : trois espaces (Bibliothèque, Chaîne, Set), la
 chaîne éditée en blocs, les presets, le set de concert et le prompteur. `state/` est de la logique
-**pure** (horloge fournie, testée sans terminal ni carte), `ui/` ne fait que dessiner (ratatui,
+**pure** (horloge fournie, testée sans terminal ni carte, sans `ratatui` ni `crossterm` :
+`check-arch.sh` le vérifie, ADR 0014), `ui/` ne fait que dessiner (ratatui,
 `TestBackend`), `actions/` **exécute** ce que l'état demande — c'est là que sont les effets de bord,
 et nulle part ailleurs —, et `mod.rs` tient la boucle : les touches, l'horloge, les vumètres, le
 dessin.

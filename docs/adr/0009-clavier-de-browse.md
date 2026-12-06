@@ -2,6 +2,17 @@
 
 *Décidé le 16/11/2026 (issue #242, épique #240). Statut : adopté.*
 
+**Amendé par l'[ADR 0014](0014-commandes-gestes-liaisons.md)** (commandes, gestes, liaisons), sans
+rien changer à l'ordre des étages :
+
+- **la pédale (étage 1) gagne `j`**, le retour au jeu : il referme tout avec la réponse sûre, de
+  partout, comme `q` et `*` répondent partout ;
+- **la table des touches devient la déclaration des commandes** : chaque entrée porte aussi son
+  **geste au pied** et, s'il y a lieu, son **chemin par la couche d'outils** ; une commande sans
+  touche est marquée « au pied seul », une commande du jeu sans geste « clavier seul » ;
+- **l'oracle du clavier est rejoint par l'oracle des commandes**, engendré de la même
+  déclaration et vérifié de la même façon : relu dans le diff, refusé au commit s'il ment.
+
 ## Le problème
 
 `browse` a trois espaces, une dizaine de fenêtres et deux saisies de texte. Rien n'écrivait **à
