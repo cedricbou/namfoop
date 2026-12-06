@@ -604,24 +604,6 @@ pub(super) fn render_picking(s: &State, f: &mut Frame, area: Rect) {
     window(f, area, &format!(" {what} — morceau {} ", p.at.0 + 1), lines, 60);
 }
 
-/// `X` : la confirmation de retrait d'un morceau. Un morceau retiré emmène ses sons et son
-/// prompteur, donc on demande (§ 8).
-pub(super) fn render_confirm_remove(s: &State, f: &mut Frame, area: Rect) {
-    let Some(e) = s.set_edit.as_ref().filter(|e| e.confirm_remove) else { return };
-    let who = s
-        .set
-        .as_ref()
-        .and_then(|x| x.spec.songs.get(e.aim.song()))
-        .map(|x| x.label().to_string())
-        .unwrap_or_default();
-    let lines = vec![
-        Line::from(Span::styled(format!(" Retirer « {who} » du set ?"), Style::new().fg(theme::edit()))),
-        Line::raw(""),
-        Line::styled(" X confirmer · Échap le garder", Style::new().fg(theme::dim())),
-    ];
-    window(f, area, " ✎ retirer un morceau ", lines, 50);
-}
-
 /// Une fenêtre jaune centrée, de la largeur du texte.
 fn window(f: &mut Frame, area: Rect, title: &str, lines: Vec<Line<'static>>, min_w: u16) {
     let w = (lines.iter().map(|l| l.width()).max().unwrap_or(0) as u16 + 4).max(min_w).min(area.width);

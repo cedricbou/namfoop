@@ -10,21 +10,28 @@ pub(super) const HELP: &[Binding] =
     &[bind!(&[], "n'importe quelle touche", "fermer l'aide", "h ou n'importe quelle touche : fermer l'aide")];
 
 pub(super) const CONFIRM_QUIT: &[Binding] = &[
-    bind!(&[k('S')], "S", "enregistrer la chaîne en preset, puis quitter", "S enregistrer puis quitter"),
+    bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
+    bind!(ENTER, "Entrée", "la réponse surlignée (③ au pied)", ""),
+    bind!(
+        &[k('S')],
+        "S",
+        "enregistrer la chaîne en preset, puis quitter (au clavier seul)",
+        "S enregistrer puis quitter"
+    ),
     bind!(&[k('Q')], "Q", "quitter sans enregistrer", "Q quitter sans enregistrer"),
-    bind!(ESC, "Échap", "rester (par défaut)", "Échap rester"),
+    bind!(ESC, "Échap", "rester, la réponse sûre — toute autre touche aussi (④ au pied)", "Échap rester"),
 ];
 
 pub(super) const CONFIRM_QUIT_EMPTY: &[Binding] = &[
+    bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
     bind!(
         ENTER,
         "Entrée",
-        "mettre le son du banc dans la chaîne et rester",
+        "la réponse surlignée : d'abord mettre le son du banc dans la chaîne et rester (③ au pied)",
         "Entrée mettre dans la chaîne et rester"
     ),
-    bind!(&[k('S')], "S", "enregistrer la chaîne en preset, puis quitter", ""),
     bind!(&[k('Q')], "Q", "quitter quand même", "Q quitter quand même"),
-    bind!(ESC, "Échap", "rester (par défaut)", "Échap rester"),
+    bind!(ESC, "Échap", "rester, la réponse sûre — toute autre touche aussi (④ au pied)", "Échap rester"),
 ];
 
 pub(super) const CONFIRM_SWITCH: &[Binding] = &[

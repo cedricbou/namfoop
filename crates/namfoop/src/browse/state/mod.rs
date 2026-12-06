@@ -322,6 +322,8 @@ pub struct State {
     pub aim: Option<midi::foot::Aim>,
     /// **La couche d'outils** ouverte (4 tenu, `tools.rs`) : sa page et sa liste. `None` : fermée.
     pub tools: Option<tools::Tools>,
+    /// La réponse surlignée d'une question (`question.rs`). `None` : la réponse proposée.
+    question_cursor: Option<usize>,
 }
 
 impl State {
@@ -382,6 +384,7 @@ impl State {
             pedal: Default::default(),
             aim: None,
             tools: None,
+            question_cursor: None,
             tuner: None,
             tuner_key: Key::Char('u'),
             sound_back_at: None,
@@ -699,6 +702,8 @@ pub mod midi;
 pub mod pedal;
 pub mod picker;
 pub mod preset;
+/// Les questions de `browse`, sous la forme unique de `crate::question`.
+pub mod question;
 mod quit;
 pub mod send;
 pub mod set;

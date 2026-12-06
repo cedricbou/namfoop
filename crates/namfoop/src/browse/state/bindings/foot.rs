@@ -55,6 +55,8 @@ pub enum FootCommand {
     ListBack,
     /// Le retour au jeu : tout se referme avec sa réponse sûre (§ 1, règle 1).
     ReturnToGame,
+    /// Pendant une Question (§ 8) : la réponse d'avant / d'après, valider la surlignée, la sûre.
+    Answer(crate::question::Choice),
 }
 
 /// Une liaison : un geste, sa commande, l'explication longue (aide `h`).
@@ -129,6 +131,16 @@ const TUNER: &[Foot] = &[
     foot(G::Hold(3), C::ReturnToGame, "retour au jeu : le son revient"),
 ];
 
+/// **Une Question** (§ 8) : ① ② choisissent, ③ valide, ④ la réponse sûre ; 4 tenu donne la sûre
+/// puis ramène au jeu. Les switchs répondent : ils ne jouent aucun son.
+const QUESTION: &[Foot] = &[
+    foot(G::Tap(0), C::Answer(crate::question::Choice::Prev), "la réponse d'avant"),
+    foot(G::Tap(1), C::Answer(crate::question::Choice::Next), "la réponse d'après"),
+    foot(G::Tap(2), C::Answer(crate::question::Choice::Validate), "valider la réponse surlignée"),
+    foot(G::Tap(3), C::Answer(crate::question::Choice::Safe), "la réponse sûre"),
+    foot(G::Hold(3), C::ReturnToGame, "la réponse sûre, puis retour au jeu"),
+];
+
 /// Toute autre surface — une fenêtre, une saisie, un panneau : un seul geste, le retour au jeu
 /// (§ 10). Les autres switchs disent que la fenêtre se ferme au clavier.
 const WINDOW: &[Foot] =
@@ -143,8 +155,20 @@ pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
         Context::ToolsList => LIST,
         Context::ToolsTempo => TEMPO,
         Context::Tuner => TUNER,
+        Context::StageQuit | Context::ConfirmQuit | Context::ConfirmQuitEmpty | Context::SetEditRemove => {
+            QUESTION
+        }
         _ => WINDOW,
     }
+}
+
+/// Ce que fait l'appui bref d'un switch à **toute** Question — celles de `browse` comme celle de la
+/// préparation d'une session, qui n'a pas de contexte de `browse` : la même liaison, lue ici.
+pub fn question_choice(switch: usize) -> Option<crate::question::Choice> {
+    QUESTION.iter().find(|f| f.gesture == G::Tap(switch)).and_then(|f| match f.command {
+        C::Answer(c) => Some(c),
+        _ => None,
+    })
 }
 
 /// La commande d'un geste dans ce contexte.

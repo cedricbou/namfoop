@@ -49,6 +49,8 @@ pub(super) const STAGE: &[Binding] = &[
 ];
 
 pub(super) const STAGE_QUIT: &[Binding] = &[
+    bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
+    bind!(ENTER, "Entrée", "la réponse surlignée (③ au pied)", ""),
     bind!(&[k('Q')], "Q", "quitter la scène", "Q quitter la scène"),
-    bind!(ESC, "Échap", "rester (par défaut)", "Échap rester"),
+    bind!(ESC, "Échap", "rester, la réponse sûre — toute autre touche aussi (④ au pied)", "Échap rester"),
 ];

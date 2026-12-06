@@ -143,16 +143,17 @@ fn unsaved_changes_window_lists_what_would_be_lost() {
     assert_eq!(s.on_key(Key::Char('q')), crate::browse::state::Action::None);
     assert!(s.confirm_quit);
     let t = screen(&s);
-    assert!(t.contains("Modifications non enregistrées"), "{t}");
+    assert!(t.contains("Quitter ?"), "{t}");
     assert!(t.contains("Ceci n'est pas enregistré :"), "{t}");
     assert!(t.contains("chaîne : "), "{t}");
     assert!(t.contains("mélange d'IR") && t.contains("1 IR"), "{t}");
-    assert!(t.contains("quitter sans enregistrer") && t.contains("rester"), "{t}");
-    assert!(t.contains("Q quitter sans enregistrer") && t.contains("toute autre touche"), "{t}");
+    assert!(t.contains("▶ Rester") && t.contains("Entrée · Échap"), "la réponse sûre, surlignée :\n{t}");
+    assert!(t.contains("Enregistrer puis quitter   S") && t.contains("Quitter sans enregistrer   Q"), "{t}");
+    assert!(t.contains("Q quitter sans enregistrer") && t.contains("↑↓ choisir"), "la barre :\n{t}");
     // la fenêtre refermée, l'écran redevient celui de l'onglet
     s.on_key(Key::Esc);
     let t = screen(&s);
-    assert!(!t.contains("Modifications non enregistrées"), "{t}");
+    assert!(!t.contains("Quitter ?"), "{t}");
     assert!(t.contains("on reste : rien n'est perdu"), "{t}");
 }
 

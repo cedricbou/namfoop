@@ -14,6 +14,8 @@ mod plan;
 mod state;
 mod ui;
 
+/// La liaison des switchs à une Question, que la préparation d'une session reprend (ADR 0014).
+pub(crate) use state::bindings::foot::question_choice;
 /// Les règles de l'accordeur (seuils, durées), que `run` reprend sur sa ligne d'état.
 pub(crate) use state::tuner as tuner_rules;
 
