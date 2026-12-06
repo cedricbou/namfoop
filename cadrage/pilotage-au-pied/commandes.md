@@ -54,6 +54,12 @@ maintien, l'action attend de savoir que ce n'en est pas un, soit le temps que le
 l'appui, donc sans décalage ; c'est le cas du tap tempo. Un son ne peut pas être daté après coup :
 les sons des switchs 1 à 3 partent au relâcher, prix des maintiens qu'ils portent.
 
+La colonne **outils** est un chemin de commandes (« outils › preset › enregistrer »), jamais une
+suite de switchs : les switchs sont la liaison de l'Ampero, pas la commande. La couche d'outils est
+une surface comme les autres, avec ses commandes (entrée 1, 2, 3 ; sortir ; page suivante) : un
+gabarit peut la lier à des touches. Par défaut le clavier n'en a pas besoin, chaque entrée a déjà la
+sienne (`S`, `k`, `*`, `L`, `1` `2` `3`), et c'est la décision de l'issue.
+
 « — » au pied : clavier seul, en attendant l'entrée « commandes ▸ » des outils (rubrique « Plus
 tard » de l'issue), qui listera les touches de la surface courante.
 
@@ -63,17 +69,17 @@ Les mêmes gestes dans les trois espaces et sur scène. C'est la ligne « ③ �
 
 | Commande | Clavier | Pied | Outils | Ce que l'écran dit | Quand ça part |
 |---|---|---|---|---|---|
-| Taper le tempo | `*` | ④ | outils › tempo · clic › ① ② | ♩ 118, puis le tempo au deuxième tap | daté à l'appui |
+| Taper le tempo | `*` | ④ | outils › tempo · clic › taper | ♩ 118, puis le tempo au deuxième tap | daté à l'appui |
 | Ouvrir l'accordeur (basse coupée) | `u` | 3 tenu | | « accordeur · basse coupée » | au maintien |
 | Rendre le son | `u`, Échap | ④, ou tout geste de jeu | | « son rendu » | appui |
 | Ouvrir les outils | la touche de chaque entrée | 4 tenu | | la page 1 sous les switchs | au maintien |
 | Retour au jeu | `j` + | 4 tenu | | « tu joues … » | au maintien |
-| Allumer / éteindre le clic | `k` | | outils › tempo · clic › ③ | « clic » dans l'en-tête | appui |
-| Changer d'espace | `1` `2` `3` | | outils › espace › ③ | l'onglet qui s'allume | appui |
-| Enregistrer le preset | `S` | | outils › preset › ① | « enregistré » et le ● qui s'éteint | appui |
-| Revenir au preset enregistré | + | | outils › preset › ② | Question « Revenir à « … » enregistré ? » | appui |
-| Changer d'instrument | `namfoop` relancé aujourd'hui | | outils › instrument › ③ puis ③ | Question de calibration ou « instrument : … » | appui |
-| Choisir le set | `L` | | outils › set › ③ | « set : … », premier morceau | appui |
+| Allumer / éteindre le clic | `k` | | outils › tempo · clic › clic | « clic » dans l'en-tête | appui |
+| Changer d'espace | `1` `2` `3` | | outils › espace › choisir | l'onglet qui s'allume | appui |
+| Enregistrer le preset | `S` | | outils › preset › enregistrer | « enregistré » et le ● qui s'éteint | appui |
+| Revenir au preset enregistré | + | | outils › preset › revenir | Question « Revenir à « … » enregistré ? » | appui |
+| Changer d'instrument | `namfoop` relancé aujourd'hui | | outils › instrument › choisir, deux fois | Question de calibration ou « instrument : … » | appui |
+| Choisir le set | `L` | | outils › set › choisir | « set : … », premier morceau | appui |
 | Quitter | `q` | — | | Question « Quitter ? » | appui |
 | Aide | `h` `?` | — | | les touches de la surface | appui |
 
@@ -158,12 +164,16 @@ La liste espace s'ouvre sur l'espace courant ; Modèles, IR et Mélange y sont t
 
 ## Outils › preset, outils › tempo · clic
 
-| Surface | ① | ② | ③ | ④ | 4 tenu |
+| Surface | Commande | Clavier | Pied | Ce que l'écran dit | Quand ça part |
 |---|---|---|---|---|---|
-| preset | enregistrer | revenir à l'enregistré (Question) | — | sortir | retour au jeu |
-| tempo · clic | tape | tape | clic allumé / éteint | sortir | retour au jeu |
+| preset | Enregistrer | `S` | ① | « enregistré » | appui |
+| preset | Revenir à l'enregistré | + | ② | Question « Revenir à « … » enregistré ? » | appui |
+| preset | Sortir | Échap | ④ | retour aux outils | appui |
+| tempo · clic | Taper | `*` | ① ② | ♩ 118 | daté à l'appui |
+| tempo · clic | Clic allumé / éteint | `k` | ③ | « clic » dans l'en-tête | appui |
+| tempo · clic | Sortir | Échap | ④ | retour au jeu | appui |
 
-Au clavier : `S`, « revenir » (touche à ajouter), `*`, `k`, Échap.
+Dans les deux, 4 tenu ramène au jeu.
 
 ## L'accordeur
 
@@ -210,6 +220,23 @@ ligne : « cette fenêtre se ferme au clavier, ou 4 tenu ».
 - Au clavier, → ← jouent le morceau voisin sans viser ; au pied on vise toujours. Les deux
   commandes existent, ce n'est pas un écart.
 - Changer d'instrument n'a pas de touche dans `browse` : l'entrée des outils est le premier chemin.
+
+## De cette table au code (phase 3)
+
+Cette table est écrite pour être lue. Elle ne s'interprète pas : elle se **déclare**. En phase 3,
+elle devient trois choses, et cesse d'exister sous cette forme :
+
+1. **Une déclaration dans le code**, une par surface : la commande, son verbe, son libellé, sa
+   touche par défaut, son geste par défaut. C'est ce que fait déjà la table des touches de
+   l'ADR 0009 ; elle gagne le geste et le chemin par les outils.
+2. **Un oracle engendré** depuis cette déclaration, `commands.ref.txt` à côté de
+   `keyboard.ref.txt`, relu dans le diff et refusé au commit s'il ment. C'est lui que la
+   spécification de `docs/design/` cite, au lieu de recopier la table.
+3. **Un gabarit par appareil**, en TOML comme les gabarits MIDI, qui redit ou change les liaisons
+   par défaut. Le clavier et l'Ampero sont livrés ; le bassiste en copie un pour le sien.
+
+Le déterminisme vient de là : la déclaration est la seule source, l'oracle la montre, le gabarit la
+modifie. Rien ne s'interprète à la main.
 
 ## Les règles que l'oracle vérifiera
 
