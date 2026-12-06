@@ -108,7 +108,7 @@
 <div class="page">
   <header>
     <h1>namfoop · maquette 5 : les listes au pied, de la Bibliothèque à la banque</h1>
-    <p class="sub">Acquis : au jeu, 1 · 2 · 3 les sons, 1 et 2 tenus visent le morceau voisin, 4 tenu les outils ou le retour au jeu ; l'accordeur quitte ici l'appui de 4 pour le maintien de 3, comme sur le marché. Ici, <b>chaque espace se parcourt avec les mêmes gestes</b> : ① ② portent l'élément de l'espace (les sons au Set, le preset à la Chaîne, la ligne dans la Bibliothèque), <b>leurs maintiens le niveau au-dessus</b> (viser le morceau au Set, sauter d'une page ailleurs), et <b>③ ④ ne changent jamais</b> : ④ le tap tempo, 3 tenu l'accordeur, 4 tenu les outils (l'option « ③ ④ » remet l'ancienne disposition, ④ accordeur, pour comparer). Le Set vise, les autres espaces choisissent directement et on entend en passant. « Mettre dans la chaîne » au pied viendra avec l'édition de la chaîne au pédalier ; au clavier, Entrée le fait. Le filtre tapé au clavier reste et s'affiche ; au pied on ne tape pas. Joue les parcours (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>, et le clavier).</p>
+    <p class="sub">Acquis : au jeu, 1 · 2 · 3 les sons, 1 et 2 tenus visent le morceau voisin, 4 tenu les outils ou le retour au jeu ; ④ tape le tempo et 3 tenu ouvre l'accordeur, comme sur le marché (les maquettes 1 à 4 montrent encore l'accordeur sous ④). Ici, <b>chaque espace se parcourt avec les mêmes gestes</b> : ① ② portent l'élément de l'espace (les sons au Set, le preset à la Chaîne, la ligne dans la Bibliothèque), <b>leurs maintiens le niveau au-dessus</b> (viser le morceau au Set, sauter d'une page ailleurs), et <b>③ ④ ne changent jamais</b> : ④ le tap tempo, 3 tenu l'accordeur, 4 tenu les outils (daté à l'appui : une frappe seule ne change rien). Le Set vise, les autres espaces choisissent directement et on entend en passant. « Mettre dans la chaîne » au pied viendra avec l'édition de la chaîne au pédalier ; au clavier, Entrée le fait. Le filtre tapé au clavier reste et s'affiche ; au pied on ne tape pas. Joue les parcours (clic ou touches <kbd>1</kbd> à <kbd>4</kbd>, et le clavier).</p>
   </header>
 
   <nav class="frise" id="frise" aria-label="Parcours"></nav>
@@ -146,10 +146,6 @@
       <section class="card">
         <h2 class="cy">① ② tenus dans une liste</h2>
         <div class="opt" id="jumpopt"></div>
-      </section>
-      <section class="card">
-        <h2 class="cy">③ ④ : accordeur et tempo</h2>
-        <div class="opt" id="tunopt"></div>
       </section>
       <section class="card">
         <h2>Au clavier</h2>
@@ -202,15 +198,11 @@ const JUMPS = {
   page: { l: "Sautent d'une page", s: "la page que l'écran affiche (10 lignes) ; on voit où l'on atterrit, rien ne se charge en route (le pas de 5 de Kemper, la Page Up du clavier)" },
   scroll: { l: "Défilent en continu", s: "4 lignes par seconde, puis 8 après deux secondes ; on lâche pour s'arrêter (Kemper « Holding will initiate scrolling »)" },
 };
-const TUNERS = {
-  hold: { l: "④ tap tempo, 3 tenu accordeur", s: "proposé : une frappe de ④ affiche le tempo deux secondes sans rien changer, deux frappes le fixent, chaque frappe datée à l'appui (le relâcher ne sert qu'à écarter le maintien) ; 3 tenu coupe la basse (Kemper, Line 6, Fractal : « hold to engage Tuner ») ; le clic passe dans les outils" },
-  tap: { l: "④ accordeur, 3 tenu tempo · clic", s: "les maquettes 3 à 5 jusqu'ici : une frappe de ④ coupe la basse, une grosse chaussure l'hiver suffit" },
-};
-const T34 = () => S.tun === "hold" ? "④ tap tempo, 3 tenu accordeur" : "④ accordeur, 3 tenu tempo · clic";
+const T34 = () => "④ tap tempo, 3 tenu accordeur";
 
 /* ------------------------------------------------------------------ état */
 const S = {
-  step: 0, jump: "page", tun: "hold", tempoUntil: 0, click: false, bpm: null, taps: [],
+  step: 0, jump: "page", tempoUntil: 0, click: false, bpm: null, taps: [],
   space: "chain", from: "chain", tab: "models", filter: "",
   cur: { models: 0, irs: 0, blend: 0 }, heard: { model: null, ir: null }, hearing: null,
   presets: [], preset: 2, chain: { model: "", ir: "" },
@@ -297,7 +289,7 @@ function targetStep(dir) {
   armQueue();
 }
 function cancelQueue() { if (!S.queue) return false; S.queue = null; clearTimeout(queueTimer); say(`annulé : tu joues toujours ${song().t}`); return true; }
-function toggleTuner() { S.tuner = !S.tuner; say(S.tuner ? (S.tun === "hold" ? "basse coupée, accordeur · ④ ou un geste de jeu (① ② ③) rendent le son · 4 tenu : retour au jeu" : "basse coupée, accordeur · un son, un morceau ou le 4 rendent le son") : "son rendu"); }
+function toggleTuner() { S.tuner = !S.tuner; say(S.tuner ? "basse coupée, accordeur · ④ ou un geste de jeu (① ② ③) rendent le son · 4 tenu : retour au jeu" : "son rendu"); }
 
 /* ------------------------------------------------------------------ tempo · clic (maquette 3) : 3 tenu de partout */
 function tapTempo(how, at) {
@@ -353,11 +345,8 @@ function presetTap(k) {
 }
 
 /* ------------------------------------------------------------------ le pied */
-/* ③ tenu et ④ au jeu, selon l'option : [ce que porte le maintien de 3, ce que porte l'appui de 4] */
-function tail34() {
-  if (S.tun === "hold") return [{ hold: "tuner", holdl: "accordeur" }, S.tuner ? { tap: "tuner", l: "✕ son rendu" } : { tap: "tap", l: "♩ tap tempo" }];
-  return [{ hold: "tempoclic", holdl: "tempo · clic" }, { tap: "tuner", l: "accordeur" }];
-}
+/* ③ tenu et ④ au jeu, les mêmes partout : [ce que porte le maintien de 3, ce que porte l'appui de 4] */
+function tail34() { return [{ hold: "tuner", holdl: "accordeur" }, S.tuner ? { tap: "tuner", l: "✕ son rendu" } : { tap: "tap", l: "♩ tap tempo" }]; }
 function slots() {
   if (S.list && S.list.kind === "tempo") return [{ tap: "tt0", l: "tape" }, { tap: "tt1", l: "tape" }, { tap: "tt2", l: S.click ? "clic ● éteindre" : "clic ○ allumer" }, { tap: "tt3", l: "✕ retour", hold: "home", holdl: "retour au jeu" }];
   if (S.list && S.list.kind === "preset") return [{ tap: "pr0", l: "enregistrer" }, { tap: "pr1", l: "revenir à l'enregistré" }, { tap: "pr2", l: "—" }, { tap: "pr3", l: "✕ sortir", hold: "home", holdl: "retour au jeu" }];
@@ -468,7 +457,7 @@ const STEPS = [
   { l: "Une IR, puis un mélange", me: "Même chose pour le baffle.", nf: "espace ▸ liste aussi IR et Mélange : pas d'onglet à changer au pied, on choisit l'onglet comme un espace.", try: "4 tenu, ①, ① jusqu'à IR, ③. Puis la même chose vers Mélange.", setup: () => {} },
   { l: "Les chaînes, comme les modèles", me: "Je veux « Grind », le 7e preset, sans passer par le set : un espace de recherche libre.", nf: "Dans la Chaîne, ①② sont le preset précédent / suivant, entendu tout de suite (la banque est préchargée), ①② tenus une page, et la banque boucle. ③ libre, ④ tap tempo, 3 tenu accordeur, 4 tenu outils. Un preset avec un brouillon s'entend avec son brouillon (maquette 4).", try: "② jusqu'à Grind. Puis ② tenu depuis le dernier : ça boucle au premier. Puis la Bibliothèque par espace ▸, et reviens : même main.", setup: () => {} },
   { l: "Le Set, pour comparer", me: "Sur scène, les mêmes gestes ?", nf: "①② sont les sons 1 et 2, leurs maintiens visent le morceau voisin, ③ le son 3 ; ④ et les maintiens de 3 et 4 : les mêmes qu'ailleurs. Le Set ne boucle pas : fin de set, on reste.", try: "2 tenu trois fois, puis ①. Puis 3 tenu : accordeur, comme dans la Chaîne ; ④ rend le son.", setup: () => { S.space = "set"; } },
-  { l: "Le tempo, l'accordeur et le clic, de partout", me: "Dans la Bibliothèque, au milieu de 120 modèles, je veux taper le tempo, m'accorder, puis le clic.", nf: "④ tape le tempo depuis n'importe quel espace : une frappe l'affiche deux secondes sans rien changer, deux le fixent. 3 tenu coupe la basse pour l'accordeur ; ④ ou tout geste de jeu la rendent, 4 tenu revient au jeu. Le clic s'allume dans les outils › tempo · clic ▸. Au clavier : * tape, u accordeur, k clic, j referme tout.", try: "④ une fois : regarde, rien ne change. ④ ④ ④ en rythme. Puis 3 tenu : accordeur ; ④ rend le son. Puis 4 tenu, ②, ③ clic, ④. Enfin l'option « ④ accordeur » : tape ④ une fois « par erreur ». Puis 4 tenu, ①, ①×2, ③ : la Chaîne.", setup: () => { S.space = "lib"; S.tab = "models"; S.cur.models = 57; S.heard = { model: S.chain.model, ir: S.chain.ir }; } },
+  { l: "Le tempo, l'accordeur et le clic, de partout", me: "Dans la Bibliothèque, au milieu de 120 modèles, je veux taper le tempo, m'accorder, puis le clic.", nf: "④ tape le tempo depuis n'importe quel espace : une frappe l'affiche deux secondes sans rien changer, deux le fixent. 3 tenu coupe la basse pour l'accordeur ; ④ ou tout geste de jeu la rendent, 4 tenu revient au jeu. Le clic s'allume dans les outils › tempo · clic ▸. Au clavier : * tape, u accordeur, k clic, j referme tout.", try: "④ une fois : regarde, rien ne change. ④ ④ ④ en rythme. Puis 3 tenu : accordeur ; ④ rend le son. Puis 4 tenu, ②, ③ clic, ④. Puis 4 tenu, ①, ①×2, ③ : la Chaîne.", setup: () => { S.space = "lib"; S.tab = "models"; S.cur.models = 57; S.heard = { model: S.chain.model, ir: S.chain.ir }; } },
 ];
 function goStep(i) {
   clearAll(); clearTimeout(queueTimer); clearTimeout(hearTimer); S.step = (i + STEPS.length) % STEPS.length;
@@ -558,7 +547,7 @@ function render() {
   document.getElementById("st-title").textContent = `${S.step + 1}. ${st.l}`; document.getElementById("st-me").textContent = st.me; document.getElementById("st-nf").textContent = st.nf; document.getElementById("st-try").textContent = st.try;
   document.querySelectorAll("#frise button").forEach((b, i) => { if (i === S.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
   const opt = (id, table, key) => document.getElementById(id).innerHTML = Object.entries(table).map(([k, v]) => `<button type="button" class="${S[key] === k ? "on cy" : ""}" data-opt="${key}" data-val="${k}">${v.l}<small>${v.s}</small></button>`).join("");
-  opt("jumpopt", JUMPS, "jump"); opt("tunopt", TUNERS, "tun");
+  opt("jumpopt", JUMPS, "jump");
   const L = activeList();
   const kb = [["ArrowUp", "↑", !L && S.space !== "set"], ["ArrowDown", "↓", !L && S.space !== "set"], ["PageUp", "PgUp", !L], ["PageDown", "PgDn", !L], ["Enter", S.space === "lib" ? "Entrée · mettre dans la chaîne" : "Entrée", (!L && S.space !== "set") || S.space === "chain"], ["Escape", "Échap", false], ["Tab", "Tab · onglet", S.space !== "lib" || !L], ["j", "j · retour au jeu", false], ["*", "* · tap", false], ["u", "u · accordeur", false], ["k", "k · clic", false],
     ["/svt", "/ svt (filtre)", false], ["/bass", "/ bass (filtre)", false], ["/", "filtre effacé", !S.filter]];

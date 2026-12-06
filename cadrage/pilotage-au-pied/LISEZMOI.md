@@ -10,10 +10,11 @@ Matériel de travail du cadrage de l'issue 476. Ce dossier vit sur la branche
 | Quoi | Où | Statut |
 |---|---|---|
 | Les décisions | l'issue 476, rubrique « Décisions déjà prises » | à jour |
+| Les commandes, et comment on les actionne au clavier, au pied, par les outils | `commandes.md` | fait foi pour la phase 3 ; le vocabulaire (surface, commande, geste, liaison) en tête |
 | Le changement de morceau au pied | `maquettes/changer-de-morceau.html` | maquette retenue, réglages par défaut = décisions |
 | La couche d'outils et le retour au jeu | `maquettes/outils-et-retour.html` | maquette retenue, réglages par défaut = décisions |
 | La surface Question, et le sort des réglages non enregistrés | `maquettes/question.html` | maquette retenue, réglages par défaut = décisions |
-| Les listes au pied : Bibliothèque, banque, Set | `maquettes/listes.html` | maquette retenue, réglages par défaut = décisions ; option « ③ ④ » : ④ tap tempo et 3 tenu accordeur (proposé, à valider) contre ④ accordeur (retenu jusqu'ici) |
+| Les listes au pied : Bibliothèque, banque, Set | `maquettes/listes.html` | maquette retenue, réglages par défaut = décisions ; fait foi pour ③ ④ : ④ tap tempo, 3 tenu accordeur (les maquettes 1 à 4 montrent encore l'accordeur sous ④) |
 | Les quatre switchs et une banque (menu, pilotage, incidents) | `maquettes/quatre-switchs.html` | première maquette ; dépassée par les deux suivantes |
 | L'état de l'art | `recherches/Pilotage des multi effets du marché.md` | synthèse ; les notes par famille sont dans le dossier du même nom |
 | Le changement de morceau sur le marché | `recherches/Changer de morceau au pied/` | deux notes |
