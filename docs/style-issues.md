@@ -64,6 +64,19 @@ Tout cela va dans le **cadrage technique** : un commentaire de l'issue qui comme
 tests, mesures) ; c'est là que les règles d'architecture s'appliquent — une issue touche au plus
 deux crates. Une précision qui arrive en cours de route s'ajoute en commentaire, pas dans le corps.
 
+## Une story qui ajoute ou change une commande
+
+Une commande est une chose que le bassiste fait, déclarée par surface
+([ADR 0014](adr/0014-commandes-gestes-liaisons.md)). Une story qui en ajoute ou en change une dit,
+dans son cadrage technique, sous une rubrique `### Au clavier · au pied · dans les outils · ce que
+l'écran dit`, comment chacune s'actionne : un tableau, une ligne par commande, avec la surface, la
+touche, le geste au pied, l'entrée des outils, ce que l'écran répond et quand ça part (appui,
+relâcher, daté à l'appui, au maintien). Une case vide dit pourquoi : « au pied seul », « clavier
+seul ». Une story qui ne touche à aucune commande le dit en une phrase sous la même rubrique.
+
+C'est ce qui empêche une action d'arriver au clavier seul, ou un switch de changer de sens d'un
+espace à l'autre, sans que personne l'ait décidé.
+
 ## Une issue à cadrer
 
 Une story ou une épique qui n'est pas assez approfondie pour être codée porte, en plus de son type,
@@ -111,4 +124,6 @@ Un type inconnu ou absent ; un titre préfixé d'une crate ou portant un chemin 
 sans les rubriques de son type ou sans case à cocher ; un corps qui nomme une crate, un fichier
 `.rs`, un chemin `crates/…`, un chemin Rust à `::`, ou qui porte une rubrique « Crates touchées ».
 Une issue `needs-refinement` sans rubrique « À trancher », et le démarrage d'une branche sur une
-issue `needs-refinement`. Le reste — un critère observable, un ton lisible — relève de la relecture.
+issue `needs-refinement`. Une story dont le cadrage parle d'une commande sans la rubrique « Au
+clavier · au pied · dans les outils · ce que l'écran dit » (« sous-commande », celle de la ligne de
+commande, ne compte pas). Le reste — un critère observable, un ton lisible — relève de la relecture.
