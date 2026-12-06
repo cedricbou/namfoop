@@ -203,7 +203,7 @@ const JUMPS = {
   scroll: { l: "Défilent en continu", s: "4 lignes par seconde, puis 8 après deux secondes ; on lâche pour s'arrêter (Kemper « Holding will initiate scrolling »)" },
 };
 const TUNERS = {
-  hold: { l: "④ tap tempo, 3 tenu accordeur", s: "proposé : une frappe de ④ affiche le tempo deux secondes sans rien changer, deux frappes le fixent ; 3 tenu coupe la basse (Kemper, Line 6, Fractal : « hold to engage Tuner ») ; le clic passe dans les outils" },
+  hold: { l: "④ tap tempo, 3 tenu accordeur", s: "proposé : une frappe de ④ affiche le tempo deux secondes sans rien changer, deux frappes le fixent, chaque frappe datée à l'appui (le relâcher ne sert qu'à écarter le maintien) ; 3 tenu coupe la basse (Kemper, Line 6, Fractal : « hold to engage Tuner ») ; le clic passe dans les outils" },
   tap: { l: "④ accordeur, 3 tenu tempo · clic", s: "les maquettes 3 à 5 jusqu'ici : une frappe de ④ coupe la basse, une grosse chaussure l'hiver suffit" },
 };
 const T34 = () => S.tun === "hold" ? "④ tap tempo, 3 tenu accordeur" : "④ accordeur, 3 tenu tempo · clic";
@@ -300,11 +300,11 @@ function cancelQueue() { if (!S.queue) return false; S.queue = null; clearTimeou
 function toggleTuner() { S.tuner = !S.tuner; say(S.tuner ? (S.tun === "hold" ? "basse coupée, accordeur · ④ ou un geste de jeu (① ② ③) rendent le son · 4 tenu : retour au jeu" : "basse coupée, accordeur · un son, un morceau ou le 4 rendent le son") : "son rendu"); }
 
 /* ------------------------------------------------------------------ tempo · clic (maquette 3) : 3 tenu de partout */
-function tapTempo(how) {
-  const now = performance.now();
+function tapTempo(how, at) {
+  const now = at ?? performance.now();
   S.taps = S.taps.filter(t => now - t < 2000); S.taps.push(now);
   const atPlay = !(S.list && S.list.kind === "tempo");
-  if (atPlay) { S.tempoUntil = now + 2000; later(render, 2050); }
+  if (atPlay) { S.tempoUntil = performance.now() + 2000; later(render, 2050); }
   if (S.taps.length >= 2) { const d = []; for (let i = 1; i < S.taps.length; i++) d.push(S.taps[i] - S.taps[i - 1]); S.bpm = Math.round(60000 / (d.reduce((a, b) => a + b) / d.length)); say(`tap : ♩ ${S.bpm} (${how})`); }
   else say(atPlay ? `♩ ${S.bpm ?? song().bpm} affiché deux secondes (${how}) · une frappe ne change rien, une deuxième fixe le tempo` : `tap… encore (${how})`);
 }
@@ -372,7 +372,7 @@ function slots() {
   const fourth = qu ? { tap: "cancel", l: "✕ annuler" } : tail34()[1];
   return [{ ...son(0), hold: "qprev", holdl: "◀ morceau" }, { ...son(1), hold: "qnext", holdl: "morceau ▶" }, { ...son(2), ...tail34()[0] }, { ...fourth, hold: "home", holdl: qu || S.tuner ? "retour au jeu" : "outils" }];
 }
-function act(sl, i, how) {
+function act(sl, i, how, at) {
   received(`${how} → ${sl.l}`);
   switch (sl.tap) {
     case "lprev": case "lnext": { const back = S.tuner; S.tuner = false; listStep(sl.tap === "lnext" ? 1 : -1, how); if (back) say(S.msg + " · son rendu"); return; }
@@ -384,7 +384,7 @@ function act(sl, i, how) {
     case "son0": case "son1": case "son2": { const c = []; if (S.tools || S.list) { S.tools = null; S.list = null; c.push("outils refermés"); } playSound(+sl.tap[3], how); if (c.length) say(S.msg + " · " + c.join(" · ")); return; }
     case "tuner": { const c = []; if (S.tools || S.list) { S.tools = null; S.list = null; c.push("outils refermés"); } toggleTuner(); if (c.length) say(S.msg + " · " + c.join(" · ")); return; }
     case "cancel": return void cancelQueue();
-    case "tap": return tapTempo(how);
+    case "tap": return tapTempo(how, at);
   }
 }
 function home(how) {
@@ -426,7 +426,7 @@ function down(i) {
 function up(i) {
   const p = press[i]; if (!p) return; press[i] = null; clearTimeout(p.timer); clearTimeout(p.repeat);
   received(`switch ${i + 1} = 0 (relâcher)`);
-  if (p.sl.hold && !p.held) act(p.sl, i, `switch ${i + 1}, au relâcher (${Math.round(performance.now() - p.at)} ms)`);
+  if (p.sl.hold && !p.held) act(p.sl, i, p.sl.tap === "tap" ? `switch ${i + 1}, datée à l'appui, confirmée au relâcher ${Math.round(performance.now() - p.at)} ms plus tard` : `switch ${i + 1}, au relâcher (${Math.round(performance.now() - p.at)} ms)`, p.at);
   else if (p.held && p.repeat) { say(S.msg.replace(/ · écoute dans.*$/, "") + " · défilement arrêté" + (S.space === "lib" ? ` · écoute dans ${HEAR_MS} ms` : "")); }
   render();
 }
