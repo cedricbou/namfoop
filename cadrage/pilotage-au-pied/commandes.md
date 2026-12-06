@@ -27,16 +27,22 @@ touche, le geste au pied et ce que l'écran répond.
 3. **Les liaisons** : un fichier par famille d'appareil, comme les gabarits MIDI de l'ADR 0011.
    Le clavier est déclaré dans la table des touches (ADR 0009) ; l'Ampero Control dans un gabarit.
 
-Esquisse du gabarit d'un pédalier, pour fixer la forme et rien d'autre (les numéros sont à
-trancher en phase 3) :
+Esquisse du gabarit d'un pédalier, pour fixer la forme et rien d'autre (numéros décidés à
+l'étape 6 de l'issue) :
 
 ```toml
 name = "Hotone Ampero Control"
 switches = 4                 # ce que l'appareil a
 hold_ms = 600                # ce que namfoop détecte
-cc = [20, 21, 22, 23]        # un CC par switch : 127 à l'appui, 0 au relâcher
+cc_switch = [105, 106, 107, 108]   # un CC par switch : 127 à l'appui, 0 au relâcher (décidé)
 # les liaisons par défaut sont celles de cette table ; un gabarit peut les redire
 ```
+
+Un appareil qui ne sait qu'appuyer (un switch en mode Single, un CC au relâcher) ne passe pas par
+les gestes : il lie un CC direct à une commande entière, comme aujourd'hui `cc_sound`, `cc_tap`,
+`cc_tuner`, `cc_prev_song`, `cc_next_song`. Pas de maintien, donc ni visée ni outils, mais rien de
+bloqué ; c'est aussi le chemin d'un pédalier à nombreux switchs. Pas de side-car : la couche des
+gestes et les gabarits le remplacent.
 
 Un appareil à trois switchs et deux encodeurs demandera `switches = 3`, un geste « rotation » et sa
 page d'outils à deux entrées au lieu de trois : la mécanique ne change pas.
