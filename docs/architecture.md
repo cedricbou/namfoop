@@ -67,6 +67,7 @@ Chacune a son ADR dans [`docs/adr/`](adr/), qui porte le contexte, les alternati
 | [0011](adr/0011-midi-conventions-fractal.md) | le **MIDI** : les conventions des pédaliers **Fractal** par défaut (PC = morceau, CC 34 = son, CC 14 = tap), **Ableton** pour le transport (horloge, `Start` / `Stop`, SPP) ; les numéros restent réglables |
 | [0012](adr/0012-midi-appareils-et-canaux.md) | le **MIDI** en **appareils et canaux**, sans rôles : tous les appareils écoutés (un se décoche), **une seule horloge** (le premier qui bat, ou celui qu'on choisit), les **numéros appartiennent au canal** ; amende l'ADR 0011 |
 | [0013](adr/0013-echange-par-valise.md) | l'**échange de la bibliothèque** entre machines par une **valise** sur une clé USB : tout emporter, un dossier et non une archive, le **contenu** et non la date, le **dernier échange retenu**, l'un ou l'autre jamais un mélange, importer avant d'exporter ; la config reste sur chaque machine |
+| [0014](adr/0014-commandes-gestes-liaisons.md) | le **pilotage au pied** en trois couches : des **commandes** déclarées par surface, des **gestes** (frappe, maintien) tirés des CC d'appui et de relâcher, des **liaisons** par appareil dans un gabarit ; quatre CC pour les switchs (105-108) ; la logique des surfaces ne connaît aucun rendu ; pas de side-car |
 
 Deux conséquences structurelles qui ne se lisent nulle part ailleurs : les **profils de carte** sont
 des données (`profiles/*.toml`, `model::card`) et `audio-io` ne reçoit qu'une liste de contrôles
@@ -123,4 +124,5 @@ dev-dependencies). Une crate nouvelle ajoute ses règles à la table du script *
 | tout le code | aucun `audio_io::start` / `start_with` hors d'`engine` et `audio-io` (contrôle textuel) |
 | tout le code | aucun `midi_io::open` hors de `cli_midi.rs` et `midi_cmd.rs` (contrôle textuel) : ailleurs, on reçoit un port déjà ouvert, et la règle « un port absent n'empêche jamais de démarrer » tient en un endroit |
 | `namfoop` | aucune couleur nommée (`Color::…`) hors de `theme.rs` (contrôle textuel) |
+| `namfoop` | ni `ratatui` ni `crossterm` sous `browse/state/` : la logique des surfaces ne connaît aucun rendu ([ADR 0014](adr/0014-commandes-gestes-liaisons.md), contrôle textuel) |
 | toutes     | un `CLAUDE.md` par crate, cité dans la carte racine et ici ; `.rs` > 1 000 lignes refusé (`check-docs.sh`) |

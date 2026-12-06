@@ -4,6 +4,18 @@
 § 14 de [`docs/design/set.md`](../design/set.md) et complète l'[ADR 0008](0008-tempo-et-divisions.md)
 (l'horloge et le tap).
 
+**Amendé par l'[ADR 0014](0014-commandes-gestes-liaisons.md)** (commandes, gestes, liaisons) :
+
+- **quatre CC sont réservés aux switchs d'un pédalier**, `cc_switch = [105, 106, 107, 108]` par
+  défaut, 127 à l'appui et 0 au relâcher ; ils appartiennent au canal comme les autres numéros
+  ([ADR 0012](0012-midi-appareils-et-canaux.md)) ; namfoop en tire la frappe et le maintien ;
+- **les numéros de cet ADR restent** : ce sont les CC directs, qui lient un message à une commande
+  entière (Ableton, un switch qui n'envoie qu'au relâcher) ;
+- **un gabarit « Ampero Control »** rejoint les gabarits livrés, avec les champs facultatifs
+  `switches` et `cc_switch` ;
+- **la fiche** de `namfoop midi` gagne un bloc pour le pédalier à quatre switchs
+  ([`pilotage-au-pied.md`](../design/pilotage-au-pied.md) § 12).
+
 ## Le problème
 
 namfoop doit répondre à deux sources MIDI, et une seule chose compte : **brancher sans rien

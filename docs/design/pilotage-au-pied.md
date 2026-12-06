@@ -4,7 +4,8 @@
 pédalier à quatre switchs, le Hotone Ampero Control, aussi bien qu'au clavier — jouer, viser un
 morceau, la couche d'outils, l'accordeur et le tap tempo, la seule forme de Question, les brouillons
 de preset, les fenêtres restées au clavier, la touche `j`, et ce que `namfoop midi` et la fiche en
-montrent. Les étages du clavier sont dans l'[ADR 0009](../adr/0009-clavier-de-browse.md), les
+montrent. Les trois couches (commandes, gestes, liaisons) et les CC des switchs sont dans
+l'[ADR 0014](../adr/0014-commandes-gestes-liaisons.md), les étages du clavier dans l'[ADR 0009](../adr/0009-clavier-de-browse.md), les
 conventions MIDI dans l'[ADR 0011](../adr/0011-midi-conventions-fractal.md), les appareils et les
 canaux dans l'[ADR 0012](../adr/0012-midi-appareils-et-canaux.md), l'horloge et le tap dans
 l'[ADR 0008](../adr/0008-tempo-et-divisions.md). Le set et la vue scène sont dans [`set.md`](set.md),
@@ -112,13 +113,12 @@ nombreux switchs. Il n'y a pas de processus à part (side-car) : le détecteur d
 gabarits vivent dans namfoop.
 
 **Un autre pédalier** change le nombre d'entrées par page de la couche d'outils, pas la mécanique :
-un gabarit de plus. Esquisse du gabarit de l'Ampero Control, pour fixer la forme (l'ADR des
-commandes, gestes et liaisons la fixe) :
+un gabarit de plus. Le gabarit de l'Ampero Control, dont l'[ADR 0014](../adr/0014-commandes-gestes-liaisons.md)
+fixe la forme et le pourquoi :
 
 ```toml
 name = "Hotone Ampero Control"
 switches = 4
-hold_ms = 600
 cc_switch = [105, 106, 107, 108]   # 127 à l'appui, 0 au relâcher
 # les liaisons par défaut sont celles du § 13 ; un gabarit peut les redire
 ```
