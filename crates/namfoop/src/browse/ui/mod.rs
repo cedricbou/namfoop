@@ -679,7 +679,11 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         now,
     );
 
-    let keys = if s.bass_cut() {
+    // un pédalier entendu : la barre dit ce que font ses switchs, à la place des touches — à
+    // l'accordage aussi, où ④ et les sons rendent le son
+    let keys = if let Some(sw) = footer::switches(s) {
+        sw
+    } else if s.bass_cut() {
         // pendant l'accordage, la barre dit d'abord comment rendre le son (§ 9)
         let u = s.tuner_key.label();
         if s.space == Space::Set {
@@ -689,8 +693,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             format!("{u} rendre le son   {usual}")
         }
     } else {
-        // un pédalier entendu : la barre dit ce que font ses switchs, à la place des touches
-        footer::switches(s).unwrap_or_else(|| format!("{}{}", footer::keys(s, lib), footer::window_suffix(s)))
+        format!("{}{}", footer::keys(s, lib), footer::window_suffix(s))
     };
     f.render_widget(Paragraph::new(help_bar(&keys, foot.width)), foot);
 

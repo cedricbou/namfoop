@@ -6,6 +6,10 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#511)
+- **Pendant l'accordage, la barre du bas dit ce que font les switchs** (④ et 3 tenu rendent le
+  son, ① ② ③ jouent les sons), une fois un pédalier entendu ; elle ne montrait que le clavier.
+
 ### Ajouté (#499)
 - **④ tape le tempo au pied**, dans tous les espaces, daté de l'appui ; **3 tenu ouvre
   l'accordeur**, ④ rend le son. Dans les outils, **« tempo · clic »** : ① ② tapent, ③ allume ou

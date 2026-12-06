@@ -50,3 +50,15 @@ fn la_couche_d_outils_montre_ses_entrees_sous_leur_switch() {
     assert!(t.contains("▶ 3 Set") && t.contains("2 Chaîne"), "la liste, sur l'espace courant :\n{t}");
     assert!(t.contains("③ choisir"), "{t}");
 }
+
+#[test]
+fn a_l_accordage_la_barre_dit_encore_ce_que_font_les_switchs() {
+    let mut s = staged(concert(), Some((1, 0)));
+    s.on_midi(Event::Control { cc: 107, value: 127 }, 0, 0);
+    s.tick(700);
+    s.on_midi(Event::Control { cc: 107, value: 0 }, 750 * MS, 0);
+    assert!(s.bass_cut());
+    let t = shot(&s, 120, 30);
+    assert!(t.contains("④ rendre le son") && t.contains("tenu : rendre le son"), "{t}");
+    assert!(t.contains("① son 1 · fuzz"), "{t}");
+}
