@@ -52,6 +52,10 @@ pub enum Context {
     SetEditPicking,
     SetEditRemove,
     SetEdit,
+    /// **L'accordeur** (`accordeur.md`, `pilotage-au-pied.md` § 7) : une surface au-dessus du jeu,
+    /// sous les fenêtres. Il ne s'ouvre qu'au-dessus du jeu (`State::open_tuner`) ; seules la
+    /// question « Quitter ? » et l'aide s'ouvrent par-dessus lui.
+    Tuner,
     /// Les trois espaces. La Bibliothèque est **par onglet** : c'est la seule façon de dire
     /// « `a` / `s` / `x` sont à moi, en Mélange seulement ».
     Set,
@@ -67,22 +71,30 @@ impl State {
     /// **Qui a le clavier.** À garder d'accord avec l'ordre des étages de `on_key` : c'est la même
     /// vérité. Un test le vérifie contexte par contexte.
     pub fn context(&self) -> Context {
-        self.context_at(true)
+        self.context_at(true, true)
+    }
+
+    /// **L'espace sous l'accordeur** (et sous l'aide) : le jeu, dont l'accordeur reprend les seuls
+    /// gestes qui jouent.
+    pub fn game_context(&self) -> Context {
+        self.context_at(false, false)
     }
 
     /// Le contexte **sous** l'aide : c'est lui que l'overlay `h` doit expliquer. Sans ça, `h`
     /// montrerait ses propres touches (« n'importe quelle touche la referme »), ce qui est vrai
     /// mais inutile.
     pub fn context_under_help(&self) -> Context {
-        self.context_at(false)
+        self.context_at(false, true)
     }
 
-    fn context_at(&self, with_help: bool) -> Context {
+    fn context_at(&self, with_help: bool, with_tuner: bool) -> Context {
         if self.locked {
             return if self.confirm_quit {
                 Context::StageQuit
             } else if let Some(t) = self.tools.as_ref() {
                 t.context()
+            } else if with_tuner && self.tuner.is_some() {
+                Context::Tuner
             } else {
                 Context::Stage
             };
@@ -141,6 +153,9 @@ impl State {
         if self.filtering {
             return Context::Filtering;
         }
+        if with_tuner && self.tuner.is_some() {
+            return Context::Tuner;
+        }
         match self.space {
             Space::Set => Context::Set,
             Space::Chain => {
@@ -192,6 +207,7 @@ impl Context {
         Context::SetEditPicking,
         Context::SetEditRemove,
         Context::SetEdit,
+        Context::Tuner,
         Context::Set,
         Context::ChainMerge,
         Context::Chain,

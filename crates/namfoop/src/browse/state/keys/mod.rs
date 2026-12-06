@@ -27,6 +27,8 @@ impl State {
         // § 9) n'a pas de parent, et une confirmation garde l'état jusqu'à la réponse.
         match ctx {
             C::Stage | C::StageQuit => return self.locked_key(key),
+            // l'accordeur : une liste blanche, dans `browse` comme sur scène
+            C::Tuner => return self.tuner_key(key),
             // l'aide se referme sur n'importe quelle touche
             C::Help => {
                 self.help = false;
@@ -97,7 +99,7 @@ impl State {
             // déjà traités plus haut : le `match` reste exhaustif pour que le compilateur nomme
             // tout contexte nouveau
             C::Stage | C::StageQuit | C::Help => Action::None,
-            C::ConfirmQuit | C::ConfirmQuitEmpty | C::ConfirmSwitch => Action::None,
+            C::ConfirmQuit | C::ConfirmQuitEmpty | C::ConfirmSwitch | C::Tuner => Action::None,
             C::Tools | C::ToolsList | C::ToolsTempo => self.tools_key(key),
             C::Editor | C::EditorTyping => self.editor_key(key),
             C::Naming => self.naming_key(key),
@@ -125,6 +127,55 @@ impl State {
             C::Set | C::SetEdit | C::Chain | C::ChainMerge | C::Params => self.tiers(key),
             C::Models | C::Irs | C::Blend => self.tiers(key),
         }
+    }
+
+    /// **Le clavier de l'accordeur** (`accordeur.md` § 9) : une **liste blanche**, comme la scène
+    /// verrouillée — une liste de refus échouerait ouverte. `u` et `Échap` rendent le son, `j`
+    /// ramène au jeu ; passent la question « Quitter ? », l'aide, le tap et le clic, et les gestes
+    /// de jeu qui **changent de son** (et le rendent, `apply_pending`) ou qui suivent le morceau
+    /// (prompteur, battue), délégués à l'espace ou à la scène. Rien d'autre : rien ne s'ouvre et
+    /// rien ne se retouche pendant l'accordage, et la touche le dit.
+    fn tuner_key(&mut self, key: Key) -> Action {
+        let u = self.tuner_key.label();
+        if key == self.tuner_key || key == Key::Esc {
+            self.restore_sound();
+            self.message =
+                Some(format!("{} → son rendu", if key == Key::Esc { "Échap" } else { u.as_str() }));
+            return Action::None;
+        }
+        match key {
+            Key::Char('j') => return self.return_to_game(),
+            Key::Char('h') | Key::Char('?') => {
+                self.help = true;
+                self.message = None;
+                return Action::None;
+            }
+            // la question « Quitter ? » s'ouvre par-dessus l'accordeur, la basse restant coupée
+            Key::Char('q') if self.locked => {
+                self.confirm_quit = true;
+                self.message = None;
+                return Action::None;
+            }
+            Key::Char('q') => return self.quit_or_confirm(),
+            Key::Char('*') => return self.tap_tempo(),
+            Key::Char('k') => return self.toggle_metronome(),
+            _ => {}
+        }
+        use super::context::Context as C;
+        let (song, prompt, play) = (self.song_keys, self.prompt_keys, self.play_key);
+        let plays = match self.game_context() {
+            C::Set | C::Stage => {
+                matches!(key, Key::PageDown | Key::PageUp | Key::Up | Key::Down | Key::Enter)
+                    || [song.0, song.1, prompt.0, prompt.1, play].contains(&key)
+            }
+            C::Chain | C::ChainMerge => matches!(key, Key::PageDown | Key::PageUp),
+            _ => false,
+        };
+        if plays {
+            return if self.locked { self.locked_key(key) } else { self.tiers(key) };
+        }
+        self.message = Some(format!("l'accordeur coupe la basse : {u} ou Échap rend le son"));
+        Action::None
     }
 
     /// **Les touches de l'étage pédale**, pour la garde qui les fait passer au-dessus des

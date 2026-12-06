@@ -55,11 +55,24 @@ impl State {
         let key = self.tuner_key.label();
         if self.restore_sound() {
             self.message = Some(format!("{key} → son rendu"));
-        } else {
-            self.cut_bass();
-            self.message = Some(format!("{key} → basse coupée, accordeur"));
+            return Action::None;
         }
-        Action::None
+        let a = self.open_tuner();
+        self.message = Some(format!("{key} → basse coupée, accordeur"));
+        a
+    }
+
+    /// **Ouvrir l'accordeur** (`u`, 3 tenu, le CC de l'accordeur) : c'est une surface, et elle ne
+    /// s'ouvre qu'**au-dessus du jeu** — ce qui était ouvert se referme d'abord, avec sa réponse
+    /// sûre, sans rien changer d'autre. Rien ne peut donc se trouver **sous** l'accordeur, où on
+    /// ne le verrait pas. Rend l'action d'une fenêtre refermée (voir `close_surfaces`).
+    pub(super) fn open_tuner(&mut self) -> Action {
+        if self.bass_cut() {
+            return Action::None;
+        }
+        let a = self.close_surfaces();
+        self.cut_bass();
+        a
     }
 
     /// Coupe la basse et ouvre l'accordeur. Rend faux si elle l'était déjà.

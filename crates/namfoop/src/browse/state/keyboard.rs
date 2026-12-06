@@ -397,6 +397,16 @@ fn contexts() -> Vec<Ctx> {
             },
             check: |s| s.tools.as_ref().is_some_and(|t| t.tempo),
         },
+        Ctx {
+            name: "accordeur · dans le Set (u)",
+            build: || {
+                let mut s = staged_set();
+                s.on_key(Key::Char('u'));
+                s.message = None;
+                s
+            },
+            check: |s| s.bass_cut() && s.space == Space::Set,
+        },
     ]
 }
 
@@ -805,6 +815,7 @@ fn every_measured_context_is_named_correctly() {
         ("outils · 4 tenu au pied", Context::Tools),
         ("outils · liste « espace ▸ » (4 tenu puis ①)", Context::ToolsList),
         ("outils · « tempo · clic » (4 tenu puis ②)", Context::ToolsTempo),
+        ("accordeur · dans le Set (u)", Context::Tuner),
     ];
     for (ctx, case) in context_cases() {
         let expected = want

@@ -273,12 +273,14 @@ impl State {
     /// change rien, et le dit — Fractal envoie 127 puis 0, et un message répété ne doit pas
     /// rendre le son au milieu d'un accordage.
     fn midi_tuner(&mut self, cc: u8, value: u8) -> Action {
+        if value >= 64 && !self.bass_cut() {
+            // un automatisme referme ce qui attend, puis agit (`pilotage-au-pied.md` § 1, règle 4)
+            let a = self.open_tuner();
+            self.message = Some(format!("CC {cc} = {value} → basse coupée, accordeur"));
+            return a;
+        }
         self.message = Some(if value >= 64 {
-            if self.cut_bass() {
-                format!("CC {cc} = {value} → basse coupée, accordeur")
-            } else {
-                format!("CC {cc} = {value} : la basse est déjà coupée, rien ne change")
-            }
+            format!("CC {cc} = {value} : la basse est déjà coupée, rien ne change")
         } else if self.restore_sound() {
             format!("CC {cc} = {value} → son rendu")
         } else {

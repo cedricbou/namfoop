@@ -211,6 +211,7 @@ pub fn bindings(ctx: Context) -> &'static [Binding] {
         C::Tools => windows::TOOLS,
         C::ToolsList => windows::TOOLS_LIST,
         C::ToolsTempo => windows::TOOLS_TEMPO,
+        C::Tuner => windows::TUNER,
         C::Naming => windows::NAMING,
         C::Filtering => windows::FILTERING,
         C::PickerFiltering => windows::PICKER_FILTERING,

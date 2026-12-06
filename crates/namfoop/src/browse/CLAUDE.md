@@ -236,7 +236,12 @@ garantit qu'il n'atteint jamais le sondier. `State::metronome_routed` dit si une
 sinon `k` renvoie à `setup` au lieu d'allumer un clic inaudible.
 
 **L'accordeur** (`state/tuner.rs`, `ui/tuner.rs`, `docs/design/accordeur.md`) : `State::tuner`
-**est** la basse coupée — un seul état, pas de muet sans accordeur. La boucle en tire la case
+**est** la basse coupée — un seul état, pas de muet sans accordeur. **C'est une surface** (`Context::Tuner`,
+ADR 0014 « une pile de surfaces ») : il ne s'ouvre que par `open_tuner`, qui referme d'abord tout
+ce qui est ouvert (`close_surfaces`) ; son clavier est la liste blanche `tuner_key`
+(`state/keys/mod.rs`) ; sa liaison au pied reprend du jeu dessous les seules commandes qui jouent
+(`bindings::foot::command_in`, `State::game_context`). `ui/mod.rs` dessine la pile dans son
+ordre : le jeu, le gris et l'accordeur, puis les fenêtres (« Quitter ? »), puis l'aide. La boucle en tire la case
 `engine::cut::BassCut`, au même endroit que le volume, et ne lit le tap d'entrée (vidé à chaque tour)
 **que** pendant l'accordage : `dsp::pitch` toutes les 50 ms, lissé par `Smoother`, tracé
 (`basse=coupée`, `accordeur A1 +0 cents`) pour `scripts/check-e2e.py`. Trois choses à ne pas

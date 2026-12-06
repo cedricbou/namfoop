@@ -6,6 +6,13 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#513)
+- **L'accordeur a la main tant qu'il est ouvert**, au clavier comme au pied. `Échap` rend le son
+  comme `u`, `j` et 4 tenu ramènent au jeu, ④ et 3 tenu rendent le son ; les gestes qui changent de
+  son passent et rendent le son. **Tout le reste est refusé et le dit** : rien ne s'ouvre ni ne se
+  retouche pendant l'accordage. Ouvrir l'accordeur referme d'abord une fenêtre ou les outils
+  ouverts ; « Quitter ? » s'ouvre au-dessus de lui, lisible, au lieu de disparaître grisée dessous.
+
 ### Corrigé (#511)
 - **Pendant l'accordage, la barre du bas dit ce que font les switchs** (④ et 3 tenu rendent le
   son, ① ② ③ jouent les sons), une fois un pédalier entendu ; elle ne montrait que le clavier.

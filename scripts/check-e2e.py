@@ -596,6 +596,10 @@ def scenario_pedalier(binaire, lignes, colonnes):
             verifier(coupures()[-1:] == ["basse=coupée"], f"{taille} : 3 tenu coupe la basse")
             frappe(108)
             verifier(coupures()[-1:] == ["basse=jouée"], f"{taille} : ④ rend le son")
+            # à l'accordeur, 4 tenu ramène au jeu et rend le son — les outils ne s'ouvrent pas
+            frappe(107, tenu=0.9)
+            frappe(108, tenu=0.9)
+            verifier(coupures()[-2:] == ["basse=coupée", "basse=jouée"], f"{taille} : à l'accordeur, 4 tenu rend le son")
             # 4 tenu : la couche d'outils (une seule page sur scène) ; 4 tenu encore : le retour
             # au jeu ; aucun son ne change en route
             avant = len(chaines())

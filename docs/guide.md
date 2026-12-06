@@ -1640,6 +1640,15 @@ dessous. Dans la Bibliothèque et la Chaîne, c'est une fenêtre au milieu de l'
 `Entrée` sur un morceau) rend le son tout seul, et `♪ SON RENDU` s'allume en vert 2 secondes. Au
 démarrage, la basse n'est jamais coupée.
 
+**L'accordeur a la main tant qu'il est ouvert.** `u` ou `Échap` rendent le son, `j` te ramène au
+jeu ; le tap (`*`), le clic (`k`), le prompteur et la battue marchent ; `q` pose la question
+« Quitter ? » par-dessus l'accordeur, la basse restant coupée jusqu'à ta réponse. **Tout le reste
+est refusé** et le dit — `l'accordeur coupe la basse : u ou Échap rend le son` : rien ne s'ouvre et
+rien ne se retouche pendant l'accordage, parce que l'accordeur couvrirait ce que tu retouches. Et
+s'il s'ouvre alors qu'une fenêtre est ouverte (la banque, les outils), elle se referme d'abord,
+sans rien changer. Au pied : 3 tenu ouvre l'accordeur ; ④ ou 3 tenu rendent le son, 4 tenu te
+ramène au jeu ; ① ② ③ jouent les sons, ce qui rend le son.
+
 Le La de référence (440 Hz par défaut) et la touche se règlent dans la config — la touche, pour
 coller à un pédalier qui tape des touches (un nom crossterm, comme celles du mode Set) :
 

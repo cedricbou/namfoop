@@ -349,6 +349,7 @@ fn help_title(s: &State, ctx: Context) -> String {
         Context::Tools => "Outils".into(),
         Context::ToolsList => "Outils · espace".into(),
         Context::ToolsTempo => "Outils · tempo · clic".into(),
+        Context::Tuner => "Accordeur · la basse est coupée".into(),
         Context::Send => "Mettre le son du banc dans la chaîne".into(),
         Context::Place => "Où poser le bloc".into(),
         Context::Editor | Context::EditorTyping => "Modifier et calibrer le modèle (e)".into(),
