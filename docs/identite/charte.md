@@ -43,6 +43,7 @@ Quatre piliers portent tout ce qu'on dessine :
 | **Jaune Ambre** | `#FFD600` | 255, 214, 0 | `Yellow` | Mode **Édition**, référence B, cues du prompteur |
 | **Rouge Clip** | `#FF3B30` | 255, 59, 48 | `Red` | Saturation (`[CLIP]`), limiteur actif, IR coupée, erreurs |
 | **Violet UV** | `#BF40FF` | 191, 64, 255 | `LightBlue` | **Basse coupée** : l'accordeur et son bandeau dans l'en-tête |
+| **Bleu Outils** | `#4D9FFF` | 77, 159, 255 | `Blue` | La **couche d'outils** du pilotage au pied et ses listes ([`pilotage-au-pied.md`](../design/pilotage-au-pied.md) § 6) |
 
 La colonne **Terminal** donne la couleur de base à employer quand le terminal ne sait pas afficher
 les teintes exactes. Les deux gris de fond n'en ont pas : dans le terminal, le fond n'appartient pas

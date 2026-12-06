@@ -36,8 +36,8 @@ autres montrent l'accordeur sous ④ ; c'est la seule chose à n'en pas reprendr
 jaune ambre, le violet UV, le gris acier et le blanc pur de la [charte](../identite/charte.md). Les
 espaces gardent leurs couleurs (Bibliothèque magenta, Chaîne cyan, Set vert). Ce qui joue est vert,
 ce qui est visé est ambre et clignote (l'ambre dit « demande attention », comme dans
-[`midi.md`](midi.md)), la basse coupée est violette. La couche d'outils est **bleue** dans les
-maquettes (`#4D9FFF`) : cette teinte n'est pas dans la charte (§ 16).
+[`midi.md`](midi.md)), la basse coupée est violette, et la couche d'outils et ses listes sont en **bleu outils**, la teinte
+que la charte leur réserve.
 
 ## 1. Le besoin et les règles
 
@@ -152,7 +152,13 @@ niveau au-dessus.
   « preset ▸ » ni d'« espace ▸ ».
 
 **La barre du bas dit ce que font les quatre switchs**, frappe et maintien, sur la surface
-courante :
+courante, dès qu'un switch a été reçu dans la session : le premier CC de switch prouve qu'un
+pédalier en Momentary est là, et la barre des switchs remplace celle du clavier jusqu'à la fin de
+la session. Rien ne s'enregistre ; le premier appui agit normalement. La barre se calcule depuis la
+liaison active : un gabarit à trois switchs y montre trois cases, des gestes redits s'y lisent.
+Le nom d'un appareil ne suffit pas à reconnaître un pédalier (derrière une interface DIN, il porte
+le nom de l'interface), et les CC de switch ont une valeur par défaut sur tout canal : ni l'un ni
+l'autre ne déclenche la barre.
 
 ```
  ① son 1 · Fuzz  · tenu : ◀ morceau   ② son 2 · Clair · tenu : morceau ▶   ③ son 3 · Octave · tenu : accordeur   ④ ♩ tap tempo · tenu : outils
@@ -513,15 +519,7 @@ vérifie :
 
 Logique pure, horloge fournie : le détecteur de gestes (frappe à 599 ms, maintien à 600 ms, la date
 de l'appui gardée pour le tap) ; la visée oubliée à 6 s ; un Program Change qui referme une
-Question, une liste, une fenêtre du clavier, puis agit. De bout en bout : pseudo-terminal,
+Question, une liste, une fenêtre du clavier, puis agit ; la barre des switchs qui remplace celle
+du clavier au premier CC de switch reçu, et pas avant. De bout en bout : pseudo-terminal,
 `--no-config`, un pédalier simulé (`--midi-in sim:<chemin>`) qui envoie 127 puis 0 sur les CC 105
 à 108 et joue les parcours des maquettes.
-
-## 16. À trancher
-
-- **La couleur de la couche d'outils.** Les maquettes et l'épique la veulent bleue ; la charte n'a
-  pas de bleu. Proposition : ajouter un « Bleu outils » `#4D9FFF` à la charte (couleur de base
-  `Blue`), réservé à la couche d'outils et à ses listes.
-- **La barre des switchs sans pédalier.** Les maquettes la montrent toujours. Proposition : elle
-  s'affiche dès qu'un canal porte des CC de switch ou qu'un switch a été reçu dans la session ;
-  sinon la barre du clavier reste.
