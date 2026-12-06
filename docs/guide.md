@@ -1947,9 +1947,10 @@ s'écrit `tempo_bpm` dans le `.preset.toml`, entre 30 et 300 BPM, et vaut 120 qu
 porte pas. En ligne de commande, `--tempo` le donne directement — indispensable pour comparer deux
 réglages avec `render`, où rien n'est laissé au hasard.
 
-**Taper le tempo : `*`.** Dans `browse`, espace **Chaîne** (`2`), la touche `*` (à droite de `ù` sur
-un clavier AZERTY, sans Maj) tape le tempo. Elle n'agit pas dans la Bibliothèque : le banc d'essai
-n'est pas un preset, il n'a ni volume ni tempo propres. **Deux frappes suffisent** ; au-delà, c'est la moyenne des quatre derniers
+**Taper le tempo : `*`.** Dans `browse`, dans les trois espaces, la touche `*` (à droite de `ù` sur
+un clavier AZERTY, sans Maj) tape le tempo ; au pied, c'est ④. Dans la Bibliothèque et dans le Set,
+c'est le tempo du soir, pour le clic et les delays : le banc d'essai n'est pas un preset, et un set
+garde ses presets tels quels. **Deux frappes suffisent** ; au-delà, c'est la moyenne des quatre derniers
 intervalles, donc taper quatre à cinq fois donne une valeur plus sûre. Une frappe trop écartée des
 précédentes (une hésitation, ou un autre tempo) **repart** une séquence au lieu de polluer la
 moyenne, et trois secondes sans frappe la terminent.
@@ -2971,8 +2972,8 @@ Dans l'espace Set (`3`) et sur scène (`run --set`) :
 
 | Switch | Appui bref | Tenu |
 |---|---|---|
-| ① ② ③ | le son 1, 2, 3 du morceau joué | 1 tenu : **viser** le morceau précédent · 2 tenu : le suivant |
-| ④ | oublier le morceau visé | — |
+| ① ② ③ | le son 1, 2, 3 du morceau joué | 1 tenu : **viser** le morceau précédent · 2 tenu : le suivant · 3 tenu : **l'accordeur** |
+| ④ | le **tap tempo** (pendant une visée : l'oublier) | 4 tenu : les outils |
 
 - **Viser ne change pas le son.** Le morceau visé clignote en ambre (en-tête, set list, colonne
   de droite) ; ce qui joue reste fixe et vert. Chaque maintien avance d'un morceau ; le set ne
@@ -2986,7 +2987,13 @@ Dans l'espace Set (`3`) et sur scène (`run --set`) :
 - **La barre du bas montre les switchs** dès le premier reçu dans la session, à la place des
   touches : ce que fait chaque switch, appui bref et tenu, avec le nom du son. Rien ne
   s'enregistre ; `h` donne aussi les gestes au pied.
-- Hors de l'espace Set, les switchs ne font encore que 4 tenu, et l'écran le dit.
+- **④ tape le tempo** dans tous les espaces. Une frappe seule affiche le tempo et ne change rien ;
+  deux frappes le fixent, `♩ 118 (tap)` dans l'en-tête. La frappe compte **au moment de l'appui**,
+  même si ④ ne part qu'au relâcher : le tempo est aussi juste qu'avec le CC 14.
+- **3 tenu coupe la basse et ouvre l'accordeur**, dans tous les espaces ; ④ rend le son, et un son,
+  un preset ou une ligne le rendent aussi en agissant. Le clic continue.
+- Hors de l'espace Set, ① ② ne font encore rien, et l'écran le dit ; ③ ④ et leurs maintiens font
+  partout la même chose.
 
 **4 tenu ouvre les outils** : ce qui n'a pas de switch, trois entrées par page, sous ① ② ③. La
 couche ne coupe jamais le son et ne se referme pas d'elle-même ; ④ en sort. 4 tenu y fait le tour
@@ -2999,6 +3006,8 @@ des pages, 1 tenu et 2 tenu vont à la page d'avant ou d'après, et l'en-tête d
 
 - **espace ▸** liste Bibliothèque › Modèles, IR et Mélange, la Chaîne et le Set : ① ② visent la
   ligne, ③ y va, ④ revient aux outils. La couche reste ouverte après le choix.
+- **tempo · clic ▸** : ① et ② tapent le tempo (à l'appui, sans maintien à attendre), ③ allume ou
+  éteint le clic, ④ ramène au jeu. Au clavier, `*`, `k`, et `Échap` pour revenir au jeu.
 - Les autres entrées arrivent ; d'ici là, elles disent quelle touche fait déjà la chose.
 - Sur scène, la couche n'a qu'une page : 4 tenu y ramène au jeu.
 - Un Program Change ou un CC d'Ableton referme les outils, puis agit.

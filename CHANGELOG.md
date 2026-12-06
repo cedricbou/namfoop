@@ -6,6 +6,15 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Ajouté (#499)
+- **④ tape le tempo au pied**, dans tous les espaces, daté de l'appui ; **3 tenu ouvre
+  l'accordeur**, ④ rend le son. Dans les outils, **« tempo · clic »** : ① ② tapent, ③ allume ou
+  éteint le clic.
+
+### Changé (#499)
+- **`*` tape le tempo dans la Bibliothèque aussi** : c'est le tempo du soir, pour le clic et les
+  delays, sans rien changer au preset.
+
 ### Ajouté (#498)
 - **La couche d'outils au pied** : 4 tenu ouvre ce qui n'a pas de switch, trois entrées par page
   (`OUTILS 1/2` dans l'en-tête, en bleu outils) ; « espace ▸ » change d'espace ou d'onglet de la

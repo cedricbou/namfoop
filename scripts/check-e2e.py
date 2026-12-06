@@ -577,6 +577,25 @@ def scenario_pedalier(binaire, lignes, colonnes):
             frappe(106, tenu=0.9)
             verifier(len(chaines()) == avant, f"{taille} : un maintien ne joue aucun son")
             verifier("fin du set" in ec.voir(), f"{taille} : 2 tenu au dernier morceau dit « fin du set »")
+            # ④ deux fois, à 400 ms d'appui : le tempo tapé (150 BPM), dans la trace avec sa source
+            avant_t = len(ec.lignes_de_trace())
+            os.write(fd, b"cc 108 127\n")
+            ec.lire(0.15)
+            os.write(fd, b"cc 108 0\n")
+            ec.lire(0.25)
+            os.write(fd, b"cc 108 127\n")
+            ec.lire(0.1)
+            os.write(fd, b"cc 108 0\n")
+            ec.lire(0.8)
+            tempos = [l for l in ec.lignes_de_trace()[avant_t:] if "tempo=" in l]
+            verifier(tempos and "(tap)" in tempos[-1], f"{taille} : ④ deux fois donne le tempo ({tempos[-1:]})")
+            # 3 tenu : l'accordeur, la basse coupée ; ④ rend le son
+            def coupures():
+                return [l.split()[-1] for l in ec.lignes_de_trace() if " basse=" in l]
+            frappe(107, tenu=0.9)
+            verifier(coupures()[-1:] == ["basse=coupée"], f"{taille} : 3 tenu coupe la basse")
+            frappe(108)
+            verifier(coupures()[-1:] == ["basse=jouée"], f"{taille} : ④ rend le son")
             # 4 tenu : la couche d'outils (une seule page sur scène) ; 4 tenu encore : le retour
             # au jeu ; aucun son ne change en route
             avant = len(chaines())

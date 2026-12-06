@@ -15,7 +15,7 @@
   Tab      onglet: Models → Irs
   Maj+Tab  onglet: Models → Blend
   Échap    « Échap ne quitte pas : q pour quitter »
-  '*'      « temps 1 recalé — le tempo se tape dans l'espace Chaîne (2) »
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '/'      filtre: false/ → true/
   '1'      « tu es déjà dans la Bibliothèque »
   '2'      → Play   espace: Library → Chain
@@ -44,7 +44,7 @@
   Tab      onglet: Irs → Blend
   Maj+Tab  onglet: Irs → Models
   Échap    « Échap ne quitte pas : q pour quitter »
-  '*'      « temps 1 recalé — le tempo se tape dans l'espace Chaîne (2) »
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '/'      filtre: false/ → true/
   '1'      « tu es déjà dans la Bibliothèque »
   '2'      → Play   espace: Library → Chain
@@ -70,7 +70,7 @@
   Tab      onglet: Blend → Models
   Maj+Tab  onglet: Blend → Irs
   Échap    « Échap ne quitte pas : q pour quitter »
-  '*'      « temps 1 recalé — le tempo se tape dans l'espace Chaîne (2) »
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '1'      « tu es déjà dans la Bibliothèque »
   '2'      → Play   espace: Library → Chain
   '3'      → Play   espace: Library → Set
@@ -331,7 +331,7 @@
 ## bibliothèque · fenêtre « mettre dans la chaîne »
   Entrée   « nam·800D Modern remplacé par nam·B7K Ultra  ·  2 pour voir la chaîne »   send: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true }), …
   Échap    « rien n'est changé dans la chaîne »   send: true → false
-  '*'      « temps 1 recalé — le tempo se tape dans l'espace Chaîne (2) »   send: true → false
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »   send: true → false
   '1'      « tu es déjà dans la Bibliothèque »   send: true → false
   '2'      → Play   espace: Library → Chain   send: true → false
   '3'      → Play   espace: Library → Set   send: true → false
@@ -347,7 +347,7 @@
   →        curseur chaîne: Top(0) → Top(1)
   Entrée   → Play   « nam·B7K Ultra posé  ·  [ ] pour le déplacer »   pose: true → false   curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   Échap    → Play   « rien n'est changé dans la chaîne »   espace: Chain → Library   pose: true → false
-  '*'      « temps 1 recalé — le tempo se tape dans l'espace Chaîne (2) »   espace: Chain → Library   pose: true → false
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »   espace: Chain → Library   pose: true → false
   '1'      « tu es déjà dans la Bibliothèque »   espace: Chain → Library   pose: true → false
   '2'      → Play   pose: true → false
   '3'      → Play   espace: Chain → Set   pose: true → false
@@ -1165,7 +1165,7 @@
   Fin      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Début    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Espace   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '*'      « temps 1 recalé — le tempo se tape dans l'espace Chaîne (2) »
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '+'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   ','      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1223,7 +1223,7 @@
   Fin      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Début    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Espace   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '*'      « temps 1 recalé — le tempo se tape dans l'espace Chaîne (2) »
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '+'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   ','      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1266,3 +1266,64 @@
   '}'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'é'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   inertes : ↑ ↓ Échap
+
+## outils · « tempo · clic » (4 tenu puis ②)
+  ↑        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ↓        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ←        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  →        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Maj+←    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Maj+→    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  PgUp     « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  PgDn     « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Entrée   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Tab      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Maj+Tab  « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Échap    « tu écoutes le banc d'essai »
+  Retour   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Fin      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Début    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Espace   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '+'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ','      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '1'      « tu es déjà dans la Bibliothèque »
+  '2'      → Play   espace: Library → Chain
+  '3'      → Play   espace: Library → Set
+  '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '?'      aide: false → true
+  'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'P'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'Q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'S'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'T'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'X'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '['      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ']'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'a'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'b'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'c'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'h'      aide: false → true
+  'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'j'      « tu écoutes le banc d'essai »
+  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'm'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'n'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'o'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'p'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'q'      → Quit
+  'r'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  's'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  't'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'u'      « u → basse coupée, accordeur »
+  'v'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'x'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'z'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '{'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '}'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'é'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  inertes : 

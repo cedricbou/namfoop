@@ -100,7 +100,11 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
         }
         C::AimPrev => set.map(|_| "◀ morceau".into()),
         C::AimNext => set.map(|_| "morceau ▶".into()),
-        C::ForgetAim => s.aim.map(|_| "✕ annuler".into()),
+        C::TapTempo if s.bass_cut() => Some("rendre le son".into()),
+        C::TapTempo if s.aim.is_some() => Some("✕ annuler".into()),
+        C::TapTempo => Some("♩ tap tempo".into()),
+        C::Tuner => Some(if s.bass_cut() { "rendre le son" } else { "accordeur" }.into()),
+        C::Click => Some(if s.metronome { "clic : éteindre" } else { "clic : allumer" }.into()),
         C::OpenTools => Some("outils".into()),
         C::ToolEntry(i) => {
             let page = s.tools.as_ref()?.page;

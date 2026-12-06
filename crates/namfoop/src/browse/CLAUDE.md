@@ -185,7 +185,11 @@ jeu (4 tenu, `j`, la dernière page d'une couche d'une page) : il rejoue `Échap
 du jeu (`tools::is_game`), parce qu'`Échap` est la réponse sûre de chaque fenêtre ; ne pas
 recopier ce que chaque fenêtre ferme. Toute surface a une liaison au pied, au moins 4 tenu
 (`bindings/foot.rs`, test `quatre_tenu_ramene_toujours_quelque_part`). Dans une fenêtre, la barre
-reste celle du clavier, plus `4 tenu : retour au jeu` (`footer::window_suffix`).
+reste celle du clavier, plus `4 tenu : retour au jeu` (`footer::window_suffix`). « tempo · clic »
+est un troisième contexte de la couche (`ToolsTempo`), où `*` et `k` agissent **sans** la refermer.
+**④ au jeu** (`FootCommand::TapTempo`, `midi/foot.rs::foot_tap`) fait trois choses selon l'état,
+dans cet ordre : rendre le son à l'accordeur, oublier une visée, taper — daté de l'**appui**
+(`Gesture::Tap::at_us`), jamais du relâcher.
 
 **L'instrument** (`state/midi/instrument.rs`, `CC cc_instrument`) : un geste pose
 `State::instrument` en attente (5 s, libérée par `tick`), le même confirme et rend

@@ -48,6 +48,14 @@ pub(super) const TOOLS_LIST: &[Binding] = &[
     bind!(&[k('j')], "j", "retour au jeu (4 tenu au pied)", "j jeu"),
 ];
 
+/// **« tempo · clic »** ouvert depuis les outils : `*` tape, `k` le clic, `Échap` ramène au jeu.
+pub(super) const TOOLS_TEMPO: &[Binding] = &[
+    bind!(&[k('*')], "*", "taper le tempo (① ② au pied)", "* tap"),
+    bind!(&[k('k')], "k", "clic allumé / éteint (③ au pied)", "k clic"),
+    bind!(ESC, "Échap", "retour au jeu (④ au pied)", "Échap jeu"),
+    bind!(&[k('j')], "j", "retour au jeu", "j jeu"),
+];
+
 pub(super) const NAMING: &[Binding] = &[
     bind!(&[], "tape le nom", "les lettres vont au nom, pas aux commandes", "tape le nom"),
     bind!(ENTER, "Entrée", "enregistrer", "Entrée enregistrer"),

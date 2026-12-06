@@ -17,7 +17,7 @@ fn la_barre_des_switchs_remplace_celle_du_clavier_au_premier_switch() {
     let t = shot(&s, 120, 30);
     assert!(t.contains("① son 1 · fuzz · tenu : ◀ morceau"), "{t}");
     assert!(t.contains("② son 2 · clean · tenu : morceau ▶"), "{t}");
-    assert!(t.contains("③ —") && t.contains("④ —"), "{t}");
+    assert!(t.contains("③ — · tenu : accordeur") && t.contains("④ ♩ tap tempo · tenu : outils"), "{t}");
     assert!(!t.contains("PgDn/PgUp son"), "la barre du clavier a laissé la place :\n{t}");
 }
 

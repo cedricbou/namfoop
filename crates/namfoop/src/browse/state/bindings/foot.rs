@@ -28,8 +28,13 @@ pub enum FootCommand {
     /// Viser le morceau précédent / suivant : rien ne change à l'oreille.
     AimPrev,
     AimNext,
-    /// Oublier le morceau visé : rien n'a changé.
-    ForgetAim,
+    /// Le tap tempo, daté de l'appui (§ 7) ; pendant une visée, il l'oublie ; à l'accordeur, il
+    /// rend le son.
+    TapTempo,
+    /// L'accordeur : couper la basse (§ 7) ; déjà ouvert, rendre le son.
+    Tuner,
+    /// Dans « tempo · clic » : allumer ou éteindre le clic.
+    Click,
     /// Ouvrir la couche d'outils (§ 6).
     OpenTools,
     /// L'entrée n (0 = la première) de la page des outils.
@@ -72,12 +77,27 @@ const SET: &[Foot] = &[
     foot(G::Tap(2), C::PlaySound(2), "son 3 du morceau joué (du morceau visé pendant la visée)"),
     foot(G::Hold(0), C::AimPrev, "viser le morceau précédent — rien ne change à l'oreille"),
     foot(G::Hold(1), C::AimNext, "viser le morceau suivant — rien ne change à l'oreille"),
-    foot(G::Tap(3), C::ForgetAim, "pendant la visée : l'oublier, rien ne change"),
+    foot(G::Tap(3), C::TapTempo, "tap tempo · pendant la visée, l'oublier · à l'accordeur, rendre le son"),
+    foot(G::Hold(2), C::Tuner, "l'accordeur : coupe la basse (④ rend le son)"),
     foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
 ];
 
-/// La Chaîne et la Bibliothèque : les outils seulement, en attendant leurs listes au pied.
-const GAME: &[Foot] = &[foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch")];
+/// La Chaîne et la Bibliothèque : ③ ④ et leurs maintiens, comme partout au jeu ; ① ② y viendront
+/// avec leurs listes au pied.
+const GAME: &[Foot] = &[
+    foot(G::Tap(3), C::TapTempo, "tap tempo · à l'accordeur, rendre le son"),
+    foot(G::Hold(2), C::Tuner, "l'accordeur : coupe la basse (④ rend le son)"),
+    foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
+];
+
+/// « tempo · clic » (§ 6) : ① ② tapent, ③ le clic, ④ ramène au jeu.
+const TEMPO: &[Foot] = &[
+    foot(G::Tap(0), C::TapTempo, "taper le tempo"),
+    foot(G::Tap(1), C::TapTempo, "taper le tempo"),
+    foot(G::Tap(2), C::Click, "allumer ou éteindre le clic"),
+    foot(G::Tap(3), C::ReturnToGame, "retour au jeu"),
+    foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
+];
 
 /// La couche d'outils : trois entrées par page, ④ sort (§ 6).
 const TOOLS: &[Foot] = &[
@@ -111,6 +131,7 @@ pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
         Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend => GAME,
         Context::Tools => TOOLS,
         Context::ToolsList => LIST,
+        Context::ToolsTempo => TEMPO,
         _ => WINDOW,
     }
 }

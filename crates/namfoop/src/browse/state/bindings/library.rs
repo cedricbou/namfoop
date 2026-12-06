@@ -86,12 +86,17 @@ pub(super) fn own(ctx: Context) -> &'static [Binding] {
     }
 }
 
-/// Les touches d'étage que **la Bibliothèque dit autrement** (`super::assemble`). `*` n'y tape
-/// pas : il dit où le tap se trouve, donc il reste hors de la barre — l'annoncer `* tap` ici serait
-/// un mensonge. `k`, lui, agit vraiment, mais la barre de cet écran est déjà pleine. Et `n` dit en
-/// plus où la chaîne vierge se bâtit.
+/// Les touches d'étage que **la Bibliothèque dit autrement** (`super::assemble`). `*` y tape le
+/// tempo du soir, sans toucher au preset (le banc d'essai n'en est pas un), et `k` agit aussi,
+/// mais la barre de cet écran est déjà pleine : l'aide `h` les porte. Et `n` dit en plus où la
+/// chaîne vierge se bâtit.
 pub(super) const OVERRIDES: &[Binding] = &[
-    bind!(&[k('*')], "*", "tap tempo (il appartient à la Chaîne : ici il le dit)", ""),
+    bind!(
+        &[k('*')],
+        "*",
+        "tap tempo : le tempo du soir, pour le clic et les delays (le preset ne change pas)",
+        ""
+    ),
     bind!(&[k('k')], "k", "clic du métronome, dans les sorties in-ear seulement · éteint au démarrage", ""),
     bind!(&[k('n')], "n", "nouvelle chaîne vierge (on passe à la Chaîne pour la bâtir)", "n vierge"),
 ];

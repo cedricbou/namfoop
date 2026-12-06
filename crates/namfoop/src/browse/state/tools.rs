@@ -71,6 +71,21 @@ pub struct Tools {
     pub page: usize,
     /// La liste ouverte (« espace ▸ ») et sa ligne visée. `None` : les entrées de la page.
     pub list: Option<usize>,
+    /// « tempo · clic » est ouvert : ① ② tapent, ③ le clic, ④ ramène au jeu.
+    pub tempo: bool,
+}
+
+impl Tools {
+    /// Le contexte de la couche : ses entrées, une liste, ou « tempo · clic ».
+    pub fn context(&self) -> Context {
+        if self.list.is_some() {
+            Context::ToolsList
+        } else if self.tempo {
+            Context::ToolsTempo
+        } else {
+            Context::Tools
+        }
+    }
 }
 
 /// Les contextes **du jeu** : là où l'on joue, où le retour au jeu s'arrête.
@@ -122,11 +137,14 @@ impl State {
                 }
                 self.message = None;
             }
+            Entry::TempoClick => {
+                if let Some(t) = self.tools.as_mut() {
+                    t.tempo = true;
+                }
+                self.message = Some(format!("♩ {:.0} · ① ② tapent, ③ le clic", self.heard_tempo_bpm()));
+            }
             // les autres entrées arrivent avec leurs stories ; d'ici là, l'entrée le dit et
             // renvoie à la touche qui fait déjà la chose
-            Entry::TempoClick => {
-                self.message = Some("tempo · clic : pas encore au pied — au clavier, * et k".into())
-            }
             Entry::Preset => self.message = Some("preset : pas encore au pied — au clavier, S".into()),
             Entry::Instrument => self.message = Some("instrument : pas encore dans les outils".into()),
             Entry::Set => self.message = Some("set : pas encore au pied — au clavier, L".into()),
@@ -251,8 +269,11 @@ impl State {
     /// rien ne retombe derrière elle — les touches de la pédale la referment d'abord, plus haut.
     pub(super) fn tools_key(&mut self, key: Key) -> Action {
         let in_list = self.tools.as_ref().is_some_and(|t| t.list.is_some());
+        let in_tempo = self.tools.as_ref().is_some_and(|t| t.tempo);
         match key {
             Key::Char('j') => self.return_to_game(),
+            // « tempo · clic » : `Échap` ramène au jeu, comme ④
+            Key::Esc if in_tempo => self.return_to_game(),
             Key::Esc if in_list => self.tools_list_back(),
             Key::Esc => self.exit_tools(),
             Key::Up if in_list => self.tools_list_step(false),
@@ -297,7 +318,7 @@ mod tests {
     fn quatre_tenu_ouvre_les_outils_et_espace_change_d_espace() {
         let mut s = sample();
         hold(&mut s, 108, 0);
-        assert_eq!(s.tools, Some(Tools { page: 0, list: None }));
+        assert_eq!(s.tools, Some(Tools { page: 0, list: None, tempo: false }));
         assert_eq!(s.context(), Context::Tools);
         tap(&mut s, 105, 1_000); // ① espace ▸
         assert_eq!(s.tools.as_ref().and_then(|t| t.list), Some(0), "la liste s'ouvre sur l'onglet courant");
@@ -329,8 +350,6 @@ mod tests {
         stage.locked = true;
         hold(&mut stage, 108, 0);
         assert_eq!(stage.context(), Context::Tools);
-        tap(&mut stage, 105, 1_000);
-        assert!(msg(&stage).starts_with("tempo · clic"), "{}", msg(&stage));
         hold(&mut stage, 108, 2_000);
         assert_eq!(stage.tools, None, "une seule page : 4 tenu ramène au jeu");
         assert_eq!(msg(&stage), "tu joues 1 Le Phare · Chill verse");
