@@ -6,6 +6,15 @@ section prend le numéro de version.
 
 ## Non publié
 
+## 0.9.0 — 2026-12-06
+
+### Documentation (#492)
+- **Le guide et le README relus pour la publication** : le guide décrit le MIDI tel qu'il est
+  (un Program Change appelle un morceau dans un set, le CC 102 change d'instrument, `setup` ne
+  touche pas au MIDI, tous les gestes coupables dans `muted`), le tap passe avant l'horloge et le
+  tempo du preset, le clic se règle dans le profil de la carte, le trim vit dans l'instrument ; le
+  README cite les instruments, les profils de carte, l'export / import et le pilotage MIDI.
+
 ### Bibliothèque (#484)
 - **`--overwrite` dit ce qu'il va faire** : avant d'écrire, `namfoop import --overwrite` annonce
   `portable deviendra exactement la valise : 2 changements d'ici seront perdus (…)`, par leur nom,
