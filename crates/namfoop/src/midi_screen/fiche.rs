@@ -128,6 +128,7 @@ mod tests {
                 cc_prev_song: None,
                 cc_next_song: None,
                 cc_instrument: None,
+                cc_switch: None,
                 muted: vec![],
             }],
             ..Default::default()

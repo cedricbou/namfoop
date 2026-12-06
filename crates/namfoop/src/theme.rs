@@ -151,6 +151,12 @@ pub fn tuner_in() -> Style {
     Style::new().fg(set()).add_modifier(Modifier::BOLD)
 }
 
+/// Le **morceau visé au pied** (`docs/design/pilotage-au-pied.md` § 5) : en aplat ambre, et il
+/// clignote — ce qui joue reste fixe et vert. Le jaune ambre de la charte, celui de ce qui attend.
+pub fn aimed() -> Style {
+    Style::new().fg(on_accent()).bg(edit()).add_modifier(Modifier::BOLD | Modifier::SLOW_BLINK)
+}
+
 // --- Le texte -------------------------------------------------------------------------------
 
 /// Texte courant d'une liste ou d'un panneau.

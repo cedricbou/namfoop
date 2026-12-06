@@ -56,3 +56,47 @@ fn shown(s: &State, ctx: Context, b: &Binding) -> bool {
         _ => true,
     }
 }
+
+/// **La barre des switchs** (`docs/design/pilotage-au-pied.md` § 4) : dès qu'un switch a été reçu
+/// dans la session, la barre dit ce que font les quatre switchs, appui bref et maintien, sur la
+/// surface où l'on est. Elle se calcule depuis la liaison du contexte : un switch sans commande
+/// montre `—`. `None` : pas de pédalier entendu, ou rien au pied ici — la barre du clavier reste.
+pub(super) fn switches(s: &State) -> Option<String> {
+    use crate::browse::state::bindings::foot::{command, foot_bindings, FootGesture as G};
+    let ctx = s.context();
+    if !s.pedal.seen || foot_bindings(ctx).is_empty() {
+        return None;
+    }
+    let segs: Vec<String> = (0..crate::browse::state::pedal::SWITCHES)
+        .map(|i| {
+            let tap = command(ctx, G::Tap(i)).and_then(|c| foot_text(s, c));
+            let held = command(ctx, G::Hold(i)).and_then(|c| foot_text(s, c));
+            let mut seg = format!("{} {}", windows::foot_label(G::Tap(i)), tap.as_deref().unwrap_or("—"));
+            if let Some(h) = held {
+                seg.push_str(&format!(" · tenu : {h}"));
+            }
+            seg
+        })
+        .collect();
+    Some(segs.join("   "))
+}
+
+/// Ce qu'une commande au pied ferait **maintenant**, en quelques mots. `None` : rien.
+fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) -> Option<String> {
+    use crate::browse::state::bindings::foot::FootCommand as C;
+    let set = s.set.as_ref();
+    match c {
+        C::PlaySound(k) => {
+            let set = set?;
+            let song = s.aim.map(|a| a.song).or(set.at.map(|a| a.0)).unwrap_or(set.cursor);
+            let preset = set.slot((song, k)).and_then(|p| s.presets.get(p)).map(|p| p.name.clone())?;
+            Some(match s.aim {
+                Some(_) => format!("→ {} · {preset}", crate::midi_rules::title(&set.spec, song)),
+                None => format!("son {} · {preset}", k + 1),
+            })
+        }
+        C::AimPrev => set.map(|_| "◀ morceau".into()),
+        C::AimNext => set.map(|_| "morceau ▶".into()),
+        C::ForgetAim => s.aim.map(|_| "✕ annuler".into()),
+    }
+}

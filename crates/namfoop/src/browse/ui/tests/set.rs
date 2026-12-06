@@ -13,12 +13,12 @@ use crate::tui::Key;
 use dsp::preset::PresetSpec;
 use library::set::{SetSpec, Song, Sound};
 
-fn shot(s: &State, w: u16, h: u16) -> String {
+pub(super) fn shot(s: &State, w: u16, h: u16) -> String {
     crate::tui::screen_text(w, h, |f| render(s, &Status::default(), f))
 }
 
 /// Un set de concert : six morceaux, dont celui qu'on joue a deux sons.
-fn concert() -> SetSpec {
+pub(super) fn concert() -> SetSpec {
     let sound = |p: &str, v: f32| Sound { preset: p.into(), volume_db: v };
     let song = |title: &str, pc: u8, bpm: f32, time: Option<&str>, sounds: Vec<Sound>| Song {
         title: Some(title.into()),
@@ -43,7 +43,7 @@ fn concert() -> SetSpec {
 }
 
 /// Un état dans l'espace Set, jouant le son `at` du set donné.
-fn staged(spec: SetSpec, at: Option<(usize, usize)>) -> State {
+pub(super) fn staged(spec: SetSpec, at: Option<(usize, usize)>) -> State {
     let mut s = with_chain(vec![]);
     let preset = |name: &str| {
         let spec = PresetSpec { name: name.into(), tempo_bpm: 100.0, ..Default::default() };

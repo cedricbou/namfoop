@@ -315,6 +315,11 @@ pub struct State {
     clock_seq: u64,
     /// Mes instruments, l'instrument joué et le geste qui attend sa confirmation (§ 8).
     pub instrument: midi::instrument::Instruments,
+    /// Le pédalier à quatre switchs : ce qui est enfoncé, et s'il a parlé (ADR 0014).
+    pub pedal: pedal::Pedal,
+    /// Le morceau **visé au pied** (`docs/design/pilotage-au-pied.md` § 5) : il clignote, rien ne
+    /// change à l'oreille. `None` : on ne vise rien.
+    pub aim: Option<midi::foot::Aim>,
 }
 
 impl State {
@@ -372,6 +377,8 @@ impl State {
             tempo: engine::tempo::Arbiter::new(),
             clock_seq: 0,
             instrument: Default::default(),
+            pedal: Default::default(),
+            aim: None,
             tuner: None,
             tuner_key: Key::Char('u'),
             sound_back_at: None,
@@ -627,6 +634,10 @@ impl State {
         // n'en descend dans le fil audio — la bande est dessinée par le fil de l'interface
         self.advance_beat(now_ms);
         self.expire_instrument(now_ms);
+        // le pédalier : un switch tenu donne son maintien sans attendre le relâcher
+        if let Some(a) = self.foot_tick(now_ms) {
+            return a;
+        }
         // la fenêtre PC + CC du mode Set : un Program Change seul finit par jouer son morceau
         if let Some(a) = self.flush_midi_pc(now_ms) {
             return a;
@@ -693,6 +704,8 @@ mod lists;
 pub mod meters;
 /// Ce que namfoop fait d'un message MIDI (ADR 0011).
 pub mod midi;
+/// Le détecteur de gestes du pédalier (ADR 0014).
+pub mod pedal;
 pub mod picker;
 pub mod preset;
 mod quit;

@@ -39,6 +39,8 @@ pub struct Numbers {
     pub cc_prev_song: u8,
     pub cc_next_song: u8,
     pub cc_instrument: u8,
+    /// Les CC des quatre switchs d'un pédalier (ADR 0014) : appui à 64 ou plus, relâcher en dessous.
+    pub cc_switch: [u8; 4],
     /// Les gestes **coupés** (`b` dans `namfoop midi`) : un message qui les demande est ignoré.
     pub muted: Muted,
 }
@@ -53,6 +55,7 @@ impl Default for Numbers {
             cc_prev_song: m.cc_prev_song,
             cc_next_song: m.cc_next_song,
             cc_instrument: m.cc_instrument,
+            cc_switch: m.cc_switch,
             muted: Muted::default(),
         }
     }
@@ -136,6 +139,7 @@ impl Listen {
             cc_prev_song: m.cc_prev_song,
             cc_next_song: m.cc_next_song,
             cc_instrument: m.cc_instrument,
+            cc_switch: m.cc_switch,
             muted: Muted::from_list(&m.muted),
         };
         let mut channels: Vec<(u8, Numbers)> = m
@@ -151,6 +155,7 @@ impl Listen {
                         cc_prev_song: c.cc_prev_song.unwrap_or(base.cc_prev_song),
                         cc_next_song: c.cc_next_song.unwrap_or(base.cc_next_song),
                         cc_instrument: c.cc_instrument.unwrap_or(base.cc_instrument),
+                        cc_switch: c.cc_switch.unwrap_or(base.cc_switch),
                         muted: Muted::from_list(&c.muted),
                     },
                 )
@@ -448,6 +453,7 @@ mod tests {
                 cc_prev_song: 103,
                 cc_next_song: 104,
                 cc_instrument: 102,
+                cc_switch: [105, 106, 107, 108],
                 muted: Muted::default()
             }
         );
@@ -460,6 +466,7 @@ mod tests {
                 cc_prev_song: 103,
                 cc_next_song: 104,
                 cc_instrument: 102,
+                cc_switch: [105, 106, 107, 108],
                 muted: Muted::default()
             }
         );
@@ -472,6 +479,7 @@ mod tests {
                 cc_prev_song: 103,
                 cc_next_song: 104,
                 cc_instrument: 102,
+                cc_switch: [105, 106, 107, 108],
                 muted: Muted::default()
             }
         );
@@ -499,6 +507,7 @@ mod tests {
                     cc_prev_song: 103,
                     cc_next_song: 104,
                     cc_instrument: 102,
+                    cc_switch: [105, 106, 107, 108],
                     muted: Muted::default()
                 }
             )]
@@ -526,6 +535,7 @@ mod tests {
             cc_prev_song: None,
             cc_next_song: None,
             cc_instrument: None,
+            cc_switch: None,
             muted: Vec::new(),
         }
     }

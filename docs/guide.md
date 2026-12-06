@@ -2645,7 +2645,9 @@ pédaliers **Fractal**, celles que répètent les gabarits des pédaliers tiers
 ([ADR 0011](adr/0011-midi-conventions-fractal.md)) : un **Program Change** choisit le morceau ou le
 preset, le **CC 34** le son du morceau, le **CC 14** est le tap tempo, le **CC 15** l'accordeur, les
 **CC 103 / 104** le morceau précédent / suivant, le **CC 102** l'instrument
-([§ 7](#changer-dinstrument-au-pied--cc-102)), et l'horloge vient d'Ableton.
+([§ 7](#changer-dinstrument-au-pied--cc-102)), et l'horloge vient d'Ableton. Un pédalier à quatre
+switchs en mode Momentary envoie, lui, l'appui et le relâcher sur les **CC 105 à 108** : namfoop
+distingue l'appui bref du switch tenu ([plus bas](#un-pédalier-à-quatre-switchs--cc-105-à-108)).
 
 Ce que namfoop écoute, selon qu'un set est ouvert ou non : **sans set**, un Program Change choisit un
 preset de la banque ; **avec un set**, il choisit un morceau et le CC 34 son son, et le transport
@@ -2954,6 +2956,45 @@ Pour l'essayer sans pédalier, par le port simulé :
 mkfifo /tmp/m && namfoop --midi-in sim:/tmp/m run --set
 echo 'cc 104 127' > /tmp/m     # depuis un autre terminal : le morceau suivant
 echo 'cc 103 127' > /tmp/m     # le morceau précédent
+```
+
+### Un pédalier à quatre switchs : CC 105 à 108
+
+Quatre switchs ne suffisent pas si chacun ne fait qu'une chose. Réglés en **Momentary**, ils
+envoient un message à l'**appui** (127) et un au **relâcher** (0), et namfoop en tire deux gestes
+par switch : l'**appui bref** (①, ②, ③, ④) et le **switch tenu** une demi-seconde (600 ms : « 1
+tenu », « 2 tenu »…). Les numéros par défaut sont **CC 105, 106, 107 et 108**, un par switch, sur
+le canal du pédalier ; le pédalier ne porte aucune autre logique.
+
+Dans l'espace Set (`3`) et sur scène (`run --set`) :
+
+| Switch | Appui bref | Tenu |
+|---|---|---|
+| ① ② ③ | le son 1, 2, 3 du morceau joué | 1 tenu : **viser** le morceau précédent · 2 tenu : le suivant |
+| ④ | oublier le morceau visé | — |
+
+- **Viser ne change pas le son.** Le morceau visé clignote en ambre (en-tête, set list, colonne
+  de droite) ; ce qui joue reste fixe et vert. Chaque maintien avance d'un morceau ; le set ne
+  boucle pas (`fin du set`).
+- **Pendant la visée, ① ② ③ jouent le son choisi du morceau visé**, tout de suite. ④, six
+  secondes sans geste, ou un Program Change d'Ableton oublient la visée : `tu joues toujours 2 Le
+  Phare`.
+- **Un son part au relâcher** : il faut savoir que ce n'était pas un switch tenu. Le délai est le
+  temps que le pied se lève.
+- **Un switch sans son** le dit et ne change rien : `« Néon » n'a pas de son 3`.
+- **La barre du bas montre les switchs** dès le premier reçu dans la session, à la place des
+  touches : ce que fait chaque switch, appui bref et tenu, avec le nom du son. Rien ne
+  s'enregistre ; `h` donne aussi les gestes au pied.
+- Hors de l'espace Set, les switchs ne font encore rien, et l'écran le dit.
+
+Les numéros se règlent par `[midi] cc_switch`, et par canal dans `[[midi.channels]]` (§ 16). Les
+CC directs (34, 14, 15, 102 à 104) restent : c'est la voie d'Ableton et d'un switch qui n'envoie
+qu'au relâcher. Pour l'essayer sans pédalier :
+
+```sh
+mkfifo /tmp/p && namfoop --midi-in sim:/tmp/p run --set
+printf 'cc 106 127\n' > /tmp/p; sleep 0.1; printf 'cc 106 0\n' > /tmp/p   # ② : le son 2
+printf 'cc 106 127\n' > /tmp/p; sleep 0.8; printf 'cc 106 0\n' > /tmp/p   # 2 tenu : viser le suivant
 ```
 
 ### Choisir le port : `--midi-in`, `--no-midi`
@@ -3413,6 +3454,7 @@ cc_tuner = 15                        # le CC de l'accordeur : 64 ou plus coupe l
 cc_prev_song = 103                   # le morceau précédent du set (64 ou plus)
 cc_next_song = 104                   # le morceau suivant du set (64 ou plus)
 cc_instrument = 102                  # l'instrument : la valeur n choisit l'instrument n+1 (deux fois)
+cc_switch = [105, 106, 107, 108]     # les quatre switchs en Momentary : 127 à l'appui, 0 au relâcher
 clock = true                         # false : ne pas écouter l'horloge MIDI (le tap reste actif)
 channel = 5                          # le seul canal écouté (absent : tous)
 clock_from = "UM-ONE"                # l'appareil qui donne l'horloge (absent : le premier qui bat)

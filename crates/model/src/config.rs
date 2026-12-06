@@ -177,6 +177,14 @@ pub struct Midi {
     /// namfoop se relance alors avec cet instrument et sa calibration.
     #[serde(default = "default_instrument")]
     pub cc_instrument: u8,
+    /// Les CC des **quatre switchs** d'un pédalier en mode Momentary (défaut 105 à 108,
+    /// [ADR 0014]) : 64 ou plus à l'appui, moins de 64 au relâcher. namfoop en tire l'appui bref
+    /// et le maintien. Écrit seulement s'il change du défaut : une config d'avant se relit et se
+    /// réécrit à l'identique.
+    ///
+    /// [ADR 0014]: ../../docs/adr/0014-commandes-gestes-liaisons.md
+    #[serde(default = "default_switch", skip_serializing_if = "is_default_switch")]
+    pub cc_switch: [u8; 4],
     /// Écouter l'**horloge** MIDI (Beat Clock, `Start` / `Stop`) ? Faux : le tempo ne vient plus
     /// que du preset et du tap. Une horloge bruyante en jam est un risque, pas un service
     /// (ADR 0008).
@@ -238,6 +246,8 @@ pub struct MidiChannel {
     pub cc_next_song: Option<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cc_instrument: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cc_switch: Option<[u8; 4]>,
     /// Les gestes coupés sur ce canal.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub muted: Vec<Gesture>,
@@ -256,6 +266,7 @@ impl Default for Midi {
             cc_prev_song: default_prev_song(),
             cc_next_song: default_next_song(),
             cc_instrument: default_instrument(),
+            cc_switch: default_switch(),
             clock: true,
             channels: Vec::new(),
             clock_from: None,
@@ -275,6 +286,15 @@ fn default_next_song() -> u8 {
 
 fn default_instrument() -> u8 {
     102
+}
+
+/// Les CC des switchs : la suite de 102-104 dans la plage que la norme MIDI laisse libre (ADR 0014).
+pub fn default_switch() -> [u8; 4] {
+    [105, 106, 107, 108]
+}
+
+fn is_default_switch(v: &[u8; 4]) -> bool {
+    *v == default_switch()
 }
 
 /// `[midi] channel` : un canal de 1 à 16, refusé avec une phrase lisible sinon. Le canal 0 du câble
@@ -509,6 +529,20 @@ mod tests {
 
     /// `[[midi.channels]]`, `clock_from`, `ignore` : lus, réécrits, et une config qui n'en a pas
     /// se relit sans eux ; un canal réglé deux fois ou hors bornes est refusé.
+    /// Les CC des switchs : 105-108 sans rien écrire, réglables dans `[midi]` et par canal, et
+    /// jamais écrits tant qu'ils valent le défaut (une config d'avant se réécrit à l'identique).
+    #[test]
+    fn les_cc_des_switchs_se_lisent_et_ne_s_ecrivent_que_changes() {
+        let m = toml::from_str::<Config>("[midi]\n").unwrap().midi.unwrap();
+        assert_eq!(m.cc_switch, [105, 106, 107, 108]);
+        assert!(!toml::to_string(&m).unwrap().contains("cc_switch"));
+        let texte = "[midi]\ncc_switch = [20, 21, 22, 23]\n\n[[midi.channels]]\nchannel = 2\ncc_switch = [1, 2, 3, 4]\n";
+        let m = toml::from_str::<Config>(texte).unwrap().midi.unwrap();
+        assert_eq!(m.cc_switch, [20, 21, 22, 23]);
+        assert_eq!(m.channels[0].cc_switch, Some([1, 2, 3, 4]));
+        assert!(toml::to_string(&m).unwrap().contains("cc_switch = [20, 21, 22, 23]"));
+    }
+
     #[test]
     fn les_canaux_l_horloge_et_les_appareils_decoches_se_lisent() {
         let texte = "[midi]\nclock_from = \"MC6\"\nignore = [\"Digital Piano\"]\n\n\
@@ -527,6 +561,7 @@ mod tests {
                     cc_prev_song: None,
                     cc_next_song: None,
                     cc_instrument: None,
+                    cc_switch: None,
                     muted: Vec::new()
                 },
                 MidiChannel {
@@ -537,6 +572,7 @@ mod tests {
                     cc_prev_song: None,
                     cc_next_song: None,
                     cc_instrument: None,
+                    cc_switch: None,
                     muted: vec![Gesture::Tap]
                 },
             ]

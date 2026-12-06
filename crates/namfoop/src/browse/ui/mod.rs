@@ -247,6 +247,14 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             ),
         ]
     };
+    // le morceau **visé au pied** (`pilotage-au-pied.md` § 5) : en aplat ambre, il clignote
+    if let (Some(a), Some(set)) = (s.aim, s.set.as_ref()) {
+        head.push(Span::raw("  "));
+        head.push(Span::styled(
+            format!(" → {} {} ", a.song + 1, crate::midi_rules::title(&set.spec, a.song)),
+            theme::aimed(),
+        ));
+    }
     // la basse coupée, ou le son qui vient d'être rendu : après le nom du set, avant le tempo
     let banner = tuner::banner(s).map(|b| {
         head.push(Span::raw("  "));
@@ -673,7 +681,8 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             format!("{u} rendre le son   {usual}")
         }
     } else {
-        footer::keys(s, lib)
+        // un pédalier entendu : la barre dit ce que font ses switchs, à la place des touches
+        footer::switches(s).unwrap_or_else(|| footer::keys(s, lib))
     };
     f.render_widget(Paragraph::new(help_bar(&keys, foot.width)), foot);
 

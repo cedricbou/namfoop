@@ -166,6 +166,17 @@ la battue (`set/beat.rs` : `beat_from_start`, `beat_stop`, `beat_continue`, `bea
 **Dans l'espace Chaîne**, `cc_next_song` / `cc_prev_song` prennent le chemin de `PgDn` / `PgUp`
 (`step_preset`), set ou non.
 
+**Le pédalier à quatre switchs** (ADR 0014, `docs/design/pilotage-au-pied.md`) : les CC
+`cc_switch` passent **avant** les autres numéros dans `midi_control`, vers `state/midi/foot.rs`. Trois
+couches, à ne pas mêler : `state/pedal.rs` (le détecteur, pur : appui / relâcher datés → appui bref
+daté de l'appui ou maintien à 600 ms, **sans aucune commande**), `state/bindings/foot.rs` (la liaison :
+geste → `FootCommand` par contexte, et `holds`, la seule chose que le détecteur en apprend), et
+`state/midi/foot.rs` (ce que fait la commande ; la logique ne lit jamais un numéro de switch). Le
+maintien part du **tic** de la boucle (`foot_tick` dans `tick`), sans attendre le relâcher. **La
+visée** (`State::aim`) déplace `ActiveSet::cursor` et s'oublie sur ④, après 6 s, et dès que le son
+joué change par un autre chemin (PC, CC, clavier) — `tick` compare `set.at` au son du moment où
+l'on a visé. `Pedal::seen` fait passer la barre du bas aux switchs (`ui/footer.rs::switches`).
+
 **L'instrument** (`state/midi/instrument.rs`, `CC cc_instrument`) : un geste pose
 `State::instrument` en attente (5 s, libérée par `tick`), le même confirme et rend
 `Action::Relaunch`. `run` quitte alors la boucle et rend `Outcome::relaunch` avec la `Resume`

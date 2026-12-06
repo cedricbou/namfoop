@@ -138,7 +138,8 @@ fn render_list(s: &State, set: &ActiveSet, f: &mut Frame, area: Rect) {
         if !untitled {
             lines.push(song_line(s, set, i, song, w, playing == Some(i)));
         }
-        let open = playing == Some(i) || set.is_expanded(i) || untitled;
+        let aimed = s.aim.is_some_and(|a| a.song == i);
+        let open = playing == Some(i) || set.is_expanded(i) || untitled || aimed;
         if open {
             for (k, sound) in song.sounds.iter().enumerate() {
                 let here = set.at == Some((i, k));
@@ -154,6 +155,16 @@ fn render_list(s: &State, set: &ActiveSet, f: &mut Frame, area: Rect) {
                 } else {
                     String::new()
                 };
+                // le morceau visé : ses sons sous le switch qui les jouerait (① ② ③)
+                if aimed && !here {
+                    let n = ["①", "②", "③"].get(k).copied().unwrap_or("·");
+                    let text = format!("      {n} {}", clip(&sound.preset, w));
+                    lines.push(Line::styled(
+                        text,
+                        if missing { Style::new().fg(theme::warn()) } else { theme::aimed() },
+                    ));
+                    continue;
+                }
                 let text = format!("      {mark} {}{detail}", clip(&sound.preset, w));
                 lines.push(Line::styled(
                     text,
@@ -218,7 +229,14 @@ fn song_line(
         t => format!(" {t}"),
     };
     let prompt = if song.prompt.is_some() { " ≡" } else { "" };
-    let mark = if playing { "▶" } else { " " };
+    let aimed_foot = s.aim.is_some_and(|a| a.song == i);
+    let mark = if playing {
+        "▶"
+    } else if aimed_foot {
+        "→"
+    } else {
+        " "
+    };
     let title_w = w.saturating_sub(16);
     let text = format!(
         " {mark} {} {:<title_w$} {tempo:>5}{time}{prompt}",
@@ -231,6 +249,7 @@ fn song_line(
         text,
         match (playing, aimed) {
             (true, _) => Style::new().fg(theme::set()).add_modifier(Modifier::BOLD),
+            _ if aimed_foot => theme::aimed(),
             (_, true) => Style::new().fg(theme::on_accent()).bg(theme::dim()),
             _ => Style::new().fg(theme::text()),
         },
@@ -240,6 +259,9 @@ fn song_line(
 /// Le **cadre du morceau** : ce qu'on joue, ce que fera le prochain appui, la place du prompteur,
 /// puis **le morceau suivant**. Le texte du prompteur est l'US 6a, la bande de battue l'US 6b.
 fn render_song(s: &State, set: &ActiveSet, f: &mut Frame, area: Rect) {
+    if let Some(a) = s.aim {
+        return render_aim(s, set, a.song, f, area);
+    }
     let Some(at) = set.at else {
         let lines = vec![
             Line::raw(""),
@@ -295,6 +317,41 @@ fn render_song(s: &State, set: &ActiveSet, f: &mut Frame, area: Rect) {
         lines.push(Line::raw(""));
         lines.extend(next);
     }
+    f.render_widget(
+        Paragraph::new(lines).block(frame_block(&clip(&title, area.width.saturating_sub(4) as usize))),
+        area,
+    );
+}
+
+/// **Le morceau visé au pied** (`pilotage-au-pied.md` § 5) à la place du prompteur : son titre, le
+/// son que chaque switch jouerait, et ce qui joue — rien n'a encore changé à l'oreille.
+fn render_aim(s: &State, set: &ActiveSet, song: usize, f: &mut Frame, area: Rect) {
+    let Some(sp) = set.spec.songs.get(song) else { return };
+    let name = |k: usize| set.slot((song, k)).and_then(|p| s.presets.get(p)).map(|p| p.name.clone());
+    let switches: Vec<String> = ["①", "②", "③"]
+        .iter()
+        .enumerate()
+        .map(|(k, n)| format!("{n} {}", name(k).unwrap_or_else(|| "—".into())))
+        .collect();
+    let title = format!(" → {} {}   {}   ④ annuler ", song + 1, sp.label(), switches.join(" · "));
+    let tempo = sp.tempo_bpm.map(|b| format!("   ♩{b:.0}")).unwrap_or_default();
+    let mut lines =
+        vec![Line::styled(format!(" {} {}{tempo}", song + 1, sp.label()), theme::aimed()), Line::raw("")];
+    for (k, n) in ["①", "②", "③"].iter().enumerate() {
+        if let Some(p) = name(k) {
+            lines.push(Line::styled(format!("    {n} {p}"), theme::aimed()));
+        }
+    }
+    lines.push(Line::raw(""));
+    let playing = match set.at {
+        Some(at) => format!(
+            " tu joues : {} · {}",
+            set.spec.songs.get(at.0).map(|x| x.label()).unwrap_or("?"),
+            sound_name(set, at)
+        ),
+        None => " tu ne joues encore rien".into(),
+    };
+    lines.push(Line::styled(playing, Style::new().fg(theme::set())));
     f.render_widget(
         Paragraph::new(lines).block(frame_block(&clip(&title, area.width.saturating_sub(4) as usize))),
         area,
