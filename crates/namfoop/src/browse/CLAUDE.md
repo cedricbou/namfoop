@@ -17,6 +17,10 @@ et l'ajout depuis un prompteur y restent à construire),
 [`instruments.md`](../../../../docs/design/instruments.md) (instruments, cartes et gestes au pied,
 cible à construire), [`pilotage-au-pied.md`](../../../../docs/design/pilotage-au-pied.md)
 (commandes, gestes et liaisons ; le pédalier à quatre switchs ; la Question ; cible à construire).
+**Une action nouvelle est une commande déclarée** dans la table (`state/bindings/`), avec sa
+touche, son geste au pied et son chemin par les outils (ADR 0014) : jamais une touche ou un geste
+traités à côté de la table, jamais « switch 4 » dans la logique.
+
 Le reste
 du binaire (CLI, commandes, `setup`) : [`crates/namfoop/CLAUDE.md`](../../CLAUDE.md).
 

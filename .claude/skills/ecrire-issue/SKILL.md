@@ -18,6 +18,10 @@ la lire en entier avant d'écrire.
      de fichier source ; les critères de « Terminé quand » s'observent en jouant ;
    - le **cadrage technique** : crates touchées (deux au plus), ADR, pistes dans le code, tests,
      mesures, essais matériels. Tout ce qu'un agent doit savoir avant de coder.
+   - si la story ajoute ou change une **commande** (une action au clavier, au pied ou dans les
+     outils), le cadrage porte la rubrique `### Au clavier · au pied · dans les outils · ce que
+     l'écran dit` : une ligne par commande (voir `docs/style-issues.md`). Partir de la table des
+     commandes de `docs/design/pilotage-au-pied.md` § 13. Le script refuse le cadrage sans elle.
 4. **Créer** : `scripts/feature.sh issue <type> "Titre" corps.md cadrage.md`. Le script contrôle le
    style et refuse ce qui s'en écarte : corriger le texte, ne pas contourner.
 5. **Mettre à jour l'épique** : une case de plus dans `## Stories`.

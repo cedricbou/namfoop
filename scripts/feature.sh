@@ -90,6 +90,18 @@ $(sed 's/^/      /' <<<"$h")"
   return $ko
 }
 
+# lint_frame <type> <fichier du cadrage> : une story dont le cadrage parle d'une commande (ADR 0014)
+# dit comment elle s'actionne partout. « sous-commande » (la CLI) ne compte pas.
+CMD_RUBRIC="Au clavier · au pied · dans les outils · ce que l'écran dit"
+lint_frame() {
+  local type=$1 frame=$2
+  [[ $type == story && -n $frame ]] || return 0
+  grep -qiE '(^|[^-[:alpha:]])commandes?([^[:alpha:]]|$)' "$frame" || return 0
+  grep -qF -- "$CMD_RUBRIC" "$frame" && return 0
+  echo "  - le cadrage parle d'une commande sans la rubrique « $CMD_RUBRIC » (docs/style-issues.md)"
+  return 1
+}
+
 # Contrôle une issue existante ; `start` s'en sert avant d'ouvrir une branche.
 check_issue() {
   local n=$1 title labels type tmp out
@@ -123,6 +135,9 @@ cmd_issue() {
   [[ -z $frame || -f $frame ]] || die "cadrage introuvable : $frame"
   out=$(lint_issue "$type" "$title" "$body" "$labels") ||
     die "issue refusée (docs/style-issues.md) :
+$out"
+  out=$(lint_frame "$type" "$frame") ||
+    die "cadrage refusé (docs/style-issues.md) :
 $out"
   n=$(gh issue create --title "$title" --label "$type${labels:+,$labels}" --body-file "$body" | grep -oE '[0-9]+$')
   [[ -z $frame ]] || gh issue comment "$n" --body "## Cadrage technique

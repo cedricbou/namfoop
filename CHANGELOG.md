@@ -19,6 +19,12 @@ section prend le numéro de version.
   liaisons par appareil dans un gabarit, les CC 105 à 108 réservés aux switchs, pas de side-car.
   Les ADR 0009 et 0011 portent leur amendement.
 
+### Atelier (#491)
+- **Une story qui ajoute ou change une commande dit comment elle s'actionne** au clavier, au pied,
+  dans les outils, et ce que l'écran répond : `scripts/feature.sh issue` refuse son cadrage sans la
+  rubrique (`docs/style-issues.md`). Les stories du pilotage au pied sont écrites, dans l'ordre de
+  livraison de l'épique.
+
 ## 0.9.0 — 2026-12-06
 
 ### Documentation (#492)

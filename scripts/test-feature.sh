@@ -269,6 +269,15 @@ run_ok "issue créée : #129 (cadrage technique en commentaire)" "issue crée la
 has "$(cat "$TMP/state/labels")" "story" "l'étiquette est le type"
 has "$(cat "$TMP/state/comment")" "## Cadrage technique" "le cadrage est un commentaire titré"
 run_ok "issue #129 conforme" "lint accepte l'issue créée" scripts/feature.sh lint 129
+printf 'Une commande nouvelle : viser le morceau.\n' > "$TMP/cadrage.md"
+run_fail "Au clavier · au pied" "issue refuse un cadrage de commande sans sa rubrique" \
+  scripts/feature.sh issue story "Viser le morceau suivant au pied" "$TMP/corps.md" "$TMP/cadrage.md"
+printf "Une commande.\n\n### Au clavier · au pied · dans les outils · ce que l'écran dit\n| … |\n" > "$TMP/cadrage.md"
+run_ok "issue créée" "issue accepte le cadrage avec sa rubrique" \
+  scripts/feature.sh issue story "Viser le morceau suivant au pied" "$TMP/corps.md" "$TMP/cadrage.md"
+printf 'La sous-commande midi affiche le port.\n' > "$TMP/cadrage.md"
+run_ok "issue créée" "une sous-commande de la CLI ne demande pas la rubrique" \
+  scripts/feature.sh issue story "Voir le port MIDI" "$TMP/corps.md" "$TMP/cadrage.md"
 
 # 7. une issue à cadrer ne se code pas
 echo "== issues : à cadrer"
