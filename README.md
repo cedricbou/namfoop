@@ -18,9 +18,12 @@ presets (enregistrer une chaîne, la rechercher, la rejouer, repartir d'une cha�
 la suivante en 20 ms grâce à la banque préchargée en mémoire, la réverbe du preset quitté finissant
 de sonner),
 sets de concert (set list, vue scène, prompteur ChordPro),
-entrée MIDI (pédalier ou Ableton écoutés, port réglable, port simulé pour essayer sans matériel),
-rendu hors ligne, bench CPU, mesure de latence (à vide ou sous charge). À venir : ce que namfoop
-fait des messages MIDI (preset, tap, horloge), démarrage automatique, Raspberry Pi.
+instruments calibrés chacun sur chaque carte, profils de carte (changer de carte sans refaire
+`setup`), bibliothèque emportée d'une machine à l'autre sur une clé USB (`export` / `import`),
+pilotage MIDI au pied ou depuis Ableton (preset, morceau et son, tap et horloge, accordeur,
+instrument ; port simulé pour essayer sans matériel),
+rendu hors ligne, bench CPU, mesure de latence (à vide ou sous charge). À venir : démarrage
+automatique, Raspberry Pi.
 
 ## Démarrage rapide
 

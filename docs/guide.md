@@ -446,12 +446,12 @@ couches, de la plus globale à la plus fine :
 
 ```
 basse ─▶ trim (calibrate)  ─▶ --input-db (session)  ─▶ entrée du modèle (e / meta)  ─▶ modèle NAM ─▶ IR
-         toute la config       une commande run         ce modèle, enregistrée
+         ton instrument        une commande run         ce modèle, enregistrée
 ```
 
 | Réglage | Portée | Où il est rangé | Sert à |
 |---|---|---|---|
-| trim | ta basse + ta carte, tous les modèles | config (`calibrate`) | ramener ta basse au niveau de référence (crêtes à -30 dBFS à l'entrée des modèles) |
+| trim | ta basse + ta carte, tous les modèles | l'instrument, dans la bibliothèque (`calibrate`, [§ 7](#7-calibrer-ses-instruments)) | ramener ta basse au niveau de référence (crêtes à -30 dBFS à l'entrée des modèles) |
 | `--input-db` | une session | rien (option) | essayer, ou pousser un morceau précis |
 | entrée du modèle | un modèle, ou un pack avec `a` / `--all` | `library/overrides.toml` | corriger un modèle calibré différemment des autres |
 
@@ -673,7 +673,8 @@ namfoop import --undo
 - **À la fin**, si des changements d'ici ne sont pas dans la valise, namfoop propose de les y mettre
   tout de suite (`(O / n)`) : la clé repart complète, et la machine suivante n'a qu'à importer.
 - **Une machine sans bibliothèque** reçoit tout, instruments compris, à l'emplacement par défaut
-  (`Où namfoop la cherche`, plus haut). Il reste à y régler la carte (`namfoop setup`) et le MIDI.
+  (`Où namfoop la cherche`, plus haut). Il reste à y régler la carte (`namfoop setup`) ; le MIDI
+  écoute déjà tous les appareils, et `namfoop midi` en règle le reste.
 - **Les refus** : une valise incomplète (`relance namfoop export sur studio`), un fichier de la
   valise abîmé, une valise écrite par un namfoop plus récent (`mets à jour namfoop ici`), et
   namfoop qui joue sur cette machine (`quitte-le, puis relance l'import`) : la banque en mémoire ne
@@ -879,8 +880,8 @@ cherche un son, et la **Chaîne** (`2`), où l'on le règle.
 `1` et `2` changent d'espace depuis n'importe où (sauf pendant une saisie ou un choix en cours) et
 **l'écoute suit**, avec le fondu habituel. Chaque espace garde son état : le curseur et le son du
 banc d'un côté, la chaîne et son curseur de l'autre. Dans la Bibliothèque, **Tab** passe à l'onglet
-suivant (en boucle), **Maj+Tab** au précédent, **→ / ←** vont de proche en proche — ils ne mènent
-plus à la Chaîne, et → sur Mélange le dit. L'en-tête rappelle les espaces et le nombre de
+suivant (en boucle), **Maj+Tab** au précédent, **→ / ←** vont de proche en proche sans mener à la
+Chaîne, et → sur Mélange le dit. L'en-tête rappelle les espaces et le nombre de
 blocs de la chaîne (`2 Chaîne ● 5 blocs`).
 
 Trois règles tiennent l'ensemble :
@@ -986,7 +987,7 @@ Trois règles tiennent l'ensemble :
   IN ─ gate -60 ─ nam·b7k ─ ir·sm57 ─ delay ─ OUT
   ```
 
-  En volume aligné sur le DI (`level = "match"`, après `calibrate`), un dernier étage **grisé**
+  En volume aligné sur le DI (mode `match`, celui d'un instrument calibré), un dernier étage **grisé**
   apparaît avant `OUT` avec sa valeur :
 
   ```
@@ -1058,7 +1059,7 @@ Trois règles tiennent l'ensemble :
 
   Dans les réglages : ↑↓ choisit, ←→ change d'un pas, **Maj + ←→** d'un pas fin (un dixième),
   Échap ou Entrée revient à la chaîne. **Rien ne s'y édite** : les touches qui ajoutent, retirent ou
-  déplacent un bloc sont refusées (elles retiraient le bloc qu'on réglait), et le panneau le dit.
+  déplacent un bloc sont refusées, et le panneau le dit.
   Ce qui s'écoute ou se montre, lui, reste à portée — le volume du preset (`,` / `.`), l'A/B sans
   effets (`r`), les vumètres (`v`), `S` / `P` — et **PgDn / PgUp** changent de preset depuis les
   réglages, qui se referment : le geste du pédalier ne se bloque jamais. Les coupures d'un crossover se règlent par **pas
@@ -1145,13 +1146,13 @@ Trois règles tiennent l'ensemble :
 
   La bascule est **immédiate** : les chaînes de tous tes presets sont bâties et préchauffées
   **dès l'ouverture de `browse`**, en tâche de fond (la barre du bas affiche `banque 3/7` tant
-  qu'il en reste), si bien que changer de preset ne charge plus rien. Mesuré sur PC, de la touche
+  qu'il en reste), si bien que changer de preset ne charge rien. Mesuré sur PC, de la touche
   au son installé : **20 ms**, le temps du fondu — y compris pour un preset à deux modèles en
-  parallèle, qui demandait 204 ms avant. De quoi tomber sur un temps. Le son ne se coupe jamais :
+  parallèle. De quoi tomber sur un temps. Le son ne se coupe jamais :
   la chaîne précédente joue jusqu'au fondu.
 
   Un preset dont la chaîne n'est pas encore préchargée (juste après l'ouverture, ou juste après
-  l'avoir enregistré) se charge comme avant, en ~80 ms : c'est un retard, pas une panne. Même chose
+  l'avoir enregistré) se charge en ~80 ms : c'est un retard, pas une panne. Même chose
   pour un preset qu'on **rejoue dans la seconde qui suit son départ** : sa chaîne finit encore de
   sonner (voir la queue, juste en dessous), donc elle est rebâtie.
 
@@ -1172,9 +1173,7 @@ Trois règles tiennent l'ensemble :
   namfoop browse --no-trails     # ou namfoop run --no-trails
   ```
 
-  La réverbe du preset quitté s'arrête alors net au changement, et une seule chaîne tourne. Sans
-  l'option, la queue dure **exactement le temps que le son met à s'éteindre** : 23 ms pour une
-  chaîne `nam › ir`, qui ne sonne pas, et de quoi laisser passer les répétitions d'un delay lent.
+  La réverbe du preset quitté s'arrête alors net au changement, et une seule chaîne tourne.
 
   **`t`** déplie le TOML du preset sous le synoptique (replié par défaut : `▸ preset TOML (t)`) —
   pratique pour vérifier ce qui sera écrit, ou pour copier un bloc d'un preset à l'autre.
@@ -1360,9 +1359,8 @@ sert de référence. `--level` garde la main pour une session. Un instrument jam
 sans calibration, suit le `level` de la config, sauf `match`, qui n'a pas de référence sans
 enregistrement : il joue alors en `normalize`, et la ligne de démarrage le dit.
 
-Sans `--instrument`, `calibrate` mesure l'instrument par défaut. Une bibliothèque **sans aucun
-instrument** garde le fonctionnement d'avant les instruments : la calibration va dans la config,
-qui passe en mode **match** ([§ 16](#16-le-fichier-de-configuration)), et elle vaut pour tout ce
+Sans `--instrument`, `calibrate` mesure l'instrument par défaut. Dans une bibliothèque **sans
+aucun instrument**, la calibration va dans la config, qui passe en mode **match** ([§ 16](#16-le-fichier-de-configuration)), et elle vaut pour tout ce
 que tu joues.
 
 Options :
@@ -1522,7 +1520,9 @@ namfoop run -m "800d modern" -i "dg212 sm57"
 ```
 
 La carte, le backend, le buffer et le routage viennent de `namfoop setup`. Ctrl+C arrête. Pour
-changer de son, relance avec un autre `-m` (les presets et le MIDI viendront).
+changer de son sans relancer : un preset (`run --preset`, ci-dessous) ou un set (`run --set`,
+[§ 11](#11-le-mode-set--la-set-list-de-concert)), au clavier ou au pied
+([§ 12](#12-piloter-namfoop-au-pied--le-midi)).
 
 ### La ligne d'état
 
@@ -1681,7 +1681,7 @@ namfoop run -m "bassman 800" --input-db 4
 ### Trim d'entrée : `--trim`
 
 Le trim est mesuré par `calibrate` et vaut pour tous les modèles. `--trim` le force pour une
-session (ex. `--trim -12`) sans toucher à la config.
+session (ex. `--trim -12`) sans rien enregistrer.
 
 ### Volume de sortie : `--level`
 
@@ -1907,7 +1907,7 @@ namfoop fx peak
 Sur scène, ce qu'on veut d'un écho ce n'est pas « 344 ms », c'est **une croche pointée au tempo du
 morceau**. Les effets de temps acceptent donc leur temps de deux façons :
 
-- **en millisecondes**, comme avant : `delay:time=375` ;
+- **en millisecondes** : `delay:time=375` ;
 - **en division rythmique** : `delay:division=1/8.` — le temps est alors calculé au tempo courant,
   et `time` est ignoré (mais conservé : y revenir le retrouve tel quel).
 
@@ -1933,8 +1933,7 @@ convention de tous les pédaliers et de tous les séquenceurs, sans exception : 
 pour que la question ne se pose pas, et le panneau de réglages de `browse` la rappelle sous le
 curseur : `1/4 = une noire, soit un temps (500 ms à 120 BPM)`.
 
-`libre` est la valeur par défaut : sans rien changer, un delay se règle en millisecondes comme il
-l'a toujours fait. `1/8.` (la croche pointée) est le réglage de delay le plus répandu ; `1/4` suit
+`libre` est la valeur par défaut : sans rien changer, un delay se règle en millisecondes. `1/8.` (la croche pointée) est le réglage de delay le plus répandu ; `1/4` suit
 simplement la pulsation.
 
 **Les divisions courtes ne s'entendent pas comme un rythme**, et ce n'est pas un défaut : à 120 BPM,
@@ -1988,8 +1987,8 @@ dans le mix global ne te convient pas.
 **Où il va.** Dans les sorties que `namfoop setup` déclare **« in-ear »**, et nulle part ailleurs —
 jamais dans le sondier. C'est la même information que tu donnes déjà à l'assistant, donc il n'y a
 rien de plus à régler : une sortie in-ear reçoit le clic *si* tu l'allumes. Pour l'envoyer ailleurs,
-`click = true` sur une sortie de `[routing]` dans la config (mais `setup` reprendra la règle des
-in-ears à la prochaine exécution).
+`click = true` sur une sortie `[[outputs]]` du profil de la carte
+([§ 13](#profils-de-carte)) — mais `setup` reprendra la règle des in-ears à la prochaine exécution.
 
 **Comment on l'allume.** `k` dans `browse`, `--click` pour `run`. Il est **éteint au démarrage**,
 toujours : c'est une aide d'écoute, pas un son, et il ne s'enregistre donc pas dans un preset.
@@ -2023,8 +2022,8 @@ beats_per_bar = 4
 sound = "bois"
 ```
 
-Le clic suit le **même tempo** que les effets de temps : le tap (`*`), le tempo du preset ou
-l'horloge MIDI reçue, dans cet ordre de priorité. Taper recale le **temps 1** : on tape sur le
+Le clic suit le **même tempo** que les effets de temps : le tap (`*`), l'horloge MIDI reçue ou le
+tempo du preset, dans cet ordre de priorité. Taper recale le **temps 1** : on tape sur le
 premier temps, et `*` le fait depuis **n'importe quel écran** — depuis le banc d'essai il ne recale
 que le temps, le tempo se tapant dans l'espace Chaîne. Changer de tempo ne redémarre pas la mesure :
 seul l'écart entre deux temps change.
@@ -2095,8 +2094,6 @@ limiteur ne protège que la basse.
   glissement de hauteur comme sur certaines pédales.
 - `namfoop fx delay` liste les valeurs acceptées, et un nom inconnu les rappelle au lieu de dire
   « n'est pas un nombre ».
-- Le tempo pourra aussi venir d'une **horloge MIDI** (à venir) : elle aura alors la priorité sur le
-  preset, un `*` reprendra la main dessus, et l'en-tête dira laquelle des deux parle.
 
 ### `delay` : écho
 
@@ -2185,9 +2182,9 @@ namfoop run -m b7k -i auto --crossover 120 --crossover-low-db -3
 
 #### La chaîne est une suite de blocs
 
-`--crossover` est un **raccourci**. Depuis l'[ADR 0006](adr/0006-chaine-en-blocs-et-parallele.md), la
-chaîne est une suite de **blocs** entre l'entrée et la sortie : un bloc est un effet, un **modèle
-NAM**, une **IR**, ou un **parallèle**. Le modèle n'est donc plus coincé entre `pre` et `post` : il
+`--crossover` est un **raccourci**. La chaîne est une suite de **blocs** entre l'entrée et la
+sortie ([ADR 0006](adr/0006-chaine-en-blocs-et-parallele.md)) : un bloc est un effet, un **modèle
+NAM**, une **IR**, ou un **parallèle**. Le modèle n'est donc pas coincé entre `pre` et `post` : il
 se place où tu veux, y compris dans une branche, et tu peux en mettre **plusieurs** (une fuzz
 capturée devant un ampli, par exemple ; chacun ajoute son coût processeur).
 
@@ -2257,7 +2254,7 @@ pc = 1
 | `title` | le titre du morceau. Absent : un set sans titres |
 | `pc` | le **Program Change** qui appelle ce morceau, de 1 à 128, **unique dans le set**. Absent : le morceau ne se joue qu'au pied |
 | `tempo_bpm` | le tempo du morceau (à la noire), de 30 à 300. Il **prime** sur celui des presets qu'il joue |
-| `time` | la mesure par défaut (`4/4`, `6/8`, `7/8`…) ; les changements en cours de morceau viendront du prompteur |
+| `time` | la mesure par défaut (`4/4`, `6/8`, `7/8`…) ; les changements en cours de morceau viennent du prompteur (`{time: …}`) |
 | `prompt` | le prompteur ChordPro du morceau, relatif à `library/sets/` (ci-dessous ; `t` le crée) |
 | `preset` | l'identifiant d'un preset, celui que donne `namfoop presets` |
 | `volume_db` | ce que **ce morceau** ajoute au volume du preset |
@@ -2316,7 +2313,7 @@ morceaux n'en occupe qu'une, et passer d'un morceau à l'autre sur le même pres
 seuls le volume et le tempo changent. Un son dont le preset est introuvable est **sauté** par
 `PgDn` / `PgUp`.
 
-Sans `--set`, rien ne change : la banque entière, en boucle, comme avant.
+Sans `--set`, `PgDn` / `PgUp` parcourent la banque entière, en boucle.
 
 Les touches de scène se règlent pour coller au pédalier qu'on a sous le pied :
 
@@ -2365,7 +2362,7 @@ toucher à ce qu'on entend.
 
 **Les espaces sont indépendants** : une touche d'ici n'agit jamais sur l'objet d'un autre espace, et
 réciproquement. `n` (repartir d'une chaîne vierge) est donc **refusée** et renvoie à la Chaîne
-(`2`) — elle vidait la chaîne et quittait l'écran de concert, sans rien demander. `S` et `P`
+(`2`) : depuis l'écran de concert, elle viderait la chaîne qu'on joue. `S` et `P`
 restent : enregistrer le preset joué et ouvrir la banque ne font rien perdre.
 
 ### Le prompteur : accords, paroles et cues (ChordPro)
@@ -2525,7 +2522,7 @@ parce que deviner `2+2+3` plutôt que `3+2+2` se tromperait une fois sur deux.
 **En marche, la position suit le temps** : changer de son ne la déplace pas, sinon un son joué un
 temps trop tôt décalerait tout le texte. **À l'arrêt, elle suit le son.** Changer de morceau remet
 la position au début et arrête la battue. Le tempo d'une section entre dans l'arbitre de tempo
-**comme celui d'un preset** (`--tempo`, § 7) : les delays le suivent, et un tap ou une horloge MIDI
+**comme celui d'un preset** (`--tempo`, § 10) : les delays le suivent, et un tap ou une horloge MIDI
 le recouvrent.
 
 La bande est dessinée par le fil de l'interface : **rien n'entre dans le fil audio**, et un
@@ -2615,8 +2612,8 @@ namfoop run --set concert        # identifiant, nom ou mots-clés (`namfoop sets
 namfoop run --set                # sans valeur : le set retenu ([set] default)
 ```
 
-L'en-tête devient `namfoop run  🔒 SET  <nom du set>` — plus d'espaces, puisqu'on ne peut plus les
-ouvrir. Ne répondent que les **gestes de scène** :
+L'en-tête devient `namfoop run  🔒 SET  <nom du set>`, sans les espaces, qu'on ne peut pas ouvrir
+ici. Ne répondent que les **gestes de scène** :
 
 | touche | |
 |---|---|
@@ -2647,7 +2644,8 @@ rien avoir à configurer dans le cas courant. Les numéros de message suivent le
 pédaliers **Fractal**, celles que répètent les gabarits des pédaliers tiers
 ([ADR 0011](adr/0011-midi-conventions-fractal.md)) : un **Program Change** choisit le morceau ou le
 preset, le **CC 34** le son du morceau, le **CC 14** est le tap tempo, le **CC 15** l'accordeur, les
-**CC 103 / 104** le morceau précédent / suivant, et l'horloge vient d'Ableton.
+**CC 103 / 104** le morceau précédent / suivant, le **CC 102** l'instrument
+([§ 7](#changer-dinstrument-au-pied--cc-102)), et l'horloge vient d'Ableton.
 
 Ce que namfoop écoute, selon qu'un set est ouvert ou non : **sans set**, un Program Change choisit un
 preset de la banque ; **avec un set**, il choisit un morceau et le CC 34 son son, et le transport
@@ -2793,9 +2791,10 @@ Ce qui ne change **jamais** le son sans le dire :
 
 - une place vide (`PC 9` dans une banque de trois presets) : message, et le son reste ;
 - un preset illisible (un modèle effacé depuis) : le message le nomme, et le son reste ;
-- un Program Change pendant qu'on **tape** un nom ou un filtre : ignoré, on est au clavier ;
-- un Program Change alors qu'un **set est ouvert** : ignoré, parce qu'un PC y appellera un morceau —
-  c'est la marche suivante ([épique MIDI](https://github.com/cedricbou/namfoop/issues/7)).
+- un Program Change pendant qu'on **tape** un nom ou un filtre : ignoré, on est au clavier.
+
+Avec un **set ouvert**, un Program Change appelle un morceau et non une place de la banque
+([ci-dessous](#un-concert-piloté-par-ableton)).
 
 Deux autres messages que namfoop connaît et qui n'ont rien à désigner sans set, donc ignorés avec
 une explication : le **CC 34** (le son du morceau joué) et le **Bank Select** (CC 0, réservé au
@@ -2803,7 +2802,7 @@ choix du set). Le numéro du CC du son se règle, si le pédalier en envoie un a
 
 ```toml
 [midi]
-cc_sound = 69     # le CC qui choisira le son du morceau (défaut 34, convention Fractal)
+cc_sound = 69     # le CC qui choisit le son du morceau (défaut 34, convention Fractal)
 ```
 
 ### Le tempo : l'horloge d'Ableton, ou le tap au pied
@@ -2831,8 +2830,8 @@ c'est-à-dire après une noire de tops cohérents. Ce qui se passe ensuite est f
   changement de son causé par une panne de câble.
 
 **Le tap au pied** est le **CC 14** (le tap Fractal) : il fait exactement ce que fait la touche `*`
-— deux appuis donnent le tempo, et il devient celui du preset (l'étoile « non enregistré »
-apparaît). Un **tap passe devant l'horloge** et garde la main jusqu'à un événement net (changement
+— deux appuis donnent le tempo ; dans l'espace Chaîne il devient celui du preset (l'étoile « non
+enregistré » apparaît), dans un set il donne le tempo du soir sans rien modifier (§ 10). Un **tap passe devant l'horloge** et garde la main jusqu'à un événement net (changement
 de preset, `Start` ou `Stop`) : on tape justement pour rattraper une désynchronisation du groupe.
 
 Pour une jam où l'horloge ferait plus de mal que de bien, elle se coupe seule — le tap, lui,
@@ -2981,13 +2980,13 @@ namfoop --midi-in "MC6" browse
 - `--no-midi` : aucune écoute, quoi qu'en dise la configuration — de quoi faire taire un pédalier
   qui fait des siennes au milieu d'un concert.
 
-`namfoop setup` ne touche pas au MIDI : sans réglage, namfoop écoute tous tes appareils, quelle
-que soit la carte son. Pour en écarter un, décoche-le dans `namfoop midi` (`b`) : le choix est
-enregistré par le **nom** de l'appareil, et tient quand tu rebranches ou changes de carte. Pour
-imposer un seul appareil à chaque session, écris son nom dans la configuration
-([§ 16](#16-le-fichier-de-configuration)) — un **numéro** de port (`28:0`, celui qu'écrivait
-l'ancienne étape MIDI de `setup`) est ignoré, parce qu'il change au rebranchement : namfoop le
-dit au démarrage, et un `S` dans `namfoop midi` retire la ligne.
+Sans réglage, namfoop écoute tous tes appareils, quelle que soit la carte son
+([§ 5](#5-configurer-la-carte--lassistant) : `setup` ne touche pas au MIDI). Pour en écarter un,
+décoche-le dans `namfoop midi` (`b`) : le choix est enregistré par le **nom** de l'appareil, et
+tient quand tu rebranches ou changes de carte. Pour imposer un seul appareil à chaque session,
+écris son nom dans la configuration ([§ 16](#16-le-fichier-de-configuration)) — un **numéro** de
+port (`28:0`) y est ignoré, parce qu'il change au rebranchement : namfoop le dit au démarrage, et
+un `S` dans `namfoop midi` retire la ligne.
 
 ```toml
 [midi]
@@ -2995,10 +2994,9 @@ in = "MC6"
 off = false
 ```
 
-Préfère un morceau du nom à une adresse comme `28:0` : l'adresse change d'un branchement à l'autre.
 **Sans `in`, tous tes appareils sont écoutés.** Avec, l'écran de `namfoop midi` le rappelle en tête
 de la liste des appareils (« un seul écouté »). Si un appareil branché n'apparaît pas, retire
-cette ligne (ou choisis « tous les appareils branchés » dans `namfoop setup`).
+cette ligne.
 
 **Un pédalier débranché n'empêche jamais de démarrer.** Port absent, nom introuvable, séquenceur
 indisponible : namfoop le dit dans un message, et tout le reste marche. Un concert ne s'arrête pas
@@ -3151,7 +3149,7 @@ remet à l'arrêt, y compris en cas de plantage. Seul un `kill -9` peut laisser 
 ### Routage
 
 - `--bass-in N` : entrée de la basse (à partir de 1).
-- `--mic-in N` : entrée du micro (son traitement viendra ; pour l'instant le micro est envoyé brut).
+- `--mic-in N` : entrée du micro (envoyé brut, sans traitement).
 - `--route N=SOURCE` : ce que reçoit la sortie N, répétable. SOURCE = `processed` (basse traitée),
   `di` (basse directe, pour un DI propre au sondier), `mic` (micro), `mute`. Les sorties non citées
   gardent le rôle de la config ; sans config, les sorties 1 et 2 reçoivent la basse traitée.
@@ -3182,8 +3180,7 @@ qui retrouve les calibrations de tes instruments d'une machine à l'autre. Une c
 **réglée** que si son profil est écrit sur cet ordinateur : le profil livré de l'iTwo
 (`profiles/itwo.toml`) ne dit pas où vont les sorties, il sert de point de départ.
 
-Une config d'avant, qui porte elle-même `[audio] device` et `[routing]`, marche sans qu'on y
-touche : ses réglages valent pour la carte qu'elle nomme. Au premier `setup` d'une autre carte, ils
+Une config qui porte elle-même `[audio] device` et `[routing]` marche sans qu'on y touche : ses réglages valent pour la carte qu'elle nomme. Au premier `setup` d'une autre carte, ils
 sont rangés dans le profil de leur carte.
 
 ```toml
@@ -3213,7 +3210,7 @@ namfoop --backend alsa latency      # profil reconnu : ni --device ni --buffer �
 ```
 
 Ordre de priorité : option de la ligne de commande > profil > défaut ; les réglages `[audio]` et
-`[routing]` d'une config d'avant passent avant le profil, pour la seule carte qu'elle nomme. Une
+`[routing]` écrits dans la config passent avant le profil, pour la seule carte qu'elle nomme. Une
 carte est branchée quand son `match` apparaît dans le nom d'une carte que le système voit.
 
 Pièges :
@@ -3388,14 +3385,14 @@ library = "/srv/namfoop/library"     # optionnel : la bibliothèque ([§ 6](#6-l
 [audio]                              # — setup
 backend = "alsa"
 profile = "itwo"                     # la carte préférée (son profil, § 13)
-device = "hw:iTwo"                   # config d'avant : device, buffer, [routing]… valent pour sa carte ;
+device = "hw:iTwo"                   # hors profil : device, buffer, [routing]… valent pour sa carte ;
                                      # setup les range dans le profil de la carte
 # capture_device = "hw:1,1"          # optionnel (ALSA) : capture sur un autre device
 buffer = 48
 periods = 3
 rate = 48000
 
-[routing]                            # — setup
+[routing]                            # hors profil, comme device (setup range le routage dans le profil)
 bass_in = 1
 mic_in = 2                           # optionnel
 
@@ -3420,7 +3417,7 @@ clock = true                         # false : ne pas écouter l'horloge MIDI (l
 channel = 5                          # le seul canal écouté (absent : tous)
 clock_from = "UM-ONE"                # l'appareil qui donne l'horloge (absent : le premier qui bat)
 ignore = ["Digital Piano"]           # les appareils décochés (absent : aucun)
-muted = ["tap"]                      # les gestes coupés : pc, sound, tap, tuner (absent : aucun)
+muted = ["tap"]                      # les gestes coupés : pc, sound, tap, tuner, prev_song, next_song, instrument (absent : aucun)
 
 [[midi.channels]]                    # un canal réglé et ses numéros (absent : ceux de [midi])
 channel = 1
@@ -3508,6 +3505,6 @@ ne la force pas, elle reste en couleurs de base. Et `NO_COLOR=1` retire toute co
 Changer le réglage d'un effet **reconstruit la chaîne** : les queues de delay et de réverbe en
 cours sont coupées. Le volume du preset et le tempo, eux, sont vivants — en changer ne coupe rien.
 
-Pas encore disponibles : changement de son **par MIDI**, traitement du **micro**, démarrage
-automatique et version **Raspberry Pi**. Voir le [CHANGELOG](../CHANGELOG.md) pour suivre les
+Ne sont pas disponibles : traitement du **micro**, démarrage automatique et version **Raspberry
+Pi**. Voir le [CHANGELOG](../CHANGELOG.md) pour suivre les
 versions.
