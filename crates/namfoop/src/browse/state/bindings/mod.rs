@@ -134,6 +134,12 @@ const PEDAL: &[Binding] = &[
          · tout changement de son ou de morceau le rend aussi ([tuner] key)",
         "u accordeur"
     ),
+    bind!(
+        &[k('j')],
+        "j",
+        "retour au jeu : referme tout avec sa réponse sûre, de partout (4 tenu au pied)",
+        ""
+    ),
 ];
 
 /// **Les sorties**, toujours les trois dernières : l'aide, l'autre espace, quitter. `help_bar`
@@ -202,6 +208,8 @@ pub fn bindings(ctx: Context) -> &'static [Binding] {
         C::ConfirmQuit => windows::CONFIRM_QUIT,
         C::ConfirmQuitEmpty => windows::CONFIRM_QUIT_EMPTY,
         C::ConfirmSwitch => windows::CONFIRM_SWITCH,
+        C::Tools => windows::TOOLS,
+        C::ToolsList => windows::TOOLS_LIST,
         C::Naming => windows::NAMING,
         C::Filtering => windows::FILTERING,
         C::PickerFiltering => windows::PICKER_FILTERING,

@@ -33,6 +33,21 @@ pub(super) const CONFIRM_SWITCH: &[Binding] = &[
     bind!(ESC, "Échap", "rester", ""),
 ];
 
+/// **La couche d'outils** (`pilotage-au-pied.md` § 6) : elle se pilote au pied ; au clavier, chaque
+/// entrée a déjà sa touche, et la couche se quitte.
+pub(super) const TOOLS: &[Binding] = &[
+    bind!(ESC, "Échap", "sortir des outils : le son n'a pas changé (④ au pied)", "Échap sortir"),
+    bind!(&[k('j')], "j", "retour au jeu (4 tenu au pied)", "j jeu"),
+];
+
+/// **Une liste des outils** (« espace ▸ ») : ↑ ↓ visent, `Entrée` choisit.
+pub(super) const TOOLS_LIST: &[Binding] = &[
+    bind!(UP_DOWN, "↑↓", "viser une ligne — rien ne change (① ② au pied)", "↑↓ viser"),
+    bind!(ENTER, "Entrée", "choisir la ligne visée (③ au pied)", "Entrée choisir"),
+    bind!(ESC, "Échap", "revenir aux outils (④ au pied)", "Échap outils"),
+    bind!(&[k('j')], "j", "retour au jeu (4 tenu au pied)", "j jeu"),
+];
+
 pub(super) const NAMING: &[Binding] = &[
     bind!(&[], "tape le nom", "les lettres vont au nom, pas aux commandes", "tape le nom"),
     bind!(ENTER, "Entrée", "enregistrer", "Entrée enregistrer"),

@@ -33,3 +33,20 @@ fn le_morceau_vise_clignote_et_ce_qui_joue_reste_a_sa_place() {
     assert!(t.contains("tu joues : Le Phare · fuzz"), "{t}");
     assert!(t.contains("① → Néon · drive") && t.contains("④ ✕ annuler"), "la barre :\n{t}");
 }
+
+#[test]
+fn la_couche_d_outils_montre_ses_entrees_sous_leur_switch() {
+    let mut s = staged(concert(), Some((1, 0)));
+    s.on_midi(Event::Control { cc: 108, value: 127 }, 0, 0);
+    s.tick(700);
+    let t = shot(&s, 120, 30);
+    assert!(t.contains("OUTILS · page 1/2") && t.contains("OUTILS 1/2"), "la fenêtre et l'en-tête :\n{t}");
+    assert!(t.contains("① espace ▸") && t.contains("② tempo · clic ▸") && t.contains("③ preset ▸"), "{t}");
+    assert!(t.contains("le son ne change pas"), "{t}");
+    assert!(t.contains("④ ✕ sortir · tenu : page suivante"), "la barre des switchs :\n{t}");
+    s.on_midi(Event::Control { cc: 105, value: 127 }, 1_000 * MS, 0);
+    s.on_midi(Event::Control { cc: 105, value: 0 }, 1_100 * MS, 0);
+    let t = shot(&s, 120, 30);
+    assert!(t.contains("▶ 3 Set") && t.contains("2 Chaîne"), "la liste, sur l'espace courant :\n{t}");
+    assert!(t.contains("③ choisir"), "{t}");
+}

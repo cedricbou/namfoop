@@ -577,6 +577,16 @@ def scenario_pedalier(binaire, lignes, colonnes):
             frappe(106, tenu=0.9)
             verifier(len(chaines()) == avant, f"{taille} : un maintien ne joue aucun son")
             verifier("fin du set" in ec.voir(), f"{taille} : 2 tenu au dernier morceau dit « fin du set »")
+            # 4 tenu : la couche d'outils (une seule page sur scène) ; 4 tenu encore : le retour
+            # au jeu ; aucun son ne change en route
+            avant = len(chaines())
+            frappe(108, tenu=0.9)
+            verifier("OUTILS" in ec.voir(), f"{taille} : 4 tenu ouvre les outils")
+            frappe(108, tenu=0.9)
+            verifier(len(chaines()) == avant, f"{taille} : les outils ne changent pas le son")
+            # revenu au jeu, ② joue de nouveau un son (dans les outils, il ouvrirait une entrée)
+            frappe(106)
+            verifier(len(chaines()) > avant, f"{taille} : 4 tenu encore ramène au jeu")
             os.close(fd)
             ec.taper("q", 0.8)
             ec.taper("Q", 0.6)

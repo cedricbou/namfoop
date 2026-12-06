@@ -81,6 +81,8 @@ const YELLOW: Color = Color::Rgb(0xFF, 0xD6, 0x00);
 const RED: Color = Color::Rgb(0xFF, 0x3B, 0x30);
 const STEEL: Color = Color::Rgb(0x8A, 0x8A, 0x9C);
 const WHITE: Color = Color::Rgb(0xFF, 0xFF, 0xFF);
+/// Le bleu des outils : la couche d'outils du pilotage au pied et ses listes, et rien d'autre.
+const TOOLS_BLUE: Color = Color::Rgb(0x4D, 0x9F, 0xFF);
 /// Le violet UV : la basse coupée, et rien d'autre.
 const UV: Color = Color::Rgb(0xBF, 0x40, 0xFF);
 /// Le noir d'encre, pour le texte posé sur un aplat.
@@ -109,6 +111,12 @@ pub fn chain() -> Color {
 /// Espace Set et vue scène.
 pub fn set() -> Color {
     pick(Color::Green, GREEN)
+}
+
+/// La **couche d'outils** du pilotage au pied et ses listes (`pilotage-au-pied.md` § 6) : le bleu
+/// outils de la charte, réservé à elle.
+pub fn tools() -> Color {
+    pick(Color::Blue, TOOLS_BLUE)
 }
 
 /// Mode édition : le champ qu'on règle, la ligne qu'on saisit.

@@ -43,6 +43,7 @@ pub(super) const STAGE: &[Binding] = &[
         "accordeur : coupe la basse, puis rend le son · changer de son ou de morceau le rend aussi",
         "u accordeur"
     ),
+    bind!(&[k('j')], "j", "retour au jeu : referme tout, oublie le morceau visé (4 tenu au pied)", ""),
     bind!(&[k('h'), k('?')], "h", "cette aide", "h aide"),
     bind!(&[k('q')], "q", "quitter la scène (confirmation)", "q quitter"),
 ];

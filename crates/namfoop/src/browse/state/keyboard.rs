@@ -356,6 +356,33 @@ fn contexts() -> Vec<Ctx> {
             },
             check: |s| matches!(s.fx.cursor, chain::Cursor::Merge(_)),
         },
+        // la couche d'outils ne s'ouvre qu'au pied : on la joue au pied, 4 tenu (CC 108 tenu)
+        Ctx {
+            name: "outils · 4 tenu au pied",
+            build: || {
+                let mut s = sample();
+                s.on_midi(midi_io::Event::Control { cc: 108, value: 127 }, 0, 0);
+                s.tick(700);
+                s.on_midi(midi_io::Event::Control { cc: 108, value: 0 }, 750_000, 0);
+                s.message = None;
+                s
+            },
+            check: |s| s.tools.as_ref().is_some_and(|t| t.list.is_none()),
+        },
+        Ctx {
+            name: "outils · liste « espace ▸ » (4 tenu puis ①)",
+            build: || {
+                let mut s = sample();
+                s.on_midi(midi_io::Event::Control { cc: 108, value: 127 }, 0, 0);
+                s.tick(700);
+                s.on_midi(midi_io::Event::Control { cc: 108, value: 0 }, 750_000, 0);
+                s.on_midi(midi_io::Event::Control { cc: 105, value: 127 }, 1_000_000, 0);
+                s.on_midi(midi_io::Event::Control { cc: 105, value: 0 }, 1_100_000, 0);
+                s.message = None;
+                s
+            },
+            check: |s| s.tools.as_ref().is_some_and(|t| t.list.is_some()),
+        },
     ]
 }
 
@@ -761,6 +788,8 @@ fn every_measured_context_is_named_correctly() {
         ("éditeur d'un modèle · saisie d'un champ (Entrée sur Marque)", Context::EditorTyping),
         ("chaîne · sélecteur sur place · saisie du filtre (/)", Context::PickerFiltering),
         ("chaîne · sortie d'un parallèle (◇)", Context::ChainMerge),
+        ("outils · 4 tenu au pied", Context::Tools),
+        ("outils · liste « espace ▸ » (4 tenu puis ①)", Context::ToolsList),
     ];
     for (ctx, case) in context_cases() {
         let expected = want
@@ -826,6 +855,8 @@ fn everything_that_acts_is_declared() {
         Key::Char('k'),
         // l'accordeur (`[tuner] key`, `u` par défaut) : la touche réglable de l'étage
         Key::Char('u'),
+        // le retour au jeu (ADR 0014) : il referme toute fenêtre avec sa réponse sûre
+        Key::Char('j'),
     ];
     // **Les contextes qui répondent à TOUTE touche par construction**, chacun pour une raison que
     // sa table déclare en une ligne plutôt qu'en cinquante.

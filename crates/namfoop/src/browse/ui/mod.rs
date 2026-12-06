@@ -255,6 +255,14 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             theme::aimed(),
         ));
     }
+    // la couche d'outils ouverte : l'en-tête le dit, en bleu outils (`pilotage-au-pied.md` § 6)
+    if let Some(t) = s.tools.as_ref() {
+        head.push(Span::raw("  "));
+        head.push(Span::styled(
+            format!(" OUTILS {}/{} ", t.page + 1, s.tool_pages().len()),
+            Style::new().fg(theme::on_accent()).bg(theme::tools()).add_modifier(Modifier::BOLD),
+        ));
+    }
     // la basse coupée, ou le son qui vient d'être rendu : après le nom du set, avant le tempo
     let banner = tuner::banner(s).map(|b| {
         head.push(Span::raw("  "));
@@ -682,7 +690,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         }
     } else {
         // un pédalier entendu : la barre dit ce que font ses switchs, à la place des touches
-        footer::switches(s).unwrap_or_else(|| footer::keys(s, lib))
+        footer::switches(s).unwrap_or_else(|| format!("{}{}", footer::keys(s, lib), footer::window_suffix(s)))
     };
     f.render_widget(Paragraph::new(help_bar(&keys, foot.width)), foot);
 
@@ -700,6 +708,9 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     }
     if s.set_picker.is_some() {
         windows::render_set_picker(s, f, f.area());
+    }
+    if s.tools.is_some() {
+        windows::render_tools(s, f, body);
     }
     // les trois fenêtres de l'édition d'un set (§ 8) : saisie, liste des presets, confirmation
     if let Some(e) = s.set_edit.as_ref() {

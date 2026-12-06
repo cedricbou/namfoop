@@ -64,7 +64,10 @@ fn shown(s: &State, ctx: Context, b: &Binding) -> bool {
 pub(super) fn switches(s: &State) -> Option<String> {
     use crate::browse::state::bindings::foot::{command, foot_bindings, FootGesture as G};
     let ctx = s.context();
-    if !s.pedal.seen || foot_bindings(ctx).is_empty() {
+    // une fenêtre restée au clavier garde la barre de ses touches (`window_suffix` y ajoute 4 tenu)
+    let surface =
+        crate::browse::state::tools::is_game(ctx) || matches!(ctx, Context::Tools | Context::ToolsList);
+    if !s.pedal.seen || !surface || foot_bindings(ctx).is_empty() {
         return None;
     }
     let segs: Vec<String> = (0..crate::browse::state::pedal::SWITCHES)
@@ -98,5 +101,34 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
         C::AimPrev => set.map(|_| "◀ morceau".into()),
         C::AimNext => set.map(|_| "morceau ▶".into()),
         C::ForgetAim => s.aim.map(|_| "✕ annuler".into()),
+        C::OpenTools => Some("outils".into()),
+        C::ToolEntry(i) => {
+            let page = s.tools.as_ref()?.page;
+            s.tool_pages().get(page)?.get(i).map(|e| e.label().to_string())
+        }
+        C::ToolsPrev => (s.tools.as_ref()?.page > 0).then(|| "page ◀".into()),
+        C::ToolsNext => (s.tools.as_ref()?.page + 1 < s.tool_pages().len()).then(|| "page ▶".into()),
+        C::ToolsCycle => {
+            Some(if s.tool_pages().len() > 1 { "page suivante" } else { "retour au jeu" }.into())
+        }
+        C::ExitTools => Some("✕ sortir".into()),
+        C::ListPrev => Some("▲ ligne".into()),
+        C::ListNext => Some("▼ ligne".into()),
+        C::ListChoose => Some("choisir".into()),
+        C::ListBack => Some("outils".into()),
+        C::ReturnToGame => Some("retour au jeu".into()),
+    }
+}
+
+/// Dans une fenêtre restée au clavier, un pédalier entendu : la barre des touches gagne le seul
+/// geste qui y vaut, 4 tenu (`pilotage-au-pied.md` § 10).
+pub(super) fn window_suffix(s: &State) -> &'static str {
+    let ctx = s.context();
+    let surface =
+        crate::browse::state::tools::is_game(ctx) || matches!(ctx, Context::Tools | Context::ToolsList);
+    if s.pedal.seen && !surface {
+        "   4 tenu : retour au jeu"
+    } else {
+        ""
     }
 }

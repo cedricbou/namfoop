@@ -8,6 +8,7 @@
 //! clavier) l'oublient.
 
 use super::super::bindings::foot::{self, FootCommand, FootGesture};
+use super::super::context::Context;
 use super::super::pedal::Gesture;
 use super::super::set::At;
 use super::super::{Action, State};
@@ -35,11 +36,9 @@ impl State {
         } else {
             self.pedal.release(switch, at_us)
         };
-        // pendant une saisie, on est au clavier : le pédalier se tait (le geste est quand même
-        // consommé, pour qu'un maintien ne parte pas à la fin de la saisie)
         match gesture {
-            Some(g) if !self.typing() => self.on_gesture(g, at_us / 1000),
-            _ => Action::None,
+            Some(g) => self.on_gesture(g, at_us / 1000),
+            None => Action::None,
         }
     }
 
@@ -54,7 +53,7 @@ impl State {
             }
         }
         let g = self.pedal.tick(now_ms * 1000)?;
-        (!self.typing()).then(|| self.on_gesture(g, now_ms))
+        Some(self.on_gesture(g, now_ms))
     }
 
     fn on_gesture(&mut self, g: Gesture, now_ms: u64) -> Action {
@@ -63,11 +62,23 @@ impl State {
             Gesture::Tap { switch, .. } => FootGesture::Tap(switch),
             Gesture::Hold { switch } => FootGesture::Hold(switch),
         };
-        if foot::foot_bindings(ctx).is_empty() {
-            self.message = Some("le pédalier joue dans l'espace Set (3)".into());
+        let command = foot::command(ctx, key);
+        // pendant une saisie, on est au clavier : seul le retour au jeu passe
+        if self.typing() && command != Some(FootCommand::ReturnToGame) {
             return Action::None;
         }
-        match foot::command(ctx, key) {
+        if command.is_none() {
+            if matches!(
+                ctx,
+                Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend
+            ) {
+                self.message = Some("le pédalier joue dans l'espace Set (3) · 4 tenu : les outils".into());
+            } else if !matches!(ctx, Context::Tools | Context::ToolsList | Context::Set | Context::Stage) {
+                self.message = Some("cette fenêtre se ferme au clavier, ou 4 tenu".into());
+            }
+            return Action::None;
+        }
+        match command {
             Some(FootCommand::PlaySound(k)) => self.foot_play(k),
             Some(FootCommand::AimPrev) => self.aim_step(false, now_ms),
             Some(FootCommand::AimNext) => self.aim_step(true, now_ms),
@@ -75,6 +86,17 @@ impl State {
                 self.forget_aim(true);
                 Action::None
             }
+            Some(FootCommand::OpenTools) => self.open_tools(),
+            Some(FootCommand::ToolEntry(i)) => self.tools_entry(i),
+            Some(FootCommand::ToolsPrev) => self.tools_page(false),
+            Some(FootCommand::ToolsNext) => self.tools_page(true),
+            Some(FootCommand::ToolsCycle) => self.tools_cycle(),
+            Some(FootCommand::ExitTools) => self.exit_tools(),
+            Some(FootCommand::ListPrev) => self.tools_list_step(false),
+            Some(FootCommand::ListNext) => self.tools_list_step(true),
+            Some(FootCommand::ListChoose) => self.tools_list_choose(),
+            Some(FootCommand::ListBack) => self.tools_list_back(),
+            Some(FootCommand::ReturnToGame) => self.return_to_game(),
             None => Action::None,
         }
     }
