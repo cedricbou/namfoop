@@ -6,6 +6,13 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Documentation (#489)
+- **Le pilotage au pied a sa spécification** (`docs/design/pilotage-au-pied.md`, et ses quatre
+  maquettes à côté) : un pédalier à quatre switchs en Momentary sur les CC 105 à 108, le maintien
+  de 600 ms, le morceau visé puis joué, la couche d'outils sous 4 tenu, ④ tap tempo et 3 tenu
+  accordeur, une seule forme de Question, les brouillons de preset gardés jusqu'à l'extinction,
+  `j` pour revenir au jeu, et la table des commandes au clavier, au pied et par les outils.
+
 ## 0.9.0 — 2026-12-06
 
 ### Documentation (#492)
