@@ -322,7 +322,8 @@ pub fn command_in(ctx: Context, under: Context, g: FootGesture) -> Option<FootCo
 }
 
 impl FootCommand {
-    /// La commande en quelques mots, hors de tout état : ce que l'écran MIDI dit d'un switch reçu.
+    /// La commande en quelques mots, hors de tout état : ce que l'oracle des commandes écrit.
+    #[cfg(test)]
     pub fn words(self) -> String {
         match self {
             C::PlaySound(k) => format!("son {}", k + 1),
@@ -359,13 +360,8 @@ impl FootCommand {
     }
 }
 
-/// **Ce qu'un geste fait dans l'espace Set et sur scène**, la surface de référence d'un pédalier :
-/// l'écran MIDI le dit d'un switch reçu (`switch 4 tenu → outils`), sans session ni état.
-pub fn set_meaning(g: FootGesture) -> Option<String> {
-    command(Context::Set, g).map(FootCommand::words)
-}
-
-/// Le switch porte-t-il un maintien dans l'espace Set ? Le détecteur de l'écran MIDI en a besoin.
+/// Le switch porte-t-il un maintien dans l'espace Set, la surface de référence d'un pédalier ? Le
+/// détecteur de l'écran MIDI en a besoin pour dire « bref » ou « tenu ».
 pub fn set_holds(switch: usize) -> bool {
     command(Context::Set, G::Hold(switch)).is_some()
 }

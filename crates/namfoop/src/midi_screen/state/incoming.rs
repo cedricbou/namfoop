@@ -204,8 +204,9 @@ impl State {
     }
 
     /// **Un switch du pédalier** : l'appui ou le relâcher passe par le détecteur de gestes de
-    /// `browse`, et le geste qui en sort se dit avec la liaison du Set
-    /// (`switch 4 tenu → outils`). Un second appui sans relâcher trahit un switch en Single.
+    /// `browse`, et le geste qui en sort se dit tel quel (`switch 4 tenu`) : ce qu'il commande
+    /// dépend de l'écran de jeu, pas du pédalier. Un second appui sans relâcher trahit un switch
+    /// en Single.
     fn switch(&mut self, device: &str, m: &Message, bloc: Option<u8>, sw: usize, value: u8, now_ms: u64) {
         let at_us = now_ms * 1000;
         let pedal = self.pedals.entry(bloc).or_default();
@@ -235,17 +236,16 @@ impl State {
     /// Le geste d'un switch, dans la zone « reçu ».
     fn say_switch(&mut self, device: &str, channel: Option<u8>, g: crate::browse::pedal::Gesture) {
         use crate::browse::pedal::Gesture as P;
-        let (sw, gesture, label) = match g {
-            P::Tap { switch, .. } => (switch, crate::browse::FootGesture::Tap(switch), ""),
-            P::Hold { switch } => (switch, crate::browse::FootGesture::Hold(switch), " tenu"),
+        let (sw, label) = match g {
+            P::Tap { switch, .. } => (switch, "bref"),
+            P::Hold { switch } => (switch, "tenu"),
         };
-        let does = crate::browse::set_meaning(gesture).unwrap_or_else(|| "rien".into());
         let cc = self.numbers(channel.filter(|_| !self.draft.channels.is_empty())).cc_switch[sw];
         self.log.push_back(LogLine {
             device: device.to_string(),
             channel,
             message: format!("CC {cc}"),
-            effect: format!("switch {}{label} → {does}", sw + 1),
+            effect: format!("switch {} {label}", sw + 1),
             tone: Tone::Plain,
         });
         while self.log.len() > LOG_LINES {

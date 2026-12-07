@@ -8,7 +8,7 @@ fn last_effect(s: &State) -> String {
     s.log.back().map(|l| format!("{} {}", l.message, l.effect)).unwrap_or_default()
 }
 
-/// `CC 108 = 127`, puis le temps qui passe : `switch 4 tenu → outils`, par le détecteur et la
+/// `CC 108 = 127`, puis le temps qui passe : `switch 4 tenu`, par le détecteur et la
 /// liaison du Set de `browse` ; un appui bref part au relâcher.
 #[test]
 fn un_switch_se_traduit_en_geste_puis_en_commande() {
@@ -17,12 +17,12 @@ fn un_switch_se_traduit_en_geste_puis_en_commande() {
     s.pedal_tick(300);
     assert!(s.log.is_empty(), "ni appui bref ni maintien encore");
     s.pedal_tick(650);
-    assert_eq!(last_effect(&s), "CC 108 switch 4 tenu → outils");
+    assert_eq!(last_effect(&s), "CC 108 switch 4 tenu");
     s.on_midi("Ampero", &cc(108, 0, 1), 700);
     assert_eq!(s.log.len(), 1, "le relâcher d'un maintien ne dit rien de plus");
     s.on_midi("Ampero", &cc(105, 127, 1), 1_000);
     s.on_midi("Ampero", &cc(105, 0, 1), 1_100);
-    assert_eq!(last_effect(&s), "CC 105 switch 1 → son 1");
+    assert_eq!(last_effect(&s), "CC 105 switch 1 bref");
     assert!(s.last.contains_key(&Row::Gesture(None, Gesture::Switches)), "la ligne s'allume");
     assert!(s.stuck.is_empty());
 }

@@ -1076,7 +1076,7 @@ def scenario_midi_ecran_pedalier(binaire):
             os.write(fd, b"[Ampero] cc 105 0 ch 1\n")
             ec.lire(0.8)
             vu = ec.voir().replace(" ", "")
-            verifier("switch1→son1" in vu, "écran MIDI, pédalier : ① se traduit en « switch 1 → son 1 »")
+            verifier("switch1bref" in vu, "écran MIDI, pédalier : ① se dit « switch 1 bref »")
             os.close(fd)
             ec.taper("q", 0.6)
             code = ec.attendre_fin(4.0)

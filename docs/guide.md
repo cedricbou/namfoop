@@ -2750,9 +2750,9 @@ Ce qui arrive sur un canal non réglé n'est pas listé : une ligne le compte et
 
 **La ligne « Pédalier »** de chaque canal montre les CC des quatre switchs
 ([plus bas](#un-pédalier-à-quatre-switchs--cc-105-à-108)) et s'allume au switch reçu. La zone
-« reçu » traduit un switch comme `browse` le comprend dans l'espace Set : `switch 4 tenu → outils`,
-`switch 1 → son 1`. Un switch qui n'envoie rien au relâcher (réglé en Single, pas en Momentary)
-fait dire à la ligne `appui sans relâcher : mets le switch en Momentary`. `Entrée` règle le CC du
+« reçu » dit le geste reçu, `switch 1 bref` ou `switch 4 tenu`, sans la commande : ce qu'un switch
+fait dépend de l'écran où l'on joue. Un switch qui n'envoie rien au relâcher (réglé en Single, pas
+en Momentary) fait dire à la ligne `appui sans relâcher : mets le switch en Momentary`. `Entrée` règle le CC du
 switch 1, ou capture un appui ; les trois autres suivent (106, 107, 108). Des numéros qui ne se
 suivent pas s'écrivent dans la config (`cc_switch`). `b` coupe les quatre switchs du canal.
 `--library` indique où lire le set, comme pour les autres commandes.
