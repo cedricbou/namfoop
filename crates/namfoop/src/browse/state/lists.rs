@@ -85,8 +85,9 @@ pub(super) fn page_target(at: Option<usize>, n: usize, down: bool) -> usize {
 }
 
 impl State {
-    /// **① ② dans la Bibliothèque** : la ligne d'avant ou d'après, entendue après le délai
-    /// d'écoute, comme ↑ ↓ — mais la liste boucle. `page` : 1 tenu / 2 tenu, une page.
+    /// **① ② dans la Bibliothèque**, et PgUp / PgDn au clavier : la ligne d'avant ou d'après,
+    /// entendue après le délai d'écoute, comme ↑ ↓ — mais la liste boucle. `page` : 1 tenu /
+    /// 2 tenu, Début / Fin au clavier, une page.
     pub(super) fn foot_line(&mut self, down: bool, page: bool) -> super::Action {
         let n = self.row_count();
         if n == 0 {

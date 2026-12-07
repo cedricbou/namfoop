@@ -3,15 +3,22 @@
 //! « `a` / `s` / `x` sont à moi, en Mélange seulement ».
 
 use super::super::context::Context;
-use super::{bind, k, n, Binding, Key, ENTER};
+use super::{bind, k, n, Binding, Key, ENTER, UP_DOWN};
 
 pub(super) fn own(ctx: Context) -> &'static [Binding] {
     const COMMON: &[Binding] = &[
         bind!(
-            &[n(Key::Up), n(Key::Down), n(Key::PageUp), n(Key::PageDown)],
-            "↑↓ PgUp PgDn",
+            UP_DOWN,
+            "↑↓",
             "écouter au banc d'essai (basse › modèle › IR, sans effets)",
             "↑↓ écouter au banc"
+        ),
+        // les touches de la Chaîne pour ses presets : un cran, une page, en boucle (① ②, 1 2 tenus)
+        bind!(
+            &[n(Key::PageDown), n(Key::PageUp), n(Key::Home), n(Key::End)],
+            "PgUp/Dn Début/Fin",
+            "ligne voisine · une page, la liste en boucle — comme les presets dans la Chaîne",
+            ""
         ),
         bind!(ENTER, "Entrée", "mettre le son du banc dans la chaîne", "Entrée mettre dans la chaîne"),
         bind!(&[n(Key::Tab), n(Key::BackTab)], "Tab / Maj+Tab", "onglet suivant / précédent", "Tab onglets"),

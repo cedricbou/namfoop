@@ -233,10 +233,10 @@
   q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
 
 ## Models
-  ①        ligne précédente · au relâcher · clavier : ↑
-  ②        ligne suivante · au relâcher · clavier : ↓
-  1 tenu   page précédente · au maintien · clavier : PgUp
-  2 tenu   page suivante · au maintien · clavier : PgDn
+  ①        ligne précédente · au relâcher · clavier : PgUp ↑
+  ②        ligne suivante · au relâcher · clavier : PgDn ↓
+  1 tenu   page précédente · au maintien · clavier : Début
+  2 tenu   page suivante · au maintien · clavier : Fin
   ④        tap tempo · daté à l'appui · clavier : '*'
   3 tenu   accordeur · au maintien · clavier : 'u'
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
@@ -258,10 +258,10 @@
   q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
 
 ## Irs
-  ①        ligne précédente · au relâcher · clavier : ↑
-  ②        ligne suivante · au relâcher · clavier : ↓
-  1 tenu   page précédente · au maintien · clavier : PgUp
-  2 tenu   page suivante · au maintien · clavier : PgDn
+  ①        ligne précédente · au relâcher · clavier : PgUp ↑
+  ②        ligne suivante · au relâcher · clavier : PgDn ↓
+  1 tenu   page précédente · au maintien · clavier : Début
+  2 tenu   page suivante · au maintien · clavier : Fin
   ④        tap tempo · daté à l'appui · clavier : '*'
   3 tenu   accordeur · au maintien · clavier : 'u'
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
@@ -283,10 +283,10 @@
   q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
 
 ## Blend
-  ①        ligne précédente · au relâcher · clavier : ↑
-  ②        ligne suivante · au relâcher · clavier : ↓
-  1 tenu   page précédente · au maintien · clavier : PgUp
-  2 tenu   page suivante · au maintien · clavier : PgDn
+  ①        ligne précédente · au relâcher · clavier : PgUp ↑
+  ②        ligne suivante · au relâcher · clavier : PgDn ↓
+  1 tenu   page précédente · au maintien · clavier : Début
+  2 tenu   page suivante · au maintien · clavier : Fin
   ④        tap tempo · daté à l'appui · clavier : '*'
   3 tenu   accordeur · au maintien · clavier : 'u'
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche

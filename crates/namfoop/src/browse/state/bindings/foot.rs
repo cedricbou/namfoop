@@ -158,10 +158,20 @@ const CHAIN: &[Foot] = &[
 /// La Bibliothèque : ① ② la ligne voisine, entendue après le délai d'écoute, leurs maintiens une
 /// page ; ③ libre (« mettre dans la chaîne » reste au clavier) ; le reste comme partout au jeu.
 const LIBRARY: &[Foot] = &[
-    foot(G::Tap(0), C::LinePrev, UP, "la ligne d'avant, entendue après le délai d'écoute"),
-    foot(G::Tap(1), C::LineNext, DOWN, "la ligne d'après, entendue après le délai d'écoute"),
-    foot(G::Hold(0), C::LinePagePrev, keys(&[n(Key::PageUp)]), "une page de lignes en arrière"),
-    foot(G::Hold(1), C::LinePageNext, keys(&[n(Key::PageDown)]), "une page de lignes en avant"),
+    foot(
+        G::Tap(0),
+        C::LinePrev,
+        keys(&[n(Key::PageUp), n(Key::Up)]),
+        "la ligne d'avant, entendue après le délai d'écoute",
+    ),
+    foot(
+        G::Tap(1),
+        C::LineNext,
+        keys(&[n(Key::PageDown), n(Key::Down)]),
+        "la ligne d'après, entendue après le délai d'écoute",
+    ),
+    foot(G::Hold(0), C::LinePagePrev, keys(&[n(Key::Home)]), "une page de lignes en arrière"),
+    foot(G::Hold(1), C::LinePageNext, keys(&[n(Key::End)]), "une page de lignes en avant"),
     foot(G::Tap(3), C::TapTempo, TAP, "tap tempo · à l'accordeur, rendre le son"),
     tuner_hold(),
     tools_hold(),

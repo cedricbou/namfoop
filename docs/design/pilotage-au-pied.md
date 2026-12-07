@@ -143,7 +143,10 @@ niveau au-dessus.
 - **La Bibliothèque écoute en passant**, comme ↑↓ au clavier ([`browse-espaces.md`](browse-espaces.md)
   § 3). Ses onglets Modèles, IR, Mélange sont des lignes de « espace ▸ » (§ 6) : pas de geste
   d'onglet. « Mettre dans la chaîne » reste au clavier (Entrée) ; ③ y est libre.
-- **Une page**, ce sont dix lignes, comme PgUp PgDn dans la Bibliothèque : la hauteur affichée
+- **Au clavier, PgUp PgDn font ① ②, Début / Fin font 1 tenu / 2 tenu**, dans la Chaîne comme
+  dans la Bibliothèque : une seule façon de penser d'un écran à l'autre. Le Set garde ↑↓ pour
+  viser un morceau (1 tenu / 2 tenu) ; Début / Fin y tournent le prompteur.
+- **Une page**, ce sont dix lignes : la hauteur affichée
   varie avec l'écran, le geste non. Un saut de page ne charge rien en route : on entend
   l'arrivée. Il s'arrête au bout de la liste, et du bout repart à l'autre bout.
 - **Toutes les listes bouclent, sauf le Set** : au dernier morceau, 2 tenu dit `fin du set`.

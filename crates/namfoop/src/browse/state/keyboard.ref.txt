@@ -10,11 +10,14 @@
 ## bibliothèque · onglet Modèles
   ↓        curseur: 0 → 1
   →        onglet: Models → Irs
-  PgDn     curseur: 0 → 3
+  PgUp     « 4/4 »   curseur: 0 → 3
+  PgDn     « 2/4 »   curseur: 0 → 1
   Entrée   « son direct : rien à mettre dans la chaîne »
   Tab      onglet: Models → Irs
   Maj+Tab  onglet: Models → Blend
   Échap    « Échap ne quitte pas : q pour quitter »
+  Fin      « 4/4 »   curseur: 0 → 3
+  Début    « 4/4 »   curseur: 0 → 3
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '/'      filtre: false/ → true/
   '1'      « tu es déjà dans la Bibliothèque »
@@ -34,17 +37,20 @@
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
-  inertes : ↑ ← Maj+← Maj+→ PgUp Retour Fin Début Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
+  inertes : ↑ ← Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · onglet IR
   ↓        curseur: 0 → 1
   ←        onglet: Irs → Models
   →        onglet: Irs → Blend
-  PgDn     curseur: 0 → 3
+  PgUp     « 4/4 »   curseur: 0 → 3
+  PgDn     « 2/4 »   curseur: 0 → 1
   Entrée   « aucune IR : rien à mettre dans la chaîne (x dans la Chaîne retire un bloc) »
   Tab      onglet: Irs → Blend
   Maj+Tab  onglet: Irs → Models
   Échap    « Échap ne quitte pas : q pour quitter »
+  Fin      « 4/4 »   curseur: 0 → 3
+  Début    « 4/4 »   curseur: 0 → 3
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '/'      filtre: false/ → true/
   '1'      « tu es déjà dans la Bibliothèque »
@@ -63,15 +69,19 @@
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
-  inertes : ↑ Maj+← Maj+→ PgUp Retour Fin Début Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'e' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
+  inertes : ↑ Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'e' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · onglet Mélange
   ←        onglet: Blend → Irs
   →        « → ne va pas plus loin : 2 pour la Chaîne »
+  PgUp     « rien ne correspond au filtre : / au clavier pour le changer »
+  PgDn     « rien ne correspond au filtre : / au clavier pour le changer »
   Entrée   « aucune IR : rien à mettre dans la chaîne (x dans la Chaîne retire un bloc) »
   Tab      onglet: Blend → Models
   Maj+Tab  onglet: Blend → Irs
   Échap    « Échap ne quitte pas : q pour quitter »
+  Fin      « rien ne correspond au filtre : / au clavier pour le changer »
+  Début    « rien ne correspond au filtre : / au clavier pour le changer »
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '1'      « tu es déjà dans la Bibliothèque »
   '2'      → Play   espace: Library → Chain
@@ -91,7 +101,7 @@
   's'      « mélange vide : espace sur une IR (onglet IR) pour l'ajouter »
   'u'      « u → basse coupée, accordeur »
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
-  inertes : ↑ ↓ Maj+← Maj+→ PgUp PgDn Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'i' 'm' 'o' 'p' 't' 'v' 'x' '{' '}' 'é'
+  inertes : ↑ ↓ Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'i' 'm' 'o' 'p' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · saisie du filtre
   ↑        filtre: true/ → false/
