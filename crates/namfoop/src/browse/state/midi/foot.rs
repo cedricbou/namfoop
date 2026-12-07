@@ -78,7 +78,7 @@ impl State {
                 ctx,
                 Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend
             ) {
-                self.message = Some("① ② : dans l'espace Set (3) pour l'instant".into());
+                self.message = Some("③ n'a rien à faire ici".into());
             } else if ctx == Context::Tuner {
                 self.message = Some("l'accordeur coupe la basse : ④ rend le son".into());
             } else if !matches!(
@@ -98,6 +98,14 @@ impl State {
             Some(FootCommand::PlaySound(k)) => self.foot_play(k),
             Some(FootCommand::AimPrev) => self.aim_step(false, now_ms),
             Some(FootCommand::AimNext) => self.aim_step(true, now_ms),
+            Some(FootCommand::PresetPrev) => self.step_preset(false),
+            Some(FootCommand::PresetNext) => self.step_preset(true),
+            Some(FootCommand::PresetPagePrev) => self.page_preset(false),
+            Some(FootCommand::PresetPageNext) => self.page_preset(true),
+            Some(FootCommand::LinePrev) => self.foot_line(false, false),
+            Some(FootCommand::LineNext) => self.foot_line(true, false),
+            Some(FootCommand::LinePagePrev) => self.foot_line(false, true),
+            Some(FootCommand::LinePageNext) => self.foot_line(true, true),
             Some(FootCommand::TapTempo) => self.foot_tap(at_ms),
             Some(FootCommand::Tuner) => {
                 let a = self.open_tuner();
@@ -280,13 +288,63 @@ mod tests {
         assert_eq!(s.aim, None, "un automatisme passe toujours");
     }
 
+    /// Dans la Chaîne, ① ② chargent le preset voisin et 1 tenu / 2 tenu une page : la banque
+    /// boucle par les bouts.
     #[test]
-    fn hors_du_set_un_et_deux_le_disent() {
+    fn dans_la_chaine_un_et_deux_parcourent_les_presets() {
         let mut s = scene();
         s.space = Space::Chain;
-        tap(&mut s, 105, 0);
-        assert_eq!(msg(&s), "① ② : dans l'espace Set (3) pour l'instant");
-        assert_eq!(at(&s), Some((0, 0)));
+        let first = s.preset_index();
+        assert!(matches!(tap(&mut s, 106, 0), Action::Play { .. }), "② : le preset d'après, entendu");
+        assert_ne!(s.preset_index(), first);
+        tap(&mut s, 105, 1_000);
+        assert_eq!(s.preset_index(), first, "① : le preset d'avant");
+        hold(&mut s, 106, 2_000);
+        assert_eq!(s.preset_index(), Some(s.presets.len() - 1), "2 tenu : une page, arrêtée au bout");
+        hold(&mut s, 106, 3_000);
+        assert_eq!(s.preset_index(), Some(0), "du bout, la banque boucle");
+        assert_eq!(at(&s), Some((0, 0)), "le set n'a pas bougé : les espaces sont indépendants");
+    }
+
+    /// Dans la Bibliothèque, ① ② passent à la ligne voisine — entendue après le délai d'écoute,
+    /// en boucle —, 1 tenu / 2 tenu sautent une page, et le filtre tapé au clavier reste actif.
+    #[test]
+    fn dans_la_bibliotheque_un_et_deux_parcourent_les_lignes() {
+        let mut s = super::super::super::tests::sample();
+        assert_eq!(s.space, Space::Library);
+        let n = s.row_count();
+        assert!(n > 1);
+        assert_eq!(tap(&mut s, 106, 0), Action::None, "② : rien tout de suite");
+        assert_eq!((s.cursor(), s.pending.is_some()), (1, true), "la ligne d'après, écoute en attente");
+        assert_eq!(msg(&s), format!("2/{n}"));
+        tap(&mut s, 105, 1_000);
+        tap(&mut s, 105, 2_000);
+        assert_eq!(s.cursor(), n - 1, "① depuis la première : la dernière, la liste boucle");
+        hold(&mut s, 105, 3_000);
+        assert_eq!(s.cursor(), (n - 1).saturating_sub(super::super::super::lists::PAGE), "1 tenu : une page");
+        // le filtre du clavier : le pied parcourt la liste filtrée, et le message le rappelle
+        s.filter = "zzz-rien".into();
+        tap(&mut s, 106, 4_000);
+        assert_eq!(msg(&s), "rien ne correspond au filtre : / au clavier pour le changer");
+    }
+
+    /// À l'accordeur, ① dans la Chaîne charge le preset d'avant, et le son revient avec lui.
+    #[test]
+    fn a_l_accordeur_un_preset_rend_le_son() {
+        let mut s = scene();
+        s.space = Space::Chain;
+        s.on_key(crate::tui::Key::Char('u'));
+        assert_eq!(s.context(), Context::Tuner);
+        let first = s.preset_index();
+        tap(&mut s, 106, 0);
+        assert_ne!(s.preset_index(), first);
+        assert!(s.tuner.is_none() && msg(&s).ends_with("· son rendu"), "{}", msg(&s));
+        // dans la Bibliothèque, une ligne aussi
+        let mut s = super::super::super::tests::sample();
+        s.on_key(crate::tui::Key::Char('u'));
+        assert_eq!(s.context(), Context::Tuner);
+        tap(&mut s, 106, 1_000);
+        assert!(s.tuner.is_none() && msg(&s).ends_with("· son rendu"), "{}", msg(&s));
     }
 
     /// ④ tape le tempo, **daté de l'appui** : les relâchers irréguliers ne le faussent pas.

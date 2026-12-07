@@ -173,7 +173,9 @@ impl State {
                 matches!(key, Key::PageDown | Key::PageUp | Key::Up | Key::Down | Key::Enter)
                     || [song.0, song.1, prompt.0, prompt.1, play].contains(&key)
             }
-            C::Chain | C::ChainMerge => matches!(key, Key::PageDown | Key::PageUp),
+            C::Chain | C::ChainMerge => matches!(key, Key::PageDown | Key::PageUp | Key::Home | Key::End),
+            // une ligne de la Bibliothèque fait entendre un son : elle rend le son, comme un preset
+            C::Models | C::Irs | C::Blend => matches!(key, Key::Up | Key::Down | Key::PageUp | Key::PageDown),
             _ => false,
         };
         if plays {
@@ -379,8 +381,8 @@ impl State {
             Key::Left => self.switch_tab(-1, false),
             Key::Up => self.set_cursor(c.saturating_sub(1)),
             Key::Down => self.set_cursor(c + 1),
-            Key::PageUp => self.set_cursor(c.saturating_sub(10)),
-            Key::PageDown => self.set_cursor(c + 10),
+            Key::PageUp => self.set_cursor(c.saturating_sub(super::lists::PAGE)),
+            Key::PageDown => self.set_cursor(c + super::lists::PAGE),
             // Entrée met le son du banc dans la chaîne (§ 4), il ne « choisit » plus
             Key::Enter => return Some(self.send_to_chain()),
             Key::Char('e') if self.tab == Tab::Models => return Some(self.open_editor()),

@@ -610,11 +610,70 @@ def scenario_pedalier(binaire, lignes, colonnes):
             # revenu au jeu, ② joue de nouveau un son (dans les outils, il ouvrirait une entrée)
             frappe(106)
             verifier(len(chaines()) > avant, f"{taille} : 4 tenu encore ramène au jeu")
+            # outils › set ▸ : ③ liste les sets, ③ rouvre « concert » sur son premier morceau
+            frappe(108, tenu=0.9)
+            frappe(107)
+            verifier("OUTILS·set" in vu_serre(), f"{taille} : ③ ouvre « set ▸ »")
+            avant = len(chaines())
+            frappe(107)
+            verifier(len(chaines()) > avant, f"{taille} : ③ ouvre le set choisi, son premier morceau joue")
+            frappe(108, tenu=0.9)
             os.close(fd)
             ec.taper("q", 0.8)
             ec.taper("Q", 0.6)
             code = ec.attendre_fin(4.0)
             verifier(code == 0, f"{taille} : la scène se quitte proprement ({code})")
+        finally:
+            ec.tuer()
+
+
+def scenario_pedalier_chaine(binaire):
+    """**La Chaîne au pied** (`docs/design/pilotage-au-pied.md` § 4) : dans `browse`, ② charge le
+    preset d'après et ① celui d'avant, entendus tout de suite — une chaîne de plus dans la trace à
+    chaque frappe."""
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-chaine-au-pied-") as tmp:
+        bib = set_de_concert(bibliotheque_jetable(os.path.join(tmp, "library")))
+        trace = os.path.join(tmp, "trace.log")
+        tube = os.path.join(tmp, "pedalier")
+        os.mkfifo(tube)
+        ec = Ecran(
+            binaire,
+            ["--no-config", "--backend", "sim", "--device", "4x6", "--midi-in", f"sim:{tube}",
+             "browse", "--library", bib],
+            25, 80, trace,
+        )
+        try:
+            ec.lire(3.0)
+            fd = None
+            for _ in range(50):
+                try:
+                    fd = os.open(tube, os.O_WRONLY | os.O_NONBLOCK)
+                    break
+                except OSError:
+                    ec.lire(0.1)
+            verifier(fd is not None, "chaîne au pied : namfoop a ouvert le tube du pédalier")
+            if fd is None:
+                return
+
+            def frappe(cc):
+                os.write(fd, f"cc {cc} 127\n".encode())
+                ec.lire(0.1)
+                os.write(fd, f"cc {cc} 0\n".encode())
+                ec.lire(0.8)
+
+            def chaines():
+                return [l for l in ec.lignes_de_trace() if "chaîne=" in l]
+
+            ec.taper("2", 0.8)
+            for cc, quoi in ((106, "② : le preset d'après"), (105, "① : le preset d'avant")):
+                avant = len(chaines())
+                frappe(cc)
+                verifier(len(chaines()) > avant, f"chaîne au pied : {quoi} est entendu ({chaines()[-1:]})")
+            verifier("◀preset" in ec.voir().replace(" ", ""), "chaîne au pied : la barre dit ① ◀ preset")
+            os.close(fd)
+            ec.taper("q", 0.8)
+            ec.taper("Q", 0.6)
+            ec.attendre_fin(4.0)
         finally:
             ec.tuer()
 
@@ -1360,6 +1419,7 @@ def main():
     scenario_midi_horloge(binaire, 25, 80)
     scenario_midi_set(binaire, 25, 80)
     scenario_pedalier(binaire, 25, 80)
+    scenario_pedalier_chaine(binaire)
     scenario_instrument_au_pied(binaire, 25, 80)
     scenario_midi_canal(binaire, 25, 80)
     scenario_midi_canaux(binaire, 25, 80)

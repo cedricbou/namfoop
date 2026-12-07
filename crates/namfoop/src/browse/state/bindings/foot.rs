@@ -28,6 +28,17 @@ pub enum FootCommand {
     /// Viser le morceau précédent / suivant : rien ne change à l'oreille.
     AimPrev,
     AimNext,
+    /// Dans la Chaîne : le preset d'avant / d'après, entendu tout de suite ; une page de presets.
+    PresetPrev,
+    PresetNext,
+    PresetPagePrev,
+    PresetPageNext,
+    /// Dans la Bibliothèque : la ligne d'avant / d'après, entendue après le délai d'écoute ; une
+    /// page de lignes.
+    LinePrev,
+    LineNext,
+    LinePagePrev,
+    LinePageNext,
     /// Le tap tempo, daté de l'appui (§ 7) ; pendant une visée, il l'oublie ; à l'accordeur, il
     /// rend le son.
     TapTempo,
@@ -89,9 +100,25 @@ const SET: &[Foot] = &[
     foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
 ];
 
-/// La Chaîne et la Bibliothèque : ③ ④ et leurs maintiens, comme partout au jeu ; ① ② y viendront
-/// avec leurs listes au pied.
-const GAME: &[Foot] = &[
+/// La Chaîne, la banque de presets : ① ② le preset voisin, leurs maintiens une page ; ③ libre ;
+/// 3 tenu, ④ et 4 tenu comme partout au jeu (§ 4).
+const CHAIN: &[Foot] = &[
+    foot(G::Tap(0), C::PresetPrev, "le preset d'avant, entendu tout de suite"),
+    foot(G::Tap(1), C::PresetNext, "le preset d'après, entendu tout de suite"),
+    foot(G::Hold(0), C::PresetPagePrev, "une page de presets en arrière"),
+    foot(G::Hold(1), C::PresetPageNext, "une page de presets en avant"),
+    foot(G::Tap(3), C::TapTempo, "tap tempo · à l'accordeur, rendre le son"),
+    foot(G::Hold(2), C::Tuner, "l'accordeur : coupe la basse (④ rend le son)"),
+    foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
+];
+
+/// La Bibliothèque : ① ② la ligne voisine, entendue après le délai d'écoute, leurs maintiens une
+/// page ; ③ libre (« mettre dans la chaîne » reste au clavier) ; le reste comme partout au jeu.
+const LIBRARY: &[Foot] = &[
+    foot(G::Tap(0), C::LinePrev, "la ligne d'avant, entendue après le délai d'écoute"),
+    foot(G::Tap(1), C::LineNext, "la ligne d'après, entendue après le délai d'écoute"),
+    foot(G::Hold(0), C::LinePagePrev, "une page de lignes en arrière"),
+    foot(G::Hold(1), C::LinePageNext, "une page de lignes en avant"),
     foot(G::Tap(3), C::TapTempo, "tap tempo · à l'accordeur, rendre le son"),
     foot(G::Hold(2), C::Tuner, "l'accordeur : coupe la basse (④ rend le son)"),
     foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
@@ -162,7 +189,8 @@ const WINDOW: &[Foot] =
 pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
     match ctx {
         Context::Set | Context::Stage => SET,
-        Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend => GAME,
+        Context::Chain | Context::ChainMerge => CHAIN,
+        Context::Models | Context::Irs | Context::Blend => LIBRARY,
         Context::Tools => TOOLS,
         Context::ToolsList => LIST,
         Context::ToolsTempo => TEMPO,
@@ -191,13 +219,26 @@ pub fn command(ctx: Context, g: FootGesture) -> Option<FootCommand> {
 
 /// **La commande d'un geste sur la surface où l'on est**, `under` étant le jeu qu'elle recouvre :
 /// celle de la surface, et à l'accordeur, à défaut, celle du jeu dessous — pour les seules
-/// commandes qui jouent un son ou visent un morceau (un son rend le son, viser ne change rien).
+/// commandes qui jouent un son, une ligne ou un preset (qui rendent le son), ou visent un morceau
+/// (viser ne change rien).
 pub fn command_in(ctx: Context, under: Context, g: FootGesture) -> Option<FootCommand> {
     command(ctx, g).or_else(|| {
-        (ctx == Context::Tuner)
-            .then(|| command(under, g))
-            .flatten()
-            .filter(|c| matches!(c, C::PlaySound(_) | C::AimPrev | C::AimNext))
+        (ctx == Context::Tuner).then(|| command(under, g)).flatten().filter(|c| {
+            matches!(
+                c,
+                C::PlaySound(_)
+                    | C::AimPrev
+                    | C::AimNext
+                    | C::PresetPrev
+                    | C::PresetNext
+                    | C::PresetPagePrev
+                    | C::PresetPageNext
+                    | C::LinePrev
+                    | C::LineNext
+                    | C::LinePagePrev
+                    | C::LinePageNext
+            )
+        })
     })
 }
 

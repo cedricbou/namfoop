@@ -69,12 +69,12 @@ fn key_line(keys: &str, what: &str) -> Line<'static> {
 /// **La couche d'outils** (`pilotage-au-pied.md` § 6) : les entrées de la page sous leur switch,
 /// ou la liste ouverte, la ligne visée surlignée. Le son ne change pas, et la fenêtre le dit.
 pub(super) fn render_tools(s: &State, f: &mut Frame, area: Rect) {
-    use crate::browse::state::tools::SPACES;
+    use crate::browse::state::tools::ListKind;
     let Some(t) = s.tools.as_ref() else { return };
     let pages = s.tool_pages();
     let blue = Style::new().fg(theme::tools());
     let mut lines: Vec<Line> = Vec::new();
-    let title = match t.list {
+    let title = match &t.list {
         None if t.preset => {
             let name = s.preset.as_ref().map(|p| p.name.clone()).unwrap_or_else(|| "chaîne sans nom".into());
             let state = if s.has_draft_current() { "● tes réglages" } else { "tel qu'enregistré" };
@@ -97,9 +97,13 @@ pub(super) fn render_tools(s: &State, f: &mut Frame, area: Rect) {
             lines.push(Line::styled("   ④ retour au jeu", blue));
             " OUTILS · tempo · clic ".to_string()
         }
-        Some(cur) => {
-            for (i, (_, _, label)) in SPACES.iter().enumerate() {
-                let on = i == cur;
+        Some(l) => {
+            let rows = s.tool_list_rows();
+            if rows.is_empty() {
+                lines.push(Line::styled("   aucun set dans la bibliothèque", Style::new().fg(theme::dim())));
+            }
+            for (i, label) in rows.iter().enumerate() {
+                let on = i == l.at;
                 lines.push(Line::styled(
                     format!(" {} {label}", if on { "▶" } else { " " }),
                     if on {
@@ -111,7 +115,12 @@ pub(super) fn render_tools(s: &State, f: &mut Frame, area: Rect) {
             }
             lines.push(Line::raw(""));
             lines.push(Line::styled(" ① ② viser · ③ choisir · ④ outils · 4 tenu : retour au jeu", blue));
-            " OUTILS · espace ".to_string()
+            match l.kind {
+                ListKind::Space => " OUTILS · espace ",
+                ListKind::Instrument => " OUTILS · instrument ",
+                ListKind::Set => " OUTILS · set ",
+            }
+            .to_string()
         }
         None => {
             let entries = pages.get(t.page).copied().unwrap_or(&[]);

@@ -125,6 +125,22 @@ impl State {
         self.switch_to(next)
     }
 
+    /// **Une page de presets** en arrière ou en avant (Début / Fin, 1 tenu / 2 tenu dans la
+    /// Chaîne) : on entend l'arrivée, rien en route. La banque boucle par les bouts.
+    pub(super) fn page_preset(&mut self, down: bool) -> Action {
+        let n = self.presets.len();
+        if n == 0 {
+            self.message = Some("aucun preset enregistré : S enregistre la chaîne".into());
+            return Action::None;
+        }
+        let next = super::lists::page_target(self.preset_index(), n, down);
+        if self.preset_index() == Some(next) {
+            self.message = Some(format!("un seul preset : « {} »", self.presets[next].name));
+            return Action::None;
+        }
+        self.switch_to(next)
+    }
+
     /// Ce que l'en-tête affiche à droite : le preset courant et s'il est à jour (§ 110).
     pub fn preset_label(&self) -> (String, bool) {
         let saved = self.unsaved().is_empty();

@@ -92,6 +92,12 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
                 None => format!("son {} · {preset}", k + 1),
             })
         }
+        C::PresetPrev => Some("◀ preset".into()),
+        C::PresetNext => Some("preset ▶".into()),
+        C::PresetPagePrev | C::LinePagePrev => Some("page ◀".into()),
+        C::PresetPageNext | C::LinePageNext => Some("page ▶".into()),
+        C::LinePrev => Some("▲ ligne".into()),
+        C::LineNext => Some("▼ ligne".into()),
         C::AimPrev => set.map(|_| "◀ morceau".into()),
         C::AimNext => set.map(|_| "morceau ▶".into()),
         C::TapTempo if s.aim.is_some() => Some("✕ annuler".into()),

@@ -88,7 +88,10 @@ pub(super) fn open(ctx: &mut Ctx, id: &str) -> Result<Flow> {
             // et son premier son joue
             let first = ctx.st.set.as_ref().and_then(|s| s.flat().first().copied());
             if let Some(at) = first {
-                ctx.st.play_set_sound(at);
+                // l'action du son (la chaîne demandée) s'exécute : la jeter laissait jouer le son
+                // d'avant quand la banque du set ne changeait pas
+                let play = ctx.st.play_set_sound(at);
+                return super::run(ctx, play);
             }
         }
         Err(e) => ctx.st.message = Some(format!("set « {id} » : {e:#}")),

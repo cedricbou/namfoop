@@ -64,3 +64,67 @@ impl State {
         rows
     }
 }
+
+/// **Une page** de liste : ce que PgUp / PgDn sautent dans la Bibliothèque, et 1 tenu / 2 tenu
+/// au pied, dans la Bibliothèque comme dans la banque de la Chaîne.
+pub const PAGE: usize = 10;
+
+/// La ligne où arrive un saut de page depuis `at` dans une liste de `n` lignes : une page plus
+/// loin, arrêtée au bout ; depuis le bout, l'autre bout — **la liste boucle** sans sauter ses
+/// dernières lignes. Hors de la liste (`None`), on y entre par le bout qui va dans le sens.
+pub(super) fn page_target(at: Option<usize>, n: usize, down: bool) -> usize {
+    let last = n.saturating_sub(1);
+    match at {
+        None if down => 0,
+        None => last,
+        Some(i) if down && i >= last => 0,
+        Some(i) if down => (i + PAGE).min(last),
+        Some(0) => last,
+        Some(i) => i.saturating_sub(PAGE),
+    }
+}
+
+impl State {
+    /// **① ② dans la Bibliothèque** : la ligne d'avant ou d'après, entendue après le délai
+    /// d'écoute, comme ↑ ↓ — mais la liste boucle. `page` : 1 tenu / 2 tenu, une page.
+    pub(super) fn foot_line(&mut self, down: bool, page: bool) -> super::Action {
+        let n = self.row_count();
+        if n == 0 {
+            self.message = Some("rien ne correspond au filtre : / au clavier pour le changer".into());
+            return super::Action::None;
+        }
+        let at = self.cursor();
+        let to = if page {
+            page_target(Some(at), n, down)
+        } else if down {
+            (at + 1) % n
+        } else {
+            (at + n - 1) % n
+        };
+        let back = self.tuner.is_some();
+        self.set_cursor(to);
+        let back = if back { " · son rendu" } else { "" };
+        let filter = match self.filter.trim() {
+            "" => String::new(),
+            f => format!(" · filtre « {f} »"),
+        };
+        self.message = Some(format!("{}/{n}{filter}{back}", to + 1));
+        super::Action::None
+    }
+}
+
+#[cfg(test)]
+mod page_tests {
+    use super::page_target;
+
+    #[test]
+    fn une_page_s_arrete_au_bout_puis_boucle() {
+        assert_eq!(page_target(Some(3), 25, true), 13);
+        assert_eq!(page_target(Some(20), 25, true), 24, "arrêtée au bout");
+        assert_eq!(page_target(Some(24), 25, true), 0, "du bout, l'autre bout");
+        assert_eq!(page_target(Some(4), 25, false), 0);
+        assert_eq!(page_target(Some(0), 25, false), 24);
+        assert_eq!(page_target(None, 25, true), 0);
+        assert_eq!(page_target(None, 25, false), 24);
+    }
+}

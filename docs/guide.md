@@ -1149,7 +1149,7 @@ Trois règles tiennent l'ensemble :
 
   **Passer d'un preset à l'autre comme sur un pédalier** : dans l'espace Chaîne, **PgDn** va au
   preset suivant et **PgUp** au précédent, dans l'ordre de la banque et **en boucle** (du dernier
-  on revient au premier). L'en-tête donne la place : `preset 2/7 : Chill verse ✓`. Rien n'est
+  on revient au premier) ; **Fin** et **Début** sautent dix presets (1 tenu / 2 tenu au pied). L'en-tête donne la place : `preset 2/7 : Chill verse ✓`. Rien n'est
   demandé : un preset modifié garde ses réglages (`●`). Dans la Bibliothèque, PgUp et PgDn
   continuent de **défiler les listes** : le preset, c'est la chaîne, on en change depuis la Chaîne.
 
@@ -3020,8 +3020,23 @@ Dans l'espace Set (`3`) et sur scène (`run --set`) :
   même si ④ ne part qu'au relâcher : le tempo est aussi juste qu'avec le CC 14.
 - **3 tenu coupe la basse et ouvre l'accordeur**, dans tous les espaces ; ④ rend le son, et un son,
   un preset ou une ligne le rendent aussi en agissant. Le clic continue.
-- Hors de l'espace Set, ① ② ne font encore rien, et l'écran le dit ; ③ ④ et leurs maintiens font
-  partout la même chose.
+- ③ ④ et leurs maintiens font partout la même chose ; ① ② et leurs maintiens parcourent ce que
+  l'espace montre :
+
+| Espace | ① ② | 1 tenu / 2 tenu |
+|---|---|---|
+| Chaîne | le preset d'avant / d'après, **entendu tout de suite** (comme PgUp PgDn) | une page de presets (comme Début / Fin) |
+| Bibliothèque | la ligne d'avant / d'après, **entendue après le délai d'écoute** (comme ↑ ↓) | une page de lignes (comme PgUp PgDn) |
+
+- **Une page, ce sont dix lignes**, comme PgUp PgDn au clavier. Un saut de page ne fait entendre
+  que l'arrivée ; il s'arrête au bout de la liste, et du bout repart à l'autre bout.
+- **Les listes bouclent au pied, sauf le Set** : ① sur la première ligne va à la dernière. Au
+  clavier, ↑ ↓ s'arrêtent aux bouts, comme avant.
+- **Le filtre tapé au clavier (`/`) reste actif** : le pied parcourt la liste filtrée, la ligne du
+  filtre reste au-dessus de la liste, et le message le rappelle (`12/40 · filtre « svt »`). On ne
+  filtre pas au pied.
+- Dans la Chaîne et la Bibliothèque, ③ est libre : « mettre dans la chaîne » reste au clavier
+  (`Entrée`).
 
 **4 tenu ouvre les outils** : ce qui n'a pas de switch, trois entrées par page, sous ① ② ③. La
 couche ne coupe jamais le son et ne se referme pas d'elle-même ; ④ en sort. 4 tenu y fait le tour
@@ -3039,7 +3054,13 @@ des pages, 1 tenu et 2 tenu vont à la page d'avant ou d'après, et l'en-tête d
   aux outils. Au clavier, `S` et `d`.
 - **tempo · clic ▸** : ① et ② tapent le tempo (à l'appui, sans maintien à attendre), ③ allume ou
   éteint le clic, ④ ramène au jeu. Au clavier, `*`, `k`, et `Échap` pour revenir au jeu.
-- Les autres entrées arrivent ; d'ici là, elles disent quelle touche fait déjà la chose.
+- **instrument ▸** liste tes instruments, celui qui joue marqué `(joué)`. ③ propose (`Passer à 2
+  Fretless ? ③ encore (5 s) · ④ non`), ③ encore dans les 5 secondes change d'instrument : au même
+  set, au même morceau, au même son, après un silence le temps de recharger. L'instrument qui
+  joue, choisi deux fois, se recalibre. ④ renonce. C'est le geste du CC 102
+  ([§ 7](#changer-dinstrument-au-pied--cc-102)), par la liste.
+- **set ▸** liste tes sets ; ③ ouvre le set choisi sur son premier morceau, sur scène aussi. Au
+  clavier, `L` dans l'espace Set.
 - Sur scène, la couche n'a qu'une page : 4 tenu y ramène au jeu.
 - Un Program Change ou un CC d'Ableton referme les outils, puis agit.
 
