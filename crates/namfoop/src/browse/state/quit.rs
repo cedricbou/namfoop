@@ -42,7 +42,12 @@ impl State {
     /// preset — il n'a pas à être mentionné.
     pub fn chain_unsaved(&self) -> Vec<String> {
         let mut v = Vec::new();
-        if self.fx.chain != self.start_fx {
+        // les presets qui ont des réglages non enregistrés (§ 9 du pilotage au pied), le courant
+        // compris ; une chaîne sans nom, elle, se dit à part
+        for name in self.drafted() {
+            v.push(format!("preset « {name} » : tes réglages"));
+        }
+        if self.preset.is_none() && self.fx.chain != self.start_fx {
             v.push(format!("chaîne : {} bloc(s), changée depuis le lancement", self.fx.len()));
         }
         if self.blend != self.saved_blend.0 || (!self.blend.is_empty() && self.align != self.saved_blend.1) {
@@ -60,6 +65,14 @@ impl State {
             }
         }
         v
+    }
+
+    /// Ce qu'« Enregistrer tout » écrirait : les presets qui ont des réglages, le set, une chaîne
+    /// sans nom (qu'il faudra nommer).
+    pub fn to_save_count(&self) -> usize {
+        self.draft_specs().len()
+            + usize::from(self.set.as_ref().is_some_and(|s| s.unsaved()))
+            + usize::from(self.unnamed_chain_unsaved())
     }
 
     /// **La chaîne est vide alors que le banc joue un son** : `q` le signale toujours, même s'il n'y
@@ -104,14 +117,9 @@ impl State {
         if key == Key::Char('Q') {
             return Action::Quit;
         }
-        // `S` : enregistrer le preset **puis** quitter
-        if key == Key::Char('S') && !self.fx.chain.is_empty() {
-            self.quit_after_save = true;
-            let a = self.save_preset();
-            if self.naming.is_none() {
-                self.quit_after_save = false; // refus (mélange non sauvé…) : on reste
-            }
-            return a;
+        // `S` : enregistrer tout — les presets qui ont des réglages, le set — **puis** quitter
+        if key == Key::Char('S') && self.to_save_count() > 0 {
+            return Action::SaveAllThenQuit;
         }
         // chaîne vide : Entrée met le son du banc dans la chaîne et on reste (§ 9)
         if key == Key::Enter && self.empty_chain_warning().is_some() {

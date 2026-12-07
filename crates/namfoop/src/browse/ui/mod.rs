@@ -6,7 +6,6 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Clear, Paragraph};
 use ratatui::Frame;
 
-use super::state::preset::Pending;
 use super::state::space::Space;
 use super::state::{AbState, Editor, Field, IrChoice, IrRow, ModelRow, State, Tab, FIELDS};
 use crate::theme;
@@ -714,9 +713,6 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     }
     if s.bank.is_some() {
         windows::render_bank(s, f.area(), f);
-    }
-    if s.confirm_switch {
-        windows::render_confirm_switch(s, body, f);
     }
     if s.set_picker.is_some() {
         windows::render_set_picker(s, f, f.area());

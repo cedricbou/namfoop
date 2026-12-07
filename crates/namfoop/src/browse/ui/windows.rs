@@ -2,7 +2,6 @@
 //! (Entrée dans la Bibliothèque, § 4 de `browse-espaces.md`), la banque, les outils, l'aide. Les
 //! questions ont leur forme à elles (`crate::question`) ; le catalogue est dans `ui/fx.rs`.
 
-use super::super::state::preset::Pending;
 use super::*;
 use crate::browse::state::bindings::bindings;
 use crate::browse::state::context::Context;
@@ -76,6 +75,16 @@ pub(super) fn render_tools(s: &State, f: &mut Frame, area: Rect) {
     let blue = Style::new().fg(theme::tools());
     let mut lines: Vec<Line> = Vec::new();
     let title = match t.list {
+        None if t.preset => {
+            let name = s.preset.as_ref().map(|p| p.name.clone()).unwrap_or_else(|| "chaîne sans nom".into());
+            let state = if s.has_draft_current() { "● tes réglages" } else { "tel qu'enregistré" };
+            lines.push(Line::styled(format!("   {name} · {state}"), blue.add_modifier(Modifier::BOLD)));
+            lines.push(Line::raw(""));
+            lines.push(Line::styled("   ① enregistrer", blue));
+            lines.push(Line::styled("   ② revenir à l'enregistré", blue));
+            lines.push(Line::styled("   ④ outils", blue));
+            " OUTILS · preset ".to_string()
+        }
         None if t.tempo => {
             let clic = if s.metronome { "allumé" } else { "éteint" };
             lines.push(Line::styled(
@@ -227,10 +236,12 @@ fn help_title(s: &State, ctx: Context) -> String {
         Context::Stage | Context::StageQuit => "🔒 run --set — la scène".into(),
         Context::Help => "Aide".into(),
         Context::ConfirmQuit | Context::ConfirmQuitEmpty => "Quitter ?".into(),
-        Context::ConfirmSwitch => "Modifications non enregistrées".into(),
+        Context::ConfirmSwitch => "La chaîne sans nom n'est pas enregistrée".into(),
+        Context::AskRevert => "Revenir au preset enregistré ?".into(),
         Context::Tools => "Outils".into(),
         Context::ToolsList => "Outils · espace".into(),
         Context::ToolsTempo => "Outils · tempo · clic".into(),
+        Context::ToolsPreset => "Outils · preset".into(),
         Context::Tuner => "Accordeur · la basse est coupée".into(),
         Context::Send => "Mettre le son du banc dans la chaîne".into(),
         Context::Place => "Où poser le bloc".into(),
@@ -351,6 +362,11 @@ pub(super) fn render_bank(s: &State, area: Rect, f: &mut Frame) {
         lines.push(Line::from(vec![
             cursor_span(k == cur),
             Span::styled(format!("{:<6}", p.id), Style::new().fg(theme::dim())),
+            // ● : le preset a des réglages non enregistrés, gardés jusqu'à l'extinction (§ 9)
+            Span::styled(
+                if s.has_draft(i) { "● " } else { "  " },
+                Style::new().fg(theme::warn()).add_modifier(Modifier::BOLD),
+            ),
             Span::styled(
                 format!("{:<w$}", p.name, w = name_w),
                 if broken {
@@ -392,55 +408,6 @@ pub(super) fn render_bank(s: &State, area: Rect, f: &mut Frame) {
             Block::bordered()
                 .border_style(Style::new().fg(theme::key()))
                 .title(Span::styled(title, Style::new().fg(theme::key()).add_modifier(Modifier::BOLD)))
-                .style(Style::new().bg(theme::popup_bg())),
-        ),
-        at,
-    );
-}
-
-/// « La chaîne n'est pas enregistrée » : demandé **une fois** avant de charger un autre preset ou
-/// de repartir d'une chaîne vierge (`n`).
-pub(super) fn render_confirm_switch(s: &State, body: Rect, f: &mut Frame) {
-    let what = match s.pending_switch {
-        Some(Pending::New) => "Repartir d'une chaîne vierge remplacerait la chaîne en cours.".to_string(),
-        Some(Pending::Preset(i)) => format!(
-            "Charger « {} » remplacerait la chaîne en cours.",
-            s.presets.get(i).map(|p| p.name.as_str()).unwrap_or_default()
-        ),
-        None => String::new(),
-    };
-    let mut lines = vec![Line::from(Span::styled(what, Style::new().fg(theme::warn())))];
-    for what in s.unsaved() {
-        lines.push(Line::from(Span::styled(format!("  • {what}"), Style::new().fg(theme::warn()))));
-    }
-    lines.push(Line::raw(""));
-    let go = if s.pending_switch == Some(Pending::New) { "repartir" } else { "charger" };
-    for (k, t) in [
-        ("  S", format!("      enregistrer la chaîne, puis {go}")),
-        ("  Entrée", format!(" {go} quand même")),
-        ("  Échap", "  rester (par défaut)".to_string()),
-    ] {
-        lines.push(Line::from(vec![
-            Span::styled(k, Style::new().fg(theme::key()).add_modifier(Modifier::BOLD)),
-            Span::raw(t),
-        ]));
-    }
-    let w = (lines.iter().map(|l| l.width()).max().unwrap_or(0) as u16 + 4).min(body.width);
-    let h = (lines.len() as u16 + 2).min(body.height);
-    let at = Rect {
-        x: body.x + (body.width.saturating_sub(w)) / 2,
-        y: body.y + (body.height.saturating_sub(h)) / 2,
-        width: w,
-        height: h,
-    };
-    f.render_widget(Clear, at);
-    f.render_widget(
-        Paragraph::new(lines).block(
-            Block::bordered()
-                .title(Span::styled(
-                    " La chaîne n'est pas enregistrée ",
-                    Style::new().fg(theme::warn()).add_modifier(Modifier::BOLD),
-                ))
                 .style(Style::new().bg(theme::popup_bg())),
         ),
         at,

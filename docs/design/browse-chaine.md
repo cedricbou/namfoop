@@ -187,18 +187,21 @@ curseur et en gris au repos ; l'aide du réglage s'affiche dessous.
 
 - `S` : fenêtre `Enregistrer le preset`, `nom : <nom actuel>` modifiable ; Entrée enregistre
   (`preset « <nom> » enregistré dans la bibliothèque`), Échap annule (`enregistrement annulé`).
-- `q` sans modification : quitte. Avec modification : fenêtre
-  `Modifications non enregistrées` / `Le preset « <nom> » a changé depuis le dernier enregistrement.`
-  avec `S` enregistrer puis quitter, `Q` quitter sans enregistrer, `Échap` rester (défaut).
+- `q` sans modification : quitte. Avec modification : la question `Quitter ?`
+  ([`pilotage-au-pied.md`](pilotage-au-pied.md) § 8), qui liste les presets qui ont des réglages
+  non enregistrés (§ 9 du pilotage au pied : ils les gardent jusqu'à l'extinction) et le set, avec
+  `S` enregistrer tout puis quitter, `Q` quitter sans enregistrer, `Échap` rester (défaut).
   **Toute autre touche reste** ; Maj, Ctrl, Alt seuls n'ont aucun effet.
+- **Changer de preset ne demande rien** : le preset quitté garde ses réglages (un brouillon, en
+  mémoire), marqué `●` dans la banque. `d` propose d'y renoncer (`Revenir à « <nom> » tel
+  qu'enregistré ?`).
 - `n` (**chaîne vierge**) : la chaîne devient vide, le curseur `Empty`, et le preset courant
   est **détaché** (`preset = None`) — l'en-tête n'annonce plus de preset et `S` proposera donc un
   nom neuf au lieu de réenregistrer par-dessus l'ancien. La chaîne vide devient la référence du
   « non enregistré » (`mark_start`), et on arrive dans l'espace Chaîne (c'est là qu'on bâtit).
-  Si la chaîne en cours n'est pas enregistrée, la **même fenêtre que la bascule de preset**
-  demande d'abord, une fois : titre `La chaîne n'est pas enregistrée`, première ligne
-  `Repartir d'une chaîne vierge remplacerait la chaîne en cours.`, puis `S` enregistrer la chaîne
-  puis repartir, `Entrée` repartir quand même, `Échap` rester (défaut). `n` marche depuis les deux
+  Le preset quitté garde ses réglages ; seule une **chaîne sans nom** modifiée fait demander
+  d'abord (`La chaîne sans nom n'est pas enregistrée`), comme pour la bascule de preset : `S`
+  l'enregistrer d'abord, `Entrée` repartir quand même, `Échap` rester (défaut). `n` marche depuis les deux
   espaces et depuis la fenêtre de la banque (qu'il referme) ; sur une chaîne déjà vide et sans
   preset, il ne fait rien et le dit.
 

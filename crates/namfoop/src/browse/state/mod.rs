@@ -146,6 +146,9 @@ pub enum Action {
     SaveBlend(String),
     /// Écrit la chaîne en preset sous ce nom (`library/presets/<nom>.preset.toml`).
     SavePreset(String),
+    /// « Quitter ? » › « Enregistrer tout » : chaque preset qui a un brouillon (le courant
+    /// compris) et le set, puis quitter (`actions/files.rs`).
+    SaveAllThenQuit,
     /// Enregistre les métadonnées de ces modèles (`library/overrides.toml`).
     SaveMeta(Vec<(usize, ModelMeta)>),
     /// Mesure le grain de ce modèle avec cette entrée propre (éditeur, hors temps réel).
@@ -324,6 +327,12 @@ pub struct State {
     pub tools: Option<tools::Tools>,
     /// La réponse surlignée d'une question (`question.rs`). `None` : la réponse proposée.
     question_cursor: Option<usize>,
+    /// **Les brouillons de preset** (`pilotage-au-pied.md` § 9) : la chaîne de travail d'un preset
+    /// qu'on a quitté sans l'enregistrer, par fichier. En mémoire seulement, jusqu'à l'extinction.
+    /// Le preset courant n'y est pas : sa chaîne de travail est `fx.chain`.
+    pub drafts: std::collections::BTreeMap<std::path::PathBuf, chain::Chain>,
+    /// « Revenir au preset enregistré ? » est posée (`d`, outils › preset).
+    pub(super) ask_revert: bool,
 }
 
 impl State {
@@ -385,6 +394,8 @@ impl State {
             aim: None,
             tools: None,
             question_cursor: None,
+            drafts: Default::default(),
+            ask_revert: false,
             tuner: None,
             tuner_key: Key::Char('u'),
             sound_back_at: None,

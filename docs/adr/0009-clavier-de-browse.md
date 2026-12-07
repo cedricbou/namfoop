@@ -184,7 +184,7 @@ ailleurs ; maintenant la touche reste à son propriétaire, qui explique.
 
 ## Ce qui garantit tout ça
 
-**L'oracle du clavier** (`crates/namfoop/src/browse/state/keyboard.rs`) mesure **chaque touche
+**L'oracle du clavier** (`crates/namfoop/src/browse/state/keyboard/`) mesure **chaque touche
 dans chaque contexte** et fige le résultat dans `keyboard.ref.txt`. Il compare par **(contexte,
 touche)** et jamais par ligne. C'est lui qui a permis de faire cette restructuration en sachant
 qu'elle ne changeait **que** ce qu'on voulait : l'inversion des communes et des espaces a été prouvée

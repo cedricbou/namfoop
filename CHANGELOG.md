@@ -6,6 +6,18 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#501)
+- **Changer de preset ne pose plus de question** : un preset modifié garde ses réglages jusqu'à
+  l'extinction, et on les retrouve en y revenant (banque, PgDn / PgUp, Program Change, son du set).
+  Un **●** marque ces presets dans la banque et l'en-tête ; un son du set le dit
+  (`● (tes réglages)`). Seule une chaîne sans nom fait encore demander avant d'être remplacée.
+- **« Quitter ? » liste tous les presets modifiés et le set**, et `S` **enregistre tout** puis
+  quitte.
+
+### Ajouté (#501)
+- **`d` : revenir au preset tel qu'enregistré**, une question dont la réponse sûre garde les
+  réglages ; au pied, par les outils › **preset ▸** (① enregistrer sous son nom, ② revenir).
+
 ### Changé (#500)
 - **Tout ce que namfoop demande a une seule forme**, et se répond au pied : « Quitter ? »,
   « Quitter la scène ? », « Retirer « … » du set ? » et la question de calibration. Un titre, le

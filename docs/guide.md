@@ -1121,9 +1121,17 @@ Trois règles tiennent l'ensemble :
   où tu en es : `preset : Chill verse ✓`, ou `● non enregistré (S)` dès que la chaîne diffère de ce
   qui est enregistré (c'est l'**état** qui est comparé : défaire ton changement efface l'alerte).
 
-  Charger un preset alors que la chaîne n'est pas enregistrée demande d'abord, **une fois** : `S`
-  enregistrer puis charger, Entrée charger quand même, Échap rester. La fenêtre de `q` propose la
-  même chose (`S` enregistrer puis quitter). Un preset dont un son a disparu de la bibliothèque
+  **Changer de preset ne demande rien : tes réglages restent sur leur preset.** Un preset que tu
+  as modifié sans l'enregistrer garde ses réglages jusqu'à ce que tu éteignes namfoop, et tu les
+  retrouves en y revenant — par la banque, PgDn / PgUp, un Program Change ou un son du set. Un
+  **`●`** le marque dans la banque et dans l'en-tête, et un son du set qui l'appelle le dit
+  (`Le Phare · Fuzz ● (tes réglages)`). Ramener un réglage à sa valeur efface le `●` : c'est l'état
+  qui est comparé. **`d`** propose de revenir au preset tel qu'enregistré (une question, dont la
+  réponse sûre garde tes réglages). Seule une **chaîne sans nom** — bâtie depuis `n`, jamais
+  enregistrée — fait encore demander avant d'être remplacée, puisque rien ne la garderait : `S`
+  l'enregistre d'abord, Entrée charge quand même, Échap reste. En quittant, `q` liste tous les
+  presets qui ont des réglages et le set non enregistré, et **`S` enregistre tout** d'un coup puis
+  quitte. Un preset dont un son a disparu de la bibliothèque
   reste listé, en rouge, avec la raison : le charger est refusé, mais il est réparable à la main
   (le fichier est du TOML lisible, et l'identifiant court y sert de filet si tu as juste déplacé
   un `.nam`).
@@ -1135,13 +1143,14 @@ Trois règles tiennent l'ensemble :
   presets existants, sans avoir à vider une chaîne en place bloc par bloc en pensant à changer son
   nom. `n` marche depuis la Bibliothèque et la Chaîne
   (l'espace Set l'éclipse, pour ne pas vider la chaîne depuis l'écran de concert) et depuis la
-  banque (qu'il referme) ; si la chaîne en cours n'est pas enregistrée, il demande d'abord, une
-  fois (`S` enregistrer puis repartir, Entrée repartir quand même, Échap rester).
+  banque (qu'il referme) ; le preset que tu quittes garde ses réglages, et seule une chaîne sans
+  nom modifiée fait demander d'abord (`S` l'enregistrer d'abord, Entrée repartir quand même, Échap
+  rester).
 
   **Passer d'un preset à l'autre comme sur un pédalier** : dans l'espace Chaîne, **PgDn** va au
   preset suivant et **PgUp** au précédent, dans l'ordre de la banque et **en boucle** (du dernier
-  on revient au premier). L'en-tête donne la place : `preset 2/7 : Chill verse ✓`. Si la chaîne en
-  cours n'est pas enregistrée, on te demande d'abord — une fois. Dans la Bibliothèque, PgUp et PgDn
+  on revient au premier). L'en-tête donne la place : `preset 2/7 : Chill verse ✓`. Rien n'est
+  demandé : un preset modifié garde ses réglages (`●`). Dans la Bibliothèque, PgUp et PgDn
   continuent de **défiler les listes** : le preset, c'est la chaîne, on en change depuis la Chaîne.
 
   La bascule est **immédiate** : les chaînes de tous tes presets sont bâties et préchauffées
@@ -3025,6 +3034,9 @@ des pages, 1 tenu et 2 tenu vont à la page d'avant ou d'après, et l'en-tête d
 
 - **espace ▸** liste Bibliothèque › Modèles, IR et Mélange, la Chaîne et le Set : ① ② visent la
   ligne, ③ y va, ④ revient aux outils. La couche reste ouverte après le choix.
+- **preset ▸** : ① enregistre le preset sous son nom (au pied, on ne tape pas de nom : une chaîne
+  sans nom se nomme au clavier, `S`), ② propose de revenir au preset tel qu'enregistré, ④ revient
+  aux outils. Au clavier, `S` et `d`.
 - **tempo · clic ▸** : ① et ② tapent le tempo (à l'appui, sans maintien à attendre), ③ allume ou
   éteint le clic, ④ ramène au jeu. Au clavier, `*`, `k`, et `Échap` pour revenir au jeu.
 - Les autres entrées arrivent ; d'ici là, elles disent quelle touche fait déjà la chose.

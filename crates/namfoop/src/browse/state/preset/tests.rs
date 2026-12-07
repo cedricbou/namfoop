@@ -218,23 +218,46 @@ fn the_bank_loads_a_preset_and_asks_once_if_needed() {
     assert_eq!(s.space, space::Space::Chain, "on arrive dans la Chaîne");
     assert!(s.unsaved().is_empty(), "le preset chargé est la référence");
 
-    // chaîne modifiée : on demande une fois
-    s.on_key(Key::Char('x'));
+    // preset modifié : la banque charge sans rien demander, et le marque ●
+    s.fx.chain.volume_db = 2.0;
+    s.on_key(Key::Char('P'));
+    s.on_key(Key::Up);
+    assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }), "rien ne demande");
+    assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Chill verse".into()));
+    assert!(s.has_draft(1), "« Punk chorus » garde ses réglages");
+
+    // une chaîne **sans nom** modifiée : là, on demande une fois
+    let mut s = with_chain(vec![Block::Leaf(nam(0))]);
+    s.mark_start();
+    s.adopt_presets(vec![(
+        "p1".into(),
+        "Punk chorus".into(),
+        "/x/a.preset.toml".into(),
+        two("Punk chorus", 1),
+    )]);
+    s.fx.chain.volume_db = 2.0;
     s.on_key(Key::Char('P'));
     s.on_key(Key::Enter);
-    assert!(s.confirm_switch && s.pending_switch.is_some(), "la fenêtre s'ouvre");
+    assert!(s.confirm_switch && s.pending_switch.is_some(), "la question s'ouvre");
     s.on_key(Key::Esc);
     assert!(!s.confirm_switch && s.pending_switch.is_none());
     assert_eq!(s.message.as_deref(), Some("on reste sur cette chaîne"));
     // Entrée : on charge quand même
     s.on_key(Key::Char('P'));
-    s.on_key(Key::Down);
     s.on_key(Key::Enter);
     assert!(s.confirm_switch);
     assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }));
     assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Punk chorus".into()));
     // `S` : enregistrer d'abord, la bascule attend l'écriture
-    s.on_key(Key::Char('b'));
+    let mut s = with_chain(vec![Block::Leaf(nam(0))]);
+    s.mark_start();
+    s.adopt_presets(vec![(
+        "p1".into(),
+        "Punk chorus".into(),
+        "/x/a.preset.toml".into(),
+        two("Punk chorus", 1),
+    )]);
+    s.fx.chain.volume_db = 2.0;
     s.on_key(Key::Char('P'));
     s.on_key(Key::Enter);
     assert!(s.confirm_switch);
@@ -242,7 +265,8 @@ fn the_bank_loads_a_preset_and_asks_once_if_needed() {
     assert!(!s.confirm_switch && s.naming_preset && s.pending_switch.is_some());
 }
 
-/// La fenêtre de `q` gagne `S` : enregistrer puis quitter.
+/// « Quitter ? » › `S` : enregistrer tout (les presets qui ont des réglages, le set, une chaîne
+/// sans nom qu'on nommera), puis quitter.
 #[test]
 fn the_quit_window_can_save_first() {
     let mut s = with_chain(vec![Block::Leaf(nam(0)), fx_block("reverb")]);
@@ -250,8 +274,8 @@ fn the_quit_window_can_save_first() {
     s.on_key(Key::Char('x')); // la chaîne change, sans devenir vide
     assert_eq!(s.on_key(Key::Char('q')), Action::None);
     assert!(s.confirm_quit);
-    s.on_key(Key::Char('S'));
-    assert!(!s.confirm_quit && s.naming_preset && s.quit_after_save, "on quitte après l'écriture");
+    assert_eq!(s.on_key(Key::Char('S')), Action::SaveAllThenQuit, "enregistrer tout, puis quitter");
+    assert!(!s.confirm_quit && s.unnamed_chain_unsaved(), "la chaîne sans nom se nommera avant");
     // chaîne vide : `S` ne promet rien
     let mut vide = with_chain(Vec::new());
     vide.blend = vec![BlendPart { ir: 0, gain_db: 0.0, invert: false }];
@@ -309,12 +333,16 @@ fn page_keys_step_through_the_bank() {
     // la chaîne en cours est bien celle du preset
     assert_eq!(s.chain_text(), "nam·B7K Ultra");
 
-    // chaîne modifiée : la bascule demande une fois (même fenêtre que la banque)
-    s.on_key(Key::Char('x'));
+    // preset modifié : la bascule ne demande rien, le brouillon reste sur « Ampli » (§ 9)
+    s.fx.chain.volume_db = 2.0;
+    assert!(matches!(s.on_key(Key::PageDown), Action::Play { .. }));
+    assert!(!s.confirm_switch && s.preset.as_ref().unwrap().name == "Fuzz");
+    assert!(s.has_draft(0) && !s.has_draft(1));
+    s.on_key(Key::PageUp);
+    assert_eq!(s.fx.chain.volume_db, 2.0, "les réglages de « Ampli » sont retrouvés");
+    s.fx.chain.volume_db = 0.0; // ramener le réglage efface le brouillon
     s.on_key(Key::PageDown);
-    assert!(s.confirm_switch && s.pending_switch == Some(Pending::Preset(1)), "{:?}", s.pending_switch);
-    s.on_key(Key::Esc);
-    assert_eq!(s.preset.as_ref().unwrap().name, "Ampli", "on reste");
+    assert!(!s.has_draft(0), "comparaison d'états, pas un drapeau");
 
     // un seul preset : on le dit plutôt que de recharger le même
     let mut un = with_chain(vec![Block::Leaf(nam(0))]);
@@ -439,7 +467,7 @@ fn n_works_from_the_bank_window() {
 /// enregistré est perdu à la bascule, comme tout autre réglage. C'est le `Tap Mode = PRESET` du
 /// marché, et la décision de l'utilisateur.
 #[test]
-fn each_preset_brings_its_own_tempo_and_a_tap_is_lost_on_the_switch() {
+fn each_preset_brings_its_own_tempo_and_a_tap_stays_in_its_draft() {
     let mut s = sample();
     let preset = |name: &str, bpm: f32| {
         let spec = PresetSpec {
@@ -471,11 +499,63 @@ fn each_preset_brings_its_own_tempo_and_a_tap_is_lost_on_the_switch() {
     assert_eq!(s.heard_tempo_bpm(), 128.0, "le tempo du preset suivant");
     assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Preset);
 
-    // revenir au premier : 92, pas 104 — le tap n'avait pas été enregistré
+    // revenir au premier : 104 — le tap est un réglage, gardé dans son brouillon (§ 9)
     s.load_preset(0);
-    assert_eq!(s.heard_tempo_bpm(), 92.0, "le tap non enregistré est bien perdu");
+    assert_eq!(s.heard_tempo_bpm(), 104.0, "le tap non enregistré est retrouvé");
+    assert!(s.has_draft(0));
 
     // enregistrer, en revanche, le garde : le preset converti porte le tempo courant
     s.fx.chain.tempo_bpm = 104.0;
     assert_eq!(s.to_preset("Couplet").tempo_bpm, 104.0);
+}
+
+/// **`d` : revenir au preset enregistré**, une Question dont la réponse sûre garde les réglages.
+#[test]
+fn d_asks_before_going_back_to_the_saved_preset() {
+    let mut s = with_chain(vec![Block::Leaf(nam(0))]);
+    s.mark_start();
+    let p = |name: &str, m: usize| with_chain(vec![Block::Leaf(nam(m))]).to_preset(name);
+    s.adopt_presets(vec![("p1".into(), "Ampli".into(), "/x/a.preset.toml".into(), p("Ampli", 0))]);
+    s.on_key(Key::Char('d'));
+    assert_eq!(s.message.as_deref(), Some("pas de preset : rien à quoi revenir"));
+    s.load_preset(0);
+    s.on_key(Key::Char('d'));
+    assert!(!s.ask_revert, "rien à défaire : pas de question");
+    s.fx.chain.volume_db = 3.0;
+    s.on_key(Key::Char('d'));
+    assert!(s.ask_revert);
+    assert_eq!(s.on_key(Key::Esc), Action::None, "la réponse sûre garde");
+    assert_eq!(s.fx.chain.volume_db, 3.0);
+    s.on_key(Key::Char('d'));
+    assert!(matches!(s.on_key(Key::Char('R')), Action::Play { .. }), "R revient à l'enregistré");
+    assert_eq!(s.fx.chain.volume_db, 0.0);
+    assert!(!s.has_draft(0) && s.unsaved().is_empty());
+}
+
+/// **Outils › preset** : ① enregistre le preset sous son nom (au pied, on ne tape pas de nom), ②
+/// pose la question du retour ; une chaîne sans nom se nomme au clavier.
+#[test]
+fn the_preset_tools_save_under_the_name_and_ask_to_go_back() {
+    use midi_io::Event;
+    let tap = |s: &mut State, cc: u8, t: u64| {
+        s.on_midi(Event::Control { cc, value: 127 }, t * 1000, 0);
+        s.on_midi(Event::Control { cc, value: 0 }, (t + 100) * 1000, 0)
+    };
+    let mut s = with_chain(vec![Block::Leaf(nam(0))]);
+    s.mark_start();
+    let p = |name: &str, m: usize| with_chain(vec![Block::Leaf(nam(m))]).to_preset(name);
+    s.adopt_presets(vec![("p1".into(), "Ampli".into(), "/x/a.preset.toml".into(), p("Ampli", 0))]);
+    s.load_preset(0);
+    s.fx.chain.volume_db = 3.0;
+    s.on_midi(Event::Control { cc: 108, value: 127 }, 0, 0);
+    s.tick(700);
+    s.on_midi(Event::Control { cc: 108, value: 0 }, 750_000, 0);
+    tap(&mut s, 107, 1_000); // ③ preset ▸
+    assert_eq!(s.context(), context::Context::ToolsPreset);
+    // « preset ▸ » ne porte pas de maintien sur ① : il part à l'appui
+    let a = s.on_midi(Event::Control { cc: 105, value: 127 }, 2_000_000, 0);
+    assert_eq!(a, Action::SavePreset("Ampli".into()), "① enregistre sous son nom");
+    s.on_midi(Event::Control { cc: 105, value: 0 }, 2_100_000, 0);
+    tap(&mut s, 106, 3_000); // ②
+    assert!(s.ask_revert, "② pose la question");
 }

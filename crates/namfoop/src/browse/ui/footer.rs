@@ -28,11 +28,6 @@ pub(super) fn keys(s: &State, _lib: bool) -> String {
 /// Chaîne. Garder ces trois cas en code vaut mieux que de rendre la table paramétrable.
 fn head(s: &State, ctx: Context) -> Vec<String> {
     match ctx {
-        // le même mot que la fenêtre : « charger » un preset, ou « repartir » de zéro
-        Context::ConfirmSwitch => {
-            let go = if s.pending_switch == Some(Pending::New) { "repartir" } else { "charger" };
-            vec![format!("S enregistrer puis {go}"), format!("Entrée {go} quand même")]
-        }
         // le sélecteur : le mot d'Échap dépend de ce qu'on a ajouté ou remplacé (§ 5)
         Context::Picker => {
             let esc = if s.picker.as_ref().is_some_and(|p| p.is_new) {
@@ -120,6 +115,8 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
         C::ListChoose => Some("choisir".into()),
         C::ListBack => Some("outils".into()),
         C::ReturnToGame => Some("retour au jeu".into()),
+        C::SavePreset => Some("enregistrer".into()),
+        C::RevertPreset => Some("revenir à l'enregistré".into()),
         C::Answer(c) => Some(
             match c {
                 crate::question::Choice::Prev => "▲ réponse",
@@ -151,10 +148,13 @@ fn pedal_surface(ctx: Context) -> bool {
             Context::Tools
                 | Context::ToolsList
                 | Context::ToolsTempo
+                | Context::ToolsPreset
                 | Context::Tuner
                 | Context::StageQuit
                 | Context::ConfirmQuit
                 | Context::ConfirmQuitEmpty
                 | Context::SetEditRemove
+                | Context::ConfirmSwitch
+                | Context::AskRevert
         )
 }
