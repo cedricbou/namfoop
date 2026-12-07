@@ -193,6 +193,9 @@ chaîne vide, « Quitter la scène ? », « Retirer du set ? ». Leur **sujet** 
 rejouée comme la touche que la fenêtre traitait (`confirm_quit_key`, `locked_key`,
 `set_remove_key`) : ce que fait une réponse n'a pas changé d'endroit. Au clavier, toute touche
 hors ↑ ↓, `Entrée` et les lettres donne la réponse sûre, comme ces fenêtres l'ont toujours fait.
+**Quels contextes sont des questions** : `Context::QUESTIONS`, la seule liste, lue par le clavier
+(`question_key`), la barre, la table du pied et l'oracle du clavier ; le test
+`a_question_is_exactly_what_asks` la confronte à `State::asked` sur chaque cas de l'oracle.
 
 **La couche d'outils et le retour au jeu** (`state/tools.rs`) : deux contextes modaux, `Tools` et
 `ToolsList`, dans `browse` comme sur scène (où ils passent avant `Stage`) ; leurs pages sont

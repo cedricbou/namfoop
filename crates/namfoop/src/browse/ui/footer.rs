@@ -149,18 +149,9 @@ pub(super) fn window_suffix(s: &State) -> &'static str {
 /// d'outils, l'accordeur. Les fenêtres restées au clavier gardent la barre de leurs touches.
 fn pedal_surface(ctx: Context) -> bool {
     crate::browse::state::tools::is_game(ctx)
+        || ctx.is_question()
         || matches!(
             ctx,
-            Context::Tools
-                | Context::ToolsList
-                | Context::ToolsTempo
-                | Context::ToolsPreset
-                | Context::Tuner
-                | Context::StageQuit
-                | Context::ConfirmQuit
-                | Context::ConfirmQuitEmpty
-                | Context::SetEditRemove
-                | Context::ConfirmSwitch
-                | Context::AskRevert
+            Context::Tools | Context::ToolsList | Context::ToolsTempo | Context::ToolsPreset | Context::Tuner
         )
 }
