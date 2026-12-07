@@ -13,7 +13,7 @@ use library::set::{SetSpec, Song, Sound};
 /// `check` n'est pas une politesse : il garantit que le contexte est **réellement** ouvert. Sans
 /// lui, un changement d'enchaînement ferait silencieusement mesurer un autre contexte, et la table
 /// mentirait sans que rien n'échoue.
-pub(super) struct Ctx {
+pub(in crate::browse::state) struct Ctx {
     pub name: &'static str,
     pub build: fn() -> State,
     pub check: fn(&State) -> bool,
@@ -21,7 +21,7 @@ pub(super) struct Ctx {
 
 /// Les contextes sont **atteints en jouant des touches** depuis un état connu, jamais fabriqués en
 /// écrivant dans les champs : un contexte inatteignable n'a pas à être mesuré.
-pub(super) fn contexts() -> Vec<Ctx> {
+pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
     vec![
         Ctx {
             name: "bibliothèque · onglet Modèles",

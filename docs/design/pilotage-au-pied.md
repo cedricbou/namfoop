@@ -373,111 +373,20 @@ Ce que cette spécification demande au clavier :
 
 ## 13. Les commandes
 
-Un **oracle des commandes engendré depuis le code**, à côté de l'oracle du clavier
-(`keyboard.ref.txt`), remplacera cette table : il listera chaque commande de chaque surface avec sa touche, son geste au pied et son
-chemin par les outils. Jusque-là, la table fait foi.
+**L'oracle des commandes fait foi** :
+[`commands.ref.txt`](../../crates/namfoop/src/browse/state/commands.ref.txt), engendré depuis la
+déclaration des surfaces et relu à chaque changement, comme l'oracle du clavier. Surface par
+surface, il donne chaque geste au pied, sa commande, quand elle part (à l'appui, au relâcher, daté
+à l'appui, au maintien) et la même chose au clavier, ou « au pied seul » avec sa raison ; puis, sur
+les surfaces du jeu, les touches sans geste direct, avec leur chemin par les outils ou « clavier
+seul ». Cette dernière liste raccourcit, elle ne s'allonge pas.
 
-Colonnes : la **commande** · au **clavier** (« + » : à ajouter) · au **pied** sur l'Ampero ·
-par les **outils** · **ce que l'écran dit** · **quand ça part** (appui, relâcher, daté à l'appui,
-au maintien ; § 3). « — » au pied : clavier seul.
+Ce que l'écran dit de chaque commande est décrit avec elle, § 4 à § 10. Pour le régénérer, après
+avoir voulu le diff :
 
-### Partout au jeu
-
-| Commande | Clavier | Pied | Outils | L'écran dit | Part |
-|---|---|---|---|---|---|
-| Taper le tempo | `*` | ④ | tempo · clic › taper | `♩ 118`, le tempo au deuxième tap | daté à l'appui |
-| Ouvrir l'accordeur | `u` | 3 tenu | | `accordeur · basse coupée` | au maintien |
-| Rendre le son | `u`, Échap | ④, ou tout geste de jeu | | `son rendu` | appui |
-| Ouvrir les outils | la touche de l'entrée | 4 tenu | | la page 1 sous les switchs | au maintien |
-| Retour au jeu | `j` + | 4 tenu | | `tu joues …` | au maintien |
-| Allumer / éteindre le clic | `k` | | tempo · clic › clic | `clic` dans l'en-tête | appui |
-| Changer d'espace | `1` `2` `3` | | espace › choisir | l'onglet qui s'allume | appui |
-| Enregistrer le preset | `S` | | preset › enregistrer | `enregistré`, le ● s'éteint | appui |
-| Revenir au preset enregistré | `d` | | preset › revenir | Question | appui |
-| Changer d'instrument | | | instrument › choisir, deux fois | Question de calibration ou `instrument : …` | appui |
-| Choisir le set | `L` | | set › choisir | `set : …`, premier morceau | appui |
-| Quitter | `q` | — | | Question `Quitter ?` | appui |
-| Aide | `h` `?` | — | | les touches de la surface | appui |
-
-### Set, et la scène
-
-| Commande | Clavier | Pied | L'écran dit | Part |
-|---|---|---|---|---|
-| Jouer le son 1, 2, 3 du morceau joué | PgUp PgDn (voisin) | ① ② ③ | `2 Le Phare · Fuzz` | relâcher |
-| Viser le morceau précédent / suivant | ↑ ↓ | 1 tenu / 2 tenu | `→ 3 Néon` qui clignote | au maintien |
-| Jouer le morceau visé | Entrée (son 1) | ① ② ③ (ce son-là) | `3 Néon · Clair` | relâcher |
-| Oublier le morceau visé | Échap | ④ ; 6 s sans geste | `tu joues toujours 2 Le Phare` | appui |
-| Jouer le morceau suivant / précédent | → ← | — | `3 Néon · Clair` | appui |
-| Voir le détail du morceau | `i` | — | la fiche du morceau | appui |
-| Donner le 1 de la mesure | Espace | — | `mesure 1` | appui |
-| Section suivante / précédente du prompteur | Fin Début | — | la section | appui |
-| Écrire le prompteur | `t` | — | l'éditeur | hors scène |
-| Éditer le set | `e` | — | la barre d'édition | hors scène |
-
-Sur scène, les touches d'édition disent `rien ne s'édite ici`.
-
-### Chaîne
-
-| Commande | Clavier | Pied | L'écran dit | Part |
-|---|---|---|---|---|
-| Preset précédent / suivant, entendu | PgUp PgDn | ① ② | `7/12 Grind`, et le ● s'il a un brouillon | relâcher |
-| Une page de presets en arrière / en avant | Début Fin | 1 tenu / 2 tenu | `11/12 …` | au maintien |
-| Ouvrir la banque en liste | `P` | — | la liste des presets | appui |
-| Bloc précédent / suivant | ← → | — | le bloc souligné | appui |
-| Choisir le modèle d'un bloc sur place | Entrée | — | le sélecteur | appui |
-| Ajouter un bloc, un parallèle | `a` `i`, `s` | — | le catalogue | appui |
-| Couper / remettre un bloc | `b` | — | `nam · 800D coupé` | appui |
-| Retirer un bloc | `x`, Retour | — | `nam · 800D retiré` | appui |
-| Nouvelle chaîne vierge | `n` | — | `chaîne vierge : a ajoute un bloc` | appui |
-| Volume du preset ± 1 dB | `,` `.` | — | `volume −1 dB` | appui |
-| A/B sans effets | `r` | — | `sans effets (r pour les remettre)` | appui |
-| Réglages d'un effet | `e` | — | le panneau | appui |
-
-### Bibliothèque (Modèles, IR, Mélange)
-
-| Commande | Clavier | Pied | L'écran dit | Part |
-|---|---|---|---|---|
-| Ligne précédente / suivante, entendue après le délai | ↑ ↓ | ① ② | `57/120 Mesa 400+ · écoute dans 400 ms` | relâcher |
-| Une page en arrière / en avant | PgUp PgDn | 1 tenu / 2 tenu | `67/120 …` | au maintien |
-| Changer d'onglet | Tab, Maj+Tab, ← → | outils › espace | l'onglet | appui |
-| Mettre dans la chaîne | Entrée | — (③ libre) | `dans la chaîne : Mesa 400+` | appui |
-| Filtrer | `/` puis le texte | — | `filtre « svt » · 10 lignes` | appui |
-| Épingler une référence A/B, comparer | `c`, `r` | — | `référence : …` | appui |
-| Couper / remettre l'IR | `b` | — | `IR coupée` | appui |
-| Éditer la fiche du modèle | `e` | — | l'éditeur | appui |
-| Afficher les bandes | `z` | — | le panneau | appui |
-
-### La couche d'outils, ses listes et ses entrées
-
-| Surface | Commande | Clavier | Pied | L'écran dit | Part |
-|---|---|---|---|---|---|
-| outils | Entrée 1, 2, 3 de la page | la touche de l'entrée | ① ② ③ | la liste ou l'action | appui |
-| outils | Sortir | Échap | ④ | `tu joues …` | appui |
-| outils | Page suivante, en boucle | | 4 tenu | `outils 2/2` | au maintien |
-| outils | Page précédente / suivante | | 1 tenu / 2 tenu | `outils 1/2` | au maintien |
-| liste | Ligne précédente / suivante | ↑ ↓ | ① ② | la ligne surlignée | appui |
-| liste | Choisir | Entrée | ③ (instrument : deux fois dans les 5 s) | `espace : Chaîne`, `set : …`, `instrument : …` | appui |
-| liste | Sortir | Échap | ④ | retour aux outils | appui |
-| preset | Enregistrer | `S` | ① | `enregistré` | appui |
-| preset | Revenir à l'enregistré | `d` | ② | Question | appui |
-| preset | Sortir | Échap | ④ | retour aux outils | appui |
-| tempo · clic | Taper | `*` | ① ② | `♩ 118` | daté à l'appui |
-| tempo · clic | Clic allumé / éteint | `k` | ③ | `clic` dans l'en-tête | appui |
-| tempo · clic | Sortir | Échap | ④ | retour au jeu | appui |
-
-Dans toutes ces surfaces, `j` et 4 tenu ramènent au jeu — sauf dans la couche d'outils de plus
-d'une page, où 4 tenu change de page.
-
-### L'accordeur, la Question, les fenêtres du clavier
-
-| Surface | Commande | Clavier | Pied | L'écran dit | Part |
-|---|---|---|---|---|---|
-| accordeur | Rendre le son | `u`, Échap | ④ ; un son, une ligne, un preset, qui agit aussi | `son rendu` | appui |
-| Question | Réponse précédente / suivante | ↑ ↓ | ① ② | la réponse surlignée | appui |
-| Question | Valider la réponse surlignée | Entrée, ou sa lettre | ③ | ce que la réponse a fait | appui |
-| Question | La réponse sûre | Échap | ④ | `on reste …` | appui |
-| fenêtre du clavier | La refermer avec « rester » | Échap | 4 tenu | `tu joues …` | au maintien |
-| toutes | Retour au jeu | `j` | 4 tenu | `tu joues …` | au maintien |
+```sh
+NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands
+```
 
 ## 14. Ce qu'on a écarté, et pourquoi
 
@@ -514,8 +423,9 @@ vérifie :
 1. Toute commande d'une surface a une touche, ou est marquée « au pied seul » avec sa raison.
 2. Toute commande du jeu a un geste au pied, direct ou par les outils, ou est marquée « clavier
    seul » : la liste des « — » du § 13 raccourcit, elle ne s'allonge pas.
-3. ③ ④ et leurs maintiens font la même chose dans tous les espaces au jeu ; dans toute liste des
-   outils, ③ choisit et ④ sort ; dans toute Question, ④ est la réponse sûre.
+3. 3 tenu, ④ et 4 tenu font la même chose dans tous les espaces au jeu, et ③ n'y fait rien
+   d'autre que le son 3 (il est libre hors du Set) ; dans toute liste des outils, ③ choisit et ④
+   sort ; dans toute Question, ④ est la réponse sûre.
 4. 4 tenu n'est lié qu'à « outils » depuis le jeu, à « page suivante » dans une couche de plusieurs
    pages, et à « retour au jeu » partout ailleurs.
 5. Une touche ou un geste hors table n'existe pas : le test échoue, comme pour le clavier.

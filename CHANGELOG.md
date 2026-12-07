@@ -6,6 +6,18 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Atelier (#504)
+- **L'oracle des commandes** : un tableau de toutes les commandes, surface par surface, avec leur
+  touche, leur geste au pied et leur chemin par les outils, tiré du code et relu à chaque
+  changement. Les règles du pilotage au pied (une touche ou « au pied seul », les mêmes gestes
+  partout, 4 tenu qui ramène toujours quelque part, aucun geste qui agit sans être déclaré) sont
+  vérifiées à chaque commit.
+
+### Corrigé (#504)
+- **« Revenir au preset enregistré ? » et la question avant de remplacer une chaîne sans nom se
+  répondent au pied** comme les autres questions (① ② choisir, ③ valider, ④ la réponse sûre) ;
+  seul 4 tenu y répondait.
+
 ### Ajouté (#503)
 - **L'écran MIDI montre le pédalier** : une ligne « Pédalier » par canal, qui s'allume au switch
   reçu et se règle comme les autres numéros (le CC du switch 1, les trois autres suivent). La zone

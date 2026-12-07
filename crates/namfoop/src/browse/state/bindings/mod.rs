@@ -115,7 +115,7 @@ const COMMONS: &[Binding] = &[
 ];
 
 /// **L'étage 1 — la pédale** : les gestes du pied et de l'oreille, qu'aucun espace n'éclipse.
-const PEDAL: &[Binding] = &[
+pub(super) const PEDAL: &[Binding] = &[
     bind!(
         &[k('*')],
         "*",

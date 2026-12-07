@@ -698,6 +698,9 @@ pub mod bands;
 pub mod bindings;
 mod blend;
 pub mod chain;
+/// L'oracle des commandes : chaque commande, sa touche, son geste au pied, son chemin par les outils.
+#[cfg(test)]
+mod commands;
 mod compare;
 /// Le contexte : qui a le clavier, en une valeur.
 pub mod context;

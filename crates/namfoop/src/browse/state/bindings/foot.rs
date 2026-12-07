@@ -73,117 +73,187 @@ pub enum FootCommand {
     Answer(crate::question::Choice),
 }
 
-/// Une liaison : un geste, sa commande, l'explication longue (aide `h`).
+/// **Le même geste au clavier** : ses touches, ou la raison pour laquelle il n'en a pas. C'est ce
+/// que l'oracle des commandes (`commands.ref.txt`) lit pour vérifier qu'une commande ne vit pas au
+/// pied seul sans le dire.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kbd {
+    /// Les touches qui font la même chose sur cette surface.
+    Keys(&'static [KeySpec]),
+    /// Au pied seul, et pourquoi.
+    FootOnly(&'static str),
+}
+
+/// Une liaison : un geste, sa commande, sa touche, l'explication longue (aide `h`).
 #[derive(Clone, Copy, Debug)]
 pub struct Foot {
     pub gesture: FootGesture,
     pub command: FootCommand,
+    #[allow(dead_code, reason = "lu par l'oracle des commandes, dans commands.rs")]
+    pub kbd: Kbd,
     pub what: &'static str,
 }
 
-const fn foot(gesture: FootGesture, command: FootCommand, what: &'static str) -> Foot {
-    Foot { gesture, command, what }
+const fn foot(gesture: FootGesture, command: FootCommand, kbd: Kbd, what: &'static str) -> Foot {
+    Foot { gesture, command, kbd, what }
 }
 
+use super::{k, n, KeySpec};
+use crate::tui::Key;
 use FootCommand as C;
 use FootGesture as G;
 
+const fn keys(k: &'static [KeySpec]) -> Kbd {
+    Kbd::Keys(k)
+}
+
+const UP: Kbd = keys(&[n(Key::Up)]);
+const DOWN: Kbd = keys(&[n(Key::Down)]);
+const ENTER: Kbd = keys(&[n(Key::Enter)]);
+const ESC: Kbd = keys(&[n(Key::Esc)]);
+const TAP: Kbd = keys(&[k('*')]);
+const TUNER_KEY: Kbd = keys(&[KeySpec::Tuner]);
+const BACK_TO_GAME: Kbd = keys(&[k('j')]);
+const TOOLS_KEYS: Kbd = Kbd::FootOnly("au clavier, chaque entrée des outils a déjà sa touche");
+const SOUND_K: Kbd =
+    Kbd::FootOnly("le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée)");
+
+/// Les gestes **du jeu**, les mêmes partout : 3 tenu l'accordeur, ④ le tap, 4 tenu les outils.
+const fn tuner_hold() -> Foot {
+    foot(G::Hold(2), C::Tuner, TUNER_KEY, "l'accordeur : coupe la basse (④ rend le son)")
+}
+const fn tools_hold() -> Foot {
+    foot(G::Hold(3), C::OpenTools, TOOLS_KEYS, "les outils : ce qui n'a pas de switch")
+}
+
 /// L'espace Set et la scène : ① ② ③ les sons, 1 et 2 tenus visent (§ 4 et § 5).
 const SET: &[Foot] = &[
-    foot(G::Tap(0), C::PlaySound(0), "son 1 du morceau joué (du morceau visé pendant la visée)"),
-    foot(G::Tap(1), C::PlaySound(1), "son 2 du morceau joué (du morceau visé pendant la visée)"),
-    foot(G::Tap(2), C::PlaySound(2), "son 3 du morceau joué (du morceau visé pendant la visée)"),
-    foot(G::Hold(0), C::AimPrev, "viser le morceau précédent — rien ne change à l'oreille"),
-    foot(G::Hold(1), C::AimNext, "viser le morceau suivant — rien ne change à l'oreille"),
-    foot(G::Tap(3), C::TapTempo, "tap tempo · pendant la visée, l'oublier · à l'accordeur, rendre le son"),
-    foot(G::Hold(2), C::Tuner, "l'accordeur : coupe la basse (④ rend le son)"),
-    foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
+    foot(G::Tap(0), C::PlaySound(0), SOUND_K, "son 1 du morceau joué (du morceau visé pendant la visée)"),
+    foot(G::Tap(1), C::PlaySound(1), SOUND_K, "son 2 du morceau joué (du morceau visé pendant la visée)"),
+    foot(G::Tap(2), C::PlaySound(2), SOUND_K, "son 3 du morceau joué (du morceau visé pendant la visée)"),
+    foot(G::Hold(0), C::AimPrev, UP, "viser le morceau précédent — rien ne change à l'oreille"),
+    foot(G::Hold(1), C::AimNext, DOWN, "viser le morceau suivant — rien ne change à l'oreille"),
+    foot(
+        G::Tap(3),
+        C::TapTempo,
+        TAP,
+        "tap tempo · pendant la visée, l'oublier · à l'accordeur, rendre le son",
+    ),
+    tuner_hold(),
+    tools_hold(),
 ];
 
 /// La Chaîne, la banque de presets : ① ② le preset voisin, leurs maintiens une page ; ③ libre ;
 /// 3 tenu, ④ et 4 tenu comme partout au jeu (§ 4).
 const CHAIN: &[Foot] = &[
-    foot(G::Tap(0), C::PresetPrev, "le preset d'avant, entendu tout de suite"),
-    foot(G::Tap(1), C::PresetNext, "le preset d'après, entendu tout de suite"),
-    foot(G::Hold(0), C::PresetPagePrev, "une page de presets en arrière"),
-    foot(G::Hold(1), C::PresetPageNext, "une page de presets en avant"),
-    foot(G::Tap(3), C::TapTempo, "tap tempo · à l'accordeur, rendre le son"),
-    foot(G::Hold(2), C::Tuner, "l'accordeur : coupe la basse (④ rend le son)"),
-    foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
+    foot(G::Tap(0), C::PresetPrev, keys(&[n(Key::PageUp)]), "le preset d'avant, entendu tout de suite"),
+    foot(G::Tap(1), C::PresetNext, keys(&[n(Key::PageDown)]), "le preset d'après, entendu tout de suite"),
+    foot(G::Hold(0), C::PresetPagePrev, keys(&[n(Key::Home)]), "une page de presets en arrière"),
+    foot(G::Hold(1), C::PresetPageNext, keys(&[n(Key::End)]), "une page de presets en avant"),
+    foot(G::Tap(3), C::TapTempo, TAP, "tap tempo · à l'accordeur, rendre le son"),
+    tuner_hold(),
+    tools_hold(),
 ];
 
 /// La Bibliothèque : ① ② la ligne voisine, entendue après le délai d'écoute, leurs maintiens une
 /// page ; ③ libre (« mettre dans la chaîne » reste au clavier) ; le reste comme partout au jeu.
 const LIBRARY: &[Foot] = &[
-    foot(G::Tap(0), C::LinePrev, "la ligne d'avant, entendue après le délai d'écoute"),
-    foot(G::Tap(1), C::LineNext, "la ligne d'après, entendue après le délai d'écoute"),
-    foot(G::Hold(0), C::LinePagePrev, "une page de lignes en arrière"),
-    foot(G::Hold(1), C::LinePageNext, "une page de lignes en avant"),
-    foot(G::Tap(3), C::TapTempo, "tap tempo · à l'accordeur, rendre le son"),
-    foot(G::Hold(2), C::Tuner, "l'accordeur : coupe la basse (④ rend le son)"),
-    foot(G::Hold(3), C::OpenTools, "les outils : ce qui n'a pas de switch"),
+    foot(G::Tap(0), C::LinePrev, UP, "la ligne d'avant, entendue après le délai d'écoute"),
+    foot(G::Tap(1), C::LineNext, DOWN, "la ligne d'après, entendue après le délai d'écoute"),
+    foot(G::Hold(0), C::LinePagePrev, keys(&[n(Key::PageUp)]), "une page de lignes en arrière"),
+    foot(G::Hold(1), C::LinePageNext, keys(&[n(Key::PageDown)]), "une page de lignes en avant"),
+    foot(G::Tap(3), C::TapTempo, TAP, "tap tempo · à l'accordeur, rendre le son"),
+    tuner_hold(),
+    tools_hold(),
 ];
 
 /// « tempo · clic » (§ 6) : ① ② tapent, ③ le clic, ④ ramène au jeu.
 const TEMPO: &[Foot] = &[
-    foot(G::Tap(0), C::TapTempo, "taper le tempo"),
-    foot(G::Tap(1), C::TapTempo, "taper le tempo"),
-    foot(G::Tap(2), C::Click, "allumer ou éteindre le clic"),
-    foot(G::Tap(3), C::ReturnToGame, "retour au jeu"),
-    foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
+    foot(G::Tap(0), C::TapTempo, TAP, "taper le tempo"),
+    foot(G::Tap(1), C::TapTempo, TAP, "taper le tempo"),
+    foot(G::Tap(2), C::Click, keys(&[k('k')]), "allumer ou éteindre le clic"),
+    foot(G::Tap(3), C::ReturnToGame, ESC, "retour au jeu"),
+    foot(G::Hold(3), C::ReturnToGame, BACK_TO_GAME, "retour au jeu"),
 ];
 
 /// La couche d'outils : trois entrées par page, ④ sort (§ 6).
 const TOOLS: &[Foot] = &[
-    foot(G::Tap(0), C::ToolEntry(0), "la première entrée de la page"),
-    foot(G::Tap(1), C::ToolEntry(1), "la deuxième entrée de la page"),
-    foot(G::Tap(2), C::ToolEntry(2), "la troisième entrée de la page"),
-    foot(G::Tap(3), C::ExitTools, "sortir des outils : le son n'a pas changé"),
-    foot(G::Hold(0), C::ToolsPrev, "la page d'avant"),
-    foot(G::Hold(1), C::ToolsNext, "la page d'après"),
-    foot(G::Hold(3), C::ToolsCycle, "la page suivante, en boucle (une seule page : retour au jeu)"),
+    foot(G::Tap(0), C::ToolEntry(0), TOOLS_KEYS, "la première entrée de la page"),
+    foot(G::Tap(1), C::ToolEntry(1), TOOLS_KEYS, "la deuxième entrée de la page"),
+    foot(G::Tap(2), C::ToolEntry(2), TOOLS_KEYS, "la troisième entrée de la page"),
+    foot(G::Tap(3), C::ExitTools, ESC, "sortir des outils : le son n'a pas changé"),
+    foot(
+        G::Hold(0),
+        C::ToolsPrev,
+        Kbd::FootOnly("au clavier, la couche n'a pas de pages"),
+        "la page d'avant",
+    ),
+    foot(
+        G::Hold(1),
+        C::ToolsNext,
+        Kbd::FootOnly("au clavier, la couche n'a pas de pages"),
+        "la page d'après",
+    ),
+    foot(
+        G::Hold(3),
+        C::ToolsCycle,
+        Kbd::FootOnly("au clavier, la couche n'a pas de pages"),
+        "la page suivante, en boucle (une seule page : retour au jeu)",
+    ),
 ];
 
 /// Une liste des outils : ① ② visent, ③ choisit, ④ revient aux outils (§ 6).
 const LIST: &[Foot] = &[
-    foot(G::Tap(0), C::ListPrev, "la ligne d'avant — rien ne change"),
-    foot(G::Tap(1), C::ListNext, "la ligne d'après — rien ne change"),
-    foot(G::Tap(2), C::ListChoose, "choisir la ligne visée"),
-    foot(G::Tap(3), C::ListBack, "revenir aux outils"),
-    foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
+    foot(G::Tap(0), C::ListPrev, UP, "la ligne d'avant — rien ne change"),
+    foot(G::Tap(1), C::ListNext, DOWN, "la ligne d'après — rien ne change"),
+    foot(G::Tap(2), C::ListChoose, ENTER, "choisir la ligne visée"),
+    foot(G::Tap(3), C::ListBack, ESC, "revenir aux outils"),
+    foot(G::Hold(3), C::ReturnToGame, BACK_TO_GAME, "retour au jeu"),
 ];
 
 /// « preset ▸ » (§ 6) : ① enregistrer, ② revenir à l'enregistré (une Question), ④ revenir aux
 /// outils.
 const PRESET: &[Foot] = &[
-    foot(G::Tap(0), C::SavePreset, "enregistrer le preset sous son nom"),
-    foot(G::Tap(1), C::RevertPreset, "revenir au preset tel qu'enregistré (une question)"),
-    foot(G::Tap(3), C::ListBack, "revenir aux outils"),
-    foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
+    foot(G::Tap(0), C::SavePreset, keys(&[k('S')]), "enregistrer le preset sous son nom"),
+    foot(G::Tap(1), C::RevertPreset, keys(&[k('d')]), "revenir au preset tel qu'enregistré (une question)"),
+    foot(G::Tap(3), C::ListBack, ESC, "revenir aux outils"),
+    foot(G::Hold(3), C::ReturnToGame, BACK_TO_GAME, "retour au jeu"),
 ];
 
 /// **L'accordeur** (§ 7) : ④ et 3 tenu rendent le son, 4 tenu ramène au jeu (le son revient).
 /// Les autres gestes sont ceux du jeu dessous, s'ils jouent ([`command_in`]).
 const TUNER: &[Foot] = &[
-    foot(G::Tap(3), C::RestoreSound, "rendre le son"),
-    foot(G::Hold(2), C::RestoreSound, "rendre le son"),
-    foot(G::Hold(3), C::ReturnToGame, "retour au jeu : le son revient"),
+    foot(G::Tap(3), C::RestoreSound, ESC, "rendre le son"),
+    foot(G::Hold(2), C::RestoreSound, TUNER_KEY, "rendre le son"),
+    foot(G::Hold(3), C::ReturnToGame, BACK_TO_GAME, "retour au jeu : le son revient"),
 ];
 
 /// **Une Question** (§ 8) : ① ② choisissent, ③ valide, ④ la réponse sûre ; 4 tenu donne la sûre
 /// puis ramène au jeu. Les switchs répondent : ils ne jouent aucun son.
 const QUESTION: &[Foot] = &[
-    foot(G::Tap(0), C::Answer(crate::question::Choice::Prev), "la réponse d'avant"),
-    foot(G::Tap(1), C::Answer(crate::question::Choice::Next), "la réponse d'après"),
-    foot(G::Tap(2), C::Answer(crate::question::Choice::Validate), "valider la réponse surlignée"),
-    foot(G::Tap(3), C::Answer(crate::question::Choice::Safe), "la réponse sûre"),
-    foot(G::Hold(3), C::ReturnToGame, "la réponse sûre, puis retour au jeu"),
+    foot(G::Tap(0), C::Answer(crate::question::Choice::Prev), UP, "la réponse d'avant"),
+    foot(G::Tap(1), C::Answer(crate::question::Choice::Next), DOWN, "la réponse d'après"),
+    foot(G::Tap(2), C::Answer(crate::question::Choice::Validate), ENTER, "valider la réponse surlignée"),
+    foot(G::Tap(3), C::Answer(crate::question::Choice::Safe), ESC, "la réponse sûre"),
+    foot(G::Hold(3), C::ReturnToGame, BACK_TO_GAME, "la réponse sûre, puis retour au jeu"),
 ];
 
-/// Toute autre surface — une fenêtre, une saisie, un panneau : un seul geste, le retour au jeu
-/// (§ 10). Les autres switchs disent que la fenêtre se ferme au clavier.
-const WINDOW: &[Foot] =
-    &[foot(G::Hold(3), C::ReturnToGame, "retour au jeu : la fenêtre se referme sans rien changer")];
+/// Toute autre surface — une fenêtre, un panneau : un seul geste, le retour au jeu (§ 10). Les
+/// autres switchs disent que la fenêtre se ferme au clavier.
+const WINDOW: &[Foot] = &[foot(
+    G::Hold(3),
+    C::ReturnToGame,
+    BACK_TO_GAME,
+    "retour au jeu : la fenêtre se referme sans rien changer",
+)];
+
+/// **Une saisie** : comme une fenêtre, mais `j` y est une lettre — seul 4 tenu la referme.
+const TYPING: &[Foot] = &[foot(
+    G::Hold(3),
+    C::ReturnToGame,
+    Kbd::FootOnly("pendant une saisie, j est une lettre"),
+    "retour au jeu : la saisie se referme sans rien changer",
+)];
 
 /// Les liaisons au pied d'un contexte. Toute surface en a au moins une : 4 tenu.
 pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
@@ -196,9 +266,18 @@ pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
         Context::ToolsTempo => TEMPO,
         Context::ToolsPreset => PRESET,
         Context::Tuner => TUNER,
-        Context::StageQuit | Context::ConfirmQuit | Context::ConfirmQuitEmpty | Context::SetEditRemove => {
-            QUESTION
-        }
+        Context::StageQuit
+        | Context::ConfirmQuit
+        | Context::ConfirmQuitEmpty
+        | Context::ConfirmSwitch
+        | Context::AskRevert
+        | Context::SetEditRemove => QUESTION,
+        Context::Naming
+        | Context::Filtering
+        | Context::PickerFiltering
+        | Context::Catalog
+        | Context::EditorTyping
+        | Context::SetEditTyping => TYPING,
         _ => WINDOW,
     }
 }
@@ -272,7 +351,10 @@ impl FootCommand {
             C::ReturnToGame => "retour au jeu".into(),
             C::SavePreset => "enregistrer le preset".into(),
             C::RevertPreset => "revenir au preset enregistré".into(),
-            C::Answer(_) => "répondre".into(),
+            C::Answer(crate::question::Choice::Prev) => "réponse précédente".into(),
+            C::Answer(crate::question::Choice::Next) => "réponse suivante".into(),
+            C::Answer(crate::question::Choice::Validate) => "valider la réponse surlignée".into(),
+            C::Answer(crate::question::Choice::Safe) => "la réponse sûre".into(),
         }
     }
 }
@@ -296,21 +378,6 @@ pub fn holds_in(ctx: Context, under: Context, switch: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// 4 tenu n'est lié qu'aux outils depuis le jeu, à la page suivante dans la couche, et au
-    /// retour au jeu partout ailleurs (`pilotage-au-pied.md` § 15, règle 4) : jamais coincé.
-    #[test]
-    fn quatre_tenu_ramene_toujours_quelque_part() {
-        for ctx in Context::ALL {
-            let c = command(*ctx, G::Hold(3));
-            let ok = match ctx {
-                Context::Tools => c == Some(C::ToolsCycle),
-                c2 if crate::browse::state::tools::is_game(*c2) => c == Some(C::OpenTools),
-                _ => c == Some(C::ReturnToGame),
-            };
-            assert!(ok, "{ctx:?} : 4 tenu donne {c:?}");
-        }
-    }
 
     /// Un geste n'a qu'une commande par contexte : sans quoi laquelle part serait un pari.
     #[test]
