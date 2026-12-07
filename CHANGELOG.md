@@ -21,7 +21,7 @@ section prend le numéro de version.
 ### Ajouté (#503)
 - **L'écran MIDI montre le pédalier** : une ligne « Pédalier » par canal, qui s'allume au switch
   reçu et se règle comme les autres numéros (le CC du switch 1, les trois autres suivent). La zone
-  « reçu » traduit un switch en geste puis en commande (`switch 4 tenu → outils`), et un switch
+  « reçu » dit le geste reçu (`switch 1 bref`, `switch 4 tenu`), et un switch
   qui n'envoie rien au relâcher fait dire `appui sans relâcher : mets le switch en Momentary`.
 - **Un gabarit « Ampero Control »** : les quatre switchs sur les CC 105 à 108. Un gabarit ne pose
   plus que les numéros qu'il nomme, et la ligne Gabarit nomme tous ceux qui correspondent.

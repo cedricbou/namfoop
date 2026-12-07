@@ -367,8 +367,8 @@ Ce que cette spécification demande au clavier :
   105 à 108 sur le canal, et ce que chaque switch fait.
 - **Un bloc dans la fiche** ([`midi.md`](midi.md) § 7) : les quatre switchs, leurs CC, Momentary,
   127 à l'appui et 0 au relâcher.
-- La zone « reçu » traduit un switch en geste puis en commande : `CC 108 = 127 · switch 4 tenu →
-  outils`.
+- La zone « reçu » dit le geste, pas la commande : `CC 108 · switch 4 tenu`. Ce qu'un geste
+  commande dépend de l'écran de jeu ; l'écran MIDI dit ce que le pédalier envoie.
 - Les CC directs (son, tap, accordeur, morceau, instrument) ne changent pas.
 
 ## 13. Les commandes
