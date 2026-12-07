@@ -3039,12 +3039,14 @@ Dans l'espace Set (`3`) et sur scène (`run --set`) :
 | Espace | ① ② | 1 tenu / 2 tenu |
 |---|---|---|
 | Chaîne | le preset d'avant / d'après, **entendu tout de suite** (comme PgUp PgDn) | une page de presets (comme Début / Fin) |
-| Bibliothèque | la ligne d'avant / d'après, **entendue après le délai d'écoute** (comme ↑ ↓) | une page de lignes (comme PgUp PgDn) |
+| Bibliothèque | la ligne d'avant / d'après, **entendue après le délai d'écoute** (comme PgUp PgDn) | une page de lignes (comme Début / Fin) |
 
-- **Une page, ce sont dix lignes**, comme PgUp PgDn au clavier. Un saut de page ne fait entendre
-  que l'arrivée ; il s'arrête au bout de la liste, et du bout repart à l'autre bout.
-- **Les listes bouclent au pied, sauf le Set** : ① sur la première ligne va à la dernière. Au
-  clavier, ↑ ↓ s'arrêtent aux bouts, comme avant.
+- **Au clavier, les mêmes touches dans la Chaîne et la Bibliothèque** : PgUp PgDn pour un cran,
+  Début / Fin pour une page.
+- **Une page, ce sont dix lignes**. Un saut de page ne fait entendre que l'arrivée ; il s'arrête
+  au bout de la liste, et du bout repart à l'autre bout.
+- **Les listes bouclent, sauf le Set** : ① ou PgUp sur la première ligne va à la dernière. ↑ ↓,
+  dans la Bibliothèque, s'arrêtent aux bouts.
 - **Le filtre tapé au clavier (`/`) reste actif** : le pied parcourt la liste filtrée, la ligne du
   filtre reste au-dessus de la liste, et le message le rappelle (`12/40 · filtre « svt »`). On ne
   filtre pas au pied.

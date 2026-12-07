@@ -35,6 +35,11 @@ section prend le numéro de version.
   entendue après le délai d'écoute. 1 tenu et 2 tenu sautent une page (dix lignes). Ces listes
   bouclent au pied, et le filtre tapé au clavier reste actif.
 - **Début / Fin dans la Chaîne** : une page de presets en arrière ou en avant.
+
+### Modifié (#502)
+- **Les touches de la Bibliothèque s'alignent sur celles de la Chaîne** : PgUp / PgDn passent à
+  la ligne voisine, la liste en boucle (comme ① ②), et Début / Fin sautent une page (comme 1 tenu
+  / 2 tenu). ↑↓ ne changent pas.
 - **Outils › instrument ▸** : la liste des instruments, celui qui joue marqué `(joué)` ; ③ deux
   fois dans les 5 secondes change d'instrument au même morceau et au même son, ou recalibre celui
   qui joue.

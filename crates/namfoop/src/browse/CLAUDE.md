@@ -208,8 +208,9 @@ est un troisième contexte de la couche (`ToolsTempo`), où `*` et `k` agissent 
 instrument, set) et `State::tool_list_rows` leurs lignes. « set ▸ » demande la liste à la boucle
 (`Action::ListSets`, que `adopt_sets` range aussi dans la liste ouverte) ; « instrument ▸ » passe
 par `propose_instrument` (`midi/instrument.rs`), le chemin du CC de l'instrument. **① ② dans la
-Chaîne et la Bibliothèque** : `step_preset` / `page_preset` (Début / Fin au clavier) et
-`foot_line` (`lists.rs`, en boucle), une page valant `lists::PAGE` lignes, comme PgUp PgDn.
+Chaîne et la Bibliothèque** : `step_preset` / `page_preset` et `foot_line` (`lists.rs`, en
+boucle), une page valant `lists::PAGE` lignes ; au clavier, les deux écrans les donnent aux mêmes
+touches (PgUp PgDn un cran, Début / Fin une page).
 **④ au jeu** (`FootCommand::TapTempo`, `midi/foot.rs::foot_tap`) fait trois choses selon l'état,
 dans cet ordre : rendre le son à l'accordeur, oublier une visée, taper — daté de l'**appui**
 (`Gesture::Tap::at_us`), jamais du relâcher.
