@@ -226,13 +226,20 @@ impl State {
         Some(Action::None)
     }
 
-    /// Le gabarit dont un bloc a exactement les numéros, ou `None` : « personnalisé ». Rien ne
-    /// l'enregistre : il se déduit, si bien qu'un numéro changé à la main le fait changer.
-    pub fn template_of(&self, ch: Option<u8>) -> Option<&model::midi_template::MidiTemplate> {
+    /// Les gabarits dont un bloc a **tous les numéros nommés**, ou aucun : « personnalisé ». Rien
+    /// ne l'enregistre : ils se déduisent, si bien qu'un numéro changé à la main les fait changer.
+    /// Un gabarit de switchs et un gabarit de CC directs peuvent valoir ensemble pour un bloc.
+    pub fn templates_of(&self, ch: Option<u8>) -> Vec<&model::midi_template::MidiTemplate> {
         let n = self.numbers(ch);
         self.templates
             .iter()
-            .find(|t| (t.cc_sound, t.cc_tap, t.cc_tuner) == (n.cc_sound, n.cc_tap, n.cc_tuner))
+            .filter(|t| {
+                t.cc_sound.is_none_or(|v| v == n.cc_sound)
+                    && t.cc_tap.is_none_or(|v| v == n.cc_tap)
+                    && t.cc_tuner.is_none_or(|v| v == n.cc_tuner)
+                    && t.cc_switch.is_none_or(|v| v == n.cc_switch)
+            })
+            .collect()
     }
 
     /// `Entrée` sur la ligne Gabarit : la liste, avec les numéros de chacun.
@@ -241,44 +248,54 @@ impl State {
             self.say("aucun gabarit : la liste est vide", Tone::Plain);
             return;
         }
-        let current = self.template_of(ch).map(|t| t.name.clone());
+        let current = self.templates_of(ch).first().map(|t| t.name.clone());
         let idx = self.templates.iter().position(|t| Some(&t.name) == current.as_ref()).unwrap_or(0);
-        let items = self
-            .templates
-            .iter()
-            .map(|t| {
-                format!(
-                    "{:<13} son CC {} · tap CC {} · accordeur CC {}",
-                    t.name, t.cc_sound, t.cc_tap, t.cc_tuner
-                )
-            })
-            .collect();
+        let items = self.templates.iter().map(|t| format!("{:<15} {}", t.name, numbers_text(t))).collect();
         self.modal = Some(Modal::List(ListWin { kind: ListKind::Template(ch), items, idx }));
     }
 
-    /// Poser les numéros d'un gabarit sur un bloc : le son, le tap, l'accordeur.
+    /// Poser un gabarit sur un bloc : les numéros qu'il nomme, et rien d'autre.
     pub(super) fn apply_template(&mut self, ch: Option<u8>, t: &model::midi_template::MidiTemplate) {
         match ch {
             None => {
-                self.draft.cc_sound = t.cc_sound;
-                self.draft.cc_tap = t.cc_tap;
-                self.draft.cc_tuner = t.cc_tuner;
+                let d = &mut self.draft;
+                d.cc_sound = t.cc_sound.unwrap_or(d.cc_sound);
+                d.cc_tap = t.cc_tap.unwrap_or(d.cc_tap);
+                d.cc_tuner = t.cc_tuner.unwrap_or(d.cc_tuner);
+                d.cc_switch = t.cc_switch.unwrap_or(d.cc_switch);
             }
             Some(c) => {
                 if let Some(x) = self.draft.channels.iter_mut().find(|x| x.channel == c) {
-                    x.cc_sound = Some(t.cc_sound);
-                    x.cc_tap = Some(t.cc_tap);
-                    x.cc_tuner = Some(t.cc_tuner);
+                    x.cc_sound = t.cc_sound.or(x.cc_sound);
+                    x.cc_tap = t.cc_tap.or(x.cc_tap);
+                    x.cc_tuner = t.cc_tuner.or(x.cc_tuner);
+                    x.cc_switch = t.cc_switch.or(x.cc_switch);
                 }
             }
         }
         let ou = ch.map(|c| format!(", canal {c}")).unwrap_or_default();
-        self.say(
-            format!(
-                "gabarit {}{ou} : son CC {}, tap CC {}, accordeur CC {}",
-                t.name, t.cc_sound, t.cc_tap, t.cc_tuner
-            ),
-            Tone::Ok,
-        );
+        self.say(format!("gabarit {}{ou} : {}", t.name, numbers_text(t)), Tone::Ok);
+    }
+}
+
+/// Les numéros d'un gabarit, en clair : `son CC 34 · tap CC 14 · accordeur CC 15`,
+/// `switchs CC 105 à 108`.
+pub fn numbers_text(t: &model::midi_template::MidiTemplate) -> String {
+    let mut parts: Vec<String> = [("son", t.cc_sound), ("tap", t.cc_tap), ("accordeur", t.cc_tuner)]
+        .into_iter()
+        .filter_map(|(w, c)| c.map(|c| format!("{w} CC {c}")))
+        .collect();
+    if let Some(sw) = t.cc_switch {
+        parts.push(format!("switchs {}", switches_text(sw)));
+    }
+    parts.join(" · ")
+}
+
+/// Les CC des quatre switchs : `CC 105 à 108` s'ils se suivent, sinon chacun.
+pub fn switches_text(sw: [u8; 4]) -> String {
+    if sw.windows(2).all(|w| w[1] == w[0].wrapping_add(1)) {
+        format!("CC {} à {}", sw[0], sw[3])
+    } else {
+        format!("CC {}", sw.map(|c| c.to_string()).join(" · "))
     }
 }

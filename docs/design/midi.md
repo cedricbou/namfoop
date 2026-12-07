@@ -175,11 +175,12 @@ appareil l'a emprunté en dernier.
 | Appareil | case, nom, état | lui confier l'horloge ; sur l'appareil choisi, rendre l'horloge au premier qui bat | décocher / cocher | — |
 | Canal n | — | la fenêtre « Régler » (§ 5), pour changer de numéro | — | retire le canal |
 | Tous les canaux | — | la fenêtre « Régler » : le numéro choisi devient le premier canal réglé | — | — |
-| Gabarit | son nom, ou `personnalisé` | la liste des gabarits, avec leurs numéros ; choisir pose les trois CC | — | — |
+| Gabarit | les noms des gabarits dont le canal a les numéros, ou `personnalisé` | la liste des gabarits, avec leurs numéros ; choisir pose ceux qu'il nomme | — | — |
 | Morceau | `Program Change` | rien à régler, un message le dit | coupe / rétablit | — |
 | Son du morceau | `CC n`, suivi de `· défaut : 34` s'il en diffère | la fenêtre « Régler » | coupe / rétablit | — |
 | Tap tempo | `CC n` (défaut 14) | la fenêtre « Régler » | coupe / rétablit | — |
 | Accordeur | `CC n` (défaut 15 : 64 ou plus coupe la basse, moins de 64 rend le son) | la fenêtre « Régler » | coupe / rétablit | — |
+| Pédalier | `switchs · CC 105 à 108` (les quatre switchs, en Momentary ; [`pilotage-au-pied.md`](pilotage-au-pied.md) § 12) | la fenêtre « Régler » : le CC du switch 1, les trois autres suivent | coupe / rétablit | — |
 
 - **`a` ajoute un canal**, depuis n'importe quelle ligne, par la fenêtre « Régler » : on tape le
   numéro ou on appuie sur un bouton de l'appareil.
@@ -305,6 +306,9 @@ Morceau précédent : CC 103 = 127
 Tempo : horloge MIDI, Start, Stop, position
 Accordeur : CC 15 = 127 coupe ma basse
   CC 15 = 0, un PC ou Start la rendent
+Pédalier : 4 switchs en Momentary
+  CC 105 · 106 · 107 · 108, switchs 1 à 4
+  127 à l'appui, 0 au relâcher
 Je n'envoie rien. Le reste est ignoré.
 
 Set « Groupe 1 · Live Mairie »

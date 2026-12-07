@@ -4,6 +4,9 @@
 
 use super::*;
 
+/// Un appui que rien ne relâche dans ce délai : le switch n'est pas en Momentary.
+const STUCK_MS: u64 = 1_000;
+
 impl State {
     /// Un message du port, venu de l'appareil `device`, à l'instant `now_ms`.
     pub fn on_midi(&mut self, device: &str, m: &Message, now_ms: u64) {
@@ -159,6 +162,21 @@ impl State {
         let n = listen.numbers(m.channel);
         let last = |text: String| Last { at_ms: now_ms, text, device: device.to_string() };
         self.last.insert(Row::Channel(bloc), last(String::new()));
+        if let Event::Control { cc, value } = m.event {
+            if let Some(sw) = n.cc_switch.iter().position(|c| *c == cc) {
+                if n.muted.switches {
+                    self.push(
+                        device,
+                        m,
+                        "coupé : les switchs du pédalier de ce canal sont ignorés (b)".into(),
+                        Tone::Dim,
+                    );
+                } else {
+                    self.switch(device, m, bloc, sw, value, now_ms);
+                }
+                return;
+            }
+        }
         let (g, text) = match m.event {
             Event::ProgramChange(p) => (Some(Gesture::Pc), format!("PC {p}")),
             Event::Control { cc, value } => {
@@ -183,6 +201,76 @@ impl State {
         self.last.insert(Row::Gesture(bloc, g), last(if g == Gesture::Tap { String::new() } else { text }));
         let (effect, tone) = self.meaning(g, m.event, now_ms);
         self.push(device, m, effect, tone);
+    }
+
+    /// **Un switch du pédalier** : l'appui ou le relâcher passe par le détecteur de gestes de
+    /// `browse`, et le geste qui en sort se dit avec la liaison du Set
+    /// (`switch 4 tenu → outils`). Un second appui sans relâcher trahit un switch en Single.
+    fn switch(&mut self, device: &str, m: &Message, bloc: Option<u8>, sw: usize, value: u8, now_ms: u64) {
+        let at_us = now_ms * 1000;
+        let pedal = self.pedals.entry(bloc).or_default();
+        let g = if value >= 64 {
+            let again = self.pressed.insert((bloc, sw), now_ms).is_some();
+            let g = pedal.press(sw, at_us, crate::browse::set_holds(sw));
+            if again {
+                self.stuck.insert(bloc);
+            }
+            g
+        } else {
+            self.pressed.remove(&(bloc, sw));
+            if !self.pressed.keys().any(|(b, _)| *b == bloc) {
+                self.stuck.remove(&bloc);
+            }
+            pedal.release(sw, at_us)
+        };
+        self.last.insert(
+            Row::Gesture(bloc, Gesture::Switches),
+            Last { at_ms: now_ms, text: format!("switch {}", sw + 1), device: device.to_string() },
+        );
+        if let Some(g) = g {
+            self.say_switch(device, m.channel, g);
+        }
+    }
+
+    /// Le geste d'un switch, dans la zone « reçu ».
+    fn say_switch(&mut self, device: &str, channel: Option<u8>, g: crate::browse::pedal::Gesture) {
+        use crate::browse::pedal::Gesture as P;
+        let (sw, gesture, label) = match g {
+            P::Tap { switch, .. } => (switch, crate::browse::FootGesture::Tap(switch), ""),
+            P::Hold { switch } => (switch, crate::browse::FootGesture::Hold(switch), " tenu"),
+        };
+        let does = crate::browse::set_meaning(gesture).unwrap_or_else(|| "rien".into());
+        let cc = self.numbers(channel.filter(|_| !self.draft.channels.is_empty())).cc_switch[sw];
+        self.log.push_back(LogLine {
+            device: device.to_string(),
+            channel,
+            message: format!("CC {cc}"),
+            effect: format!("switch {}{label} → {does}", sw + 1),
+            tone: Tone::Plain,
+        });
+        while self.log.len() > LOG_LINES {
+            self.log.pop_front();
+        }
+    }
+
+    /// Le temps passe : un switch tenu donne son maintien, et un appui que rien ne relâche dans
+    /// la seconde trahit un switch en Single (`appui sans relâcher`).
+    pub fn pedal_tick(&mut self, now_ms: u64) {
+        let blocs: Vec<Option<u8>> = self.pedals.keys().copied().collect();
+        for bloc in blocs {
+            let hold = self.pedals.get_mut(&bloc).and_then(|p| p.tick(now_ms * 1000));
+            if let Some(g) = hold {
+                let device = self.last.get(&Row::Gesture(bloc, Gesture::Switches)).map(|l| l.device.clone());
+                self.say_switch(&device.unwrap_or_default(), bloc, g);
+            }
+        }
+        let late: Vec<Option<u8>> = self
+            .pressed
+            .iter()
+            .filter(|(_, at)| now_ms.saturating_sub(**at) >= STUCK_MS)
+            .map(|((b, _), _)| *b)
+            .collect();
+        self.stuck.extend(late);
     }
 
     fn push(&mut self, device: &str, m: &Message, effect: String, tone: Tone) {

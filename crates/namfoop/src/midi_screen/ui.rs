@@ -70,6 +70,7 @@ pub fn gesture_label(g: Gesture) -> &'static str {
         Gesture::PrevSong => "Morceau précédent",
         Gesture::NextSong => "Morceau suivant",
         Gesture::Instrument => "Instrument",
+        Gesture::Switches => "Pédalier",
     }
 }
 
@@ -223,7 +224,10 @@ fn block(s: &State, ch: Option<u8>, now_ms: u64, width: usize, out: &mut Vec<Ite
         },
     };
     out.push(item(Some(Row::Channel(ch)), vec![(format!("  {}", pad(&title, col)), strong()), right]));
-    let gabarit = s.template_of(ch).map_or("personnalisé".to_string(), |t| t.name.clone());
+    let gabarit = match s.templates_of(ch).iter().map(|t| t.name.as_str()).collect::<Vec<_>>() {
+        v if v.is_empty() => "personnalisé".to_string(),
+        v => v.join(" · "),
+    };
     out.push(item(
         Some(Row::Template(ch)),
         vec![
@@ -236,6 +240,7 @@ fn block(s: &State, ch: Option<u8>, now_ms: u64, width: usize, out: &mut Vec<Ite
         let muted = n.muted.has(g);
         let value = match g {
             Gesture::Pc => "Program Change".to_string(),
+            Gesture::Switches => format!("switchs · {}", super::state::switches_text(n.cc_switch)),
             _ => {
                 let v = cc_of(&n, g);
                 let d = default_cc(g);
@@ -248,6 +253,8 @@ fn block(s: &State, ch: Option<u8>, now_ms: u64, width: usize, out: &mut Vec<Ite
         };
         let recu = if muted {
             ("coupé (b pour écouter)".to_string(), tone(Tone::Dim))
+        } else if g == Gesture::Switches && s.stuck.contains(&ch) {
+            ("appui sans relâcher : mets le switch en Momentary".to_string(), tone(Tone::Warn))
         } else {
             match s.last.get(&Row::Gesture(ch, g)) {
                 Some(l) => {

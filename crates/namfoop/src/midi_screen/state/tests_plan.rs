@@ -172,11 +172,33 @@ fn with_templates() -> State {
     s
 }
 
-/// Sans rien choisir, le gabarit est Fractal : ce sont les numéros par défaut.
+fn names(s: &State, ch: Option<u8>) -> Vec<String> {
+    s.templates_of(ch).iter().map(|t| t.name.clone()).collect()
+}
+
+/// Sans rien choisir, les gabarits sont Fractal (les CC directs par défaut) et Ampero Control
+/// (les switchs par défaut) : chacun ne parle que des numéros qu'il nomme.
 #[test]
 fn sans_rien_choisir_le_gabarit_est_fractal() {
     let s = with_templates();
-    assert_eq!(s.template_of(None).map(|t| t.name.as_str()), Some("Fractal"));
+    assert_eq!(names(&s, None), ["Ampero Control", "Fractal"]);
+}
+
+/// L'Ampero Control pose ses quatre switchs et rien d'autre : les CC directs du canal restent.
+#[test]
+fn le_gabarit_ampero_ne_pose_que_les_switchs() {
+    let mut s = with_templates();
+    s.on_key(Key::Char('a'));
+    typed(&mut s, "1");
+    s.on_key(Key::Enter);
+    s.set_cc(Some(1), Gesture::Sound, 69);
+    s.set_cc(Some(1), Gesture::Switches, 20);
+    assert_eq!(names(&s, Some(1)), Vec::<String>::new(), "son et switchs changés : personnalisé");
+    let ampero = s.templates.iter().find(|t| t.name == "Ampero Control").unwrap().clone();
+    s.apply_template(Some(1), &ampero);
+    let n = s.numbers(Some(1));
+    assert_eq!((n.cc_sound, n.cc_switch), (69, [105, 106, 107, 108]));
+    assert_eq!(names(&s, Some(1)), ["Ampero Control"]);
 }
 
 /// Choisir un gabarit règle le son, le tap et l'accordeur d'un coup ; changer un numéro à la main
@@ -198,10 +220,10 @@ fn choisir_un_gabarit_regle_les_trois_numeros() {
     s.on_key(Key::Enter);
     let n = s.numbers(Some(1));
     assert_eq!((n.cc_sound, n.cc_tap, n.cc_tuner), (43, 44, 45));
-    assert_eq!(s.template_of(Some(1)).map(|t| t.name.as_str()), Some("Quad Cortex"));
+    assert_eq!(names(&s, Some(1)), ["Ampero Control", "Quad Cortex"]);
     s.cursor = Row::Gesture(Some(1), Gesture::Tap);
     s.on_key(Key::Enter);
     typed(&mut s, "50");
     s.on_key(Key::Enter);
-    assert_eq!(s.template_of(Some(1)), None, "un numéro changé à la main : personnalisé");
+    assert_eq!(names(&s, Some(1)), ["Ampero Control"], "un numéro changé à la main : plus Quad Cortex");
 }

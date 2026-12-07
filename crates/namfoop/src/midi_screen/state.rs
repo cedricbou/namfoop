@@ -18,7 +18,7 @@ use crate::cli_midi::{gesture_name, Listen, Numbers};
 use crate::tui::Key;
 
 /// Les gestes d'un canal, dans l'ordre de l'écran.
-pub const GESTURES: [Gesture; 7] = [
+pub const GESTURES: [Gesture; 8] = [
     Gesture::Pc,
     Gesture::Sound,
     Gesture::Tap,
@@ -26,6 +26,7 @@ pub const GESTURES: [Gesture; 7] = [
     Gesture::PrevSong,
     Gesture::NextSong,
     Gesture::Instrument,
+    Gesture::Switches,
 ];
 
 /// Sans top depuis ce délai, un appareil ne bat plus (ADR 0008).
@@ -111,6 +112,13 @@ pub struct State {
     /// Mes instruments (numéro, « 2 Fretless ») : la zone « reçu » nomme celui qu'un CC de
     /// l'instrument appellerait.
     pub instruments: Vec<(u32, String)>,
+    /// Le détecteur de gestes de `browse`, un par bloc : un switch reçu devient un appui bref ou
+    /// un maintien, que la zone « reçu » traduit par la liaison du Set.
+    pedals: HashMap<Option<u8>, crate::browse::pedal::Pedal>,
+    /// Les switchs enfoncés et pas encore relâchés : le bloc, le switch, l'instant de l'appui (ms).
+    pressed: HashMap<(Option<u8>, usize), u64>,
+    /// Les blocs dont un switch n'a pas été relâché : un switch en Single, pas en Momentary.
+    pub stuck: BTreeSet<Option<u8>>,
 }
 
 impl State {
@@ -166,6 +174,9 @@ impl State {
             fiche_scroll: 0,
             playing: None,
             logged_tempo: None,
+            pedals: HashMap::new(),
+            pressed: HashMap::new(),
+            stuck: BTreeSet::new(),
         };
         if let Some(old) = stale {
             st.say(
@@ -450,6 +461,7 @@ impl State {
             self.draft.cc_prev_song = n.cc_prev_song;
             self.draft.cc_next_song = n.cc_next_song;
             self.draft.cc_instrument = n.cc_instrument;
+            self.draft.cc_switch = n.cc_switch;
             self.draft.muted = muted;
             self.draft.channels.clear();
             self.cursor = Row::Channel(None);
@@ -520,6 +532,17 @@ pub fn cc_of(n: &Numbers, g: Gesture) -> u8 {
         Gesture::PrevSong => n.cc_prev_song,
         Gesture::NextSong => n.cc_next_song,
         Gesture::Instrument => n.cc_instrument,
+        // le switch 1 : les trois autres le suivent, à la saisie
+        Gesture::Switches => n.cc_switch[0],
+    }
+}
+
+/// Tous les CC d'un geste : un seul, les quatre du pédalier, ou aucun (le Program Change).
+pub fn ccs_of(n: &Numbers, g: Gesture) -> Vec<u8> {
+    match g {
+        Gesture::Pc => Vec::new(),
+        Gesture::Switches => n.cc_switch.to_vec(),
+        _ => vec![cc_of(n, g)],
     }
 }
 
@@ -533,9 +556,12 @@ mod input;
 mod plan;
 mod types;
 
+pub use plan::switches_text;
 pub use types::*;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_pedal;
 #[cfg(test)]
 mod tests_plan;
