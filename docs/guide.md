@@ -2718,20 +2718,25 @@ dit pourquoi.
 **Les gabarits** règlent un canal d'un coup, sans brancher le pédalier : la ligne **Gabarit** de
 chaque canal, `Entrée`, et la liste montre les numéros de chacun avant que tu choisisses.
 
-| Gabarit | Son du morceau | Tap tempo | Accordeur |
-|---|---|---|---|
-| Fractal (le défaut) | CC 34 | CC 14 | CC 15 |
-| Quad Cortex | CC 43 | CC 44 | CC 45 |
-| Helix | CC 69 | CC 64 | CC 68 |
+| Gabarit | Son du morceau | Tap tempo | Accordeur | Switchs |
+|---|---|---|---|---|
+| Fractal (le défaut) | CC 34 | CC 14 | CC 15 | — |
+| Quad Cortex | CC 43 | CC 44 | CC 45 | — |
+| Helix | CC 69 | CC 64 | CC 68 | — |
+| Ampero Control | — | — | — | CC 105 à 108, en Momentary |
 
-Choisir un gabarit pose ses trois numéros ; en changer un à la main fait passer la ligne à
-« personnalisé ». Pour en ajouter un, dépose un fichier dans `midi-templates/`, à côté de la config
-(même forme que ceux livrés : `name`, `cc_sound`, `cc_tap`, `cc_tuner`) ; à nom de fichier égal, le
-tien prime. Les numéros de la Helix viennent des forums de Line 6, faute d'avoir pu lire son manuel :
+Choisir un gabarit pose **les numéros qu'il nomme**, et rien d'autre : l'Ampero Control ne règle
+que ses quatre switchs, et garde les CC directs du canal. La ligne Gabarit nomme tous ceux dont le
+canal a les numéros (`Ampero Control · Fractal` sur un canal par défaut) ; en changer un à la main
+fait passer la ligne à « personnalisé ». Pour en ajouter un, dépose un fichier dans
+`midi-templates/`, à côté de la config (même forme que ceux livrés : `name`, puis `cc_sound`,
+`cc_tap`, `cc_tuner`, ou `switches = 4` et `cc_switch`, ou les deux) ; à nom de fichier égal, le
+tien prime. Les numéros de l'Ampero Control sont ceux que namfoop réserve aux switchs : c'est toi
+qui les règles dans le pédalier. Les numéros de la Helix viennent des forums de Line 6, faute d'avoir pu lire son manuel :
 vérifie-les sur ton appareil (`namfoop midi --lines`). Sur la Helix, le CC de l'accordeur bascule ;
 namfoop, lui, coupe à 64 et plus et rend le son en dessous.
 
-Fractal, Axe-Fx, Quad Cortex, Neural DSP, Helix et Line 6 sont des marques de leurs propriétaires,
+Fractal, Axe-Fx, Quad Cortex, Neural DSP, Helix, Line 6, Ampero et Hotone sont des marques de leurs propriétaires,
 citées seulement pour dire quels numéros ces appareils emploient ; namfoop n'a aucun lien avec eux.
 
 Sous l'onglet, la **zone « reçu »** montre les trois derniers messages — l'appareil, le canal, le
@@ -2742,6 +2747,14 @@ en jaune, avec sa raison : `hors accord : aucun morceau du set n'a le numéro 9`
 `hors accord : « Le Phare » n'a que 2 sons`, `relié à aucun geste`. C'est la vérification de la
 balance : le groupe envoie, tu lis. L'horloge s'y affiche par son tempo, une ligne par changement.
 Ce qui arrive sur un canal non réglé n'est pas listé : une ligne le compte et nomme ses canaux.
+
+**La ligne « Pédalier »** de chaque canal montre les CC des quatre switchs
+([plus bas](#un-pédalier-à-quatre-switchs--cc-105-à-108)) et s'allume au switch reçu. La zone
+« reçu » traduit un switch comme `browse` le comprend dans l'espace Set : `switch 4 tenu → outils`,
+`switch 1 → son 1`. Un switch qui n'envoie rien au relâcher (réglé en Single, pas en Momentary)
+fait dire à la ligne `appui sans relâcher : mets le switch en Momentary`. `Entrée` règle le CC du
+switch 1, ou capture un appui ; les trois autres suivent (106, 107, 108). Des numéros qui ne se
+suivent pas s'écrivent dans la config (`cc_switch`). `b` coupe les quatre switchs du canal.
 `--library` indique où lire le set, comme pour les autres commandes.
 
 **L'onglet Plan du set** (`Tab` ou `→`) montre le set du moment vu par ce que le groupe doit

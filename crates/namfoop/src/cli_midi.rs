@@ -71,6 +71,7 @@ pub struct Muted {
     pub prev_song: bool,
     pub next_song: bool,
     pub instrument: bool,
+    pub switches: bool,
 }
 
 impl Muted {
@@ -84,6 +85,7 @@ impl Muted {
             prev_song: list.contains(&G::PrevSong),
             next_song: list.contains(&G::NextSong),
             instrument: list.contains(&G::Instrument),
+            switches: list.contains(&G::Switches),
         }
     }
 
@@ -97,6 +99,7 @@ impl Muted {
             G::PrevSong => self.prev_song,
             G::NextSong => self.next_song,
             G::Instrument => self.instrument,
+            G::Switches => self.switches,
         }
     }
 }
@@ -111,6 +114,7 @@ pub fn gesture_name(g: model::Gesture) -> &'static str {
         model::Gesture::PrevSong => "le morceau précédent",
         model::Gesture::NextSong => "le morceau suivant",
         model::Gesture::Instrument => "l'instrument",
+        model::Gesture::Switches => "les switchs du pédalier",
     }
 }
 

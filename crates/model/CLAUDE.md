@@ -8,8 +8,9 @@ défaut `~/.config/namfoop/config.toml` ou `$XDG_CONFIG_HOME` ; `data_dir()` : `
 carte, routage compris : entrées, `outputs` —, `MixerSetting`, profils livrés
 `profiles/*.toml` du dépôt inclus par `include_str!`, `all_profiles`, `find`, `user_dir`).
 Gabarits MIDI (`midi_template.rs` : `MidiTemplate`, `all`, `user_dir`) : `profiles/midi/*.toml`
-inclus de la même façon, ceux de `midi-templates/` (à côté de la config) priment ; un gabarit dont
-deux gestes partagent un CC est refusé à la lecture.
+inclus de la même façon, ceux de `midi-templates/` (à côté de la config) priment. Un gabarit ne
+nomme que les numéros qu'il pose (CC directs, `switches` et `cc_switch`, ou les deux) ; un gabarit
+vide, ou dont deux gestes partagent un CC, est refusé à la lecture.
 Les presets ne sont **pas** ici : ce sont des fichiers de la bibliothèque, lus par `library`
 (`docs/architecture.md`).
 

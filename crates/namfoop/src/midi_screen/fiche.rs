@@ -68,6 +68,12 @@ pub fn lines(midi: &Midi, channel: Option<u8>, set: Option<(&SetSpec, &str)>) ->
         out.push(format!("Accordeur : CC {} = 127 coupe ma basse", n.cc_tuner));
         out.push(format!("  CC {} = 0, un PC ou Start la rendent", n.cc_tuner));
     }
+    if !n.muted.has(Gesture::Switches) {
+        let sw = n.cc_switch.map(|c| c.to_string()).join(" · ");
+        out.push("Pédalier : 4 switchs en Momentary".into());
+        out.push(format!("  CC {sw}, switchs 1 à 4"));
+        out.push("  127 à l'appui, 0 au relâcher".into());
+    }
     out.push("Je n'envoie rien. Le reste est ignoré.".into());
     if let Some((spec, stem)) = set {
         out.push(String::new());
@@ -141,7 +147,7 @@ mod tests {
         let s = set();
         let l = lines(&midi(), Some(5), Some((&s, "groupe-1")));
         assert_eq!(
-            &l[..15],
+            &l[..18],
             [
                 "Basse (namfoop) · ce que j'attends en MIDI",
                 "",
@@ -156,6 +162,9 @@ mod tests {
                 "Tempo : horloge MIDI, Start, Stop, position",
                 "Accordeur : CC 15 = 127 coupe ma basse",
                 "  CC 15 = 0, un PC ou Start la rendent",
+                "Pédalier : 4 switchs en Momentary",
+                "  CC 105 · 106 · 107 · 108, switchs 1 à 4",
+                "  127 à l'appui, 0 au relâcher",
                 "Je n'envoie rien. Le reste est ignoré.",
                 "",
             ]
@@ -176,8 +185,9 @@ mod tests {
 
     #[test]
     fn un_geste_coupe_n_y_figure_pas_et_sans_canal_on_demande_lequel() {
-        let m = Midi { muted: vec![Gesture::Tap, Gesture::Tuner], ..Default::default() };
+        let m = Midi { muted: vec![Gesture::Tap, Gesture::Tuner, Gesture::Switches], ..Default::default() };
         let l = lines(&m, None, None);
+        assert!(!l.iter().any(|x| x.starts_with("Pédalier")), "{l:#?}");
         assert!(l.contains(&"Canal : à choisir. Lequel tu me réserves ?".to_string()));
         assert!(!l.iter().any(|x| x.starts_with("Tap tempo") || x.starts_with("Accordeur")), "{l:#?}");
         assert!(!l.iter().any(|x| x.starts_with("Set")), "sans set, pas de liste");

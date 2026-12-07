@@ -64,6 +64,7 @@ pub fn run(
                 .map(|d| DeviceLive { name: d.name, present: d.present, ignored_clock: d.ignored_clock })
                 .collect();
             st.set_devices(devices, following, now_ms);
+            st.pedal_tick(now_ms);
             session.terminal.draw(|f| ui::render(&st, &port, now_ms, f))?;
             let Some(key) = tui::poll_key(Duration::from_millis(POLL_MS))? else { continue };
             match st.on_key(key) {

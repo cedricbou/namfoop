@@ -6,6 +6,17 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Ajouté (#503)
+- **L'écran MIDI montre le pédalier** : une ligne « Pédalier » par canal, qui s'allume au switch
+  reçu et se règle comme les autres numéros (le CC du switch 1, les trois autres suivent). La zone
+  « reçu » traduit un switch en geste puis en commande (`switch 4 tenu → outils`), et un switch
+  qui n'envoie rien au relâcher fait dire `appui sans relâcher : mets le switch en Momentary`.
+- **Un gabarit « Ampero Control »** : les quatre switchs sur les CC 105 à 108. Un gabarit ne pose
+  plus que les numéros qu'il nomme, et la ligne Gabarit nomme tous ceux qui correspondent.
+- **La fiche à imprimer** a un bloc pour les quatre switchs : leurs CC, Momentary, 127 à l'appui
+  et 0 au relâcher.
+- `b` sur la ligne « Pédalier » coupe les switchs d'un canal, et `browse` le respecte.
+
 ### Ajouté (#502)
 - **Parcourir au pied la Chaîne et la Bibliothèque** : dans la Chaîne, ① ② chargent le preset
   d'avant ou d'après, entendu tout de suite ; dans la Bibliothèque, la ligne d'avant ou d'après,

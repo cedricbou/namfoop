@@ -91,21 +91,24 @@ impl State {
                 if v > 127 {
                     return refuse(self, "un numéro de CC va de 1 à 127".into());
                 }
+                // les switchs se suivent : le 4 tombe trois numéros plus loin
+                if g == Gesture::Switches && v > 124 {
+                    return refuse(self, format!("le switch 4 tomberait sur CC {} : 124 au plus", v + 3));
+                }
                 let v = v as u8;
+                let mine: Vec<u8> = if g == Gesture::Switches { (v..v + 4).collect() } else { vec![v] };
                 let place = w.add_channel.or(ch);
                 let numbers = match w.add_channel {
                     Some(c) => self.numbers_of(&self.new_channel(c)),
                     None => self.numbers(ch),
                 };
-                if let Some(other) = GESTURES
-                    .iter()
-                    .filter(|x| **x != g && **x != Gesture::Pc)
-                    .find(|x| cc_of(&numbers, **x) == v)
-                {
+                if let Some((other, cc)) = GESTURES.iter().filter(|x| **x != g).find_map(|x| {
+                    ccs_of(&numbers, *x).into_iter().find(|c| mine.contains(c)).map(|c| (*x, c))
+                }) {
                     let ou = place.map(|c| format!(" du canal {c}")).unwrap_or_default();
                     return refuse(
                         self,
-                        format!("CC {v} appelle déjà {}{ou} : un bouton, un geste", gesture_name(*other)),
+                        format!("CC {cc} appelle déjà {}{ou} : un bouton, un geste", gesture_name(other)),
                     );
                 }
                 if let Some(c) = w.add_channel {
@@ -139,6 +142,7 @@ impl State {
             cc_prev_song: keep(base.cc_prev_song, d.cc_prev_song),
             cc_next_song: keep(base.cc_next_song, d.cc_next_song),
             cc_instrument: keep(base.cc_instrument, d.cc_instrument),
+            cc_switch: (base.cc_switch != d.cc_switch).then_some(d.cc_switch),
             ..channel(c)
         }
     }
@@ -158,6 +162,7 @@ impl State {
                 Gesture::PrevSong => self.draft.cc_prev_song = v,
                 Gesture::NextSong => self.draft.cc_next_song = v,
                 Gesture::Instrument => self.draft.cc_instrument = v,
+                Gesture::Switches => self.draft.cc_switch = switches_from(v),
                 Gesture::Pc => {}
             },
             Some(c) => {
@@ -169,6 +174,7 @@ impl State {
                         Gesture::PrevSong => x.cc_prev_song = Some(v),
                         Gesture::NextSong => x.cc_next_song = Some(v),
                         Gesture::Instrument => x.cc_instrument = Some(v),
+                        Gesture::Switches => x.cc_switch = Some(switches_from(v)),
                         Gesture::Pc => {}
                     }
                 }
@@ -245,4 +251,9 @@ impl State {
             }
         }
     }
+}
+
+/// Les CC des quatre switchs, à partir de celui du switch 1.
+fn switches_from(v: u8) -> [u8; 4] {
+    [v, v + 1, v + 2, v + 3]
 }

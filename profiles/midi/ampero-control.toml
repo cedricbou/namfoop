@@ -1,0 +1,8 @@
+# Gabarit MIDI livré avec namfoop. « Ampero » et « Hotone » sont des marques de Hotone Audio,
+# citées pour désigner l'appareil que ce gabarit règle ; aucun lien avec namfoop.
+# Les quatre switchs en mode Momentary : le groupe A envoie le CC à 127 à l'appui, le groupe B
+# le même CC à 0 au relâcher. Les CC directs (son, tap, accordeur) ne changent pas.
+name = "Ampero Control"
+switches = 4
+cc_switch = [105, 106, 107, 108]   # 127 à l'appui, 0 au relâcher
+source = "ADR 0014 : les CC des switchs de namfoop ; ce que l'Ampero envoie reste à vérifier sur le matériel"

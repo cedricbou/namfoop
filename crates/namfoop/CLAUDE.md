@@ -191,7 +191,9 @@ midi_rules.rs   ce qu'un message demande à un set (le morceau d'un PC, le son d
 midi_screen/    l'écran plein écran de `midi` (docs/design/midi.md), rangé comme setup/ : state.rs
                 (pure, testée : brouillon de [midi], refus ; state/types.rs : lignes, fenêtres,
                 actions ; state/input.rs : la fenêtre « Régler » et sa capture ;
-                state/incoming.rs : ce qui arrive et ce que namfoop en ferait ;
+                state/incoming.rs : ce qui arrive et ce que namfoop en ferait — un switch du
+                pédalier passe par le détecteur de browse (browse::pedal) et la liaison du Set
+                (browse::set_meaning), jamais recopiés ; state/tests_pedal.rs ;
                 state/plan.rs : les onglets, le Plan du set — numéro d'un morceau par la règle de
                 library::set::SetSpec::pc_owner, la même que l'édition du set de browse),
                 fiche.rs (la fiche, fonction PURE : l'onglet, fiche-midi.txt et --fiche l'appellent ;

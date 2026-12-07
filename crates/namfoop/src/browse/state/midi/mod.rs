@@ -319,6 +319,11 @@ impl State {
     fn midi_control(&mut self, keys: MidiKeys, cc: u8, value: u8, at_us: u64) -> Action {
         // les switchs d'abord : un geste au pied, pas un message à traduire tel quel (ADR 0014)
         if let Some(switch) = keys.cc_switch.iter().position(|n| *n == cc) {
+            if keys.muted.switches {
+                self.message =
+                    Some(format!("CC {cc} ignoré : les switchs du pédalier sont coupés sur ce canal"));
+                return Action::None;
+            }
             return self.midi_switch(switch, value, at_us);
         }
         let coupe = [

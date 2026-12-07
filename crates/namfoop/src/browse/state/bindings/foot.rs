@@ -242,6 +242,52 @@ pub fn command_in(ctx: Context, under: Context, g: FootGesture) -> Option<FootCo
     })
 }
 
+impl FootCommand {
+    /// La commande en quelques mots, hors de tout état : ce que l'écran MIDI dit d'un switch reçu.
+    pub fn words(self) -> String {
+        match self {
+            C::PlaySound(k) => format!("son {}", k + 1),
+            C::AimPrev => "viser le morceau précédent".into(),
+            C::AimNext => "viser le morceau suivant".into(),
+            C::PresetPrev => "preset précédent".into(),
+            C::PresetNext => "preset suivant".into(),
+            C::PresetPagePrev | C::LinePagePrev => "page précédente".into(),
+            C::PresetPageNext | C::LinePageNext => "page suivante".into(),
+            C::LinePrev => "ligne précédente".into(),
+            C::LineNext => "ligne suivante".into(),
+            C::TapTempo => "tap tempo".into(),
+            C::Tuner => "accordeur".into(),
+            C::Click => "clic".into(),
+            C::RestoreSound => "rendre le son".into(),
+            C::OpenTools => "outils".into(),
+            C::ToolEntry(i) => format!("entrée {} des outils", i + 1),
+            C::ToolsPrev => "page d'outils précédente".into(),
+            C::ToolsNext => "page d'outils suivante".into(),
+            C::ToolsCycle => "page d'outils suivante, en boucle".into(),
+            C::ExitTools => "sortir des outils".into(),
+            C::ListPrev => "ligne précédente".into(),
+            C::ListNext => "ligne suivante".into(),
+            C::ListChoose => "choisir".into(),
+            C::ListBack => "revenir aux outils".into(),
+            C::ReturnToGame => "retour au jeu".into(),
+            C::SavePreset => "enregistrer le preset".into(),
+            C::RevertPreset => "revenir au preset enregistré".into(),
+            C::Answer(_) => "répondre".into(),
+        }
+    }
+}
+
+/// **Ce qu'un geste fait dans l'espace Set et sur scène**, la surface de référence d'un pédalier :
+/// l'écran MIDI le dit d'un switch reçu (`switch 4 tenu → outils`), sans session ni état.
+pub fn set_meaning(g: FootGesture) -> Option<String> {
+    command(Context::Set, g).map(FootCommand::words)
+}
+
+/// Le switch porte-t-il un maintien dans l'espace Set ? Le détecteur de l'écran MIDI en a besoin.
+pub fn set_holds(switch: usize) -> bool {
+    command(Context::Set, G::Hold(switch)).is_some()
+}
+
 /// Le switch porte-t-il un maintien sur la surface où l'on est (voir [`command_in`]) ?
 pub fn holds_in(ctx: Context, under: Context, switch: usize) -> bool {
     command_in(ctx, under, G::Hold(switch)).is_some()

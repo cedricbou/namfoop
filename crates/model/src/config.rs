@@ -226,6 +226,8 @@ pub enum Gesture {
     NextSong,
     /// Changer d'instrument (ou le recalibrer), en deux gestes.
     Instrument,
+    /// Les quatre switchs d'un pédalier en Momentary (`cc_switch`, ADR 0014).
+    Switches,
 }
 
 /// Un canal réglé et ses numéros. Un numéro absent reprend celui de `[midi]`.
