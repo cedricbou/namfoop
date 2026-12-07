@@ -276,12 +276,7 @@ pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
         Context::ToolsTempo => TEMPO,
         Context::ToolsPreset => PRESET,
         Context::Tuner => TUNER,
-        Context::StageQuit
-        | Context::ConfirmQuit
-        | Context::ConfirmQuitEmpty
-        | Context::ConfirmSwitch
-        | Context::AskRevert
-        | Context::SetEditRemove => QUESTION,
+        c if c.is_question() => QUESTION,
         Context::Naming
         | Context::Filtering
         | Context::PickerFiltering

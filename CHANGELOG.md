@@ -6,6 +6,11 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Atelier (#520)
+- **Une seule liste des questions** : le clavier, la barre du bas, le pied et les contrôles la
+  lisent au même endroit, et un test vérifie qu'elle correspond à ce que l'écran demande. Une
+  question ajoutée répond d'office à ① ② ③ ④ et aux touches des autres.
+
 ### Atelier (#504)
 - **L'oracle des commandes** : un tableau de toutes les commandes, surface par surface, avec leur
   touche, leur geste au pied et leur chemin par les outils, tiré du code et relu à chaque

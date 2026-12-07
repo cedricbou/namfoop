@@ -390,6 +390,20 @@ fn every_measured_context_is_named_correctly() {
     }
 }
 
+/// **Une question, c'est exactement ce que l'écran pose.** Un contexte de `Context::QUESTIONS`
+/// dessine une Question, et un écran qui en pose une est dans cette liste : sans quoi une question
+/// ajoutée perdrait les réponses que la liste lui donne, au clavier comme au pied.
+#[test]
+fn a_question_is_exactly_what_asks() {
+    for (ctx, case) in context_cases() {
+        let asks = (case.build)().asked().is_some();
+        assert_eq!(ctx.is_question(), asks, "contexte « {} » ({ctx:?})", case.name);
+    }
+    for q in Context::QUESTIONS {
+        assert!(context_cases().iter().any(|(c, _)| c == q), "{q:?} : aucun cas de l'oracle ne le pose");
+    }
+}
+
 /// **Tout ce qui est déclaré est possédé.** C'est LA jointure : une touche annoncée que personne
 /// ne consomme — un `PgDn/PgUp son` affiché sans rien derrière — fait échouer ce test.
 ///
@@ -457,15 +471,10 @@ fn everything_that_acts_is_declared() {
         | Context::PickerFiltering
         | Context::SetEditTyping
         | Context::EditorTyping => true,
-        // l'aide se referme sur n'importe quelle touche ; une confirmation garde l'état sur
+        // l'aide se referme sur n'importe quelle touche ; une question garde l'état sur
         // n'importe quelle touche (« rester »). Les deux sont des murs, et le disent.
-        Context::Help
-        | Context::ConfirmQuit
-        | Context::ConfirmQuitEmpty
-        | Context::ConfirmSwitch
-        | Context::SetEditRemove
-        | Context::StageQuit => true,
-        _ => false,
+        Context::Help => true,
+        c => c.is_question(),
     };
     // un espace déclare ses étages : il n'a pas droit à l'exemption
     let a_space = |ctx: Context| {

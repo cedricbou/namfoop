@@ -28,12 +28,7 @@ impl State {
         match ctx {
             C::Stage => return self.locked_key(key),
             // les questions (`question.rs`) : une seule forme, dans `browse` comme sur scène
-            C::StageQuit
-            | C::ConfirmQuit
-            | C::ConfirmQuitEmpty
-            | C::SetEditRemove
-            | C::ConfirmSwitch
-            | C::AskRevert => return self.question_key(key),
+            c if c.is_question() => return self.question_key(key),
             // l'accordeur : une liste blanche, dans `browse` comme sur scène
             C::Tuner => return self.tuner_key(key),
             // l'aide se referme sur n'importe quelle touche

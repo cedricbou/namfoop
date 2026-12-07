@@ -184,6 +184,24 @@ impl State {
 }
 
 impl Context {
+    /// **Les questions** (`question.rs`, une seule forme) : la seule liste, que lisent le clavier,
+    /// la barre, le pied et l'oracle du clavier. Une question ajoutée ici répond d'office aux
+    /// touches et aux switchs des autres ; le test `a_question_is_exactly_what_asks` vérifie
+    /// qu'elle correspond à ce que l'écran pose.
+    pub const QUESTIONS: &'static [Context] = &[
+        Context::StageQuit,
+        Context::ConfirmQuit,
+        Context::ConfirmQuitEmpty,
+        Context::ConfirmSwitch,
+        Context::AskRevert,
+        Context::SetEditRemove,
+    ];
+
+    /// Ce contexte est-il une question ?
+    pub fn is_question(self) -> bool {
+        Self::QUESTIONS.contains(&self)
+    }
+
     /// Tous les contextes, pour les tests qui doivent en balayer la liste entière (la jointure
     /// annoncé ↔ possédé, surtout) : en oublier un reviendrait à ne pas le vérifier. Comme
     /// `Binding::keys`, ce n'est lu que par les tests, et c'est là son rôle.
