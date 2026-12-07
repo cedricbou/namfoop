@@ -673,6 +673,10 @@ impl State {
         let n = self.row_count();
         self.cursor[self.tab_index()] = c.min(n.saturating_sub(1));
         self.moved();
+        // une ligne fait entendre un son : à l'accordeur, elle rend le son, comme un preset
+        if self.sound_changed() {
+            self.message = Some("son rendu".into());
+        }
     }
 
     /// Une saisie de texte est en cours : les lettres s'y écrivent, elles ne sont pas des

@@ -487,7 +487,7 @@ impl State {
                 // `PgDn` / `PgUp` : le geste du **pédalier** ne se bloque jamais — la
                 // fiabilité live prime. Le preset remplace la chaîne entière, donc le panneau
                 // n'a plus de sujet : il se referme de lui-même.
-                Key::PageDown | Key::PageUp => self.fx.focus = FxFocus::Chain,
+                Key::PageDown | Key::PageUp | Key::Home | Key::End => self.fx.focus = FxFocus::Chain,
                 // `S` / `P` n'éditent pas la chaîne : ils descendent aux communes
                 Key::Char('S') | Key::Char('P') => return None,
                 _ => {
@@ -563,6 +563,9 @@ impl State {
             // Bibliothèque, ces touches défilent les listes : le preset, c'est la chaîne.
             Key::PageDown => return Some(self.step_preset(true)),
             Key::PageUp => return Some(self.step_preset(false)),
+            // Début / Fin : une page de presets, le maintien du pédalier
+            Key::End => return Some(self.page_preset(true)),
+            Key::Home => return Some(self.page_preset(false)),
             // `,` / `.` : le volume du preset, après l'alignement sur le DI
             Key::Char(',') => return Some(self.adjust_volume(-chain::VOLUME_STEP_DB)),
             Key::Char('.') => return Some(self.adjust_volume(chain::VOLUME_STEP_DB)),

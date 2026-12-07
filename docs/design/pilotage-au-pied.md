@@ -143,8 +143,9 @@ niveau au-dessus.
 - **La Bibliothèque écoute en passant**, comme ↑↓ au clavier ([`browse-espaces.md`](browse-espaces.md)
   § 3). Ses onglets Modèles, IR, Mélange sont des lignes de « espace ▸ » (§ 6) : pas de geste
   d'onglet. « Mettre dans la chaîne » reste au clavier (Entrée) ; ③ y est libre.
-- **Une page** est celle que l'écran affiche. Un saut de page ne charge rien en route : on entend
-  l'arrivée.
+- **Une page**, ce sont dix lignes, comme PgUp PgDn dans la Bibliothèque : la hauteur affichée
+  varie avec l'écran, le geste non. Un saut de page ne charge rien en route : on entend
+  l'arrivée. Il s'arrête au bout de la liste, et du bout repart à l'autre bout.
 - **Toutes les listes bouclent, sauf le Set** : au dernier morceau, 2 tenu dit `fin du set`.
 - **On ne tape pas de filtre au pied.** Le filtre tapé au clavier reste actif et s'affiche dans
   l'en-tête ; les gestes parcourent la liste filtrée.
@@ -392,7 +393,7 @@ au maintien ; § 3). « — » au pied : clavier seul.
 | Allumer / éteindre le clic | `k` | | tempo · clic › clic | `clic` dans l'en-tête | appui |
 | Changer d'espace | `1` `2` `3` | | espace › choisir | l'onglet qui s'allume | appui |
 | Enregistrer le preset | `S` | | preset › enregistrer | `enregistré`, le ● s'éteint | appui |
-| Revenir au preset enregistré | + | | preset › revenir | Question | appui |
+| Revenir au preset enregistré | `d` | | preset › revenir | Question | appui |
 | Changer d'instrument | | | instrument › choisir, deux fois | Question de calibration ou `instrument : …` | appui |
 | Choisir le set | `L` | | set › choisir | `set : …`, premier morceau | appui |
 | Quitter | `q` | — | | Question `Quitter ?` | appui |
@@ -420,7 +421,7 @@ Sur scène, les touches d'édition disent `rien ne s'édite ici`.
 | Commande | Clavier | Pied | L'écran dit | Part |
 |---|---|---|---|---|
 | Preset précédent / suivant, entendu | PgUp PgDn | ① ② | `7/12 Grind`, et le ● s'il a un brouillon | relâcher |
-| Une page de presets en arrière / en avant | + | 1 tenu / 2 tenu | `11/12 …` | au maintien |
+| Une page de presets en arrière / en avant | Début Fin | 1 tenu / 2 tenu | `11/12 …` | au maintien |
 | Ouvrir la banque en liste | `P` | — | la liste des presets | appui |
 | Bloc précédent / suivant | ← → | — | le bloc souligné | appui |
 | Choisir le modèle d'un bloc sur place | Entrée | — | le sélecteur | appui |
@@ -458,7 +459,7 @@ Sur scène, les touches d'édition disent `rien ne s'édite ici`.
 | liste | Choisir | Entrée | ③ (instrument : deux fois dans les 5 s) | `espace : Chaîne`, `set : …`, `instrument : …` | appui |
 | liste | Sortir | Échap | ④ | retour aux outils | appui |
 | preset | Enregistrer | `S` | ① | `enregistré` | appui |
-| preset | Revenir à l'enregistré | + | ② | Question | appui |
+| preset | Revenir à l'enregistré | `d` | ② | Question | appui |
 | preset | Sortir | Échap | ④ | retour aux outils | appui |
 | tempo · clic | Taper | `*` | ① ② | `♩ 118` | daté à l'appui |
 | tempo · clic | Clic allumé / éteint | `k` | ③ | `clic` dans l'en-tête | appui |

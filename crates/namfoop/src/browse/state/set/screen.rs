@@ -181,6 +181,15 @@ impl State {
 
     /// Les sets trouvés par la boucle, rangés dans la fenêtre.
     pub fn adopt_sets(&mut self, sets: Vec<Entry>) {
+        // « outils › set ▸ » ne liste que les sets : ni « aucun set », ni « nouveau set »
+        let named: Vec<(String, String)> = sets
+            .iter()
+            .filter_map(|e| match e {
+                Entry::Set { id, name, .. } => Some((id.clone(), name.clone())),
+                _ => None,
+            })
+            .collect();
+        self.adopt_tool_sets(&named);
         let Some(p) = self.set_picker.as_mut() else { return };
         // le set actif d'abord visé : on rouvre la fenêtre sur ce qu'on joue
         let here = self.set.as_ref().map(|s| s.id.clone());

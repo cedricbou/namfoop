@@ -155,6 +155,8 @@
   Maj+Tab  « rien à régler ici »
   Échap    « Échap ne quitte pas : q pour quitter »
   Retour   « chaîne vide »
+  Fin      « aucun preset enregistré : S enregistre la chaîne »
+  Début    « aucun preset enregistré : S enregistre la chaîne »
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '+'      « + s'utilise dans un parallèle (s pour en créer un) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: -1.0, tempo_bpm: 120.0 }
@@ -186,7 +188,7 @@
   'x'      « chaîne vide »
   '{'      « { } déplace un bloc d'une branche à l'autre »
   '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← → Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
 
 ## chaîne · trois blocs
   →        curseur chaîne: Top(0) → Top(1)
@@ -197,6 +199,8 @@
   Maj+Tab  « Entrée pour choisir le modèle de ce bloc »
   Échap    « Échap ne quitte pas : q pour quitter »
   Retour   « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
+  Fin      « aucun preset enregistré : S enregistre la chaîne »
+  Début    « aucun preset enregistré : S enregistre la chaîne »
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '+'      « + s'utilise dans un parallèle (s pour en créer un) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
@@ -229,7 +233,7 @@
   'x'      « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
   '{'      « { } déplace un bloc d'une branche à l'autre »
   '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' 'c' 'e' 'z' 'é'
+  inertes : ↑ ↓ ← Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' 'c' 'e' 'z' 'é'
 
 ## chaîne · un set actif (les espaces sont indépendants)
   PgUp     → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
@@ -239,6 +243,8 @@
   Maj+Tab  « Entrée pour choisir le modèle de ce bloc »
   Échap    « Échap ne quitte pas : q pour quitter »
   Retour   « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
+  Fin      → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  Début    → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '+'      « + s'utilise dans un parallèle (s pour en créer un) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
@@ -270,7 +276,7 @@
   'x'      « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   '{'      « { } déplace un bloc d'une branche à l'autre »
   '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← → Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
 
 ## chaîne · réglages d'un effet
   ←        « reverb : decay = 1.4 s »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
@@ -284,8 +290,8 @@
   Maj+Tab  « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   Échap    focus chaîne: Params → Chain
   Retour   « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  Fin      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  Début    « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  Fin      « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
+  Début    « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
   Espace   « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '+'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
@@ -1146,6 +1152,8 @@
   Maj+Tab  « la sortie somme les branches ; ses réglages propres (niveau, mix) viendront »
   Échap    « Échap ne quitte pas : q pour quitter »
   Retour   « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  Fin      « aucun preset enregistré : S enregistre la chaîne »
+  Début    « aucun preset enregistré : S enregistre la chaîne »
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
   '+'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
@@ -1179,7 +1187,7 @@
   'x'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   '{'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   '}'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  inertes : ↓ Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' 'c' 'e' 'z' 'é'
+  inertes : ↓ Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' 'c' 'e' 'z' 'é'
 
 ## outils · 4 tenu au pied
   ↑        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »

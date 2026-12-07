@@ -33,6 +33,11 @@ pub struct Relaunch {
 }
 
 impl Instruments {
+    /// Oublier le geste en attente, sans rien dire : « ④ non ».
+    pub fn forget(&mut self) {
+        self.pending = None;
+    }
+
     fn label(&self, n: u32) -> Option<&str> {
         self.list.iter().find(|(x, _)| *x == n).map(|(_, l)| l.as_str())
     }
@@ -47,12 +52,24 @@ impl State {
             return Action::None;
         }
         let n = value as u32 + 1;
-        let now_ms = at_us / 1000;
-        let Some(label) = self.instrument.label(n).map(str::to_string) else {
+        if self.instrument.label(n).is_none() {
             self.instrument.pending = None;
             self.message = Some(format!("CC {cc} = {value} : aucun instrument {n}"));
             return Action::None;
-        };
+        }
+        self.propose_instrument(n, at_us / 1000, "Refais le geste (5 s)")
+    }
+
+    /// **Proposer l'instrument n, ou confirmer** s'il était déjà proposé il y a moins de
+    /// [`CONFIRM_MS`] : le CC de l'instrument et « outils › instrument ▸ » passent ici. `again`
+    /// dit comment confirmer, selon le chemin.
+    pub(in crate::browse::state) fn propose_instrument(
+        &mut self,
+        n: u32,
+        now_ms: u64,
+        again: &str,
+    ) -> Action {
+        let Some(label) = self.instrument.label(n).map(str::to_string) else { return Action::None };
         let same = self.instrument.now == Some(n);
         if self.instrument.pending.is_some_and(|(p, until)| p == n && now_ms <= until) {
             self.instrument.pending = None;
@@ -70,12 +87,11 @@ impl State {
             return Action::Relaunch(Relaunch { number: n, recalibrate: same });
         }
         self.instrument.pending = Some((n, now_ms + CONFIRM_MS));
-        let secs = CONFIRM_MS / 1000;
         self.message = Some(if same {
             let card = self.instrument.card.as_deref().unwrap_or("cette carte");
-            format!("Recalibrer {label} sur {card} ? Refais le geste ({secs} s)")
+            format!("Recalibrer {label} sur {card} ? {again}")
         } else {
-            format!("Passer à {label} ? Refais le geste ({secs} s)")
+            format!("Passer à {label} ? {again}")
         });
         Action::None
     }

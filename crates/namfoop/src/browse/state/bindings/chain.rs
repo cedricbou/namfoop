@@ -27,6 +27,12 @@ pub(super) const PARAMS: &[Binding] = &[
         "preset suivant / précédent — le geste du pédalier referme les réglages",
         ""
     ),
+    bind!(
+        &[n(Key::Home), n(Key::End)],
+        "Début / Fin",
+        "une page de presets en arrière / en avant — referme les réglages",
+        ""
+    ),
     bind!(&[k('S'), k('P')], "S / P", "enregistrer la chaîne en preset · ouvrir la banque", ""),
     bind!(
         &[],
@@ -60,6 +66,12 @@ pub(super) const CHAIN: &[Binding] = &[
         "preset suivant / précédent (la banque en boucle)",
         "PgDn/PgUp preset"
     ),
+    bind!(
+        &[n(Key::Home), n(Key::End)],
+        "Début / Fin",
+        "une page de presets en arrière / en avant (la banque en boucle)",
+        ""
+    ),
     bind!(&[k('t')], "t", "déplier le TOML du preset", "t TOML"),
 ];
 
@@ -86,6 +98,12 @@ pub(super) const CHAIN_MERGE: &[Binding] = &[
         "PgDn / PgUp",
         "preset suivant / précédent",
         "PgDn/PgUp preset"
+    ),
+    bind!(
+        &[n(Key::Home), n(Key::End)],
+        "Début / Fin",
+        "une page de presets en arrière / en avant (la banque en boucle)",
+        ""
     ),
     bind!(&[k('t')], "t", "déplier le TOML du preset", "t TOML"),
 ];

@@ -6,6 +6,22 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Ajouté (#502)
+- **Parcourir au pied la Chaîne et la Bibliothèque** : dans la Chaîne, ① ② chargent le preset
+  d'avant ou d'après, entendu tout de suite ; dans la Bibliothèque, la ligne d'avant ou d'après,
+  entendue après le délai d'écoute. 1 tenu et 2 tenu sautent une page (dix lignes). Ces listes
+  bouclent au pied, et le filtre tapé au clavier reste actif.
+- **Début / Fin dans la Chaîne** : une page de presets en arrière ou en avant.
+- **Outils › instrument ▸** : la liste des instruments, celui qui joue marqué `(joué)` ; ③ deux
+  fois dans les 5 secondes change d'instrument au même morceau et au même son, ou recalibre celui
+  qui joue.
+- **Outils › set ▸** : la liste des sets ; ③ ouvre le set choisi sur son premier morceau, sur
+  scène aussi.
+
+### Corrigé (#502)
+- **Choisir un set fait entendre son premier morceau** : quand la banque du set ne changeait pas,
+  le son d'avant continuait de jouer.
+
 ### Changé (#501)
 - **Changer de preset ne pose plus de question** : un preset modifié garde ses réglages jusqu'à
   l'extinction, et on les retrouve en y revenant (banque, PgDn / PgUp, Program Change, son du set).
