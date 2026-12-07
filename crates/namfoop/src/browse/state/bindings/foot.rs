@@ -55,6 +55,9 @@ pub enum FootCommand {
     ListBack,
     /// Le retour au jeu : tout se referme avec sa réponse sûre (§ 1, règle 1).
     ReturnToGame,
+    /// Outils › preset : enregistrer le preset courant sous son nom ; revenir à l'enregistré.
+    SavePreset,
+    RevertPreset,
     /// Pendant une Question (§ 8) : la réponse d'avant / d'après, valider la surlignée, la sûre.
     Answer(crate::question::Choice),
 }
@@ -123,6 +126,15 @@ const LIST: &[Foot] = &[
     foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
 ];
 
+/// « preset ▸ » (§ 6) : ① enregistrer, ② revenir à l'enregistré (une Question), ④ revenir aux
+/// outils.
+const PRESET: &[Foot] = &[
+    foot(G::Tap(0), C::SavePreset, "enregistrer le preset sous son nom"),
+    foot(G::Tap(1), C::RevertPreset, "revenir au preset tel qu'enregistré (une question)"),
+    foot(G::Tap(3), C::ListBack, "revenir aux outils"),
+    foot(G::Hold(3), C::ReturnToGame, "retour au jeu"),
+];
+
 /// **L'accordeur** (§ 7) : ④ et 3 tenu rendent le son, 4 tenu ramène au jeu (le son revient).
 /// Les autres gestes sont ceux du jeu dessous, s'ils jouent ([`command_in`]).
 const TUNER: &[Foot] = &[
@@ -154,6 +166,7 @@ pub fn foot_bindings(ctx: Context) -> &'static [Foot] {
         Context::Tools => TOOLS,
         Context::ToolsList => LIST,
         Context::ToolsTempo => TEMPO,
+        Context::ToolsPreset => PRESET,
         Context::Tuner => TUNER,
         Context::StageQuit | Context::ConfirmQuit | Context::ConfirmQuitEmpty | Context::SetEditRemove => {
             QUESTION

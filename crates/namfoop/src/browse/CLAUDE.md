@@ -87,7 +87,7 @@ Quatre règles à ne pas casser :
 - **toute saisie de texte** (nom, filtre des listes, filtre du catalogue) passe **avant** les
   touches communes, sinon une lettre commune est volée au filtre et agit deux fois.
 
-### L'oracle — `state/keyboard.rs`
+### L'oracle — `state/keyboard/` (la mesure ; `contexts.rs` : les contextes mesurés)
 
 Un test qui mesure, pour **chaque** contexte et **chaque** touche (`all_keys()`), ce qui se passe
 vraiment — couche qui consomme, action, message, champs d'état changés — et le fige dans
@@ -299,6 +299,16 @@ une horloge qui se tait. `*` fait **deux** choses, qui ne se refusent pas ensemb
 ne touche à aucun preset et agit donc **partout** (`Arbiter::realign_downbeat`). Les refuser tous
 deux laisserait un clic qu'on ne pourrait plus recaler, le clic s'allumant lui depuis n'importe
 quel écran.
+
+**Les brouillons** (`State::drafts`, `pilotage-au-pied.md` § 9) : la chaîne de travail de
+chaque preset quitté sans être enregistré, par fichier, en mémoire seulement. `load_preset` range
+celle du preset qu'on quitte (`stash_draft` : rangée si elle diffère de `start_fx`, retirée sinon —
+une comparaison d'états, pas un drapeau) et reprend celle du preset qu'on charge, `start_fx`
+restant la chaîne **enregistrée** : un brouillon retrouvé reste `●`. `replace_chain` ne demande
+plus que pour une chaîne **sans nom** modifiée (`Context::ConfirmSwitch`, une Question). `d` pose
+`Context::AskRevert` ; `Action::SaveAllThenQuit` (« Quitter ? » › `S`) écrit `draft_specs()` puis
+le set (`actions/files.rs`), et fait nommer une chaîne sans nom avant de quitter. Sur scène,
+jamais de brouillon.
 
 ## Le set — `state/set/`
 

@@ -24,6 +24,7 @@
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
   'S'      « chaîne vide : rien à enregistrer »
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
+  'd'      « pas de preset : rien à quoi revenir »
   'e'      « son direct : pas de modèle à modifier »
   'h'      aide: false → true
   'j'      « tu écoutes le banc d'essai »
@@ -33,7 +34,7 @@
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
-  inertes : ↑ ← Maj+← Maj+→ PgUp Retour Fin Début Espace '+' ',' '-' '.' '=' 'L' 'Q' 'T' 'X' '[' ']' 'a' 'c' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
+  inertes : ↑ ← Maj+← Maj+→ PgUp Retour Fin Début Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · onglet IR
   ↓        curseur: 0 → 1
@@ -53,6 +54,7 @@
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
   'S'      « chaîne vide : rien à enregistrer »
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
+  'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'j'      « tu écoutes le banc d'essai »
   'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
@@ -61,7 +63,7 @@
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
-  inertes : ↑ Maj+← Maj+→ PgUp Retour Fin Début Espace '+' ',' '-' '.' '=' 'L' 'Q' 'T' 'X' '[' ']' 'a' 'c' 'e' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
+  inertes : ↑ Maj+← Maj+→ PgUp Retour Fin Début Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'e' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · onglet Mélange
   ←        onglet: Blend → Irs
@@ -79,6 +81,7 @@
   'S'      « chaîne vide : rien à enregistrer »
   'a'      → Play   « mélange : 0 IR »
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
+  'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'j'      « tu écoutes le banc d'essai »
   'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
@@ -88,7 +91,7 @@
   's'      « mélange vide : espace sur une IR (onglet IR) pour l'ajouter »
   'u'      « u → basse coupée, accordeur »
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
-  inertes : ↑ ↓ Maj+← Maj+→ PgUp PgDn Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'T' 'X' '[' ']' 'c' 'e' 'i' 'm' 'o' 'p' 't' 'v' 'x' '{' '}' 'é'
+  inertes : ↑ ↓ Maj+← Maj+→ PgUp PgDn Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'i' 'm' 'o' 'p' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · saisie du filtre
   ↑        filtre: true/ → false/
@@ -112,6 +115,7 @@
   'L'      filtre: true/ → true/L
   'P'      filtre: true/ → true/P
   'Q'      filtre: true/ → true/Q
+  'R'      filtre: true/ → true/R
   'S'      filtre: true/ → true/S
   'T'      filtre: true/ → true/T
   'X'      filtre: true/ → true/X
@@ -120,6 +124,7 @@
   'a'      filtre: true/ → true/a
   'b'      filtre: true/ → true/b
   'c'      filtre: true/ → true/c
+  'd'      filtre: true/ → true/d
   'e'      filtre: true/ → true/e
   'h'      filtre: true/ → true/h
   'i'      filtre: true/ → true/i
@@ -163,6 +168,7 @@
   'S'      « chaîne vide : rien à enregistrer »
   'a'      catalogue: false → true
   'b'      « b coupe un bloc »
+  'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      « tu joues la chaîne »
@@ -180,7 +186,7 @@
   'x'      « chaîne vide »
   '{'      « { } déplace un bloc d'une branche à l'autre »
   '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← → Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
 
 ## chaîne · trois blocs
   →        curseur chaîne: Top(0) → Top(1)
@@ -205,6 +211,7 @@
   ']'      curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
   'a'      catalogue: false → true
   'b'      « nam·800D Modern coupé »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: false }),…
+  'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      « tu joues la chaîne »
@@ -222,7 +229,7 @@
   'x'      « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
   '{'      « { } déplace un bloc d'une branche à l'autre »
   '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'T' 'X' '[' 'c' 'e' 'z' 'é'
+  inertes : ↑ ↓ ← Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' 'c' 'e' 'z' 'é'
 
 ## chaîne · un set actif (les espaces sont indépendants)
   PgUp     → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
@@ -245,6 +252,7 @@
   'S'      nom: None → Some("Punk chorus")
   'a'      catalogue: false → true
   'b'      « nam·B7K Ultra coupé »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: false })]…
+  'd'      « « Punk chorus » est tel qu'enregistré : rien à défaire »
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      « tu joues 1 A · Punk chorus »
@@ -262,7 +270,7 @@
   'x'      « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   '{'      « { } déplace un bloc d'une branche à l'autre »
   '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← → Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
 
 ## chaîne · réglages d'un effet
   ←        « reverb : decay = 1.4 s »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
@@ -293,6 +301,7 @@
   'L'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
   'Q'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'R'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'S'      nom: None → Some("800D Modern + 3 blocs")
   'T'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'X'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
@@ -301,6 +310,7 @@
   'a'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'b'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'c'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'd'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'e'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'h'      aide: false → true
   'i'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
@@ -326,7 +336,7 @@
 ## chaîne · catalogue de blocs
   Entrée   sélecteur: false → true   catalogue: true → false   curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   Échap    « ajout annulé »   catalogue: true → false
-  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## bibliothèque · fenêtre « mettre dans la chaîne »
   Entrée   « nam·800D Modern remplacé par nam·B7K Ultra  ·  2 pour voir la chaîne »   send: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true }), …
@@ -341,7 +351,7 @@
   'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   send: true → false
   'q'      → Quit   send: true → false
   'u'      « u → basse coupée, accordeur »   send: true → false
-  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · mode pose
   →        curseur chaîne: Top(0) → Top(1)
@@ -357,7 +367,7 @@
   'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   espace: Chain → Library   pose: true → false
   'q'      → Quit   espace: Chain → Library   pose: true → false
   'u'      « u → basse coupée, accordeur »   espace: Chain → Library   pose: true → false
-  inertes : ↑ ↓ ← Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · aucun set actif
   ↑        « aucun set : L pour en choisir un »
@@ -379,6 +389,7 @@
   'L'      → ListSets   fenêtre L: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
   'S'      « chaîne vide : rien à enregistrer »
+  'd'      « pas de preset : rien à quoi revenir »
   'e'      « aucun set à éditer : L pour en choisir un »
   'h'      aide: false → true
   'i'      « aucun set : L pour en choisir un »
@@ -388,7 +399,7 @@
   'q'      → Quit
   't'      « aucun set : L pour en choisir un »
   'u'      « u → basse coupée, accordeur »
-  inertes : Maj+← Maj+→ Tab Maj+Tab Retour '+' ',' '-' '.' '/' '=' 'Q' 'T' 'X' '[' ']' 'a' 'b' 'c' 'm' 'o' 'p' 'r' 's' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : Maj+← Maj+→ Tab Maj+Tab Retour '+' ',' '-' '.' '/' '=' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'b' 'c' 'm' 'o' 'p' 'r' 's' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · un set joué
   ↓        set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 1, []))
@@ -409,6 +420,7 @@
   'L'      → ListSets   fenêtre L: false → true
   'P'      banque: false → true
   'S'      nom: None → Some("Punk chorus")
+  'd'      « « Punk chorus » est tel qu'enregistré : rien à défaire »
   'e'      « ✎ édition du set : a morceau · + son · S enregistrer · Échap sortir »   édition: None → Some((Sound((0, 0)), None, None, false))
   'h'      aide: false → true
   'i'      set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 0, [0]))
@@ -418,7 +430,7 @@
   'q'      → Quit
   't'      → EditPrompt   « prompteur prompts/a.cho : à enregistrer dans le set (e puis S) »   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
   'u'      « u → basse coupée, accordeur »
-  inertes : ↑ Maj+← Maj+→ Tab Maj+Tab Retour '+' ',' '-' '.' '/' '=' 'Q' 'T' 'X' '[' ']' 'a' 'b' 'c' 'm' 'o' 'p' 'r' 's' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ Maj+← Maj+→ Tab Maj+Tab Retour '+' ',' '-' '.' '/' '=' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'b' 'c' 'm' 'o' 'p' 'r' 's' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · en édition (e)
   ↑        édition: Some((Sound((0, 0)), None, None, false)) → Some((Song(0), None, None, false))
@@ -459,7 +471,7 @@
   'x'      « son « Punk chorus » retiré »   set: Some((Some((0, 0)), 0, [])) → Some((None, 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
   '{'      « déjà le premier »
   '}'      « son déplacé en 2 (CC 69 = 1) »   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, None, false))
-  inertes : Maj+← Maj+→ Tab Maj+Tab Retour Fin Début Espace '-' '/' 'Q' 'b' 'c' 'm' 'o' 's' 't' 'v' 'z' 'é'
+  inertes : Maj+← Maj+→ Tab Maj+Tab Retour Fin Début Espace '-' '/' 'Q' 'R' 'b' 'c' 'd' 'm' 'o' 's' 't' 'v' 'z' 'é'
 
 ## set · édition · saisie (r)
   Entrée   « morceau « A » »   édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), None, None, false))
@@ -480,6 +492,7 @@
   'L'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "L", false)), None, fal…
   'P'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "P", false)), None, fal…
   'Q'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "Q", false)), None, fal…
+  'R'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "R", false)), None, fal…
   'S'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "S", false)), None, fal…
   'T'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "T", false)), None, fal…
   'X'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "X", false)), None, fal…
@@ -488,6 +501,7 @@
   'a'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "a", false)), None, fal…
   'b'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "b", false)), None, fal…
   'c'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "c", false)), None, fal…
+  'd'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "d", false)), None, fal…
   'e'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "e", false)), None, fal…
   'h'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "h", false)), None, fal…
   'i'      édition: Some((Sound((0, 0)), Some((Title, "A", true)), None, false)) → Some((Sound((0, 0)), Some((Title, "i", false)), None, fal…
@@ -519,7 +533,7 @@
   Échap    → Play   « 1/2 · A · son 1/2 »   preset: Some(PresetRef { name: "Chill verse", path: "/x/b.preset.… → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((Some((0, 1)), 0, [])) → Some((Some((0, 0)), 0, []))   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, None, false))
   '?'      aide: false → true
   'h'      aide: false → true
-  inertes : ← → Maj+← Maj+→ Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ← → Maj+← Maj+→ Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · édition · retirer un morceau (X)
   ↑        réponse:  → 0
@@ -552,6 +566,7 @@
   'L'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'P'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'Q'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
+  'R'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'S'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'T'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'X'      « morceau « A » retiré »   set: Some((Some((0, 0)), 0, [])) → Some((None, 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("B"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, true)) → Some((Song(0), None, None, false))
@@ -560,6 +575,7 @@
   'a'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'b'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'c'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
+  'd'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'e'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'h'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
   'i'      « morceau gardé »   édition: Some((Sound((0, 0)), None, None, true)) → Some((Sound((0, 0)), None, None, false))
@@ -595,7 +611,7 @@
   'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   fenêtre L: true → false
   'q'      → Quit   fenêtre L: true → false
   'u'      « u → basse coupée, accordeur »   fenêtre L: true → false
-  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## banque de presets (P)
   Entrée   → Play   « preset « Chill verse » chargé (1/2) »   banque: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
@@ -612,7 +628,7 @@
   'n'      → Play   « nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant) »   banque: true → false   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   'q'      → Quit   banque: true → false
   'u'      « u → basse coupée, accordeur »   banque: true → false
-  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'i' 'm' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · sélecteur sur place (Entrée sur un nam)
   ←        « valide (Entrée) ou annule (Échap) le choix d'abord »
@@ -640,6 +656,7 @@
   'L'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'P'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'Q'      « valide (Entrée) ou annule (Échap) le choix d'abord »
+  'R'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'S'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'T'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'X'      « valide (Entrée) ou annule (Échap) le choix d'abord »
@@ -648,6 +665,7 @@
   'a'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'b'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'c'      « c compare l'actuel et l'essai : choisis d'abord un autre modèle avec ↑↓ »
+  'd'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'e'      « calibrer (e) se fait dans la Bibliothèque (1), sur le modèle »
   'h'      aide: false → true
   'i'      « valide (Entrée) ou annule (Échap) le choix d'abord »
@@ -679,11 +697,11 @@
   'q'      quitter?: false → true
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   's'      → SaveMeta   « m001 enregistré »   éditeur: true → false
-  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'c' 'e' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'c' 'd' 'e' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## confirmation « non enregistré » (bascule de preset)
-  ↑        « on reste sur cette chaîne »   bascule?: true → false
-  ↓        « on reste sur cette chaîne »   bascule?: true → false
+  ↑        réponse:  → 1
+  ↓        réponse:  → 2
   ←        « on reste sur cette chaîne »   bascule?: true → false
   →        « on reste sur cette chaîne »   bascule?: true → false
   Maj+←    « on reste sur cette chaîne »   bascule?: true → false
@@ -712,6 +730,7 @@
   'L'      « on reste sur cette chaîne »   bascule?: true → false
   'P'      « on reste sur cette chaîne »   bascule?: true → false
   'Q'      « on reste sur cette chaîne »   bascule?: true → false
+  'R'      « on reste sur cette chaîne »   bascule?: true → false
   'S'      nom: None → Some("800D Modern + 3 blocs")   bascule?: true → false
   'T'      « on reste sur cette chaîne »   bascule?: true → false
   'X'      « on reste sur cette chaîne »   bascule?: true → false
@@ -720,6 +739,7 @@
   'a'      « on reste sur cette chaîne »   bascule?: true → false
   'b'      « on reste sur cette chaîne »   bascule?: true → false
   'c'      « on reste sur cette chaîne »   bascule?: true → false
+  'd'      « on reste sur cette chaîne »   bascule?: true → false
   'e'      « on reste sur cette chaîne »   bascule?: true → false
   'h'      « on reste sur cette chaîne »   bascule?: true → false
   'i'      « on reste sur cette chaîne »   bascule?: true → false
@@ -761,6 +781,7 @@
   'L'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsL")
   'P'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsP")
   'Q'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsQ")
+  'R'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsR")
   'S'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsS")
   'T'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsT")
   'X'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsX")
@@ -769,6 +790,7 @@
   'a'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsa")
   'b'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsb")
   'c'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsc")
+  'd'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsd")
   'e'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocse")
   'h'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsh")
   'i'      nom: Some("800D Modern + 3 blocs") → Some("800D Modern + 3 blocsi")
@@ -822,7 +844,8 @@
   'L'      « on reste : rien n'est perdu »   quitter?: true → false
   'P'      « on reste : rien n'est perdu »   quitter?: true → false
   'Q'      → Quit   quitter?: true → false
-  'S'      nom: None → Some("800D Modern + 3 blocs")   quitter?: true → false
+  'R'      « on reste : rien n'est perdu »   quitter?: true → false
+  'S'      → SaveAllThenQuit   quitter?: true → false
   'T'      « on reste : rien n'est perdu »   quitter?: true → false
   'X'      « on reste : rien n'est perdu »   quitter?: true → false
   '['      « on reste : rien n'est perdu »   quitter?: true → false
@@ -830,6 +853,7 @@
   'a'      « on reste : rien n'est perdu »   quitter?: true → false
   'b'      « on reste : rien n'est perdu »   quitter?: true → false
   'c'      « on reste : rien n'est perdu »   quitter?: true → false
+  'd'      « on reste : rien n'est perdu »   quitter?: true → false
   'e'      « on reste : rien n'est perdu »   quitter?: true → false
   'h'      « on reste : rien n'est perdu »   quitter?: true → false
   'i'      « on reste : rien n'est perdu »   quitter?: true → false
@@ -883,6 +907,7 @@
   'L'      aide: true → false
   'P'      aide: true → false
   'Q'      aide: true → false
+  'R'      aide: true → false
   'S'      aide: true → false
   'T'      aide: true → false
   'X'      aide: true → false
@@ -891,6 +916,7 @@
   'a'      aide: true → false
   'b'      aide: true → false
   'c'      aide: true → false
+  'd'      aide: true → false
   'e'      aide: true → false
   'h'      aide: true → false
   'i'      aide: true → false
@@ -943,6 +969,7 @@
   'L'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'P'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'Q'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
+  'R'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'S'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'T'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'X'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
@@ -951,6 +978,7 @@
   'a'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'b'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'c'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
+  'd'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'e'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
   'h'      aide: false → true
   'i'      set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 0, [0]))
@@ -1004,6 +1032,7 @@
   'L'      quitter?: true → false
   'P'      quitter?: true → false
   'Q'      → Quit   quitter?: true → false
+  'R'      quitter?: true → false
   'S'      quitter?: true → false
   'T'      quitter?: true → false
   'X'      quitter?: true → false
@@ -1012,6 +1041,7 @@
   'a'      quitter?: true → false
   'b'      quitter?: true → false
   'c'      quitter?: true → false
+  'd'      quitter?: true → false
   'e'      quitter?: true → false
   'h'      quitter?: true → false
   'i'      quitter?: true → false
@@ -1065,6 +1095,7 @@
   'L'      « on reste : rien n'est perdu »   quitter?: true → false
   'P'      « on reste : rien n'est perdu »   quitter?: true → false
   'Q'      → Quit   quitter?: true → false
+  'R'      « on reste : rien n'est perdu »   quitter?: true → false
   'S'      « on reste : rien n'est perdu »   quitter?: true → false
   'T'      « on reste : rien n'est perdu »   quitter?: true → false
   'X'      « on reste : rien n'est perdu »   quitter?: true → false
@@ -1073,6 +1104,7 @@
   'a'      « on reste : rien n'est perdu »   quitter?: true → false
   'b'      « on reste : rien n'est perdu »   quitter?: true → false
   'c'      « on reste : rien n'est perdu »   quitter?: true → false
+  'd'      « on reste : rien n'est perdu »   quitter?: true → false
   'e'      « on reste : rien n'est perdu »   quitter?: true → false
   'h'      « on reste : rien n'est perdu »   quitter?: true → false
   'i'      « on reste : rien n'est perdu »   quitter?: true → false
@@ -1096,12 +1128,12 @@
   inertes : 
 
 ## éditeur d'un modèle · saisie d'un champ (Entrée sur Marque)
-  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Échap Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Échap Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · sélecteur sur place · saisie du filtre (/)
   Tab      « valide (Entrée) ou annule (Échap) le choix d'abord »
   Maj+Tab  « valide (Entrée) ou annule (Échap) le choix d'abord »
-  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Échap Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
+  inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Échap Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · sortie d'un parallèle (◇)
   ↑        curseur chaîne: Merge(0) → Top(0)
@@ -1129,6 +1161,7 @@
   ']'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   'a'      catalogue: false → true
   'b'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      « tu joues la chaîne »
@@ -1146,7 +1179,7 @@
   'x'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   '{'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   '}'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  inertes : ↓ Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'T' 'X' 'c' 'e' 'z' 'é'
+  inertes : ↓ Maj+← Maj+→ Fin Début Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' 'c' 'e' 'z' 'é'
 
 ## outils · 4 tenu au pied
   ↑        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1179,6 +1212,7 @@
   'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'P'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'Q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'R'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'S'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'T'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'X'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1187,6 +1221,7 @@
   'a'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'b'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'c'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'd'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1237,6 +1272,7 @@
   'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'P'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'Q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'R'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'S'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'T'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'X'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1245,6 +1281,7 @@
   'a'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'b'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'c'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'd'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1298,6 +1335,7 @@
   'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'P'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'Q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'R'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'S'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'T'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'X'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1306,6 +1344,7 @@
   'a'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'b'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'c'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'd'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1326,6 +1365,131 @@
   '{'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '}'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'é'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  inertes : 
+
+## outils · « preset ▸ » (4 tenu puis ③)
+  ↑        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ↓        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ←        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  →        « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Maj+←    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Maj+→    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  PgUp     « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  PgDn     « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Entrée   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Tab      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Maj+Tab  « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Retour   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Fin      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Début    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  Espace   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '*'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '+'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ','      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '1'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '2'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '3'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '?'      aide: false → true
+  'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'P'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'Q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'R'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'S'      « chaîne vide : rien à enregistrer »
+  'T'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'X'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '['      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  ']'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'a'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'b'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'c'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'd'      « pas de preset : rien à quoi revenir »
+  'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'h'      aide: false → true
+  'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'j'      « tu écoutes le banc d'essai »
+  'k'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'm'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'n'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'o'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'p'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'r'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  's'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  't'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'u'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'v'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'x'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'z'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '{'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  '}'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  'é'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
+  inertes : Échap
+
+## question « revenir au preset enregistré » (d)
+  ↑        réponse:  → 0
+  ↓        réponse:  → 1
+  ←        « réglages de « Punk chorus » gardés »
+  →        « réglages de « Punk chorus » gardés »
+  Maj+←    « réglages de « Punk chorus » gardés »
+  Maj+→    « réglages de « Punk chorus » gardés »
+  PgUp     « réglages de « Punk chorus » gardés »
+  PgDn     « réglages de « Punk chorus » gardés »
+  Entrée   « réglages de « Punk chorus » gardés »
+  Tab      « réglages de « Punk chorus » gardés »
+  Maj+Tab  « réglages de « Punk chorus » gardés »
+  Échap    « réglages de « Punk chorus » gardés »
+  Retour   « réglages de « Punk chorus » gardés »
+  Fin      « réglages de « Punk chorus » gardés »
+  Début    « réglages de « Punk chorus » gardés »
+  Espace   « réglages de « Punk chorus » gardés »
+  '*'      « réglages de « Punk chorus » gardés »
+  '+'      « réglages de « Punk chorus » gardés »
+  ','      « réglages de « Punk chorus » gardés »
+  '-'      « réglages de « Punk chorus » gardés »
+  '.'      « réglages de « Punk chorus » gardés »
+  '/'      « réglages de « Punk chorus » gardés »
+  '1'      « réglages de « Punk chorus » gardés »
+  '2'      « réglages de « Punk chorus » gardés »
+  '3'      « réglages de « Punk chorus » gardés »
+  '='      « réglages de « Punk chorus » gardés »
+  '?'      « réglages de « Punk chorus » gardés »
+  'L'      « réglages de « Punk chorus » gardés »
+  'P'      « réglages de « Punk chorus » gardés »
+  'Q'      « réglages de « Punk chorus » gardés »
+  'R'      → Play   « « Punk chorus » revenu tel qu'enregistré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
+  'S'      « réglages de « Punk chorus » gardés »
+  'T'      « réglages de « Punk chorus » gardés »
+  'X'      « réglages de « Punk chorus » gardés »
+  '['      « réglages de « Punk chorus » gardés »
+  ']'      « réglages de « Punk chorus » gardés »
+  'a'      « réglages de « Punk chorus » gardés »
+  'b'      « réglages de « Punk chorus » gardés »
+  'c'      « réglages de « Punk chorus » gardés »
+  'd'      « réglages de « Punk chorus » gardés »
+  'e'      « réglages de « Punk chorus » gardés »
+  'h'      « réglages de « Punk chorus » gardés »
+  'i'      « réglages de « Punk chorus » gardés »
+  'j'      « réglages de « Punk chorus » gardés »
+  'k'      « réglages de « Punk chorus » gardés »
+  'm'      « réglages de « Punk chorus » gardés »
+  'n'      « réglages de « Punk chorus » gardés »
+  'o'      « réglages de « Punk chorus » gardés »
+  'p'      « réglages de « Punk chorus » gardés »
+  'q'      « réglages de « Punk chorus » gardés »
+  'r'      « réglages de « Punk chorus » gardés »
+  's'      « réglages de « Punk chorus » gardés »
+  't'      « réglages de « Punk chorus » gardés »
+  'u'      « réglages de « Punk chorus » gardés »
+  'v'      « réglages de « Punk chorus » gardés »
+  'x'      « réglages de « Punk chorus » gardés »
+  'z'      « réglages de « Punk chorus » gardés »
+  '{'      « réglages de « Punk chorus » gardés »
+  '}'      « réglages de « Punk chorus » gardés »
+  'é'      « réglages de « Punk chorus » gardés »
   inertes : 
 
 ## accordeur · dans le Set (u)
@@ -1358,6 +1522,7 @@
   'L'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'P'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'Q'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'R'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'S'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'T'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'X'      « l'accordeur coupe la basse : u ou Échap rend le son »
@@ -1366,6 +1531,7 @@
   'a'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'b'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'c'      « l'accordeur coupe la basse : u ou Échap rend le son »
+  'd'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'e'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'h'      aide: false → true
   'i'      « l'accordeur coupe la basse : u ou Échap rend le son »

@@ -28,9 +28,12 @@ impl State {
         match ctx {
             C::Stage => return self.locked_key(key),
             // les questions (`question.rs`) : une seule forme, dans `browse` comme sur scène
-            C::StageQuit | C::ConfirmQuit | C::ConfirmQuitEmpty | C::SetEditRemove => {
-                return self.question_key(key)
-            }
+            C::StageQuit
+            | C::ConfirmQuit
+            | C::ConfirmQuitEmpty
+            | C::SetEditRemove
+            | C::ConfirmSwitch
+            | C::AskRevert => return self.question_key(key),
             // l'accordeur : une liste blanche, dans `browse` comme sur scène
             C::Tuner => return self.tuner_key(key),
             // l'aide se referme sur n'importe quelle touche
@@ -38,7 +41,6 @@ impl State {
                 self.help = false;
                 return Action::None;
             }
-            C::ConfirmSwitch => return self.confirm_switch_key(key),
             _ => {}
         }
         // `h` **ouvre** l'aide : au-dessus des modales — une fenêtre doit pouvoir s'expliquer —,
@@ -73,7 +75,7 @@ impl State {
                 return if key == Key::Char('*') { self.tap_tempo() } else { self.toggle_metronome() };
             }
             // la couche d'outils : `j` est son retour au jeu, les autres touches la referment
-            if matches!(ctx, C::Tools | C::ToolsList | C::ToolsTempo) {
+            if matches!(ctx, C::Tools | C::ToolsList | C::ToolsTempo | C::ToolsPreset) {
                 if key == Key::Char('j') {
                     return self.return_to_game();
                 }
@@ -102,8 +104,8 @@ impl State {
             // déjà traités plus haut : le `match` reste exhaustif pour que le compilateur nomme
             // tout contexte nouveau
             C::Stage | C::StageQuit | C::Help => Action::None,
-            C::ConfirmQuit | C::ConfirmQuitEmpty | C::ConfirmSwitch | C::Tuner => Action::None,
-            C::Tools | C::ToolsList | C::ToolsTempo => self.tools_key(key),
+            C::ConfirmQuit | C::ConfirmQuitEmpty | C::ConfirmSwitch | C::AskRevert | C::Tuner => Action::None,
+            C::Tools | C::ToolsList | C::ToolsTempo | C::ToolsPreset => self.tools_key(key),
             C::Editor | C::EditorTyping => self.editor_key(key),
             C::Naming => self.naming_key(key),
             // le sélecteur sur place prend toutes les touches : valider ou annuler d'abord (§ 5)
@@ -319,6 +321,8 @@ impl State {
     fn common_key(&mut self, key: Key) -> Option<Action> {
         Some(match key {
             Key::Char('S') => self.save_preset(),
+            // `d` : revenir au preset tel qu'enregistré (une Question)
+            Key::Char('d') => self.ask_revert_preset(),
             // `n` : repartir d'une chaîne vierge
             Key::Char('n') => self.new_chain_or_confirm(),
             Key::Char('P') => {

@@ -148,7 +148,10 @@ fn unsaved_changes_window_lists_what_would_be_lost() {
     assert!(t.contains("chaîne : "), "{t}");
     assert!(t.contains("mélange d'IR") && t.contains("1 IR"), "{t}");
     assert!(t.contains("▶ Rester") && t.contains("Entrée · Échap"), "la réponse sûre, surlignée :\n{t}");
-    assert!(t.contains("Enregistrer puis quitter   S") && t.contains("Quitter sans enregistrer   Q"), "{t}");
+    assert!(
+        t.contains("Enregistrer tout (1) puis quitter   S") && t.contains("Quitter sans enregistrer"),
+        "{t}"
+    );
     assert!(t.contains("Q quitter sans enregistrer") && t.contains("↑↓ choisir"), "la barre :\n{t}");
     // la fenêtre refermée, l'écran redevient celui de l'onglet
     s.on_key(Key::Esc);
@@ -719,26 +722,16 @@ fn presets_on_screen() {
         assert!(t.contains("◀ en place"), "le preset courant est marqué :\n{t}");
         assert!(t.contains("Entrée charger") && t.contains("/ filtrer"), "{w}×{h} :\n{t}");
     }
-    // la fenêtre de bascule quand la chaîne n'est pas enregistrée
+    // un preset modifié : la banque charge l'autre sans rien demander, et marque le premier ●
     s.on_key(Key::Esc);
     s.on_key(Key::Char('b'));
     s.on_key(Key::Char('P'));
     s.on_key(Key::Down);
     s.on_key(Key::Enter);
+    assert!(!s.confirm_switch && s.preset.as_ref().is_some_and(|p| p.name == "Punk chorus"));
+    s.on_key(Key::Char('P'));
     let t = screen(&s);
-    assert!(t.contains("La chaîne n'est pas enregistrée"), "{t}");
-    assert!(t.contains("Charger « Punk chorus » remplacerait"), "{t}");
-    assert!(t.contains("S      enregistrer la chaîne, puis charger"), "{t}");
-    assert!(t.contains("Entrée charger quand même"), "{t}");
-    s.on_key(Key::Esc);
-    // `n` sur la même chaîne non enregistrée : la fenêtre parle de repartir, pas de charger
-    s.on_key(Key::Char('n'));
-    let t = screen(&s);
-    assert!(t.contains("La chaîne n'est pas enregistrée"), "{t}");
-    assert!(t.contains("Repartir d'une chaîne vierge remplacerait"), "{t}");
-    assert!(t.contains("S      enregistrer la chaîne, puis repartir"), "{t}");
-    assert!(t.contains("Entrée repartir quand même"), "{t}");
-    assert!(t.contains("S enregistrer puis repartir"), "la barre du bas :\n{t}");
+    assert!(t.contains("● Chill verse"), "le brouillon se voit dans la banque :\n{t}");
     s.on_key(Key::Esc);
     // on repart vraiment : chaîne vide, plus de preset en en-tête, et la barre invite à ajouter
     s.mark_start();
@@ -751,8 +744,8 @@ fn presets_on_screen() {
     // on remet la chaîne et le preset en place pour la suite du test, puis on la change de nouveau
     s.on_key(Key::Char('P'));
     s.on_key(Key::Enter);
-    s.on_key(Key::Char('b'));
-    // `t` : le TOML déplié
+    s.fx.chain.volume_db = 1.0; // un réglage (« Chill verse » retrouve son brouillon, puis change)
+                                // `t` : le TOML déplié
     s.on_key(Key::Char('t'));
     let t = crate::tui::screen_text(100, 40, |f| render(&s, &Status::default(), f));
     assert!(t.contains("▾ preset TOML (t)"), "{t}");
@@ -761,5 +754,5 @@ fn presets_on_screen() {
     s.on_key(Key::Char('t'));
     s.on_key(Key::Char('q'));
     let t = screen(&s);
-    assert!(t.contains("S enregistrer puis quitter"), "aide :\n{t}");
+    assert!(t.contains("S enregistrer tout puis quitter"), "aide :\n{t}");
 }

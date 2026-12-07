@@ -290,6 +290,8 @@ impl State {
         self.apply_set_sound(volume, tempo);
         // le son a pu être rendu par le chargement (`apply_pending`) : le message le redit
         let back = was_cut && !self.bass_cut();
+        // le preset de ce son a des réglages non enregistrés : on les joue, et on le dit (§ 9)
+        let label = if self.has_draft_current() { format!("{label} ● (tes réglages)") } else { label };
         self.message = Some(if back { format!("{label} · son rendu") } else { label });
         action
     }

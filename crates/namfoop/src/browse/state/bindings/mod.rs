@@ -110,7 +110,8 @@ const COMMONS: &[Binding] = &[
         "enregistrer la chaîne en preset · ouvrir la banque",
         "S enregistrer   P banque"
     ),
-    bind!(&[k('n')], "n", "nouvelle chaîne vierge (le preset courant est détaché)", "n vierge"),
+    bind!(&[k('n')], "n", "nouvelle chaîne vierge (le preset courant garde ses réglages)", "n vierge"),
+    bind!(&[k('d')], "d", "revenir au preset tel qu'enregistré (une question)", ""),
 ];
 
 /// **L'étage 1 — la pédale** : les gestes du pied et de l'oreille, qu'aucun espace n'éclipse.
@@ -208,9 +209,11 @@ pub fn bindings(ctx: Context) -> &'static [Binding] {
         C::ConfirmQuit => windows::CONFIRM_QUIT,
         C::ConfirmQuitEmpty => windows::CONFIRM_QUIT_EMPTY,
         C::ConfirmSwitch => windows::CONFIRM_SWITCH,
+        C::AskRevert => windows::ASK_REVERT,
         C::Tools => windows::TOOLS,
         C::ToolsList => windows::TOOLS_LIST,
         C::ToolsTempo => windows::TOOLS_TEMPO,
+        C::ToolsPreset => windows::TOOLS_PRESET,
         C::Tuner => windows::TUNER,
         C::Naming => windows::NAMING,
         C::Filtering => windows::FILTERING,

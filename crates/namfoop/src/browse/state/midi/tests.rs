@@ -37,14 +37,24 @@ fn a_program_change_installs_the_bank_slot() {
     assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Chill verse".into()));
 }
 
-/// Une chaîne non enregistrée : la bascule **demande une fois**, exactement comme `PgDn`. Un
-/// pédalier ne doit pas faire perdre un réglage en cours sans le dire.
+/// **Un preset modifié ne fait rien demander** (`pilotage-au-pied.md` § 9) : le PC change de son,
+/// et les réglages restent sur leur preset. Seule une chaîne **sans nom** fait demander : rien ne
+/// la garderait.
 #[test]
-fn a_program_change_asks_once_when_the_chain_is_not_saved() {
+fn a_program_change_keeps_a_draft_and_asks_only_for_an_unnamed_chain() {
     let mut s = bank();
-    s.on_key(Key::Char('x')); // la chaîne change
+    assert!(matches!(s.on_midi(Event::ProgramChange(1), 0, 0), Action::Play { .. }));
+    s.fx.chain.volume_db = 3.0; // « Chill verse » modifié
+    assert!(matches!(s.on_midi(Event::ProgramChange(2), 0, 0), Action::Play { .. }), "rien ne demande");
+    assert!(!s.confirm_switch);
+    assert!(s.has_draft(0), "le brouillon de « Chill verse » est gardé");
+    assert!(matches!(s.on_midi(Event::ProgramChange(1), 0, 0), Action::Play { .. }));
+    assert_eq!(s.fx.chain.volume_db, 3.0, "et retrouvé");
+
+    let mut s = bank();
+    s.fx.chain.volume_db = 3.0; // la chaîne sans nom change
     s.on_midi(Event::ProgramChange(2), 0, 0);
-    assert!(s.confirm_switch && s.pending_switch.is_some(), "la fenêtre s'ouvre");
+    assert!(s.confirm_switch && s.pending_switch.is_some(), "la question s'ouvre");
     assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }), "Entrée charge quand même");
     assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Punk chorus".into()));
 }
@@ -589,7 +599,7 @@ fn a_tap_during_a_set_never_asks_to_save() {
 }
 
 /// **Dans l'espace Chaîne, les CC de morceau parcourent la banque** : le chemin de `PgDn` /
-/// `PgUp`, et le set ne bouge pas. Une chaîne non enregistrée fait demander, comme la touche.
+/// `PgUp`, et le set ne bouge pas. Un preset modifié garde son brouillon, comme avec la touche.
 #[test]
 fn in_the_chain_space_the_song_ccs_step_through_the_bank() {
     let mut s = scene();
@@ -602,8 +612,7 @@ fn in_the_chain_space_the_song_ccs_step_through_the_bank() {
     assert_eq!(s.preset_index(), Some(0), "et le précédent");
     assert_eq!(s.on_midi(Event::Control { cc: 104, value: 0 }, 2_000, 0), Action::None, "le relâcher");
 
-    s.fx.chain.volume_db = 3.0; // une chaîne modifiée : rien ne se perd sans demander
-    assert_eq!(s.on_midi(Event::Control { cc: 104, value: 127 }, 3_000, 0), Action::None);
-    assert!(s.confirm_switch, "la confirmation, comme pour PgDn");
-    assert_eq!(s.preset_index(), Some(0));
+    s.fx.chain.volume_db = 3.0; // un preset modifié : il garde ses réglages, rien ne demande
+    assert!(matches!(s.on_midi(Event::Control { cc: 104, value: 127 }, 3_000, 0), Action::Play { .. }));
+    assert!(!s.confirm_switch && s.preset_index() == Some(1) && s.has_draft(0));
 }

@@ -190,11 +190,16 @@ impl State {
 
     /// La chaîne éditée, en preset : chemins relatifs et identifiants de la bibliothèque.
     pub fn to_preset(&self, name: &str) -> PresetSpec {
+        self.spec_of(&self.fx.chain, name)
+    }
+
+    /// Une chaîne, en preset (celle d'un brouillon, pour « Enregistrer tout »).
+    pub fn spec_of(&self, c: &chain::Chain, name: &str) -> PresetSpec {
         PresetSpec {
             name: name.to_string(),
-            volume_db: self.fx.chain.volume_db,
-            tempo_bpm: self.fx.chain.tempo_bpm,
-            blocks: self.fx.chain.blocks.iter().filter_map(|b| self.preset_block(b)).collect(),
+            volume_db: c.volume_db,
+            tempo_bpm: c.tempo_bpm,
+            blocks: c.blocks.iter().filter_map(|b| self.preset_block(b)).collect(),
             base: PathBuf::new(),
         }
     }
@@ -319,6 +324,7 @@ impl State {
 
     /// Le preset vient d'être écrit : il devient la référence du « non enregistré ».
     pub fn mark_preset_saved(&mut self, name: String, path: PathBuf) {
+        self.drafts.remove(&path);
         self.preset = Some(PresetRef { name, path });
         self.naming_preset = false;
         self.mark_start();
@@ -336,6 +342,10 @@ impl State {
             return Action::None;
         };
         let (name, path) = (item.name.clone(), item.path.clone());
+        // le preset qu'on quitte garde ses réglages (§ 9), et celui qu'on retrouve les siens
+        self.stash_draft();
+        let saved = chain;
+        let chain = self.drafts.remove(&path).unwrap_or_else(|| saved.clone());
         // le preset donne son tempo à l'arbitre : il annule un tap, mais pas une horloge
         // verrouillée, qui est plus forte (ADR 0008)
         self.tempo.preset(chain.tempo_bpm);
@@ -346,6 +356,9 @@ impl State {
         self.bank = None;
         self.preset = Some(PresetRef { name: name.clone(), path });
         self.mark_start();
+        // la référence du « non enregistré » est le preset **tel qu'enregistré** : un brouillon
+        // retrouvé reste un brouillon (●)
+        self.start_fx = saved;
         // charger un preset mène à la Chaîne — sauf **depuis la vue scène**, où jouer un son du
         // set ne doit pas quitter l'écran de concert (§ 6)
         if self.space != super::space::Space::Set {
@@ -358,7 +371,121 @@ impl State {
             (Some(i), n) if n > 1 => format!(" ({}/{n})", i + 1),
             _ => String::new(),
         };
-        self.message = Some(format!("preset « {name} » chargé{place}"));
+        let draft = if self.has_draft_current() { " ● (tes réglages)" } else { "" };
+        self.message = Some(format!("preset « {name} » chargé{place}{draft}"));
+        self.play()
+    }
+
+    /// Range la chaîne de travail du preset courant dans les brouillons s'il diffère de ce qui est
+    /// enregistré, l'en retire sinon : ramener un réglage à sa valeur efface le brouillon (§ 9).
+    fn stash_draft(&mut self) {
+        if self.locked {
+            return; // sur scène, rien ne s'édite : jamais de brouillon
+        }
+        let Some(p) = self.preset.as_ref() else { return };
+        if self.fx.chain != self.start_fx {
+            self.drafts.insert(p.path.clone(), self.fx.chain.clone());
+        } else {
+            self.drafts.remove(&p.path);
+        }
+    }
+
+    /// Le preset courant a-t-il des réglages non enregistrés ?
+    pub fn has_draft_current(&self) -> bool {
+        self.preset.is_some() && self.fx.chain != self.start_fx
+    }
+
+    /// Le preset `i` de la banque a-t-il un brouillon (●) ? Le courant se compare, les autres se
+    /// cherchent dans les brouillons.
+    pub fn has_draft(&self, i: usize) -> bool {
+        let Some(item) = self.presets.get(i) else { return false };
+        if self.preset.as_ref().is_some_and(|p| p.path == item.path) {
+            return self.has_draft_current();
+        }
+        self.drafts.contains_key(&item.path)
+    }
+
+    /// Les presets qui ont un brouillon, par nom, le courant compris : ce que « Quitter ? » liste
+    /// et ce qu'« Enregistrer tout » écrit.
+    pub fn drafted(&self) -> Vec<String> {
+        let mut v: Vec<String> = Vec::new();
+        if let (true, Some(p)) = (self.has_draft_current(), self.preset.as_ref()) {
+            v.push(p.name.clone());
+        }
+        v.extend(
+            self.drafts
+                .keys()
+                .filter_map(|path| self.presets.iter().find(|p| &p.path == path))
+                .map(|p| p.name.clone()),
+        );
+        v
+    }
+
+    /// Ce qu'« Enregistrer tout » écrit : chaque preset qui a un brouillon, le courant compris,
+    /// avec son fichier.
+    pub fn draft_specs(&self) -> Vec<(PathBuf, PresetSpec)> {
+        let name_of = |path: &PathBuf| self.presets.iter().find(|p| &p.path == path).map(|p| p.name.clone());
+        let mut out: Vec<(PathBuf, PresetSpec)> = self
+            .drafts
+            .iter()
+            .filter_map(|(path, c)| Some((path.clone(), self.spec_of(c, &name_of(path)?))))
+            .collect();
+        if let (true, Some(p)) = (self.has_draft_current(), self.preset.as_ref()) {
+            out.push((p.path.clone(), self.to_preset(&p.name)));
+        }
+        out
+    }
+
+    /// Les brouillons viennent d'être écrits : plus rien n'est « non enregistré » parmi les presets.
+    pub fn drafts_saved(&mut self) {
+        self.drafts.clear();
+        if self.preset.is_some() {
+            self.start_fx = self.fx.chain.clone();
+        }
+    }
+
+    /// Une chaîne **sans nom** a changé : rien ne la garde si on la quitte.
+    pub fn unnamed_chain_unsaved(&self) -> bool {
+        self.preset.is_none() && !self.fx.chain.is_empty() && self.fx.chain != self.start_fx
+    }
+
+    /// La saisie du nom de la chaîne sans nom, avant de quitter.
+    pub fn name_chain_then_quit(&mut self) {
+        self.save_preset();
+    }
+
+    /// **`d` : revenir au preset tel qu'enregistré** — une Question, la sûre gardant les réglages.
+    pub(super) fn ask_revert_preset(&mut self) -> Action {
+        match self.preset.as_ref() {
+            None => self.message = Some("pas de preset : rien à quoi revenir".into()),
+            Some(p) if !self.has_draft_current() => {
+                self.message = Some(format!("« {} » est tel qu'enregistré : rien à défaire", p.name))
+            }
+            Some(_) => {
+                self.ask_revert = true;
+                self.message = None;
+            }
+        }
+        Action::None
+    }
+
+    /// La réponse à « Revenir à … ? » : `back` revient au preset enregistré, sinon on garde.
+    pub(super) fn answer_revert(&mut self, back: bool) -> Action {
+        self.ask_revert = false;
+        let Some(i) = self.preset_index() else { return Action::None };
+        let name = self.presets[i].name.clone();
+        if !back {
+            self.message = Some(format!("réglages de « {name} » gardés"));
+            return Action::None;
+        }
+        let Some(saved) = self.presets[i].chain.clone() else { return Action::None };
+        self.tempo.preset(saved.tempo_bpm);
+        self.fx.chain = saved.clone();
+        self.start_fx = saved;
+        self.fx.cursor = if self.fx.chain.is_empty() { chain::Cursor::Empty } else { chain::Cursor::Top(0) };
+        self.fx.focus = super::fx::FxFocus::Chain;
+        self.drafts.remove(&self.presets[i].path.clone());
+        self.message = Some(format!("« {name} » revenu tel qu'enregistré"));
         self.play()
     }
 
@@ -454,8 +581,9 @@ impl State {
     /// Mettre `what` à la place de la chaîne en cours : tout de suite s'il n'y a rien à perdre,
     /// après la fenêtre « la chaîne n'est pas enregistrée » sinon.
     fn replace_chain(&mut self, what: Pending) -> Action {
-        // la CHAÎNE seulement : un set édité n'empêche pas de changer de preset
-        if self.chain_unsaved().is_empty() {
+        // un preset garde ses réglages dans son brouillon (§ 9) : changer de son ne demande rien.
+        // Seule une chaîne **sans nom** serait perdue — c'est elle seule qui fait demander.
+        if self.preset.is_some() || self.fx.chain == self.start_fx || self.fx.chain.is_empty() {
             return self.apply_pending(what);
         }
         self.pending_switch = Some(what);
@@ -482,10 +610,12 @@ impl State {
         action
     }
 
-    /// La chaîne devient **vide** et plus aucun preset n'est courant : `S` proposera donc un nom
+    /// La chaîne devient **vide** et plus aucun preset n'est courant (le preset quitté garde son
+    /// brouillon) : `S` proposera donc un nom
     /// neuf, et l'en-tête n'affiche plus de preset. La basse passe en son direct le temps qu'on
     /// ajoute le premier bloc.
     fn new_chain(&mut self) -> Action {
+        self.stash_draft();
         self.fx.chain = chain::Chain::default();
         self.tempo.preset(self.fx.chain.tempo_bpm);
         self.fx.cursor = chain::Cursor::Empty;

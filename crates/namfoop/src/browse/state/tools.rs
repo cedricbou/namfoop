@@ -73,6 +73,8 @@ pub struct Tools {
     pub list: Option<usize>,
     /// « tempo · clic » est ouvert : ① ② tapent, ③ le clic, ④ ramène au jeu.
     pub tempo: bool,
+    /// « preset ▸ » est ouvert : ① enregistrer, ② revenir à l'enregistré, ④ revenir aux outils.
+    pub preset: bool,
 }
 
 impl Tools {
@@ -82,6 +84,8 @@ impl Tools {
             Context::ToolsList
         } else if self.tempo {
             Context::ToolsTempo
+        } else if self.preset {
+            Context::ToolsPreset
         } else {
             Context::Tools
         }
@@ -145,7 +149,12 @@ impl State {
             }
             // les autres entrées arrivent avec leurs stories ; d'ici là, l'entrée le dit et
             // renvoie à la touche qui fait déjà la chose
-            Entry::Preset => self.message = Some("preset : pas encore au pied — au clavier, S".into()),
+            Entry::Preset => {
+                if let Some(t) = self.tools.as_mut() {
+                    t.preset = true;
+                }
+                self.message = None;
+            }
             Entry::Instrument => self.message = Some("instrument : pas encore dans les outils".into()),
             Entry::Set => self.message = Some("set : pas encore au pied — au clavier, L".into()),
         }
@@ -217,13 +226,28 @@ impl State {
         action
     }
 
-    /// ④ dans une liste : retour aux entrées de la couche.
+    /// ④ dans une liste ou dans « preset ▸ » : retour aux entrées de la couche.
     pub(super) fn tools_list_back(&mut self) -> Action {
         if let Some(t) = self.tools.as_mut() {
             t.list = None;
+            t.preset = false;
         }
         self.message = None;
         Action::None
+    }
+
+    /// **Outils › preset › enregistrer** : le preset courant, sous son nom — au pied, on ne tape
+    /// pas de nom. Une chaîne sans nom se nomme au clavier.
+    pub(super) fn tools_save_preset(&mut self) -> Action {
+        let Some(name) = self.preset.as_ref().map(|p| p.name.clone()) else {
+            self.message = Some("cette chaîne n'a pas encore de nom : S au clavier".into());
+            return Action::None;
+        };
+        if !self.has_draft_current() {
+            self.message = Some(format!("« {name} » est déjà tel qu'enregistré"));
+            return Action::None;
+        }
+        Action::SavePreset(name)
     }
 
     /// **Le retour au jeu** : tout se referme avec sa réponse sûre — celle d'`Échap`, dans chaque
@@ -280,7 +304,11 @@ impl State {
     pub(super) fn tools_key(&mut self, key: Key) -> Action {
         let in_list = self.tools.as_ref().is_some_and(|t| t.list.is_some());
         let in_tempo = self.tools.as_ref().is_some_and(|t| t.tempo);
+        let in_preset = self.tools.as_ref().is_some_and(|t| t.preset);
         match key {
+            Key::Esc if in_preset => self.tools_list_back(),
+            Key::Char('S') if in_preset => self.save_preset(),
+            Key::Char('d') if in_preset => self.ask_revert_preset(),
             Key::Char('j') => self.return_to_game(),
             // « tempo · clic » : `Échap` ramène au jeu, comme ④
             Key::Esc if in_tempo => self.return_to_game(),
@@ -328,7 +356,7 @@ mod tests {
     fn quatre_tenu_ouvre_les_outils_et_espace_change_d_espace() {
         let mut s = sample();
         hold(&mut s, 108, 0);
-        assert_eq!(s.tools, Some(Tools { page: 0, list: None, tempo: false }));
+        assert_eq!(s.tools, Some(Tools { page: 0, list: None, tempo: false, preset: false }));
         assert_eq!(s.context(), Context::Tools);
         tap(&mut s, 105, 1_000); // ① espace ▸
         assert_eq!(s.tools.as_ref().and_then(|t| t.list), Some(0), "la liste s'ouvre sur l'onglet courant");

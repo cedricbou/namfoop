@@ -24,12 +24,16 @@ pub enum Context {
     /// La même, quand la chaîne est vide alors que le banc joue un son (§ 9).
     ConfirmQuitEmpty,
     ConfirmSwitch,
+    /// « Revenir au preset enregistré ? » (`d`).
+    AskRevert,
     /// **La couche d'outils** (4 tenu, `pilotage-au-pied.md` § 6) et une liste ouverte depuis elle
     /// (« espace ▸ ») : des modales, dans `browse` comme sur scène.
     Tools,
     ToolsList,
     /// « tempo · clic » ouvert depuis la couche d'outils.
     ToolsTempo,
+    /// « preset ▸ » ouvert depuis la couche d'outils.
+    ToolsPreset,
     /// L'éditeur d'un modèle (`e`), et sa saisie de texte.
     EditorTyping,
     Editor,
@@ -112,6 +116,9 @@ impl State {
         if self.confirm_switch {
             return Context::ConfirmSwitch;
         }
+        if self.ask_revert {
+            return Context::AskRevert;
+        }
         if let Some(t) = self.tools.as_ref() {
             return t.context();
         }
@@ -188,9 +195,11 @@ impl Context {
         Context::ConfirmQuit,
         Context::ConfirmQuitEmpty,
         Context::ConfirmSwitch,
+        Context::AskRevert,
         Context::Tools,
         Context::ToolsList,
         Context::ToolsTempo,
+        Context::ToolsPreset,
         Context::EditorTyping,
         Context::Editor,
         Context::Naming,

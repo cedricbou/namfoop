@@ -19,6 +19,10 @@ pub enum Ask {
     QuitEmpty,
     StageQuit,
     RemoveSong,
+    /// Charger un preset, ou repartir de zéro, alors que la chaîne **sans nom** a changé.
+    Switch,
+    /// « Revenir au preset enregistré ? » (`d`, outils › preset).
+    Revert,
 }
 
 impl State {
@@ -63,12 +67,54 @@ impl State {
                 )
             } else {
                 let mut replies = vec![Reply::new("Rester", None)];
-                if !self.fx.chain.is_empty() {
-                    replies.push(Reply::new("Enregistrer puis quitter", Some('S')).writing());
+                let n = self.to_save_count();
+                if n > 0 {
+                    replies.push(
+                        Reply::new(format!("Enregistrer tout ({n}) puis quitter"), Some('S')).writing(),
+                    );
                 }
                 replies.push(Reply::new("Quitter sans enregistrer", Some('Q')));
                 (Ask::Quit, Question { title: "Quitter ?".into(), lines, replies, proposed: 0 })
             });
+        }
+        if self.confirm_switch {
+            let go = match self.pending_switch {
+                Some(super::preset::Pending::Preset(i)) => {
+                    format!(
+                        "Charger « {} »",
+                        self.presets.get(i).map(|p| p.name.as_str()).unwrap_or_default()
+                    )
+                }
+                _ => "Repartir d'une chaîne vierge".into(),
+            };
+            return Some((
+                Ask::Switch,
+                Question {
+                    title: "La chaîne sans nom n'est pas enregistrée".into(),
+                    lines: vec![format!("{go} la remplacerait : elle n'a pas de preset où rester.")],
+                    replies: vec![
+                        Reply::new("Rester sur cette chaîne", None),
+                        Reply::new("L'enregistrer d'abord", Some('S')).writing(),
+                        Reply::new(format!("{go} quand même"), None),
+                    ],
+                    proposed: 2,
+                },
+            ));
+        }
+        if self.ask_revert {
+            let name = self.preset.as_ref().map(|p| p.name.clone()).unwrap_or_default();
+            return Some((
+                Ask::Revert,
+                Question {
+                    title: format!("Revenir à « {name} » tel qu'enregistré ?"),
+                    lines: vec!["Tes réglages de ce preset seraient perdus.".into()],
+                    replies: vec![
+                        Reply::new("Garder mes réglages", None),
+                        Reply::new("Revenir à la version enregistrée", Some('R')),
+                    ],
+                    proposed: 0,
+                },
+            ));
         }
         let e = self.set_edit.as_ref().filter(|e| e.confirm_remove)?;
         let who = self
@@ -141,10 +187,12 @@ impl State {
                 let letter = q.replies.get(i).and_then(|r| r.letter);
                 let key = match (ask, i) {
                     (_, 0) => Key::Esc,
-                    (Ask::QuitEmpty, 1) => Key::Enter,
+                    (Ask::QuitEmpty, 1) | (Ask::Switch, 2) => Key::Enter,
                     _ => letter.map_or(Key::Esc, Key::Char),
                 };
                 match ask {
+                    Ask::Switch => self.confirm_switch_key(key),
+                    Ask::Revert => self.answer_revert(i == 1),
                     Ask::Quit | Ask::QuitEmpty => self.confirm_quit_key(key),
                     Ask::StageQuit => self.locked_key(key),
                     Ask::RemoveSong => self.set_remove_key(key),

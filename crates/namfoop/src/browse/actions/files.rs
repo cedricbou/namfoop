@@ -75,6 +75,35 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
     Ok(Flow::Go)
 }
 
+/// **« Quitter ? » › « Enregistrer tout » (`S`)** : chaque preset qui a un brouillon, le courant
+/// compris, puis le set s'il a changé, puis on quitte. Une écriture qui échoue arrête tout et le
+/// dit : on ne quitte jamais sur un enregistrement raté. Une chaîne **sans nom** ne s'écrit pas
+/// sans un nom : la saisie s'ouvre, et l'on quitte une fois qu'elle est écrite.
+pub(super) fn save_all_then_quit(ctx: &mut Ctx) -> Result<Flow> {
+    for (path, spec) in ctx.st.draft_specs() {
+        if let Err(e) = spec.save(&path) {
+            ctx.st.message = Some(format!("preset « {} » non enregistré : {e:#}", spec.name));
+            return Ok(Flow::Go);
+        }
+    }
+    ctx.st.drafts_saved();
+    let stem = ctx.st.set.as_ref().filter(|s| s.unsaved()).map(|s| s.stem.clone());
+    if let Some(stem) = stem {
+        super::set::save(ctx, &stem)?;
+        if ctx.st.set.as_ref().is_some_and(|s| s.unsaved()) {
+            return Ok(Flow::Go); // le message de `set::save` dit pourquoi
+        }
+    }
+    if ctx.st.unnamed_chain_unsaved() {
+        let presets = scan_presets(ctx.library);
+        ctx.st.adopt_presets(presets);
+        ctx.st.quit_after_save = true;
+        ctx.st.name_chain_then_quit();
+        return Ok(Flow::Go);
+    }
+    Ok(Flow::Quit)
+}
+
 /// **`s` dans l'onglet Mélange** : le `.cab.toml`, et l'identifiant que la ligne de commande
 /// finale pourra citer — tant que c'est encore ce mélange qu'on écoute.
 pub(super) fn save_blend(ctx: &mut Ctx, name: &str) -> Result<Flow> {

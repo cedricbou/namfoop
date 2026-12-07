@@ -15,8 +15,8 @@ pub(super) const CONFIRM_QUIT: &[Binding] = &[
     bind!(
         &[k('S')],
         "S",
-        "enregistrer la chaîne en preset, puis quitter (au clavier seul)",
-        "S enregistrer puis quitter"
+        "enregistrer tout — les presets qui ont des réglages, le set — puis quitter (au clavier seul)",
+        "S enregistrer tout puis quitter"
     ),
     bind!(&[k('Q')], "Q", "quitter sans enregistrer", "Q quitter sans enregistrer"),
     bind!(ESC, "Échap", "rester, la réponse sûre — toute autre touche aussi (④ au pied)", "Échap rester"),
@@ -35,11 +35,33 @@ pub(super) const CONFIRM_QUIT_EMPTY: &[Binding] = &[
 ];
 
 pub(super) const CONFIRM_SWITCH: &[Binding] = &[
-    bind!(&[k('S')], "S", "enregistrer la chaîne en cours d'abord", ""),
-    bind!(ENTER, "Entrée", "charger quand même (la chaîne en cours est perdue)", ""),
-    bind!(ESC, "Échap", "rester", ""),
+    bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
+    bind!(&[k('S')], "S", "enregistrer la chaîne d'abord (au clavier seul)", "S enregistrer d'abord"),
+    bind!(
+        ENTER,
+        "Entrée",
+        "la réponse surlignée : charger quand même, la chaîne sans nom est perdue (③)",
+        "Entrée quand même"
+    ),
+    bind!(
+        ESC,
+        "Échap",
+        "rester sur cette chaîne, la réponse sûre — toute autre touche aussi (④)",
+        "Échap rester"
+    ),
 ];
 
+pub(super) const ASK_REVERT: &[Binding] = &[
+    bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
+    bind!(ENTER, "Entrée", "la réponse surlignée (③ au pied)", ""),
+    bind!(&[k('R')], "R", "revenir à la version enregistrée", "R revenir"),
+    bind!(
+        ESC,
+        "Échap",
+        "garder mes réglages, la réponse sûre — toute autre touche aussi (④)",
+        "Échap garder"
+    ),
+];
 /// **La couche d'outils** (`pilotage-au-pied.md` § 6) : elle se pilote au pied ; au clavier, chaque
 /// entrée a déjà sa touche, et la couche se quitte.
 pub(super) const TOOLS: &[Binding] = &[
@@ -96,6 +118,14 @@ pub(super) const TUNER: &[Binding] = &[
     bind!(&[k('j')], "j", "retour au jeu : rend le son (4 tenu au pied)", "j jeu"),
     bind!(&[k('h'), k('?')], "h", "cette aide", "h aide"),
     bind!(&[k('q')], "q", "quitter : la question s'ouvre par-dessus l'accordeur", "q quitter"),
+];
+
+/// **« preset ▸ »** ouvert depuis les outils : `S` enregistre, `d` propose de revenir.
+pub(super) const TOOLS_PRESET: &[Binding] = &[
+    bind!(&[k('S')], "S", "enregistrer le preset (① au pied, sous son nom)", "S enregistrer"),
+    bind!(&[k('d')], "d", "revenir au preset tel qu'enregistré (② au pied, une question)", "d revenir"),
+    bind!(ESC, "Échap", "revenir aux outils (④ au pied)", "Échap outils"),
+    bind!(&[k('j')], "j", "retour au jeu", "j jeu"),
 ];
 
 pub(super) const NAMING: &[Binding] = &[

@@ -83,7 +83,12 @@ impl State {
                 self.message = Some("l'accordeur coupe la basse : ④ rend le son".into());
             } else if !matches!(
                 ctx,
-                Context::Tools | Context::ToolsList | Context::ToolsTempo | Context::Set | Context::Stage
+                Context::Tools
+                    | Context::ToolsList
+                    | Context::ToolsTempo
+                    | Context::ToolsPreset
+                    | Context::Set
+                    | Context::Stage
             ) {
                 self.message = Some("cette fenêtre se ferme au clavier, ou 4 tenu".into());
             }
@@ -106,6 +111,8 @@ impl State {
             }
             Some(FootCommand::Click) => self.toggle_metronome(),
             Some(FootCommand::Answer(c)) => self.question_foot(c),
+            Some(FootCommand::SavePreset) => self.tools_save_preset(),
+            Some(FootCommand::RevertPreset) => self.ask_revert_preset(),
             Some(FootCommand::OpenTools) => self.open_tools(),
             Some(FootCommand::ToolEntry(i)) => self.tools_entry(i),
             Some(FootCommand::ToolsPrev) => self.tools_page(false),

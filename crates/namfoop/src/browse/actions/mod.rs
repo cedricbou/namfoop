@@ -92,6 +92,7 @@ pub(super) fn run(ctx: &mut Ctx, action: Action) -> Result<Flow> {
         Action::MeasureGrain { model, input_db } => sound::measure_grain(ctx, model, input_db),
         Action::SaveMeta(edits) => files::save_meta(ctx, &edits),
         Action::SavePreset(name) => files::save_preset(ctx, &name),
+        Action::SaveAllThenQuit => files::save_all_then_quit(ctx),
         Action::SaveBlend(name) => files::save_blend(ctx, &name),
     }
 }
