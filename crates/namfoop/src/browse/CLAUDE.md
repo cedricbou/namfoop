@@ -100,6 +100,16 @@ Régénérer **après avoir voulu le diff** :
 Deux pièges d'écriture : chaque touche part d'un état **neuf** (sinon on mesure une séquence), et
 on ne regarde **jamais** l'écran (ratatui n'écrit que les cellules modifiées).
 
+### L'oracle des commandes — `state/commands.rs`, `commands.ref.txt`
+
+La même idée pour le pied (ADR 0014, `pilotage-au-pied.md` § 15) : chaque surface, chaque geste,
+sa commande, quand elle part, sa touche (`bindings::foot::Kbd` : les touches, ou « au pied seul »
+et pourquoi), et sur les surfaces du jeu les touches sans geste, avec leur chemin par les outils
+(`tools::Entry::keys`) ou « clavier seul ». Les règles du § 15 sont des tests, chacun vérifié aussi
+sur une déclaration fautive ; la **jointure** (règle 5) joue chaque geste non déclaré sur chaque
+contexte de l'oracle du clavier et exige qu'il ne change rien. Régénérer après avoir voulu le
+diff : `NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands`.
+
 ## La chaîne éditée — `state/chain/`, `state/edit/`, `state/label.rs`
 
 `chain/` porte la chaîne en blocs (`Leaf` / `Split` / `Branch`) et le curseur 2D (`Cursor` /
@@ -191,7 +201,7 @@ scène, par `locked_key`, sinon `1` changerait d'espace. **`return_to_game`** es
 jeu (4 tenu, `j`, la dernière page d'une couche d'une page) : il rejoue `Échap` jusqu'à un contexte
 du jeu (`tools::is_game`), parce qu'`Échap` est la réponse sûre de chaque fenêtre ; ne pas
 recopier ce que chaque fenêtre ferme. Toute surface a une liaison au pied, au moins 4 tenu
-(`bindings/foot.rs`, test `quatre_tenu_ramene_toujours_quelque_part`). Dans une fenêtre, la barre
+(`bindings/foot.rs` ; règles vérifiées par `state/commands.rs`). Dans une fenêtre, la barre
 reste celle du clavier, plus `4 tenu : retour au jeu` (`footer::window_suffix`). « tempo · clic »
 est un troisième contexte de la couche (`ToolsTempo`), où `*` et `k` agissent **sans** la refermer.
 **Les listes des outils** (`tools::ToolList`) : `ListKind` dit ce qu'elles parcourent (espace,

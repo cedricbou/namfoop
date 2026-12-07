@@ -144,7 +144,9 @@ de bloqué.
   chaque entrée porte aussi son **geste au pied** et, s'il y a lieu, son **chemin par les outils**.
 - **L'oracle** : `keyboard.ref.txt` est rejoint par un oracle des commandes, engendré depuis la
   déclaration, relu dans le diff et refusé au commit s'il ment. Ses règles sont dans la
-  spécification (§ 15).
+  spécification (§ 15). Livré dans l'autre sens que ci-dessus : c'est la liaison au pied qui
+  porte sa touche (ou « au pied seul »), et chaque entrée des outils ses touches ; l'oracle en tire
+  le reste (`crates/namfoop/src/browse/state/commands.ref.txt`).
 - **Une story qui ajoute une commande** dit sa touche, son geste au pied, son entrée des outils et
   ce que l'écran dit ; la création d'une issue le contrôle (`docs/style-issues.md`).
 - **La config** gagne `cc_switch` dans `[midi]` et `[[midi.channels]]` ; **le gabarit MIDI** gagne

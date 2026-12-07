@@ -23,7 +23,7 @@
 use super::{Action, State};
 use crate::tui::Key;
 
-mod contexts;
+pub(in crate::browse::state) mod contexts;
 use super::tests::sample;
 use contexts::{contexts, Ctx};
 
@@ -33,7 +33,7 @@ const REF: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src/browse/state/keyboar
 /// caractères liés quelque part dans `browse`. La liste des caractères est écrite à la main : un
 /// caractère qu'on lierait sans l'ajouter ici échapperait à l'oracle, donc l'ajouter fait partie
 /// du geste « je lie une touche ».
-fn all_keys() -> Vec<(String, Key)> {
+pub(in crate::browse::state) fn all_keys() -> Vec<(String, Key)> {
     let mut v: Vec<(String, Key)> = [
         ("↑", Key::Up),
         ("↓", Key::Down),
@@ -85,7 +85,7 @@ fn all_keys() -> Vec<(String, Key)> {
 
 /// L'**empreinte** d'un état : tout ce qu'une touche peut changer et qui se voit. On n'y met que du
 /// `Debug` : c'est stable, et ça évite d'écrire un comparateur par champ.
-fn fingerprint(s: &State) -> Vec<(&'static str, String)> {
+pub(in crate::browse::state) fn fingerprint(s: &State) -> Vec<(&'static str, String)> {
     vec![
         ("espace", format!("{:?}", s.space)),
         ("onglet", format!("{:?}", s.tab)),

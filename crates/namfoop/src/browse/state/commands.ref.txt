@@ -1,0 +1,310 @@
+# L'ORACLE DES COMMANDES de `browse` — chaque commande, sa touche, son geste au pied, son
+# chemin par les outils, surface par surface (docs/design/pilotage-au-pied.md § 15).
+#
+# Engendré par `browse::state::commands`. Ne pas éditer à la main : lire le diff, le
+# vouloir, puis NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands
+#
+# « au pied » : geste, commande, quand elle part, et la même chose au clavier.
+# « sans geste » (surfaces du jeu) : les touches sans geste direct, avec leur chemin par
+# les outils ou « clavier seul ». Cette liste-là raccourcit, elle ne s'allonge pas.
+
+## Stage
+  ①        son 1 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée)
+  ②        son 2 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée)
+  ③        son 3 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée)
+  1 tenu   viser le morceau précédent · au maintien · clavier : ↑
+  2 tenu   viser le morceau suivant · au maintien · clavier : ↓
+  ④        tap tempo · daté à l'appui · clavier : '*'
+  3 tenu   accordeur · au maintien · clavier : 'u'
+  4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  PgDn / PgUp son suivant / précédent du set (sans bouclage) · sans geste · clavier seul
+  morceau  morceau suivant / précédent, sur son premier son ([set] next_song) · sans geste · clavier seul
+  Entrée   jouer le morceau visé, sur son premier son · sans geste · clavier seul
+  i        déplier le détail du morceau : PC, CC 69, volumes, prompteur · sans geste · clavier seul
+  Espace   lancer / arrêter la battue : l'appui est le 1 de la mesure en cours ([set] prompt_play) · sans geste · clavier seul
+  Fin / Début section suivante / précédente du prompteur, recalée sur son 1 — le son ne change pas · sans geste · clavier seul
+  k        clic du métronome · sans geste · outils › tempo · clic ▸
+  j        retour au jeu : referme tout, oublie le morceau visé (4 tenu au pied) · sans geste · clavier seul
+  h        cette aide · sans geste · clavier seul
+  q        quitter la scène (confirmation) · sans geste · clavier seul
+
+## StageQuit
+  ①        réponse précédente · à l'appui · clavier : ↑
+  ②        réponse suivante · à l'appui · clavier : ↓
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée
+  ④        la réponse sûre · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Help
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## ConfirmQuit
+  ①        réponse précédente · à l'appui · clavier : ↑
+  ②        réponse suivante · à l'appui · clavier : ↓
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée
+  ④        la réponse sûre · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## ConfirmQuitEmpty
+  ①        réponse précédente · à l'appui · clavier : ↑
+  ②        réponse suivante · à l'appui · clavier : ↓
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée
+  ④        la réponse sûre · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## ConfirmSwitch
+  ①        réponse précédente · à l'appui · clavier : ↑
+  ②        réponse suivante · à l'appui · clavier : ↓
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée
+  ④        la réponse sûre · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## AskRevert
+  ①        réponse précédente · à l'appui · clavier : ↑
+  ②        réponse suivante · à l'appui · clavier : ↓
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée
+  ④        la réponse sûre · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Tools
+  ①        entrée 1 des outils · au relâcher · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  ②        entrée 2 des outils · au relâcher · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  ③        entrée 3 des outils · à l'appui · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  ④        sortir des outils · au relâcher · clavier : Échap
+  1 tenu   page d'outils précédente · au maintien · clavier : au pied seul : au clavier, la couche n'a pas de pages
+  2 tenu   page d'outils suivante · au maintien · clavier : au pied seul : au clavier, la couche n'a pas de pages
+  4 tenu   page d'outils suivante, en boucle · au maintien · clavier : au pied seul : au clavier, la couche n'a pas de pages
+
+## ToolsList
+  ①        ligne précédente · à l'appui · clavier : ↑
+  ②        ligne suivante · à l'appui · clavier : ↓
+  ③        choisir · à l'appui · clavier : Entrée
+  ④        revenir aux outils · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## ToolsTempo
+  ①        tap tempo · daté à l'appui · clavier : '*'
+  ②        tap tempo · daté à l'appui · clavier : '*'
+  ③        clic · à l'appui · clavier : 'k'
+  ④        retour au jeu · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## ToolsPreset
+  ①        enregistrer le preset · à l'appui · clavier : 'S'
+  ②        revenir au preset enregistré · à l'appui · clavier : 'd'
+  ④        revenir aux outils · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## EditorTyping
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre
+
+## Editor
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Naming
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre
+
+## Filtering
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre
+
+## Bank
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Send
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Place
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Picker
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## PickerFiltering
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre
+
+## Catalog
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre
+
+## SetPicker
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Params
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## SetEditTyping
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre
+
+## SetEditPicking
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## SetEditRemove
+  ①        réponse précédente · à l'appui · clavier : ↑
+  ②        réponse suivante · à l'appui · clavier : ↓
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée
+  ④        la réponse sûre · au relâcher · clavier : Échap
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## SetEdit
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Tuner
+  ④        rendre le son · au relâcher · clavier : Échap
+  3 tenu   rendre le son · au maintien · clavier : 'u'
+  4 tenu   retour au jeu · au maintien · clavier : 'j'
+
+## Set
+  ①        son 1 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée)
+  ②        son 2 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée)
+  ③        son 3 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée)
+  1 tenu   viser le morceau précédent · au maintien · clavier : ↑
+  2 tenu   viser le morceau suivant · au maintien · clavier : ↓
+  ④        tap tempo · daté à l'appui · clavier : '*'
+  3 tenu   accordeur · au maintien · clavier : 'u'
+  4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  PgDn / PgUp son suivant / précédent du set (sans bouclage) · sans geste · clavier seul
+  morceau  morceau suivant / précédent, sur son premier son ([set] next_song) · sans geste · clavier seul
+  Entrée   jouer le morceau visé, sur son premier son · sans geste · clavier seul
+  i        déplier le détail du morceau : PC, CC 69, volumes, prompteur · sans geste · clavier seul
+  Espace   lancer / arrêter la battue : l'appui est le 1 de la mesure en cours ([set] prompt_play) · sans geste · clavier seul
+  Fin / Début section suivante / précédente du prompteur, recalée sur son 1 — le son ne change pas · sans geste · clavier seul
+  t        écrire le texte du morceau dans $EDITOR (ChordPro ; créé s'il n'existe pas) · sans geste · clavier seul
+  e        éditer le set (la table de l'édition) · sans geste · clavier seul
+  L        choisir le set de concert (ou aucun set) · sans geste · outils › set ▸
+  S / P    enregistrer le preset du son joué · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
+  n        une chaîne vierge se bâtit dans la Chaîne (2) · sans geste · clavier seul
+  d        revenir au preset tel qu'enregistré (une question) · sans geste · outils › preset ▸
+  k        clic du métronome, dans les sorties in-ear seulement · éteint au démarrage · sans geste · outils › tempo · clic ▸
+  j        retour au jeu : referme tout avec sa réponse sûre, de partout (4 tenu au pied) · sans geste · clavier seul
+  h        cette aide · sans geste · clavier seul
+  1 / 2    la Bibliothèque · la Chaîne · sans geste · outils › espace ▸
+  q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
+
+## ChainMerge
+  ①        preset précédent · au relâcher · clavier : PgUp
+  ②        preset suivant · au relâcher · clavier : PgDn
+  1 tenu   page précédente · au maintien · clavier : Début
+  2 tenu   page suivante · au maintien · clavier : Fin
+  ④        tap tempo · daté à l'appui · clavier : '*'
+  3 tenu   accordeur · au maintien · clavier : 'u'
+  4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  a        ajouter un bloc **après** le parallèle · sans geste · clavier seul
+  i        ajouter à la fin de la première branche · sans geste · clavier seul
+  ←→       la fin de la 1re branche · le bloc qui suit le parallèle · sans geste · clavier seul
+  ↑        le `◆` : mode, coupures, `+` branche, `x` défaire, `[ ]` déplacer · sans geste · clavier seul
+  v / r    vumètres · avec ou sans effets · sans geste · clavier seul
+  , / .    volume du preset (1 dB) · sans geste · clavier seul
+  t        déplier le TOML du preset · sans geste · clavier seul
+  S / P    enregistrer la chaîne en preset · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
+  n        nouvelle chaîne vierge (le preset courant garde ses réglages) · sans geste · clavier seul
+  d        revenir au preset tel qu'enregistré (une question) · sans geste · outils › preset ▸
+  k        clic du métronome, dans les sorties in-ear seulement · éteint au démarrage · sans geste · outils › tempo · clic ▸
+  j        retour au jeu : referme tout avec sa réponse sûre, de partout (4 tenu au pied) · sans geste · clavier seul
+  h        cette aide · sans geste · clavier seul
+  1 / 3    la Bibliothèque (le banc d'essai) · le Set · sans geste · outils › espace ▸
+  q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
+
+## Chain
+  ①        preset précédent · au relâcher · clavier : PgUp
+  ②        preset suivant · au relâcher · clavier : PgDn
+  1 tenu   page précédente · au maintien · clavier : Début
+  2 tenu   page suivante · au maintien · clavier : Fin
+  ④        tap tempo · daté à l'appui · clavier : '*'
+  3 tenu   accordeur · au maintien · clavier : 'u'
+  4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  ←→ ↑↓    se déplacer : séries et branches · sans geste · clavier seul
+  Entrée   réglages · sur un nam ou un ir : choisir dans la bibliothèque · sans geste · clavier seul
+  Tab      réglages de l'élément sous le curseur · sans geste · clavier seul
+  a / i    ajouter un bloc après / avant le curseur (catalogue) · sans geste · clavier seul
+  s / +    mettre en parallèle · une branche de plus · sans geste · clavier seul
+  x        retirer le bloc, la branche, ou défaire le parallèle · sans geste · clavier seul
+  [ ] / { } déplacer dans la chaîne · changer de branche · sans geste · clavier seul
+  b        couper ou remettre le bloc · sans geste · clavier seul
+  m / o / p muet · solo · polarité de la branche · sans geste · clavier seul
+  v / r    vumètres · avec ou sans effets · sans geste · clavier seul
+  , / .    volume du preset (1 dB) : après l'alignement, donc il compte · sans geste · clavier seul
+  t        déplier le TOML du preset · sans geste · clavier seul
+  S / P    enregistrer la chaîne en preset · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
+  n        nouvelle chaîne vierge (le preset courant garde ses réglages) · sans geste · clavier seul
+  d        revenir au preset tel qu'enregistré (une question) · sans geste · outils › preset ▸
+  k        clic du métronome, dans les sorties in-ear seulement · éteint au démarrage · sans geste · outils › tempo · clic ▸
+  j        retour au jeu : referme tout avec sa réponse sûre, de partout (4 tenu au pied) · sans geste · clavier seul
+  h        cette aide · sans geste · clavier seul
+  1 / 3    la Bibliothèque (le banc d'essai) · le Set · sans geste · outils › espace ▸
+  q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
+
+## Models
+  ①        ligne précédente · au relâcher · clavier : ↑
+  ②        ligne suivante · au relâcher · clavier : ↓
+  1 tenu   page précédente · au maintien · clavier : PgUp
+  2 tenu   page suivante · au maintien · clavier : PgDn
+  ④        tap tempo · daté à l'appui · clavier : '*'
+  3 tenu   accordeur · au maintien · clavier : 'u'
+  4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  Entrée   mettre le son du banc dans la chaîne · sans geste · clavier seul
+  Tab / Maj+Tab onglet suivant / précédent · sans geste · outils › espace ▸
+  → ←      onglet voisin (ils ne mènent pas à la Chaîne) · sans geste · outils › espace ▸
+  b        avec ou sans IR · sans geste · clavier seul
+  e        modifier et calibrer le modèle (type, entrée, IR, nom) · sans geste · clavier seul
+  c / r    épingler une référence (◆) · A/B ton choix ↔ référence · sans geste · clavier seul
+  /        filtrer (Entrée valide, Échap efface) · sans geste · clavier seul
+  z        panneau Bandes : ce que la chaîne fait aux 7 zones (sub … air) · sans geste · clavier seul
+  S / P    enregistrer la chaîne en preset · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
+  n        nouvelle chaîne vierge (on passe à la Chaîne pour la bâtir) · sans geste · clavier seul
+  d        revenir au preset tel qu'enregistré (une question) · sans geste · outils › preset ▸
+  k        clic du métronome, dans les sorties in-ear seulement · éteint au démarrage · sans geste · outils › tempo · clic ▸
+  j        retour au jeu : referme tout avec sa réponse sûre, de partout (4 tenu au pied) · sans geste · clavier seul
+  h        cette aide · sans geste · clavier seul
+  2 / 3    la Chaîne (effets, parallèles) · le Set · sans geste · outils › espace ▸
+  q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
+
+## Irs
+  ①        ligne précédente · au relâcher · clavier : ↑
+  ②        ligne suivante · au relâcher · clavier : ↓
+  1 tenu   page précédente · au maintien · clavier : PgUp
+  2 tenu   page suivante · au maintien · clavier : PgDn
+  ④        tap tempo · daté à l'appui · clavier : '*'
+  3 tenu   accordeur · au maintien · clavier : 'u'
+  4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  Entrée   mettre le son du banc dans la chaîne · sans geste · clavier seul
+  Tab / Maj+Tab onglet suivant / précédent · sans geste · outils › espace ▸
+  → ←      onglet voisin (ils ne mènent pas à la Chaîne) · sans geste · outils › espace ▸
+  b        avec ou sans IR · sans geste · clavier seul
+  espace   ajouter ou retirer l'IR du mélange · sans geste · clavier seul
+  c / r    épingler une référence (◆) · A/B ton choix ↔ référence · sans geste · clavier seul
+  /        filtrer (Entrée valide, Échap efface) · sans geste · clavier seul
+  z        panneau Bandes : ce que la chaîne fait aux 7 zones (sub … air) · sans geste · clavier seul
+  S / P    enregistrer la chaîne en preset · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
+  n        nouvelle chaîne vierge (on passe à la Chaîne pour la bâtir) · sans geste · clavier seul
+  d        revenir au preset tel qu'enregistré (une question) · sans geste · outils › preset ▸
+  k        clic du métronome, dans les sorties in-ear seulement · éteint au démarrage · sans geste · outils › tempo · clic ▸
+  j        retour au jeu : referme tout avec sa réponse sûre, de partout (4 tenu au pied) · sans geste · clavier seul
+  h        cette aide · sans geste · clavier seul
+  2 / 3    la Chaîne (effets, parallèles) · le Set · sans geste · outils › espace ▸
+  q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
+
+## Blend
+  ①        ligne précédente · au relâcher · clavier : ↑
+  ②        ligne suivante · au relâcher · clavier : ↓
+  1 tenu   page précédente · au maintien · clavier : PgUp
+  2 tenu   page suivante · au maintien · clavier : PgDn
+  ④        tap tempo · daté à l'appui · clavier : '*'
+  3 tenu   accordeur · au maintien · clavier : 'u'
+  4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche
+  Entrée   mettre le son du banc dans la chaîne · sans geste · clavier seul
+  Tab / Maj+Tab onglet suivant / précédent · sans geste · outils › espace ▸
+  → ←      onglet voisin (ils ne mènent pas à la Chaîne) · sans geste · outils › espace ▸
+  b        avec ou sans IR · sans geste · clavier seul
+  + / -    gain de l'IR choisie (pas de 1 dB) · sans geste · clavier seul
+  p        inverser sa polarité · sans geste · clavier seul
+  a        alignement automatique des retards · sans geste · clavier seul
+  x        retirer l'IR du mélange · sans geste · clavier seul
+  s        sauver le mélange dans library/cabs/ · sans geste · clavier seul
+  z        panneau Bandes : ce que la chaîne fait aux 7 zones (sub … air) · sans geste · clavier seul
+  S / P    enregistrer la chaîne en preset · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
+  n        nouvelle chaîne vierge (on passe à la Chaîne pour la bâtir) · sans geste · clavier seul
+  d        revenir au preset tel qu'enregistré (une question) · sans geste · outils › preset ▸
+  k        clic du métronome, dans les sorties in-ear seulement · éteint au démarrage · sans geste · outils › tempo · clic ▸
+  j        retour au jeu : referme tout avec sa réponse sûre, de partout (4 tenu au pied) · sans geste · clavier seul
+  h        cette aide · sans geste · clavier seul
+  2 / 3    la Chaîne (effets, parallèles) · le Set · sans geste · outils › espace ▸
+  q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul

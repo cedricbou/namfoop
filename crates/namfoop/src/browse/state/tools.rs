@@ -38,6 +38,23 @@ impl Entry {
         }
     }
 
+    /// **Les touches qui font la même chose au clavier** : l'oracle des commandes en tire le
+    /// chemin par les outils des commandes du jeu (`commands.ref.txt`). Vide : au pied seul.
+    #[allow(dead_code, reason = "lu par l'oracle des commandes, dans commands.rs")]
+    pub fn keys(self) -> &'static [super::bindings::KeySpec] {
+        use super::bindings::KeySpec::Fixed as F;
+        match self {
+            // les onglets de la Bibliothèque aussi : l'oracle les ajoute là où ils en sont
+            Entry::Space => &[F(Key::Char('1')), F(Key::Char('2')), F(Key::Char('3'))],
+            Entry::TempoClick => &[F(Key::Char('*')), F(Key::Char('k'))],
+            Entry::Preset => &[F(Key::Char('S')), F(Key::Char('d'))],
+            // le CC de l'instrument ou les outils : changer d'instrument relance la session, un
+            // geste qu'on ne fait pas par mégarde au clavier
+            Entry::Instrument => &[],
+            Entry::Set => &[F(Key::Char('L'))],
+        }
+    }
+
     /// Ce qu'on y trouve, en une parenthèse.
     pub fn hint(self) -> &'static str {
         match self {
