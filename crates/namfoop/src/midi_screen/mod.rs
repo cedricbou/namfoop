@@ -45,7 +45,7 @@ pub fn run(
     // les gabarits livrés, puis ceux de l'utilisateur (`midi-templates/` à côté de la config)
     match model::midi_template::all(Some(&model::midi_template::user_dir(&conf.path))) {
         Ok(all) => st.templates = all.into_iter().map(|(_, t)| t).collect(),
-        Err(e) => st.message = Some((format!("gabarits MIDI : {e:#}"), state::Tone::Error)),
+        Err(e) => st.message.legacy(format!("gabarits MIDI : {e:#}"), state::Tone::Error),
     }
     let port = input.description().to_string();
     let start = Instant::now();
@@ -75,19 +75,19 @@ pub fn run(
                 }
                 Action::SaveSet => match save_set(&st) {
                     Ok(()) => st.mark_set_saved(),
-                    Err(e) => st.message = Some((format!("{e:#}"), state::Tone::Error)),
+                    Err(e) => st.message.legacy(format!("{e:#}"), state::Tone::Error),
                 },
                 Action::SaveBoth => {
                     save(&st, conf)?;
                     st.mark_saved();
                     match save_set(&st) {
                         Ok(()) => st.mark_set_saved(),
-                        Err(e) => st.message = Some((format!("{e:#}"), state::Tone::Error)),
+                        Err(e) => st.message.legacy(format!("{e:#}"), state::Tone::Error),
                     }
                 }
                 Action::WriteFiche => {
                     let path = std::env::current_dir().unwrap_or_default().join(fiche::FILE);
-                    st.message = Some(match std::fs::write(&path, st.fiche().join("\n") + "\n") {
+                    let (text, tone) = match std::fs::write(&path, st.fiche().join("\n") + "\n") {
                         Ok(()) => (
                             format!("fiche écrite : {} · colle-la dans un message", path.display()),
                             state::Tone::Ok,
@@ -95,11 +95,12 @@ pub fn run(
                         Err(e) => {
                             (format!("fiche non écrite ({}) : {e}", path.display()), state::Tone::Error)
                         }
-                    });
+                    };
+                    st.message.legacy(text, tone);
                 }
                 Action::OpenSet(path) => match library::Library::scan(library).set(&path) {
                     Ok(spec) => st.open_set(spec, path),
-                    Err(e) => st.message = Some((format!("{e:#}"), state::Tone::Error)),
+                    Err(e) => st.message.legacy(format!("{e:#}"), state::Tone::Error),
                 },
                 Action::SaveAndQuit => {
                     if st.dirty() && !conf.ignored {

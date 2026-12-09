@@ -91,7 +91,7 @@ impl State {
     pub(super) fn foot_line(&mut self, down: bool, page: bool) -> super::Action {
         let n = self.row_count();
         if n == 0 {
-            self.message = Some("rien ne correspond au filtre : / au clavier pour le changer".into());
+            self.message.legacy("rien ne correspond au filtre : / au clavier pour le changer".into());
             return super::Action::None;
         }
         let at = self.cursor();
@@ -109,7 +109,7 @@ impl State {
             "" => String::new(),
             f => format!(" · filtre « {f} »"),
         };
-        self.message = Some(format!("{}/{n}{filter}{back}", to + 1));
+        self.message.legacy(format!("{}/{n}{filter}{back}", to + 1));
         super::Action::None
     }
 }

@@ -60,7 +60,7 @@ impl State {
     /// l'oreille** — le texte et le son n'ont pas forcément le même découpage.
     pub(in crate::browse::state) fn step_prompt(&mut self, next: bool) -> Action {
         let Some(set) = self.set.as_ref() else {
-            self.message = Some("aucun set : L pour en choisir un".into());
+            self.message.legacy("aucun set : L pour en choisir un".into());
             return Action::None;
         };
         let Some(song) = set.at.map(|(i, _)| i).or(Some(set.cursor)) else { return Action::None };
@@ -68,7 +68,7 @@ impl State {
             Some(p) => p.sections.len(),
             None => {
                 // sur scène, `t` n'existe pas : ne pas annoncer une touche qui sera refusée
-                self.message = Some(if self.locked {
+                self.message.legacy(if self.locked {
                     "pas de prompteur pour ce morceau".into()
                 } else {
                     "pas de prompteur pour ce morceau : t l'écrit".to_string()
@@ -77,13 +77,13 @@ impl State {
             }
         };
         if n == 0 {
-            self.message = Some("prompteur vide : t pour l'écrire".into());
+            self.message.legacy("prompteur vide : t pour l'écrire".into());
             return Action::None;
         }
         let here = self.set.as_ref().map(|s| s.prompt_section).unwrap_or(0);
         let to = if next { here + 1 } else { here.wrapping_sub(1) };
         if to >= n {
-            self.message = Some(if next { "dernière section" } else { "première section" }.into());
+            self.message.legacy(if next { "dernière section" } else { "première section" }.into());
             return Action::None;
         }
         let label = self
@@ -101,7 +101,7 @@ impl State {
             set.beat.restart(now, ticks);
         }
         self.place_prompt(song);
-        self.message = Some(if label.is_empty() {
+        self.message.legacy(if label.is_empty() {
             format!("section {}/{n}", to + 1)
         } else {
             format!("{} ({}/{n})", label, to + 1)
@@ -154,12 +154,12 @@ impl State {
     /// au besoin le `prompt =` qui manquait dans le set.
     pub(in crate::browse::state) fn edit_prompt(&mut self) -> Action {
         let Some(set) = self.set.as_ref() else {
-            self.message = Some("aucun set : L pour en choisir un".into());
+            self.message.legacy("aucun set : L pour en choisir un".into());
             return Action::None;
         };
         let song = set.at.map(|(i, _)| i).unwrap_or(set.cursor);
         let Some(s) = set.spec.songs.get(song) else {
-            self.message = Some("set vide : e puis a pour ajouter un morceau".into());
+            self.message.legacy("set vide : e puis a pour ajouter un morceau".into());
             return Action::None;
         };
         // pas de `prompt =` : on le renseigne (le set devient « non enregistré », donc visible)
@@ -170,8 +170,8 @@ impl State {
             }
             // `S` ici enregistre le **preset** : c'est l'édition (`e`) qui enregistre le set, et
             // le dire précisément évite de chercher pourquoi « S » n'a rien écrit
-            self.message =
-                Some(format!("prompteur {} : à enregistrer dans le set (e puis S)", rel.display()));
+            self.message
+                .legacy(format!("prompteur {} : à enregistrer dans le set (e puis S)", rel.display()));
         }
         Action::EditPrompt(song)
     }
@@ -283,13 +283,13 @@ mod tests {
         s.on_key(Key::End);
         assert_eq!(section(&s), 1);
         assert_eq!(s.set.as_ref().unwrap().at, heard, "le son n'a pas changé");
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("Refrain")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("Refrain")), "{:?}", s.message);
         s.on_key(Key::End);
         assert_eq!(section(&s), 2);
         // au bout, on le dit au lieu de ne rien faire
         s.on_key(Key::End);
         assert_eq!(section(&s), 2);
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("dernière")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("dernière")), "{:?}", s.message);
         s.on_key(Key::Home);
         assert_eq!(section(&s), 1);
         // et les deux touches sont **réglables** (§ 10)
@@ -307,12 +307,12 @@ mod tests {
         let mut s = staged();
         s.play_set_sound((1, 0));
         s.on_key(Key::End);
-        let m = s.message.clone().unwrap_or_default();
+        let m = s.message.text().unwrap_or_default();
         assert!(m.contains("pas de prompteur") && m.contains('t'), "{m}");
         s.locked = true;
-        s.message = None;
+        s.message.clear();
         s.on_key(Key::End);
-        let m = s.message.clone().unwrap_or_default();
+        let m = s.message.text().unwrap_or_default();
         assert_eq!(m, "pas de prompteur pour ce morceau", "sur scène, `t` n'existe pas");
     }
 
@@ -356,6 +356,6 @@ mod tests {
         assert!(s.prompt_of(0).and_then(|l| l.prompt()).is_none(), "mais illisible");
         s.play_set_sound((0, 0));
         s.on_key(Key::End);
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("pas de prompteur")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("pas de prompteur")), "{:?}", s.message);
     }
 }

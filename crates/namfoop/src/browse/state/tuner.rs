@@ -54,11 +54,11 @@ impl State {
     pub(super) fn toggle_tuner(&mut self) -> Action {
         let key = self.tuner_key.label();
         if self.restore_sound() {
-            self.message = Some(format!("{key} → son rendu"));
+            self.message.legacy(format!("{key} → son rendu"));
             return Action::None;
         }
         let a = self.open_tuner();
-        self.message = Some(format!("{key} → basse coupée, accordeur"));
+        self.message.legacy(format!("{key} → basse coupée, accordeur"));
         a
     }
 
@@ -137,11 +137,11 @@ mod tests {
         let mut s = state();
         s.on_key(Key::Char('u'));
         assert!(s.bass_cut());
-        assert_eq!(s.message.as_deref(), Some("u → basse coupée, accordeur"));
+        assert_eq!(s.message.text(), Some("u → basse coupée, accordeur"));
         s.tick(1000);
         s.on_key(Key::Char('u'));
         assert!(!s.bass_cut());
-        assert_eq!(s.message.as_deref(), Some("u → son rendu"));
+        assert_eq!(s.message.text(), Some("u → son rendu"));
         assert!(s.sound_back());
         s.tick(1000 + SOUND_BACK_MS);
         assert!(!s.sound_back(), "le bandeau s'éteint après 2 s");

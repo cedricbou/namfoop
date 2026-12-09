@@ -20,7 +20,7 @@ pub(super) fn save(ctx: &mut Ctx, stem: &str) -> Result<Flow> {
     let file = Library::scan(ctx.library).set_path(stem);
     match set.spec.save(&file) {
         Ok(()) => {
-            ctx.st.message = Some(format!("set « {stem} » enregistré ({})", file.display()));
+            ctx.st.message.legacy(format!("set « {stem} » enregistré ({})", file.display()));
             if let Some(set) = ctx.st.set.as_mut() {
                 set.saved = set.spec.clone();
             }
@@ -43,7 +43,7 @@ pub(super) fn save(ctx: &mut Ctx, stem: &str) -> Result<Flow> {
                 return Ok(Flow::Quit);
             }
         }
-        Err(e) => ctx.st.message = Some(format!("set « {stem} » non enregistré : {e:#}")),
+        Err(e) => ctx.st.message.legacy(format!("set « {stem} » non enregistré : {e:#}")),
     }
     Ok(Flow::Go)
 }
@@ -60,9 +60,9 @@ pub(super) fn edit_prompt(ctx: &mut Ctx, song: usize) -> Result<Flow> {
         Ok(()) => {
             ctx.st.adopt_prompts(read_prompt(&file));
             let lines = ctx.st.prompt_of(song).and_then(|l| l.prompt()).map(|p| p.line_count()).unwrap_or(0);
-            ctx.st.message = Some(format!("prompteur « {title} » : {lines} ligne(s) — {}", file.display()));
+            ctx.st.message.legacy(format!("prompteur « {title} » : {lines} ligne(s) — {}", file.display()));
         }
-        Err(e) => ctx.st.message = Some(format!("prompteur « {title} » : {e:#}")),
+        Err(e) => ctx.st.message.legacy(format!("prompteur « {title} » : {e:#}")),
     }
     Ok(Flow::Go)
 }
@@ -78,7 +78,7 @@ pub(super) fn list(ctx: &mut Ctx) -> Result<Flow> {
 pub(super) fn open(ctx: &mut Ctx, id: &str) -> Result<Flow> {
     match open_set(ctx.library, id, ctx.st) {
         Ok(set) => {
-            ctx.st.message = Some(format!("set « {} » : {} morceaux", set.stem, set.spec.songs.len()));
+            ctx.st.message.legacy(format!("set « {} » : {} morceaux", set.stem, set.spec.songs.len()));
             let prompts = read_prompts(&set.spec);
             ctx.st.adopt_prompts(prompts);
             ctx.st.set = Some(set);
@@ -94,7 +94,7 @@ pub(super) fn open(ctx: &mut Ctx, id: &str) -> Result<Flow> {
                 return super::run(ctx, play);
             }
         }
-        Err(e) => ctx.st.message = Some(format!("set « {id} » : {e:#}")),
+        Err(e) => ctx.st.message.legacy(format!("set « {id} » : {e:#}")),
     }
     Ok(Flow::Go)
 }

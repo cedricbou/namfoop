@@ -87,7 +87,7 @@ impl State {
             // **dit** plutôt que de ne rien faire. Sur scène (`locked_key`), la liste blanche la
             // refusait déjà : la bonne polarité était connue, elle n'était pas appliquée ici.
             Key::Char('n') => {
-                self.message = Some("n bâtit une chaîne : 2 pour la Chaîne".into());
+                self.message.legacy("n bâtit une chaîne : 2 pour la Chaîne".into());
                 Some(Action::None)
             }
             // **son suivant / précédent** : la touche du pied. Elle ne passait PAS par ici au
@@ -116,11 +116,11 @@ impl State {
             // l'oracle avec la table le refuse.
             _ if songs == 0 => match key {
                 Key::Up | Key::Down | Key::Enter | Key::Char('i') => {
-                    self.message = Some("aucun set : L pour en choisir un".into());
+                    self.message.legacy("aucun set : L pour en choisir un".into());
                     Some(Action::None)
                 }
                 k if k == self.song_keys.0 || k == self.song_keys.1 => {
-                    self.message = Some("aucun set : L pour en choisir un".into());
+                    self.message.legacy("aucun set : L pour en choisir un".into());
                     Some(Action::None)
                 }
                 k if k == self.prompt_keys.0
@@ -128,7 +128,7 @@ impl State {
                     || k == self.play_key
                     || k == Key::Char('t') =>
                 {
-                    self.message = Some("aucun set : L pour en choisir un".into());
+                    self.message.legacy("aucun set : L pour en choisir un".into());
                     Some(Action::None)
                 }
                 _ => None,
@@ -150,7 +150,7 @@ impl State {
                 Some(match at {
                     Some(at) => self.play_set_sound(at),
                     None => {
-                        self.message = Some("ce morceau n'a aucun son jouable".into());
+                        self.message.legacy("ce morceau n'a aucun son jouable".into());
                         Action::None
                     }
                 })
@@ -175,7 +175,7 @@ impl State {
     /// voit la bibliothèque.
     pub(in crate::browse::state) fn open_set_picker(&mut self) -> Action {
         self.set_picker = Some(Picker::default());
-        self.message = None;
+        self.message.clear();
         Action::ListSets
     }
 
@@ -206,7 +206,7 @@ impl State {
         match key {
             Key::Esc | Key::Char('L') => {
                 self.set_picker = None;
-                self.message = None;
+                self.message.clear();
                 Some(Action::None)
             }
             Key::Up | Key::PageUp => {
@@ -232,7 +232,7 @@ impl State {
                     Entry::Set { id, .. } => Action::OpenSet(id),
                     Entry::None => {
                         self.set = None;
-                        self.message = Some("aucun set : la banque entière, en boucle".into());
+                        self.message.legacy("aucun set : la banque entière, en boucle".into());
                         // la banque redevient celle de la bibliothèque : il faut la rebâtir
                         Action::SetChanged
                     }
@@ -294,7 +294,7 @@ mod tests {
         }
         // et le dire quand on y est déjà
         s.on_key(Key::Char('3'));
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("déjà")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("déjà")), "{:?}", s.message);
     }
 
     /// **Viser n'est pas jouer** : `↑` / `↓` déplacent le curseur sans rien changer à l'oreille,
@@ -311,7 +311,7 @@ mod tests {
         // le second morceau n'a aucun son : Entrée le dit au lieu de ne rien faire
         s.on_key(Key::Enter);
         assert_eq!(s.set.as_ref().unwrap().at, None);
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("aucun son")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("aucun son")), "{:?}", s.message);
         // le premier, lui, se joue
         s.on_key(Key::Up);
         s.on_key(Key::Enter);
@@ -383,9 +383,9 @@ mod tests {
         let mut s = with_chain(vec![]);
         s.on_key(Key::Char('3'));
         for key in [Key::Down, Key::Enter, Key::Char('i')] {
-            s.message = None;
+            s.message.clear();
             s.on_key(key);
-            assert!(s.message.as_deref().is_some_and(|m| m.contains("L pour")), "{key:?}");
+            assert!(s.message.text().is_some_and(|m| m.contains("L pour")), "{key:?}");
         }
     }
 }
@@ -450,7 +450,7 @@ mod foot_tests {
         // les bords ne bouclent pas (§ 5)
         s.on_key(Key::PageUp);
         assert_eq!(s.set.as_ref().unwrap().at, Some((0, 0)));
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("début du set")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("début du set")), "{:?}", s.message);
     }
 
     /// Les touches de **morceau** suivant / précédent, pour la même raison : elles n'agissaient
@@ -478,18 +478,18 @@ mod foot_tests {
         s.mark_start();
         s.play_set_sound((0, 0));
         let before = (format!("{:?}", s.fx.chain), format!("{:?}", s.preset), s.space);
-        s.message = None;
+        s.message.clear();
         assert!(matches!(s.on_key(Key::Char('n')), Action::None), "n ne demande aucune chaîne");
         assert_eq!(
             before,
             (format!("{:?}", s.fx.chain), format!("{:?}", s.preset), s.space),
             "n a touché à la chaîne, au preset ou à l'espace"
         );
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("2 pour la Chaîne")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("2 pour la Chaîne")), "{:?}", s.message);
         // sans set non plus : l'espace possède la touche, set ou pas
         let mut s = staged_with(vec![fx_block("reverb")]);
         s.set = None;
-        s.message = None;
+        s.message.clear();
         s.on_key(Key::Char('n'));
         assert_eq!(s.space, Space::Set, "on n'a pas quitté l'espace");
         assert!(!s.fx.chain.is_empty(), "la chaîne est toujours là");

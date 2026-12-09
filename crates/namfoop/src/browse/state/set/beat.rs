@@ -163,18 +163,18 @@ impl State {
     pub(in crate::browse::state) fn toggle_beat(&mut self) -> Action {
         let now = self.now;
         let Some(set) = self.set.as_ref() else {
-            self.message = Some("aucun set : L pour en choisir un".into());
+            self.message.legacy("aucun set : L pour en choisir un".into());
             return Action::None;
         };
         if set.at.is_none() {
-            self.message = Some("aucun son joué : Entrée joue le morceau visé".into());
+            self.message.legacy("aucun son joué : Entrée joue le morceau visé".into());
             return Action::None;
         }
         if set.beat.running {
             if let Some(set) = self.set.as_mut() {
                 set.beat.running = false;
             }
-            self.message = Some("battue arrêtée".into());
+            self.message.legacy("battue arrêtée".into());
             return Action::None;
         }
         let (bpm, meter) = (self.heard_tempo_bpm(), self.band_meter());
@@ -183,8 +183,11 @@ impl State {
         if let Some(set) = self.set.as_mut() {
             set.beat.start(now, ticks);
         }
-        self.message =
-            Some(format!("battue : cet appui est le 1 de la mesure {} (♩{bpm:.0} {})", bar + 1, meter.time));
+        self.message.legacy(format!(
+            "battue : cet appui est le 1 de la mesure {} (♩{bpm:.0} {})",
+            bar + 1,
+            meter.time
+        ));
         Action::None
     }
 
@@ -387,7 +390,7 @@ impl State {
             }
         }
         if ended {
-            self.message = Some("fin du morceau : la battue s'arrête".into());
+            self.message.legacy("fin du morceau : la battue s'arrête".into());
         }
     }
 
@@ -680,7 +683,7 @@ mod tests {
         s.on_key(Key::Char(' '));
         assert!(running(&s));
         assert_eq!(pos(&s), (0, 0, 0), "l'appui EST le 1");
-        let m = s.message.clone().unwrap_or_default();
+        let m = s.message.text().unwrap_or_default();
         assert!(m.contains("mesure 1") && m.contains("♩120 4/4"), "{m}");
         // le premier temps dure une noire pleine depuis l'appui, et pas depuis une grille absolue
         run_to(&mut s, 1234 + 499);
@@ -689,7 +692,7 @@ mod tests {
         assert_eq!(pos(&s), (0, 0, 1));
         s.on_key(Key::Char(' '));
         assert!(!running(&s));
-        assert_eq!(s.message.as_deref(), Some("battue arrêtée"));
+        assert_eq!(s.message.text(), Some("battue arrêtée"));
         // arrêtée, elle ne bouge plus
         run_to(&mut s, 9000);
         assert_eq!(pos(&s), (0, 0, 1));
@@ -741,7 +744,7 @@ mod tests {
         run_to(&mut s, 7750);
         assert!(!running(&s), "la battue s'est arrêtée");
         assert_eq!(pos(&s), (2, 0, 6), "sur la dernière croche du 7/8");
-        assert_eq!(s.message.as_deref(), Some("fin du morceau : la battue s'arrête"));
+        assert_eq!(s.message.text(), Some("fin du morceau : la battue s'arrête"));
         // et elle ne repart pas d'elle-même
         run_to(&mut s, 20_000);
         assert_eq!(pos(&s), (2, 0, 6));
@@ -946,13 +949,13 @@ mod tests {
         let mut s = with_chain(vec![]);
         s.on_key(Key::Char('3'));
         s.on_key(Key::Char(' '));
-        assert_eq!(s.message.as_deref(), Some("aucun set : L pour en choisir un"));
+        assert_eq!(s.message.text(), Some("aucun set : L pour en choisir un"));
         let mut s = staged(CHO);
         if let Some(set) = s.set.as_mut() {
             set.at = None;
         }
         s.on_key(Key::Char(' '));
-        assert_eq!(s.message.as_deref(), Some("aucun son joué : Entrée joue le morceau visé"));
+        assert_eq!(s.message.text(), Some("aucun son joué : Entrée joue le morceau visé"));
         assert!(s.band().is_none(), "rien de joué : pas de bande");
     }
 

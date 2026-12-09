@@ -104,7 +104,7 @@ impl State {
         match key {
             Key::Char('b') => {
                 self.bypass = !self.bypass;
-                self.message = Some(if self.bypass {
+                self.message.legacy(if self.bypass {
                     "A/B : IR coupée (b pour la remettre)".into()
                 } else {
                     "A/B : IR remise".into()
@@ -114,7 +114,7 @@ impl State {
             Key::Char('r') if self.ref_model.is_some() => {
                 let rm = self.ref_model.expect("vérifié");
                 if !self.listen_ref && self.same_model_as_reference(rm) {
-                    self.message = Some(format!(
+                    self.message.legacy(format!(
                         "A/B : A et B sont le même modèle (◆ {}) — choisis un autre modèle (↑↓), puis r",
                         self.models[rm].label
                     ));
@@ -122,7 +122,7 @@ impl State {
                 }
                 self.listen_ref = !self.listen_ref;
                 self.bypass = false;
-                self.message = Some(if self.listen_ref {
+                self.message.legacy(if self.listen_ref {
                     format!("A/B modèles : B = ◆ {} (r pour revenir)", self.models[rm].label)
                 } else {
                     "A/B modèles : A = ton choix".into()
@@ -131,12 +131,12 @@ impl State {
             }
             Key::Char('r') => {
                 let Some(r) = self.reference else {
-                    self.message =
-                        Some("A/B : pas de référence — c sur un modèle ou une IR pour l'épingler".into());
+                    self.message
+                        .legacy("A/B : pas de référence — c sur un modèle ou une IR pour l'épingler".into());
                     return Some(Action::None);
                 };
                 if !self.listen_ref && self.same_as_reference(r) {
-                    self.message = Some(format!(
+                    self.message.legacy(format!(
                         "A/B : A et B sont la même IR, ou des copies identiques (◆ {}) — choisis une autre IR (↑↓), puis r",
                         self.irs[r].label
                     ));
@@ -144,7 +144,7 @@ impl State {
                 }
                 self.listen_ref = !self.listen_ref;
                 self.bypass = false;
-                self.message = Some(if self.listen_ref {
+                self.message.legacy(if self.listen_ref {
                     format!("A/B : B = ◆ {} (r pour revenir)", self.irs[r].label)
                 } else {
                     "A/B : A = ton choix".into()

@@ -6,6 +6,14 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Atelier (#526)
+- **Un seul passage pour ce que l'écran dit** : les écrans de jeu, l'écran MIDI et la
+  configuration écrivent leur message au même endroit. Rien ne change à l'écran : les mêmes
+  messages, au même moment, de la même couleur. Les messages écrits à l'ancienne façon sont comptés
+  zone par zone dans le dépôt (247 au départ : le Set 76, la Chaîne 51, la Bibliothèque 20, les
+  outils et fenêtres 15, le pied et le MIDI 34, le commun 30, l'écran MIDI 11, la configuration
+  10), et un contrôle refuse que ce compte monte.
+
 ### Atelier (#524)
 - **Les règles d'interface** : ce qu'un écran montre, ce qu'il dit et ce qu'il laisse à l'aide est
   écrit dans la documentation de conception, avec la maquette de l'écran de scène. Les écrans s'y

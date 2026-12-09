@@ -108,7 +108,7 @@ impl State {
         // toujours la banque. Le set se joue dans SON espace (`step_set`) et sur scène.
         let n = self.presets.len();
         if n == 0 {
-            self.message = Some("aucun preset enregistré : S enregistre la chaîne".into());
+            self.message.legacy("aucun preset enregistré : S enregistre la chaîne".into());
             return Action::None;
         }
         let next = match self.preset_index() {
@@ -119,7 +119,7 @@ impl State {
             None => n - 1,
         };
         if n == 1 && self.preset_index() == Some(next) {
-            self.message = Some(format!("un seul preset : « {} »", self.presets[next].name));
+            self.message.legacy(format!("un seul preset : « {} »", self.presets[next].name));
             return Action::None;
         }
         self.switch_to(next)
@@ -130,12 +130,12 @@ impl State {
     pub(super) fn page_preset(&mut self, down: bool) -> Action {
         let n = self.presets.len();
         if n == 0 {
-            self.message = Some("aucun preset enregistré : S enregistre la chaîne".into());
+            self.message.legacy("aucun preset enregistré : S enregistre la chaîne".into());
             return Action::None;
         }
         let next = super::lists::page_target(self.preset_index(), n, down);
         if self.preset_index() == Some(next) {
-            self.message = Some(format!("un seul preset : « {} »", self.presets[next].name));
+            self.message.legacy(format!("un seul preset : « {} »", self.presets[next].name));
             return Action::None;
         }
         self.switch_to(next)
@@ -190,11 +190,11 @@ impl State {
         let now = self.fx.chain.volume_db;
         let next = (now + step).clamp(VOLUME_MIN_DB, VOLUME_MAX_DB);
         if next == now {
-            self.message = Some(format!("volume du preset : {now:+.0} dB, c'est la borne"));
+            self.message.legacy(format!("volume du preset : {now:+.0} dB, c'est la borne"));
             return Action::None;
         }
         self.fx.chain.volume_db = next;
-        self.message = Some(if next == 0.0 {
+        self.message.legacy(if next == 0.0 {
             "volume du preset : 0 dB (le niveau aligné sur le DI)".to_string()
         } else {
             format!("volume du preset {next:+.0} dB — après l'alignement sur le DI, S pour l'enregistrer")
@@ -350,7 +350,7 @@ impl State {
     pub fn load_preset(&mut self, i: usize) -> Action {
         let Some(item) = self.presets.get(i) else { return Action::None };
         let Some(chain) = item.chain.clone() else {
-            self.message = Some(format!(
+            self.message.legacy(format!(
                 "preset « {} » : {}",
                 item.name,
                 item.broken.clone().unwrap_or_else(|| "illisible".into())
@@ -388,7 +388,7 @@ impl State {
             _ => String::new(),
         };
         let draft = if self.has_draft_current() { " ● (tes réglages)" } else { "" };
-        self.message = Some(format!("preset « {name} » chargé{place}{draft}"));
+        self.message.legacy(format!("preset « {name} » chargé{place}{draft}"));
         self.play()
     }
 
@@ -473,13 +473,13 @@ impl State {
     /// **`d` : revenir au preset tel qu'enregistré** — une Question, la sûre gardant les réglages.
     pub(super) fn ask_revert_preset(&mut self) -> Action {
         match self.preset.as_ref() {
-            None => self.message = Some("pas de preset : rien à quoi revenir".into()),
+            None => self.message.legacy("pas de preset : rien à quoi revenir".into()),
             Some(p) if !self.has_draft_current() => {
-                self.message = Some(format!("« {} » est tel qu'enregistré : rien à défaire", p.name))
+                self.message.legacy(format!("« {} » est tel qu'enregistré : rien à défaire", p.name))
             }
             Some(_) => {
                 self.ask_revert = true;
-                self.message = None;
+                self.message.clear();
             }
         }
         Action::None
@@ -491,7 +491,7 @@ impl State {
         let Some(i) = self.preset_index() else { return Action::None };
         let name = self.presets[i].name.clone();
         if !back {
-            self.message = Some(format!("réglages de « {name} » gardés"));
+            self.message.legacy(format!("réglages de « {name} » gardés"));
             return Action::None;
         }
         let Some(saved) = self.presets[i].chain.clone() else { return Action::None };
@@ -501,21 +501,21 @@ impl State {
         self.fx.cursor = if self.fx.chain.is_empty() { chain::Cursor::Empty } else { chain::Cursor::Top(0) };
         self.fx.focus = super::fx::FxFocus::Chain;
         self.drafts.remove(&self.presets[i].path.clone());
-        self.message = Some(format!("« {name} » revenu tel qu'enregistré"));
+        self.message.legacy(format!("« {name} » revenu tel qu'enregistré"));
         self.play()
     }
 
     /// `S` : enregistrer. Avec un nom déjà connu, on écrit ; sinon on le demande.
     pub(super) fn save_preset(&mut self) -> Action {
         if self.fx.chain.is_empty() {
-            self.message = Some("chaîne vide : rien à enregistrer".into());
+            self.message.legacy("chaîne vide : rien à enregistrer".into());
             return Action::None;
         }
         // un mélange en cours doit d'abord être enregistré pour qu'un preset puisse le citer
         if self.fx.chain.leaves().any(|l| matches!(l, Leaf::Ir { ir: IrChoice::Blend, .. }))
             && self.blend_file.is_none()
         {
-            self.message = Some("enregistre d'abord le mélange d'IR (s dans l'onglet Mélange)".into());
+            self.message.legacy("enregistre d'abord le mélange d'IR (s dans l'onglet Mélange)".into());
             return Action::None;
         }
         self.naming_preset = true;
@@ -562,14 +562,14 @@ impl State {
             Key::Char('/') => self.bank.as_mut().expect("ouverte").filtering = true,
             Key::Enter => {
                 let Some(&i) = rows.get(cur) else {
-                    self.message = Some("aucun preset ne correspond".into());
+                    self.message.legacy("aucun preset ne correspond".into());
                     return Some(Action::None);
                 };
                 return Some(self.switch_to(i));
             }
             Key::Esc | Key::Char('P') => {
                 self.bank = None;
-                self.message = None;
+                self.message.clear();
             }
             // `n` : repartir d'une chaîne vierge ; la banque se referme
             Key::Char('n') => return Some(self.new_chain_or_confirm()),
@@ -588,7 +588,7 @@ impl State {
     /// sans risquer de réenregistrer par-dessus lui).
     pub(super) fn new_chain_or_confirm(&mut self) -> Action {
         if self.fx.chain.is_empty() && self.preset.is_none() {
-            self.message = Some("la chaîne est déjà vierge : a ajoute un bloc".into());
+            self.message.legacy("la chaîne est déjà vierge : a ajoute un bloc".into());
             return Action::None;
         }
         self.replace_chain(Pending::New)
@@ -605,7 +605,7 @@ impl State {
         self.pending_switch = Some(what);
         self.confirm_switch = true;
         self.bank = None;
-        self.message = None;
+        self.message.clear();
         Action::None
     }
 
@@ -619,8 +619,9 @@ impl State {
             Pending::New => self.new_chain(),
         };
         if self.sound_changed() {
-            if let Some(m) = self.message.as_mut() {
-                m.push_str(" · son rendu");
+            if let Some(m) = self.message.text() {
+                let m = format!("{m} · son rendu");
+                self.message.legacy(m);
             }
         }
         action
@@ -642,7 +643,7 @@ impl State {
         self.preset = None;
         self.mark_start();
         self.space = super::space::Space::Chain;
-        self.message = Some("nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant)".into());
+        self.message.legacy("nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant)".into());
         self.play()
     }
 
@@ -664,7 +665,7 @@ impl State {
             _ => {
                 self.confirm_switch = false;
                 self.pending_switch = None;
-                self.message = Some("on reste sur cette chaîne".into());
+                self.message.legacy("on reste sur cette chaîne".into());
                 Action::None
             }
         }

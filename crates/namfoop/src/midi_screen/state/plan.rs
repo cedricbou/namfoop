@@ -84,14 +84,14 @@ impl State {
     pub fn mark_set_saved(&mut self) {
         if let Some(s) = &mut self.set {
             s.saved = s.spec.clone();
-            self.message = Some((format!("set enregistré : {}", s.stem), Tone::Ok));
+            self.message.legacy(format!("set enregistré : {}", s.stem), Tone::Ok);
         }
     }
 
     /// Un set lu par la boucle (`L`) : il remplace le précédent, et ses marques « reçu » partent.
     pub fn open_set(&mut self, spec: library::set::SetSpec, path: std::path::PathBuf) {
         let set = SetFile::new(spec, path);
-        self.message = Some((format!("set « {} » : {} morceaux", set.stem, set.spec.songs.len()), Tone::Ok));
+        self.message.legacy(format!("set « {} » : {} morceaux", set.stem, set.spec.songs.len()), Tone::Ok);
         self.set = Some(set);
         self.plan_cursor = 0;
         self.open.clear();
@@ -181,13 +181,13 @@ impl State {
         if let Some(song) = set.spec.songs.get_mut(i) {
             song.pc = pc;
         }
-        self.message = Some((
+        self.message.legacy(
             match pc {
                 Some(n) => format!("« {titre} » : PC {n}"),
                 None => format!("« {titre} » : pas de numéro"),
             },
             Tone::Ok,
-        ));
+        );
         Ok(())
     }
 

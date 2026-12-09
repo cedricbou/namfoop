@@ -68,7 +68,7 @@ impl State {
     pub(super) fn toggle_bands(&mut self) {
         let on = !self.show_bands();
         self.bands = Some(on);
-        self.message = Some(
+        self.message.legacy(
             if on {
                 "panneau Bandes affiché (z pour le masquer)"
             } else {

@@ -146,11 +146,11 @@ impl State {
     /// que l'édition commence là où l'oreille est.
     pub(in crate::browse::state) fn toggle_set_edit(&mut self) -> Action {
         if self.set_edit.take().is_some() {
-            self.message = Some("édition du set fermée".into());
+            self.message.legacy("édition du set fermée".into());
             return Action::None;
         }
         let Some(set) = self.set.as_ref() else {
-            self.message = Some("aucun set à éditer : L pour en choisir un".into());
+            self.message.legacy("aucun set à éditer : L pour en choisir un".into());
             return Action::None;
         };
         let aim = match set.at {
@@ -158,7 +158,7 @@ impl State {
             None => Aim::Song(set.cursor),
         };
         self.set_edit = Some(Edit::new(aim));
-        self.message = Some("✎ édition du set : a morceau · + son · S enregistrer · Échap sortir".into());
+        self.message.legacy("✎ édition du set : a morceau · + son · S enregistrer · Échap sortir".into());
         Action::None
     }
 
@@ -197,7 +197,7 @@ impl State {
             Key::Char('p') => self.type_field(Field::Pc),
             Key::Char('X') => {
                 self.edit_mut().confirm_remove = true;
-                self.message = Some("retirer ce morceau ? X confirmer · Échap annuler".into());
+                self.message.legacy("retirer ce morceau ? X confirmer · Échap annuler".into());
                 Action::None
             }
             Key::Char('[') | Key::Char(']') => self.move_song(key == Key::Char(']')),
@@ -220,7 +220,7 @@ impl State {
                 // celles qui ont un sens ailleurs dans cet espace le disent, plutôt que de ne
                 // rien faire du tout (ADR 0009 : une touche possédée mais inerte dit pourquoi)
                 if matches!(key, Key::Char('i') | Key::Char('L') | Key::Char('n') | Key::Char('P')) {
-                    self.message = Some("en édition du set : Échap ou e pour en sortir".into());
+                    self.message.legacy("en édition du set : Échap ou e pour en sortir".into());
                 }
                 Action::None
             }
@@ -235,7 +235,7 @@ impl State {
     fn aim_song(&mut self, by: isize) -> Action {
         let n = self.set.as_ref().map(|s| s.spec.songs.len()).unwrap_or(0);
         if n == 0 {
-            self.message = Some("set vide : a ajoute un morceau".into());
+            self.message.legacy("set vide : a ajoute un morceau".into());
             return Action::None;
         }
         let i = self.edit_mut().aim.song();
@@ -249,7 +249,7 @@ impl State {
         let song = self.edit_mut().aim.song();
         let n = self.set.as_ref().and_then(|s| s.spec.songs.get(song)).map(|s| s.sounds.len()).unwrap_or(0);
         if n == 0 {
-            self.message = Some("ce morceau n'a aucun son : + en ajoute un".into());
+            self.message.legacy("ce morceau n'a aucun son : + en ajoute un".into());
             return Action::None;
         }
         let aim = match (self.edit_mut().aim.sound(), by) {
@@ -276,7 +276,7 @@ impl State {
         self.set_edit = Some(Edit::new(Aim::Song(0)));
         self.edit_mut().typing =
             Some(Typing { new_set: true, ..Typing::of(Field::Name, String::new(), false) });
-        self.message = Some("nouveau set : tape son nom, puis Entrée".into());
+        self.message.legacy("nouveau set : tape son nom, puis Entrée".into());
         // la banque préchargée était celle de l'ancien set (ou la bibliothèque entière) : à refaire
         Action::SetChanged
     }
@@ -287,12 +287,12 @@ impl State {
         if field == Field::Name {
             let text = self.set.as_ref().map(|x| x.spec.name.clone()).unwrap_or_default();
             self.edit_mut().typing = Some(Typing::of(field, text, true));
-            self.message = Some(format!("{} : tape puis Entrée (Échap annule)", field.label()));
+            self.message.legacy(format!("{} : tape puis Entrée (Échap annule)", field.label()));
             return Action::None;
         }
         let song = self.edit_mut().aim.song();
         let Some(s) = self.set.as_ref().and_then(|x| x.spec.songs.get(song)) else {
-            self.message = Some("set vide : a ajoute un morceau".into());
+            self.message.legacy("set vide : a ajoute un morceau".into());
             return Action::None;
         };
         let text = match field {
@@ -303,7 +303,7 @@ impl State {
             Field::Pc => s.pc.map(|p| p.to_string()).unwrap_or_default(),
         };
         self.edit_mut().typing = Some(Typing::of(field, text, true));
-        self.message = Some(format!("{} : tape puis Entrée (Échap annule)", field.label()));
+        self.message.legacy(format!("{} : tape puis Entrée (Échap annule)", field.label()));
         Action::None
     }
 
@@ -322,7 +322,7 @@ impl State {
         let e = self.edit_mut();
         e.aim = Aim::Song(where_);
         e.typing = Some(Typing { new_song: true, ..Typing::of(Field::Title, String::new(), false) });
-        self.message = Some(format!("morceau {} (PC {pc}) : tape son titre", where_ + 1));
+        self.message.legacy(format!("morceau {} (PC {pc}) : tape son titre", where_ + 1));
         Action::None
     }
 
@@ -354,7 +354,7 @@ impl State {
                     // fichier. On revient là où on était, sans set actif.
                     self.set = None;
                     self.set_edit = None;
-                    self.message = Some("nouveau set abandonné".into());
+                    self.message.legacy("nouveau set abandonné".into());
                     return Action::SetChanged;
                 }
                 if was_new {
@@ -364,9 +364,9 @@ impl State {
                     }
                     self.resync_set();
                     self.edit_mut().aim = Aim::Song(song.saturating_sub(1));
-                    self.message = Some("morceau abandonné".into());
+                    self.message.legacy("morceau abandonné".into());
                 } else {
-                    self.message = Some("saisie annulée".into());
+                    self.message.legacy("saisie annulée".into());
                 }
                 Action::None
             }
@@ -386,7 +386,7 @@ impl State {
         match t.field {
             Field::Name => {
                 if text.is_empty() {
-                    self.message = Some("un set a besoin d'un nom : c'est aussi celui du fichier".into());
+                    self.message.legacy("un set a besoin d'un nom : c'est aussi celui du fichier".into());
                     return Action::None;
                 }
                 if let Some(set) = self.set.as_mut() {
@@ -395,11 +395,11 @@ impl State {
                     // `library::Library::set_path` n'en remplace que les séparateurs de chemin
                     set.stem = text.clone();
                 }
-                self.message = Some(format!("set « {text} » : a ajoute son premier morceau"));
+                self.message.legacy(format!("set « {text} » : a ajoute son premier morceau"));
             }
             Field::Title => {
                 if text.is_empty() && t.new_song {
-                    self.message = Some("un morceau a besoin d'un titre".into());
+                    self.message.legacy("un morceau a besoin d'un titre".into());
                     return Action::None;
                 }
                 if let Some(set) = self.set.as_mut() {
@@ -407,7 +407,7 @@ impl State {
                         s.title = (!text.is_empty()).then_some(text.clone());
                     }
                 }
-                self.message = Some(if text.is_empty() {
+                self.message.legacy(if text.is_empty() {
                     "titre retiré".into()
                 } else {
                     format!("morceau « {text} »")
@@ -421,7 +421,7 @@ impl State {
                     match text.parse::<f32>() {
                         Ok(v) if (dsp::tempo::MIN_BPM..=dsp::tempo::MAX_BPM).contains(&v) => Some(v),
                         _ => {
-                            self.message = Some(format!(
+                            self.message.legacy(format!(
                                 "tempo « {text} » refusé : un nombre entre {:.0} et {:.0}, ou vide pour suivre les presets",
                                 dsp::tempo::MIN_BPM,
                                 dsp::tempo::MAX_BPM
@@ -433,7 +433,7 @@ impl State {
                 if let Some(s) = self.set.as_mut().and_then(|x| x.spec.songs.get_mut(song)) {
                     s.tempo_bpm = bpm;
                 }
-                self.message = Some(match bpm {
+                self.message.legacy(match bpm {
                     Some(v) => format!("tempo du morceau : {v:.0} BPM"),
                     None => "tempo du morceau : celui de ses presets".into(),
                 });
@@ -442,21 +442,21 @@ impl State {
                 let pc = match text.parse::<u8>() {
                     Ok(v) if (1..=128).contains(&v) => v,
                     _ => {
-                        self.message = Some(format!("PC « {text} » refusé : un numéro entre 1 et 128"));
+                        self.message.legacy(format!("PC « {text} » refusé : un numéro entre 1 et 128"));
                         return Action::None;
                     }
                 };
                 // un PC en double rendrait le set injouable en MIDI : on refuse **en nommant**
                 // le morceau qui l'a déjà, sinon il faut le chercher à la main
                 if let Some(owner) = self.set.as_ref().and_then(|s| s.pc_owner(pc, song)) {
-                    self.message =
-                        Some(format!("PC {pc} déjà pris par « {} » : choisis-en un autre", owner.label()));
+                    self.message
+                        .legacy(format!("PC {pc} déjà pris par « {} » : choisis-en un autre", owner.label()));
                     return Action::None;
                 }
                 if let Some(s) = self.set.as_mut().and_then(|x| x.spec.songs.get_mut(song)) {
                     s.pc = Some(pc);
                 }
-                self.message = Some(format!("PC {pc}"));
+                self.message.legacy(format!("PC {pc}"));
             }
         }
         self.edit_mut().typing = None;
@@ -467,7 +467,7 @@ impl State {
     pub(in crate::browse::state) fn set_remove_key(&mut self, key: Key) -> Action {
         self.edit_mut().confirm_remove = false;
         if key != Key::Char('X') {
-            self.message = Some("morceau gardé".into());
+            self.message.legacy("morceau gardé".into());
             return Action::None;
         }
         let song = self.edit_mut().aim.song();
@@ -487,7 +487,7 @@ impl State {
         };
         self.resync_set();
         self.edit_mut().aim = Aim::Song(song.min(n.saturating_sub(1)));
-        self.message = Some(format!("morceau « {gone} » retiré"));
+        self.message.legacy(format!("morceau « {gone} » retiré"));
         Action::None
     }
 
@@ -498,7 +498,7 @@ impl State {
         {
             let Some(set) = self.set.as_mut() else { return Action::None };
             if to >= set.spec.songs.len() {
-                self.message = Some(if down { "déjà le dernier morceau" } else { "déjà le premier" }.into());
+                self.message.legacy(if down { "déjà le dernier morceau" } else { "déjà le premier" }.into());
                 return Action::None;
             }
             set.spec.songs.swap(song, to);
@@ -513,7 +513,7 @@ impl State {
         }
         self.resync_set();
         self.edit_mut().aim = Aim::Song(to);
-        self.message = Some(format!("morceau déplacé en {}", to + 1));
+        self.message.legacy(format!("morceau déplacé en {}", to + 1));
         Action::None
     }
 }
@@ -526,14 +526,14 @@ impl State {
         let aim = self.edit_mut().aim;
         let song = aim.song();
         if self.presets.is_empty() {
-            self.message = Some("aucun preset enregistré : S dans la Chaîne en enregistre un".into());
+            self.message.legacy("aucun preset enregistré : S dans la Chaîne en enregistre un".into());
             return Action::None;
         }
         let k = aim.sound().map(|k| k + 1).unwrap_or(0);
         let played = {
             let Some(set) = self.set.as_mut() else { return Action::None };
             let Some(s) = set.spec.songs.get_mut(song) else {
-                self.message = Some("set vide : a ajoute un morceau".into());
+                self.message.legacy("set vide : a ajoute un morceau".into());
                 return Action::None;
             };
             s.sounds.insert(k, Sound { preset: String::new(), volume_db: 0.0 });
@@ -549,12 +549,12 @@ impl State {
     /// `Entrée` sur un son : la même liste, pour **remplacer** son preset.
     fn replace_sound(&mut self) -> Action {
         let Some(k) = self.edit_mut().aim.sound() else {
-            self.message = Some("→ pour viser un son, puis Entrée pour changer son preset".into());
+            self.message.legacy("→ pour viser un son, puis Entrée pour changer son preset".into());
             return Action::None;
         };
         let song = self.edit_mut().aim.song();
         if self.presets.is_empty() {
-            self.message = Some("aucun preset enregistré : S dans la Chaîne en enregistre un".into());
+            self.message.legacy("aucun preset enregistré : S dans la Chaîne en enregistre un".into());
             return Action::None;
         }
         // on ouvre la liste **sur le preset actuel** : c'est de là qu'on compare
@@ -593,7 +593,7 @@ impl State {
                     return Action::None;
                 };
                 let name = self.presets.get(p.cursor).map(|x| x.name.clone()).unwrap_or_default();
-                self.message = Some(format!("son {} : « {name} »", p.at.1 + 1));
+                self.message.legacy(format!("son {} : « {name} »", p.at.1 + 1));
                 Action::None
             }
             Key::Esc => {
@@ -609,7 +609,7 @@ impl State {
                     }
                     self.resync_set();
                     self.edit_mut().aim = Aim::Song(p.at.0);
-                    self.message = Some("aucun son ajouté".into());
+                    self.message.legacy("aucun son ajouté".into());
                 } else {
                     // les `↑↓` ont écrit leurs essais dans le son : on remet celui d'avant,
                     // sinon « preset inchangé » serait un mensonge (et le set resterait modifié)
@@ -622,7 +622,7 @@ impl State {
                         sound.preset = p.was.clone();
                     }
                     self.resync_set();
-                    self.message = Some("preset inchangé".into());
+                    self.message.legacy("preset inchangé".into());
                 }
                 // on rend ce qu'on jouait (§ 8)
                 match p.played {
@@ -656,7 +656,7 @@ impl State {
     /// rien (§ 8).
     fn remove_sound(&mut self) -> Action {
         let Some(k) = self.edit_mut().aim.sound() else {
-            self.message = Some("→ pour viser un son, puis x pour le retirer (X retire le morceau)".into());
+            self.message.legacy("→ pour viser un son, puis x pour le retirer (X retire le morceau)".into());
             return Action::None;
         };
         let song = self.edit_mut().aim.song();
@@ -675,7 +675,7 @@ impl State {
         };
         self.resync_set();
         self.edit_mut().aim = if left == 0 { Aim::Song(song) } else { Aim::Sound((song, k.min(left - 1))) };
-        self.message = Some(format!("son « {gone} » retiré"));
+        self.message.legacy(format!("son « {gone} » retiré"));
         Action::None
     }
 
@@ -683,7 +683,7 @@ impl State {
     /// place qui le désigne en MIDI (§ 5).
     fn move_sound(&mut self, down: bool) -> Action {
         let Some(k) = self.edit_mut().aim.sound() else {
-            self.message = Some("→ pour viser un son, puis { } pour le déplacer".into());
+            self.message.legacy("→ pour viser un son, puis { } pour le déplacer".into());
             return Action::None;
         };
         let song = self.edit_mut().aim.song();
@@ -692,7 +692,7 @@ impl State {
             let Some(set) = self.set.as_mut() else { return Action::None };
             let Some(s) = set.spec.songs.get_mut(song) else { return Action::None };
             if to >= s.sounds.len() {
-                self.message = Some(if down { "déjà le dernier son" } else { "déjà le premier" }.into());
+                self.message.legacy(if down { "déjà le dernier son" } else { "déjà le premier" }.into());
                 return Action::None;
             }
             s.sounds.swap(k, to);
@@ -706,14 +706,14 @@ impl State {
         }
         self.resync_set();
         self.edit_mut().aim = Aim::Sound((song, to));
-        self.message = Some(format!("son déplacé en {} (CC 69 = {to})", to + 1));
+        self.message.legacy(format!("son déplacé en {} (CC 69 = {to})", to + 1));
         Action::None
     }
 
     /// `,` / `.` : le volume **propre au morceau**, qui s'ajoute à celui du preset (§ 4).
     fn adjust_sound_volume(&mut self, by: f32) -> Action {
         let Some(k) = self.edit_mut().aim.sound() else {
-            self.message = Some("→ pour viser un son, puis , et . pour son volume".into());
+            self.message.legacy("→ pour viser un son, puis , et . pour son volume".into());
             return Action::None;
         };
         let song = self.edit_mut().aim.song();
@@ -728,7 +728,7 @@ impl State {
         let action = if played { self.play_set_sound((song, k)) } else { Action::None };
         // **après** avoir rejoué : `play_set_sound` écrit sa propre ligne (« 1/2 · A · son 1/2 »),
         // et c'est la valeur du volume qu'on veut lire quand on vient de la changer
-        self.message = Some(format!("volume du son : {db:+.1} dB"));
+        self.message.legacy(format!("volume du son : {db:+.1} dB"));
         action
     }
 
@@ -737,15 +737,15 @@ impl State {
     fn save_set(&mut self) -> Action {
         let Some(set) = self.set.as_ref() else { return Action::None };
         if set.stem.trim().is_empty() {
-            self.message = Some("ce set n'a pas de nom : impossible de le nommer en fichier".into());
+            self.message.legacy("ce set n'a pas de nom : impossible de le nommer en fichier".into());
             return Action::None;
         }
         if set.spec.songs.is_empty() {
-            self.message = Some("set vide : rien à enregistrer".into());
+            self.message.legacy("set vide : rien à enregistrer".into());
             return Action::None;
         }
         if let Some(bad) = set.spec.songs.iter().position(|s| s.sounds.is_empty()) {
-            self.message = Some(format!(
+            self.message.legacy(format!(
                 "morceau {} (« {} ») n'a aucun son : + en ajoute un",
                 bad + 1,
                 set.spec.songs[bad].label()

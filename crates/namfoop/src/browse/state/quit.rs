@@ -104,7 +104,7 @@ impl State {
             return Action::Quit;
         }
         self.confirm_quit = true;
-        self.message = None;
+        self.message.clear();
         Action::None
     }
 
@@ -126,7 +126,7 @@ impl State {
             let a = self.send_to_chain();
             return a;
         }
-        self.message = Some("on reste : rien n'est perdu".into());
+        self.message.legacy("on reste : rien n'est perdu".into());
         Action::None
     }
 }
@@ -150,12 +150,12 @@ mod tests {
             }
             assert_eq!(s.on_key(Key::Esc), Action::None, "{tab:?}");
             assert_eq!(s.tab, tab, "Échap ne change pas d'onglet");
-            assert!(s.message.as_deref().is_some_and(|m| m.contains("q pour quitter")), "{:?}", s.message);
+            assert!(s.message.text().is_some_and(|m| m.contains("q pour quitter")), "{:?}", s.message);
         }
         s.on_key(Key::Char('2'));
         assert_eq!(s.on_key(Key::Esc), Action::None);
         assert_eq!(s.space, space::Space::Chain, "Échap ne change pas d'espace");
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("q pour quitter")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("q pour quitter")), "{:?}", s.message);
         // filtre
         let mut s = sample();
         s.on_key(Key::Char('/'));
@@ -315,7 +315,7 @@ mod tests {
         assert_eq!(s.on_key(Key::Enter), Action::None);
         assert!(!s.confirm_quit);
         assert_eq!(s.chain_text(), "nam·800D Modern › ir·Powerhouse 410");
-        assert!(s.message.as_deref().is_some_and(|m| m.starts_with("chaîne créée")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.starts_with("chaîne créée")), "{:?}", s.message);
         // la chaîne n'est plus vide : plus rien à signaler, mais elle est « non enregistrée »
         assert_eq!(s.empty_chain_warning(), None);
         assert_eq!(s.on_key(Key::Char('q')), Action::None, "la chaîne a changé depuis le lancement");

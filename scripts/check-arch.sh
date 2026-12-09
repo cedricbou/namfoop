@@ -114,3 +114,57 @@ if hits=$(grep -rnE 'Color::[A-Za-z]' crates/namfoop/src --include='*.rs' \
   exit 1
 fi
 echo "couleurs des écrans toutes dans theme"
+
+# Tout ce qu'un écran dit passe par `namfoop::notice`. Les messages sans ton, sans cible et sans
+# durée (`legacy(`) y sont comptés par zone, dans notice/legacy.txt : le compte d'une zone ne monte
+# jamais, et il baisse dans le commit qui reprend un écran. Le format est décrit dans ce fichier.
+python3 - crates/namfoop/src crates/namfoop/src/notice/legacy.txt <<'PY'
+import pathlib, re, sys
+
+src, table = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+errors, zones = [], []  # zones : (nom, compte inscrit, chemins)
+for n, line in enumerate(table.read_text().splitlines(), 1):
+    fields = line.split("#")[0].split()
+    if not fields:
+        continue
+    if len(fields) < 3 or not fields[0].isdigit():
+        errors.append(f"{table}:{n} : attendu « compte nom chemin… »")
+        continue
+    for path in fields[2:]:
+        if not (src / path).exists():
+            errors.append(f"{table}:{n} : « {path} » introuvable sous {src}")
+    zones.append((fields[1], int(fields[0]), fields[2:]))
+
+# Un appel, pas la définition : `fn legacy(` est l'entrée elle-même.
+call = re.compile(r"(?<!fn )\blegacy\(")
+found = {name: 0 for name, _, _ in zones}
+for file in sorted(src.rglob("*.rs")):
+    rel = file.relative_to(src).as_posix()
+    if rel.startswith("notice/"):
+        continue
+    calls = len(call.findall(file.read_text()))
+    if not calls:
+        continue
+    owners = [(len(p), name) for name, _, paths in zones for p in paths if rel == p or rel.startswith(p + "/")]
+    if owners:
+        found[max(owners)[1]] += calls
+    else:
+        errors.append(f"{src}/{rel} : {calls} appel(s) à legacy( hors de toute zone de {table}")
+for name, written, _ in zones:
+    if found[name] > written:
+        errors.append(
+            f"zone « {name} » : {found[name]} appels à legacy( pour {written} inscrits. "
+            "Un message nouveau ne passe pas par legacy : le compte d'une zone ne monte pas."
+        )
+    elif found[name] < written:
+        errors.append(
+            f"zone « {name} » : {found[name]} appels à legacy( pour {written} inscrits. "
+            f"Baisser le compte à {found[name]} dans {table}, dans le même commit."
+        )
+if errors:
+    print("\n".join("✗ " + e for e in errors), file=sys.stderr)
+    print(f"Voir {table} et crates/namfoop/src/notice/mod.rs.", file=sys.stderr)
+    sys.exit(1)
+detail = ", ".join(f"{name} {found[name]}" for name, _, _ in zones)
+print(f"messages par legacy : {sum(found.values())} ({detail}), aucun compte dépassé")
+PY

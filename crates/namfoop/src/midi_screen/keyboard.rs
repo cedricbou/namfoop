@@ -176,7 +176,7 @@ fn measure() -> String {
             if s.draft != draft {
                 faits.push("brouillon changé".into());
             }
-            if let Some((t, _)) = &s.message {
+            if let Some(t) = s.message.text() {
                 faits.push(format!("« {t} »"));
             }
             if let Some(Modal::Input(w)) = &s.modal {

@@ -76,7 +76,7 @@ pub fn run(base: &Settings, cli_backend: Option<Kind>, conf: &LoadedConfig, foun
                         Ok(d) => st.set_devices(d, preferred.as_deref()),
                         Err(e) => {
                             st.set_devices(Vec::new(), None);
-                            st.message = Some(format!("{e:#}"));
+                            st.message.legacy(format!("{e:#}"));
                         }
                     }
                 }

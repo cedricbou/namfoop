@@ -156,7 +156,7 @@ fn probe(ctx: &Ctx, key: Key) -> Option<String> {
         bits.push(format!("→ {}", short_action(&action)));
     }
     if s.message != had {
-        match &s.message {
+        match s.message.text() {
             Some(m) => bits.push(format!("« {m} »")),
             None => bits.push("(message effacé)".into()),
         }

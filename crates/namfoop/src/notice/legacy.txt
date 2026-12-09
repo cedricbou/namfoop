@@ -1,0 +1,36 @@
+# Les messages dits par `Notice::legacy` (ni ton, ni cible, ni durée), comptés par zone.
+#
+# `scripts/check-arch.sh` compte les appels `legacy(` dans les fichiers Rust de chaque zone, tests
+# et commentaires compris, et exige le compte écrit ici : un appel de plus est refusé, un appel de
+# moins demande de baisser le compte dans le même commit. Le compte d'une zone ne fait donc que
+# descendre, à mesure que ses écrans passent aux entrées de `notice` qui portent un ton.
+# Quand tous les comptes sont à zéro, `Notice::legacy`, ce fichier et la règle se suppriment.
+#
+# Une ligne par zone : son compte, son nom, puis ses chemins sous crates/namfoop/src. Un fichier
+# appartient à la zone dont le chemin le plus long le contient ; `notice/` n'est pas compté, et un
+# appel hors de toute zone est refusé.
+
+# Le Set : la vue scène, l'édition du set, le prompteur, la battue, le fichier du set.
+76  set           browse/state/set browse/actions/set.rs
+
+# La Chaîne : les blocs et leur édition, les effets, le sélecteur sur place, les presets.
+51  chaine        browse/state/chain browse/state/edit browse/state/fx.rs browse/state/picker browse/state/preset browse/state/bands.rs browse/state/meters.rs browse/state/label.rs
+
+# La Bibliothèque : les listes, l'A/B, l'éditeur de modèle, les mélanges, l'envoi vers la chaîne.
+20  bibliotheque  browse/state/lists.rs browse/state/compare.rs browse/state/editor.rs browse/state/blend.rs browse/state/send
+
+# Les outils et les fenêtres : la couche d'outils, les questions, « Quitter ? », l'accordeur.
+15  outils        browse/state/tools.rs browse/state/question.rs browse/state/quit.rs browse/state/tuner.rs
+
+# Le pied et le MIDI des écrans de jeu : les messages reçus, les switchs, l'instrument.
+34  pied-midi     browse/state/midi
+
+# Le reste des écrans de jeu, que les espaces partagent : le clavier, les espaces, le tempo et le
+# clic, la boucle, l'écriture des presets et des mélanges.
+30  commun        browse
+
+# L'écran de `namfoop midi`. Ses messages portent le ton de ses lignes (`Said`).
+11  midi_screen   midi_screen
+
+# L'écran de `namfoop setup`.
+10  setup         setup

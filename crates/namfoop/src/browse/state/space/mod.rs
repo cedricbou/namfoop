@@ -29,7 +29,7 @@ impl State {
     /// Change d'espace (`1` / `2`) : l'écoute suit, avec le fondu habituel.
     pub(super) fn go_to(&mut self, space: Space) -> Action {
         if self.space == space {
-            self.message = Some(
+            self.message.legacy(
                 match space {
                     Space::Library => "tu es déjà dans la Bibliothèque",
                     Space::Chain => "tu es déjà dans la Chaîne",
@@ -49,7 +49,7 @@ impl State {
         self.filtering = false;
         self.pending = None;
         self.fx_due = None;
-        self.message = None;
+        self.message.clear();
         self.play()
     }
 
@@ -64,7 +64,7 @@ impl State {
             i
         } else {
             if i >= n {
-                self.message = Some("→ ne va pas plus loin : 2 pour la Chaîne".into());
+                self.message.legacy("→ ne va pas plus loin : 2 pour la Chaîne".into());
             }
             return;
         };

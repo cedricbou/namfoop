@@ -183,7 +183,7 @@ impl State {
                 None => {}
             }
         }
-        self.message = None;
+        self.message.clear();
     }
 
     /// Écrit dans le bloc ce qu'on entend, et ferme le sélecteur.
@@ -198,7 +198,7 @@ impl State {
             }
         }
         let label = self.fx.chain.leaf(p.at).map(|l| self.leaf_label(l)).unwrap_or_default();
-        self.message = Some(format!("{label}{} : « {what} » gardé", self.branch_of(p.at)));
+        self.message.legacy(format!("{label}{} : « {what} » gardé", self.branch_of(p.at)));
         self.fx_due = Some(self.now);
     }
 
@@ -228,7 +228,7 @@ impl State {
     /// (Échap) avant de faire autre chose. `None` : pas de sélecteur ouvert.
     pub(super) fn picker_key(&mut self, key: Key) -> Option<Action> {
         self.picker.as_ref()?;
-        self.message = None;
+        self.message.clear();
         // saisie du filtre
         if self.picker.as_ref().is_some_and(|p| p.filtering) {
             let p = self.picker.as_mut().expect("ouvert");
@@ -281,14 +281,14 @@ impl State {
                 if let (true, Some(c)) = (p.ab, p.current) {
                     let what = self.pick_name(p.nam, c);
                     self.picker = None;
-                    self.message = Some(format!("« {what} » conservé (tu écoutais l'actuel)"));
+                    self.message.legacy(format!("« {what} » conservé (tu écoutais l'actuel)"));
                     self.fx_due = Some(self.now);
                     return Some(Action::None);
                 }
                 match self.pick_row() {
                     Some(row) => self.keep_picked(row.index),
                     // rien dans la liste : il n'y a rien à garder
-                    None => self.message = Some("rien ne correspond au filtre".into()),
+                    None => self.message.legacy("rien ne correspond au filtre".into()),
                 }
             }
             Key::Esc => {
@@ -296,10 +296,10 @@ impl State {
                 if p.is_new {
                     self.fx.cursor = p.at;
                     self.remove_at_cursor();
-                    self.message = Some("rien n'est ajouté".into());
+                    self.message.legacy("rien n'est ajouté".into());
                 } else {
                     let what = p.current.map(|c| self.pick_name(p.nam, c));
-                    self.message = Some(match what {
+                    self.message.legacy(match what {
                         Some(w) => format!("retour à « {w} »"),
                         None => "retour à l'actuel".into(),
                     });
@@ -310,7 +310,7 @@ impl State {
                 let p = self.picker.as_mut().expect("ouvert");
                 p.iso = !p.iso;
                 let iso = p.iso;
-                self.message = Some(
+                self.message.legacy(
                     if iso {
                         "écoute isolée : ce bloc et son voisin, sans les effets (o pour revenir)"
                     } else {
@@ -322,7 +322,7 @@ impl State {
             }
             Key::Char('r') => {
                 self.fx.bypass_all = !self.fx.bypass_all;
-                self.message = Some(
+                self.message.legacy(
                     if self.fx.bypass_all { "A/B : sans effets (r)" } else { "A/B : avec effets" }.into(),
                 );
                 self.fx_due = Some(self.now);
@@ -335,7 +335,7 @@ impl State {
                 if !p.trying() {
                     let what = if p.nam { "modèle" } else { "IR" };
                     let autre = if p.nam { "un autre" } else { "une autre" };
-                    self.message = Some(format!(
+                    self.message.legacy(format!(
                         "c compare l'actuel et l'essai : choisis d'abord {autre} {what} avec ↑↓"
                     ));
                     return Some(Action::None);
@@ -344,7 +344,7 @@ impl State {
                 p.ab = !p.ab;
                 let (ab, nam) = (p.ab, p.nam);
                 let name = self.pick_name(nam, current);
-                self.message = Some(if ab {
+                self.message.legacy(if ab {
                     format!("tu réentends l'actuel : « {name} » (c pour revenir à l'essai)")
                 } else {
                     "retour à l'essai".into()
@@ -355,11 +355,11 @@ impl State {
             // `e` : calibrer est réservé à la Bibliothèque (§ 9, corrigé : un message plutôt que
             // rien du tout — le silence rendait l'écran incompréhensible)
             Key::Char('e') => {
-                self.message = Some("calibrer (e) se fait dans la Bibliothèque (1), sur le modèle".into())
+                self.message.legacy("calibrer (e) se fait dans la Bibliothèque (1), sur le modèle".into())
             }
             // **aucune touche muette** : le sélecteur est modal, il doit dire pourquoi il ne fait
             // rien : une touche sans réponse donne l'impression d'un écran bloqué
-            _ => self.message = Some("valide (Entrée) ou annule (Échap) le choix d'abord".into()),
+            _ => self.message.legacy("valide (Entrée) ou annule (Échap) le choix d'abord".into()),
         }
         Some(Action::None)
     }

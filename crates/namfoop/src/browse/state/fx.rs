@@ -361,14 +361,14 @@ impl State {
     /// Ouvre le catalogue pour ajouter après (`a`) ou avant (`i`) le curseur.
     fn open_catalog(&mut self, before: bool) {
         self.fx.catalog = Some(Catalog { before, ..Default::default() });
-        self.message = None;
+        self.message.clear();
     }
 
     /// Ajoute l'entrée choisie du catalogue ; `false` si rien n'a été ajouté.
     fn add_from_catalog(&mut self) -> bool {
         let Some(c) = self.fx.catalog.take() else { return false };
         let Some(e) = c.selected() else {
-            self.message = Some("aucun bloc ne correspond au filtre".into());
+            self.message.legacy("aucun bloc ne correspond au filtre".into());
             return false;
         };
         // `nam` / `ir` : le bloc est posé vide et le sélecteur s'ouvre aussitôt (§ 5)
@@ -388,7 +388,7 @@ impl State {
         if pick {
             self.open_picker(true);
         } else {
-            self.message = Some(msg);
+            self.message.legacy(msg);
         }
         true
     }
@@ -413,7 +413,7 @@ impl State {
         match key {
             Key::Esc => {
                 self.fx.catalog = None;
-                self.message = Some("ajout annulé".into());
+                self.message.legacy("ajout annulé".into());
             }
             Key::Enter => {
                 if self.add_from_catalog() {
@@ -459,7 +459,7 @@ impl State {
                         _ => 0.1,
                     };
                     if let Some(m) = self.adjust_field(steps) {
-                        self.message = Some(m);
+                        self.message.legacy(m);
                         self.fx_due = Some(self.now);
                     }
                     return Some(Action::None);
@@ -491,8 +491,8 @@ impl State {
                 // `S` / `P` n'éditent pas la chaîne : ils descendent aux communes
                 Key::Char('S') | Key::Char('P') => return None,
                 _ => {
-                    self.message =
-                        Some("rien ne s'édite depuis les réglages : Échap revient à la chaîne".into());
+                    self.message
+                        .legacy("rien ne s'édite depuis les réglages : Échap revient à la chaîne".into());
                     return Some(Action::None);
                 }
             }
@@ -503,11 +503,11 @@ impl State {
             match key {
                 Key::Char('s' | '+' | '=' | 'x' | '[' | ']' | '{' | '}' | 'b' | 'm' | 'o' | 'p')
                 | Key::Backspace => {
-                    self.message = Some(super::edit::MERGE_ELSEWHERE.into());
+                    self.message.legacy(super::edit::MERGE_ELSEWHERE.into());
                     return Some(Action::None);
                 }
                 Key::Enter | Key::Tab | Key::BackTab => {
-                    self.message = Some(
+                    self.message.legacy(
                         "la sortie somme les branches ; ses réglages propres (niveau, mix) viendront".into(),
                     );
                     return Some(Action::None);
@@ -543,22 +543,44 @@ impl State {
                 self.open_catalog(true);
                 changed = false;
             }
-            Key::Char('s') => self.message = Some(self.wrap_in_split()),
-            Key::Char('+') | Key::Char('=') => self.message = Some(self.add_branch()),
-            Key::Char('x') | Key::Backspace => self.message = Some(self.remove_at_cursor()),
+            Key::Char('s') => {
+                let m = self.wrap_in_split();
+                self.message.legacy(m)
+            }
+            Key::Char('+') | Key::Char('=') => {
+                let m = self.add_branch();
+                self.message.legacy(m)
+            }
+            Key::Char('x') | Key::Backspace => {
+                let m = self.remove_at_cursor();
+                self.message.legacy(m)
+            }
             Key::Char('[') | Key::Char(']') => {
                 let m = self.shift_at_cursor(key == Key::Char(']'));
                 if !m.is_empty() {
-                    self.message = Some(m);
+                    self.message.legacy(m);
                 }
             }
             Key::Char('{') | Key::Char('}') => {
-                self.message = Some(self.move_to_branch(key == Key::Char('}')))
+                let m = self.move_to_branch(key == Key::Char('}'));
+                self.message.legacy(m)
             }
-            Key::Char('b') => self.message = Some(self.toggle_bypass()),
-            Key::Char('m') => self.message = Some(self.branch_flag(Flag::Mute)),
-            Key::Char('o') => self.message = Some(self.branch_flag(Flag::Solo)),
-            Key::Char('p') => self.message = Some(self.branch_flag(Flag::Phase)),
+            Key::Char('b') => {
+                let m = self.toggle_bypass();
+                self.message.legacy(m)
+            }
+            Key::Char('m') => {
+                let m = self.branch_flag(Flag::Mute);
+                self.message.legacy(m)
+            }
+            Key::Char('o') => {
+                let m = self.branch_flag(Flag::Solo);
+                self.message.legacy(m)
+            }
+            Key::Char('p') => {
+                let m = self.branch_flag(Flag::Phase);
+                self.message.legacy(m)
+            }
             // PgDn / PgUp : preset suivant / précédent, le geste du pédalier. Dans la
             // Bibliothèque, ces touches défilent les listes : le preset, c'est la chaîne.
             Key::PageDown => return Some(self.step_preset(true)),
@@ -576,13 +598,13 @@ impl State {
             }
             Key::Char('v') => {
                 self.show_meters = !self.show_meters;
-                self.message =
-                    Some(if self.show_meters { "vumètres affichés" } else { "vumètres masqués" }.into());
+                self.message
+                    .legacy(if self.show_meters { "vumètres affichés" } else { "vumètres masqués" }.into());
                 changed = false;
             }
             Key::Char('r') => {
                 self.fx.bypass_all = !self.fx.bypass_all;
-                self.message = Some(
+                self.message.legacy(
                     if self.fx.bypass_all {
                         "A/B : sans effets (r pour les remettre)"
                     } else {
@@ -594,7 +616,7 @@ impl State {
             // Tab : les réglages de l'élément sous le curseur (§ 5 de `browse-chaine.md`)
             Key::Tab | Key::BackTab => {
                 if self.fields().is_empty() {
-                    self.message = Some(
+                    self.message.legacy(
                         match self.fx.chain.leaf(self.fx.cursor) {
                             Some(Leaf::Nam { .. }) => "Entrée pour choisir le modèle de ce bloc",
                             Some(Leaf::Ir { .. }) => "Entrée pour choisir l'IR de ce bloc",
@@ -615,7 +637,7 @@ impl State {
                     return Some(Action::None);
                 }
                 if self.fields().is_empty() {
-                    self.message = Some("rien à régler ici".into());
+                    self.message.legacy("rien à régler ici".into());
                 } else {
                     self.fx.focus = FxFocus::Params;
                     self.fx.param = 0;

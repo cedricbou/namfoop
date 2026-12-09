@@ -15,6 +15,7 @@ use midi_io::{Event, Message};
 use model::{Gesture, Midi, MidiChannel};
 
 use crate::cli_midi::{gesture_name, Listen, Numbers};
+use crate::notice::Notice;
 use crate::tui::Key;
 
 /// Les gestes d'un canal, dans l'ordre de l'écran.
@@ -85,7 +86,7 @@ pub struct State {
     pub last: HashMap<Row, Last>,
     pub log: VecDeque<LogLine>,
     pub modal: Option<Modal>,
-    pub message: Option<(String, Tone)>,
+    pub message: Said,
     /// Le set du moment (`[set] default`), lu pour dire ce qu'un message appellerait, et réglé par
     /// l'onglet Plan du set.
     pub set: Option<SetFile>,
@@ -161,7 +162,7 @@ impl State {
             last: HashMap::new(),
             log: VecDeque::new(),
             modal: None,
-            message: None,
+            message: Said::default(),
             pinned: None,
             instruments: Vec::new(),
             set: None,
@@ -193,7 +194,7 @@ impl State {
 
     pub fn mark_saved(&mut self) {
         self.saved = self.draft.clone();
-        self.message = Some(("config enregistrée".into(), Tone::Ok));
+        self.message.legacy("config enregistrée".into(), Tone::Ok);
     }
 
     /// Les canaux et leurs numéros, tels que le brouillon les règle.
@@ -295,7 +296,7 @@ impl State {
     // ------------------------------------------------------------------ le clavier
 
     pub fn on_key(&mut self, key: Key) -> Action {
-        self.message = None;
+        self.message.clear();
         match &self.modal {
             Some(Modal::Help) => {
                 self.modal = None;
@@ -368,7 +369,7 @@ impl State {
     }
 
     fn say(&mut self, text: impl Into<String>, tone: Tone) {
-        self.message = Some((text.into(), tone));
+        self.message.legacy(text.into(), tone);
     }
 
     fn save(&mut self) -> Action {

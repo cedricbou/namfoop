@@ -18,7 +18,7 @@ use library::{content_hash, Kind, Library};
 /// **`a` dans l'éditeur `e`** : les corrections de modèles, puis l'index et les profils relus.
 pub(super) fn save_meta(ctx: &mut Ctx, edits: &[(usize, ModelMeta)]) -> Result<Flow> {
     if let Err(e) = write_meta(ctx.library, ctx.st, edits) {
-        ctx.st.message = Some(format!("enregistrement impossible : {e:#}"));
+        ctx.st.message.legacy(format!("enregistrement impossible : {e:#}"));
         return Ok(Flow::Go);
     }
     let lib = Library::scan(ctx.library);
@@ -51,7 +51,7 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
     let file = lib.preset_path(name);
     match ctx.st.to_preset(name).save(&file) {
         Ok(()) => {
-            ctx.st.message = Some(format!("preset « {name} » enregistré ({})", file.display()));
+            ctx.st.message.legacy(format!("preset « {name} » enregistré ({})", file.display()));
             ctx.st.mark_preset_saved(name.to_string(), file);
             // la banque contient le nouveau preset : à précharger de nouveau
             let presets = scan_presets(ctx.library);
@@ -67,7 +67,7 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
             }
         }
         Err(e) => {
-            ctx.st.message = Some(format!("enregistrement impossible : {e:#}"));
+            ctx.st.message.legacy(format!("enregistrement impossible : {e:#}"));
             ctx.st.quit_after_save = false;
             ctx.st.pending_switch = None;
         }
@@ -82,7 +82,7 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
 pub(super) fn save_all_then_quit(ctx: &mut Ctx) -> Result<Flow> {
     for (path, spec) in ctx.st.draft_specs() {
         if let Err(e) = spec.save(&path) {
-            ctx.st.message = Some(format!("preset « {} » non enregistré : {e:#}", spec.name));
+            ctx.st.message.legacy(format!("preset « {} » non enregistré : {e:#}", spec.name));
             return Ok(Flow::Go);
         }
     }
@@ -112,7 +112,7 @@ pub(super) fn save_blend(ctx: &mut Ctx, name: &str) -> Result<Flow> {
     let lib = Library::scan(ctx.library);
     let id = lib.by_path(&file).map(|e| e.id.clone()).unwrap_or_default();
     let rel = lib.relative(&file);
-    ctx.st.message = Some(format!("mélange sauvé : {id} {name} ({})", file.display()));
+    ctx.st.message.legacy(format!("mélange sauvé : {id} {name} ({})", file.display()));
     ctx.st.set_blend_file(rel, id.clone());
     *ctx.saved = Some((id, ctx.st.blend.clone(), ctx.st.align));
     ctx.st.mark_blend_saved();
