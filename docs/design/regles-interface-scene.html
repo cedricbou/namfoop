@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>namfoop — maquette : la scène selon les règles d'interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Charte namfoop, page nocturne à thème unique.
+     Mise en page : les réglages au-dessus, le faux terminal en pleine largeur, sa légende,
+     puis l'inventaire en tableau et les points à trancher. */
+  color-scheme: dark;
+  --ink: #0F0F14; --graphite: #1E1E28; --line: #2E2E3C; --steel: #8A8A9C; --track: #4C4C58;
+  --text: #D8D8E2; --white: #FFFFFF;
+  --magenta: #FF007F; --cyan: #00F0FF; --green: #00E676; --amber: #FFD600; --red: #FF3B30; --uv: #BF40FF; --blue: #4D9FFF;
+  --display: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body { margin: 0; background: var(--ink); color: var(--text); font: 400 15px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+main { max-width: 1180px; margin: 0 auto; padding: 36px 20px 72px; display: flex; flex-direction: column; gap: 24px; }
+h1 { font: 700 30px/1.1 var(--display); color: var(--white); margin: 0; }
+h2 { font: 600 19px/1.2 var(--display); color: var(--white); margin: 0; }
+h3 { font: 600 15px/1.2 var(--display); color: var(--white); margin: 0; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font: 400 12.5px/1 var(--mono); color: var(--steel); letter-spacing: 0.04em; }
+header, section { display: flex; flex-direction: column; gap: 10px; }
+strong { color: var(--white); }
+code, .m { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--graphite); padding: 1px 6px; border-radius: 4px; color: var(--white); }
+
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 20px; padding: 16px 18px; background: var(--graphite); border: 1px solid var(--line); border-radius: 10px; }
+.ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctl.wide { grid-column: 1 / -1; }
+.ctl > span { font: 400 11.5px/1 var(--mono); color: var(--steel); letter-spacing: 0.06em; text-transform: uppercase; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+button { font: 500 13px/1 var(--body); color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+button:hover { border-color: var(--steel); }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--white); color: var(--ink); border-color: var(--white); font-weight: 700; }
+.ctl.fire button { border-style: dashed; }
+
+.stage { background: #07070A; border: 1px solid var(--line); border-radius: 10px; padding: 22px 18px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.screen { margin: 0 auto; font: 400 12.4px/1.3 var(--mono); color: #E6E6EE; white-space: pre; width: max-content; }
+.caption { min-height: 3.1em; font-size: 14.5px; border-left: 3px solid var(--line); padding: 2px 0 2px 14px; max-width: 100ch; }
+.caption .m { color: var(--amber); }
+
+/* Les styles du faux terminal. .pb (fond de fenêtre) précède les aplats pour qu'ils l'emportent. */
+.pb { background: var(--graphite); }
+.w { color: var(--white); font-weight: 700; } .d { color: var(--steel); } .g { color: var(--green); } .gb { color: var(--green); font-weight: 700; }
+.gn { color: #7FD9A8; font-weight: 700; }
+.y { color: var(--amber); } .yb { color: var(--amber); font-weight: 700; } .r { color: var(--red); } .c { color: var(--cyan); font-weight: 700; }
+.b { color: var(--blue); } .tr { color: var(--track); } .v { color: var(--uv); } .vb { color: var(--uv); font-weight: 700; }
+.st { color: var(--steel); text-decoration: line-through; }
+.ig { background: var(--green); color: var(--ink); font-weight: 700; } .iy { background: var(--amber); color: var(--ink); font-weight: 700; }
+.ir { background: var(--red); color: var(--white); font-weight: 700; } .iv { background: var(--uv); color: var(--ink); font-weight: 700; }
+.id { background: var(--steel); color: var(--ink); }
+.fw { display: inline-block; width: 1ch; text-align: center; overflow: hidden; vertical-align: bottom; line-height: 1.3; height: 1.3em; }
+.fw2 { width: 2ch; }
+.fwc { overflow: visible; font-size: 0.8em; width: 1.25ch; height: 1.625em; line-height: 1.625; }
+.bl { animation: blink 1.1s steps(2, jump-none) infinite; }
+/* L'éclat : un aplat bref, dans la couleur du ton, qui retombe sur le rendu normal. */
+.fx-w { animation: fxw 0.45s ease-out 1; }
+.fx-y { animation: fxy 0.6s ease-out 1; }
+.fx-r { animation: fxr 0.6s ease-out 1; }
+.fx-ig { animation: fxig 0.45s ease-out 1; }
+@keyframes fxw { from { background: var(--white); color: var(--ink); } to { background: transparent; } }
+@keyframes fxy { from { background: var(--amber); color: var(--ink); } to { background: transparent; } }
+@keyframes fxr { from { background: var(--red); color: var(--white); } to { background: transparent; } }
+@keyframes fxig { from { background: var(--white); } to { background: var(--green); } }
+@keyframes blink { from { opacity: 1; } to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .fx-w, .fx-y, .fx-r, .fx-ig, .bl { animation: none; } }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+table { border-collapse: collapse; width: 100%; min-width: 920px; font-size: 13.5px; }
+th { text-align: left; font: 400 11.5px/1.2 var(--mono); color: var(--steel); letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--graphite); white-space: nowrap; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.grp td { font: 600 13px/1.2 var(--display); color: var(--white); background: #15151C; padding: 7px 12px; }
+td.m { font-size: 12px; color: var(--text); }
+td.old { color: var(--steel); }
+.tone { font: 700 11.5px/1 var(--mono); padding: 3px 6px; border-radius: 4px; white-space: nowrap; display: inline-block; }
+.t-none { color: var(--steel); border: 1px solid var(--line); } .t-bump { color: var(--ink); background: var(--white); }
+.t-info { color: var(--white); border: 1px solid var(--white); } .t-warn { color: var(--ink); background: var(--amber); }
+.t-err { color: var(--white); background: var(--red); } .t-cut { color: var(--ink); background: var(--uv); } .t-ok { color: var(--ink); background: var(--green); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.note { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; }
+.note .n { font: 700 12px/1 var(--mono); color: var(--amber); }
+footer { font-size: 13px; color: var(--steel); border-top: 1px solid var(--line); padding-top: 16px; max-width: 80ch; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="eyebrow">namfoop · règles d'interface · écran 1, la scène · validée le 9 décembre 2026</span>
+  <h1>La scène, écran complet</h1>
+  <p>Un faux écran de scène, à manipuler. Il montre tout ce que la scène affiche aujourd'hui et ce que les règles en font : six vues, les indicateurs de mesure, et les gestes qui font parler l'écran. Validée : c'est la référence de la story de la scène.</p>
+</header>
+
+<div class="controls" role="group" aria-label="Réglages de la maquette">
+  <div class="ctl"><span>Écran</span><div class="seg" data-key="mode">
+    <button data-v="today">Aujourd'hui</button><button data-v="rule">Avec les règles</button></div></div>
+  <div class="ctl"><span>Barre</span><div class="seg" data-key="bar">
+    <button data-v="kbd">Clavier</button><button data-v="foot">Pédalier</button></div></div>
+  <div class="ctl wide"><span>Vue</span><div class="seg" data-key="view">
+    <button data-v="play">Le jeu</button><button data-v="aim">Morceau visé</button><button data-v="detail">Détail déplié</button><button data-v="tuner">Accordeur</button><button data-v="quit">Quitter la scène ?</button><button data-v="noprompt">Sans prompteur</button></div></div>
+  <div class="ctl wide"><span>Indicateurs</span><div class="seg" data-key="sit">
+    <button data-v="ok">Tout va bien</button><button data-v="lim">Limiteur</button><button data-v="load">Charge haute</button><button data-v="xrun">Craquements</button><button data-v="clip">Entrée saturée</button><button data-v="clock">Horloge perdue</button><button data-v="instr">Basse non calibrée</button></div></div>
+  <div class="ctl wide fire"><span>Déclencher un geste</span><div class="seg">
+    <button data-fire="sound">Changer de son</button><button data-fire="end">Buter en fin de set</button><button data-fire="locked">Touche d'édition</button><button data-fire="beat">Battue</button><button data-fire="tap">Tap tempo</button><button data-fire="click">Clic sans sortie</button><button data-fire="missing">Son introuvable</button><button data-fire="load">Chargement impossible</button><button data-fire="pc">PC hors du set</button><button data-fire="forget">Oublier la visée</button><button data-fire="nosound">Switch sans son</button></div></div>
+</div>
+
+<div class="stage"><pre class="screen" id="screen" aria-label="Écran de scène simulé"></pre></div>
+<p class="caption" id="caption" aria-live="polite"></p>
+
+<section>
+  <h2>Ce que la scène dit, avant et après</h2>
+  <p>L'inventaire vient du code de la branche <code>main</code>. Le ton dit comment l'écran répond ; la cible dit où l'éclat se pose. « — » veut dire qu'aucun texte ne s'affiche.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Ce qui se passe</th><th>Aujourd'hui, sur la ligne du bas</th><th>Avec les règles</th><th>Ton</th><th>Cible de l'éclat</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="5">Sons et morceaux</td></tr>
+      <tr><td>Son suivant ou précédent</td><td class="m old">2/5 · Le Phare · son 1/2</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le son qui sonne</td></tr>
+      <tr><td>Morceau suivant, précédent, ou joué</td><td class="m old">3/5 · Marée basse · son 1/2</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le morceau joué</td></tr>
+      <tr><td>Bout du set</td><td class="m old">fin du set · début du set · dernier morceau · premier morceau</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le curseur</td></tr>
+      <tr><td>Son dont le preset manque</td><td class="m old">ce son n'est pas jouable (preset introuvable)</td><td class="m">! SVT clair introuvable</td><td><span class="tone t-warn">attention</span></td><td>le son, qui garde son « ! »</td></tr>
+      <tr><td>Morceau sans aucun son jouable</td><td class="m old">ce morceau n'a aucun son jouable</td><td class="m">! Néon sans son jouable</td><td><span class="tone t-warn">attention</span></td><td>le morceau</td></tr>
+      <tr><td>Son qui ne se charge pas</td><td class="m old">chargement impossible : lecture de SVT Classic.nam : No such file or directory (os error 2)</td><td class="m">✕ SVT clair non chargé · Muff fuzz gardé</td><td><span class="tone t-err">erreur</span></td><td>le son, qui garde son « ✕ »</td></tr>
+      <tr><td>Touche qui n'existe pas sur scène</td><td class="m old">🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · …)</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le bandeau SCÈNE</td></tr>
+      <tr><td>Retour au jeu</td><td class="m old">tu joues 2 Le Phare · Muff fuzz</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune</td></tr>
+      <tr class="grp"><td colspan="5">Morceau visé</td></tr>
+      <tr><td>Viser un morceau</td><td class="m old">→ 4 Néon</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : le curseur se déplace</td></tr>
+      <tr><td>Visée oubliée (④, ou six secondes)</td><td class="m old">tu joues toujours 2 Le Phare</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le curseur, revenu sur le morceau joué</td></tr>
+      <tr><td>Switch sans son sur le morceau visé</td><td class="m old">« Néon » n'a pas de son 3</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>la case « ③ — » de la barre</td></tr>
+      <tr class="grp"><td colspan="5">Battue et prompteur</td></tr>
+      <tr><td>Battue lancée</td><td class="m old">battue : cet appui est le 1 de la mesure 3 (♩124 4/4)</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le signe ⏵ de la bande</td></tr>
+      <tr><td>Battue arrêtée, ou fin du morceau</td><td class="m old">battue arrêtée · fin du morceau : la battue s'arrête</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le signe ⏸ de la bande</td></tr>
+      <tr><td>Section suivante ou précédente</td><td class="m old">Refrain (3/6)</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le titre de la section</td></tr>
+      <tr><td>Bout des sections, ou morceau sans prompteur</td><td class="m old">dernière section · première section · pas de prompteur pour ce morceau</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le curseur</td></tr>
+      <tr class="grp"><td colspan="5">Tempo et clic</td></tr>
+      <tr><td>Tap tempo</td><td class="m old">tempo 120.0 BPM — tape encore pour le donner · tempo 124.0 BPM (tap)</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le tempo de l'en-tête, suivi de « tap »</td></tr>
+      <tr><td>Clic allumé ou éteint</td><td class="m old">clic allumé (dans les in-ears) · clic éteint</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le mot « clic » de l'en-tête</td></tr>
+      <tr><td>Clic sans sortie pour le recevoir</td><td class="m old">aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup</td><td class="m">! Aucune sortie pour le clic</td><td><span class="tone t-warn">attention</span></td><td>le tempo de l'en-tête</td></tr>
+      <tr class="grp"><td colspan="5">Accordeur</td></tr>
+      <tr><td>Basse coupée</td><td class="m old">u → basse coupée, accordeur · CC 15 = 127 → basse coupée, accordeur</td><td class="m">—</td><td><span class="tone t-cut">coupé</span></td><td>le bandeau BASSE COUPÉE, l'écran gris</td></tr>
+      <tr><td>Son rendu</td><td class="m old">u → son rendu · Échap → son rendu · Start → son rendu</td><td class="m">—</td><td><span class="tone t-ok">fait</span></td><td>le bandeau SON RENDU, deux secondes</td></tr>
+      <tr><td>Touche refusée pendant l'accordage</td><td class="m old">l'accordeur coupe la basse : u ou Échap rend le son</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le bandeau BASSE COUPÉE</td></tr>
+      <tr class="grp"><td colspan="5">Ce qui arrive par le MIDI</td></tr>
+      <tr><td>Program Change au-delà du set</td><td class="m old">PC 7 : la banque n'a que 5 place(s) (P les montre)</td><td class="m">! PC 7 hors du set</td><td><span class="tone t-warn">attention</span></td><td>la ligne du bas</td></tr>
+      <tr><td>Changement de son impossible</td><td class="m old">CC 69 = 3 : ce morceau n'a pas ce son</td><td class="m">! Le Phare sans son 4</td><td><span class="tone t-warn">attention</span></td><td>le morceau joué</td></tr>
+      <tr><td>Message ignoré parce que coupé sur ce canal</td><td class="m old">PC 7 ignoré : le Program Change est coupé sur ce canal</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : l'écran MIDI le montre</td></tr>
+      <tr><td>Position reçue de la source</td><td class="m old">position reçue : temps 3</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : la bande de battue le montre</td></tr>
+      <tr class="grp"><td colspan="5">Quitter la scène</td></tr>
+      <tr><td>Rester</td><td class="m old">on reste : rien n'est perdu</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : la fenêtre se ferme</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Tranché sur cette maquette</h2>
+  <p>Ce sont les endroits où appliquer les règles change un rendu qui peut compter à l'usage. Les huit sont retenus tels que la maquette les montre.</p>
+  <div class="notes">
+    <div class="note"><span class="n">1</span><h3>« ▶ » dit « ici », « ♪ » dit « ça sonne »</h3>
+      <p>Aujourd'hui « ▶ » marque le morceau joué dans la set list et le curseur dans les fenêtres, et « ● » le son joué. Avec les règles, « ▶ » suit le curseur : au repos il est sur le morceau joué, et il le quitte quand on en vise un autre. Le son qui sonne porte « ♪ ». Vue « Morceau visé ».</p></div>
+    <div class="note"><span class="n">2</span><h3>Une touche hors scène allume le bandeau</h3>
+      <p>La phrase du cadenas disparaît. Le bandeau SCÈNE s'allume un instant : c'est lui la raison du refus. Geste « Touche d'édition ».</p></div>
+    <div class="note"><span class="n">3</span><h3>La source du tempo ne se dit que si elle compte</h3>
+      <p>« (preset) » disparaît. « tap » et « MIDI » s'affichent après le tempo ; une horloge perdue passe en aplat ambre. Indicateur « Horloge perdue », geste « Tap tempo ».</p></div>
+    <div class="note"><span class="n">4</span><h3>La basse jouée n'est en aplat que si elle n'est pas calibrée</h3>
+      <p>Aujourd'hui son nom est en aplat vert quand tout va bien, comme le bandeau de mode. Avec les règles, il est écrit en gris, et passe en aplat ambre avec « non calibrée ». Indicateur « Basse non calibrée ».</p></div>
+    <div class="note"><span class="n">5</span><h3>L'accordeur perd ses phrases</h3>
+      <p>Le titre devient « ACCORDEUR ». « Micro et clic continuent » part dans l'aide. La ligne d'écoute garde le son, barré et gris. Les gestes sont à l'infinitif : « descendre », « monter ». Vue « Accordeur ».</p></div>
+    <div class="note"><span class="n">6</span><h3>La question ne montre que les touches de l'appareil utilisé</h3>
+      <p>« Le set joue. » disparaît. Chaque réponse garde sa touche directe, au clavier ou au pédalier selon la barre, plus les deux à la fois. Vue « Quitter la scène ? ».</p></div>
+    <div class="note"><span class="n">7</span><h3>Pendant la visée, le prompteur reste</h3>
+      <p>C'est le seul point qui change un comportement. Aujourd'hui le cadre de droite est remplacé par le morceau visé, redit dans l'en-tête, la set list et la barre. Avec les règles, la visée se lit dans la set list, la barre et le coin du cadre, et le morceau joué garde sa battue et son texte. Vue « Morceau visé », barre « Pédalier ».</p></div>
+    <div class="note"><span class="n">8</span><h3>Ce qui quitte l'écran de scène</h3>
+      <p>Le nom du fichier du set, le volume du morceau, « ≡ » (ce morceau a un prompteur), le bloc « ensuite » du bas (remonté dans le titre du cadre) et les réglages détaillés de la chaîne. Tout reste dans le détail, l'édition du set ou l'aide. Le nom du set, lui, reste dans l'en-tête.</p></div>
+  </div>
+</section>
+
+<footer>Maquette d'illustration : le set, les sons, les paroles et les valeurs sont fictifs, et son code n'est pas à reprendre. L'écran « Aujourd'hui » suit le code de la branche <code>main</code> ; la barre du pédalier sous l'accordeur et sous la question y est approchée. Dans le terminal, l'éclat sera un aplat tenu un tiers de seconde puis retiré net, sans fondu.</footer>
+</main>
+
+<script>
+(function () {
+  var W = 111, LW = 36, RW = 71, ROWS = 17;
+  var SONGS = [
+    { n: 1, t: 'Ouverture', tempo: '♩96' },
+    { n: 2, t: 'Le Phare', tempo: '♩124', prompt: true },
+    { n: 3, t: 'Marée basse', tempo: '♩88 6/8', prompt: true },
+    { n: 4, t: 'Néon', tempo: '♩112' },
+    { n: 5, t: 'Dernier métro', tempo: '♩140' }
+  ];
+  var SOUNDS = ['SVT clair', 'Muff fuzz'];
+  var CHAIN_TODAY = ['comp 4:1 › nam·SVT Classic › ir·810 (MD421)', 'gate -60 › nam·Deluxe Bass Big › ir·410 (SM57 + MD42 › delay'];
+  var CHAIN_RULE = ['comp › nam·SVT Classic › ir·810', 'gate › nam·Deluxe Bass Big › ir·410 › delay'];
+  var LOCK = "🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section";
+
+  var state = { mode: 'rule', view: 'play', bar: 'kbd', sit: 'ok', snd: 1, beat: true, tap: false, ev: null, back: false };
+  var FX = null;       // l'éclat à jouer sur ce rendu, une seule fois
+  var timer = null;
+
+  // ------------------------------------------------------------ segments et lignes
+  function wide(ch) { var c = ch.codePointAt(0); return c >= 0x1F300 && c <= 0x1FAFF; }
+  function len(t) { var n = 0; Array.from(t).forEach(function (ch) { n += wide(ch) ? 2 : 1; }); return n; }
+  function S(t, c) { return { t: t, c: c || '' }; }
+  function L() { return Array.prototype.slice.call(arguments); }
+  function llen(line) { return line.reduce(function (n, s) { return n + len(s.t); }, 0); }
+  function rep(ch, n) { return new Array(Math.max(0, n) + 1).join(ch); }
+  function sp(n) { return S(rep(' ', n)); }
+  function pad(line, n) { return line.concat([sp(n - llen(line))]); }
+  function between(a, b, n) { return a.concat([sp(n - llen(a) - llen(b))], b); }
+  function restyle(line, c) { return line.map(function (s) { return S(s.t, c); }); }
+  function lit(line, fx) { return line.map(function (s) { return S(s.t, (s.c ? s.c + ' ' : '') + fx); }); }
+  function grey(line) { return restyle(line, 'd'); }
+  function clipTo(t, n) { var a = Array.from(t); return a.length <= n ? t : a.slice(0, Math.max(0, n - 1)).join('') + '…'; }
+  function fr(x, d) { return x.toFixed(d).replace('.', ','); }
+  // ce qui dépasse la largeur est coupé net, comme dans le terminal
+  function cut(line, n) {
+    var out = [], room = n;
+    line.forEach(function (s) {
+      if (room <= 0) return;
+      var t = '';
+      Array.from(s.t).forEach(function (ch) { var w = wide(ch) ? 2 : 1; if (w <= room) { t += ch; room -= w; } else { room = 0; } });
+      if (t) out.push(S(t, s.c));
+    });
+    return out;
+  }
+
+  function boxTop(title, right, inner, bc) {
+    var l = [S('┌ ', bc)].concat(title, [S(' ', bc)]);
+    var r = right ? [S(' ', bc)].concat(right, [S(' ┐', bc)]) : [S('┐', bc)];
+    return l.concat([S(rep('─', inner + 2 - llen(l) - llen(r)), bc)], r);
+  }
+  function boxRow(content, inner, bc) { return [S('│', bc)].concat(pad(content, inner), [S('│', bc)]); }
+  function boxBottom(inner, bc) { return [S('└' + rep('─', inner) + '┘', bc)]; }
+
+  // poser une fenêtre par-dessus une ligne déjà dessinée
+  function cells(line) {
+    var out = [];
+    line.forEach(function (s) { Array.from(s.t).forEach(function (ch) { out.push({ ch: ch, c: s.c }); if (wide(ch)) out.push({ ch: '', c: s.c }); }); });
+    return out;
+  }
+  function overlay(line, col, segs) {
+    var a = cells(pad(line, W)), b = cells(segs), out = [], cur = null;
+    for (var i = 0; i < b.length; i++) a[col + i] = b[i];
+    a.forEach(function (x) { if (!cur || cur.c !== x.c) { cur = { t: '', c: x.c }; out.push(cur); } cur.t += x.ch; });
+    return out;
+  }
+
+  function rule() { return state.mode === 'rule'; }
+  function foot() { return state.bar === 'foot'; }
+  function fx(key, cls) { return rule() && FX === key ? ' ' + cls : ''; }
+
+  // ------------------------------------------------------------ la set list
+  function leftRows() {
+    var R = rule(), F = foot(), v = state.view, rows = [];
+    var other = 1 - state.snd;
+    SONGS.forEach(function (s, i) {
+      var playing = i === 1, aimed = v === 'aim' && i === 3, mark, cls;
+      if (R) {
+        var cursor = v === 'aim' ? aimed : playing;
+        mark = cursor ? ' ▶ ' : '   ';
+        cls = playing ? 'gb' : aimed ? 'yb' : '';
+      } else {
+        mark = playing ? ' ▶ ' : (aimed && F) ? ' → ' : '   ';
+        cls = playing ? 'gb' : aimed ? (F ? 'y bl' : 'id') : '';
+      }
+      var hasPrompt = s.prompt && !(i === 1 && v === 'noprompt');
+      var tempo = s.tempo + (!R && hasPrompt ? ' ≡' : '');
+      var line = between(L(S(mark + s.n + ' ' + s.t, cls)), L(S(tempo + ' ', cls)), LW);
+      if (cls === 'id') line = restyle(line, 'id');
+      if (R && playing && (FX === 'end' || FX === 'forget')) line = lit(line, 'fx-w');
+      rows.push(line);
+      if (playing) {
+        SOUNDS.forEach(function (name, k) {
+          var here = k === state.snd;
+          var bad = !here && (state.ev === 'missing' || state.ev === 'load') ? state.ev : null;
+          var vol = k === 0 ? 1.5 : 0;
+          if (R) {
+            var row;
+            if (here) row = L(S('     '), S('♪ ' + name + ' ', 'ig' + fx('sound', 'fx-ig')));
+            else if (bad === 'missing') row = L(S('     '), S('! ' + name + ' ', 'y' + fx('missing', 'fx-y')));
+            else if (bad === 'load') row = L(S('     '), S('✕ ' + name + ' ', 'r' + fx('load', 'fx-r')));
+            else row = L(S('       ' + name));
+            if (v === 'detail') row = between(row, L(S('CC69 ' + k + (vol ? '   +' + fr(vol, 1) + ' dB' : '          ') + ' ', 'd')), LW);
+            rows.push(row);
+          } else {
+            var text = '      ' + (here ? '●' : '○') + ' ' + name;
+            if (v === 'detail') text += '    CC69:' + k + (vol ? ' +' + vol.toFixed(1) + ' dB' : '');
+            rows.push(L(S(text, bad === 'missing' ? 'y' : here ? 'ig' : '')));
+          }
+        });
+        if (v === 'detail') rows.push(L(S(R ? '       PC 12' : '      PC 12 · prompteur', 'd')));
+      }
+      if (aimed && F) {
+        ['Chorus clair', 'Disto'].forEach(function (name, k) {
+          rows.push(L(S((R ? '       ' : '      ') + ['①', '②'][k] + ' ' + name, R ? 'y' : 'y bl')));
+        });
+      }
+    });
+    return rows;
+  }
+
+  // ------------------------------------------------------------ le cadre du morceau
+  function band(labeled) {
+    var R = rule(), run = state.beat, l1 = L(S(' '));
+    for (var i = 0; i < 4; i++) {
+      var text = (' ' + (i + 1) + '       ').slice(0, 7);
+      l1.push(S(text, run && i === 0 ? 'iy' : i === 0 ? 'y' : 'g'));
+    }
+    l1.push(S('  ♩124 4/4', 'w'), S('   mes. 3' + (labeled ? '/8 REFRAIN' : '')), S('  '));
+    l1.push(S(run ? '⏵' : '⏸', (run ? 'g' : 'd') + fx('beat', 'fx-w')));
+    if (!R && !run) l1.push(S(' Espace', 'd'));
+    var l2;
+    if (labeled) l2 = L(S(' → ' + SOUNDS[1 - state.snd] + ' dans 6 mes.  ', 'yb'), S(' COUPLET 2 dans 6 mes.'));
+    else l2 = R ? L() : L(S(' pas de sections : la battue compte les mesures', 'd'));
+    return [l1, l2];
+  }
+  function prompter() {
+    var R = rule();
+    return [
+      L(S(' ' + (R ? '▶' : '▸') + ' REFRAIN       8 mes.  ', 'gb'), S('  → Muff fuzz', 'g')),
+      L(S('     F           G', 'c')),
+      R ? L(S('     '), S('Tout casse, tout revient', 'ig')) : L(S('   › Tout casse, tout revient', 'ig')),
+      L(S('     Am          Em', 'c')),
+      L(S('     La lumière nous tient')),
+      L(S("     fuzz, monte d'un cran", 'y')),
+      L(),
+      L(S('   COUPLET 2     8 mes.  ', 'w'), S('  → SVT clair', 'd'))
+    ];
+  }
+  function nextBlock() {
+    return [L(), L(S(' ── ensuite (→) : 3 · Marée basse  ♩88', 'd')), L(S('     Reggae rond', 'd')), L(S('     Dub', 'd'))];
+  }
+  function tunerRows() {
+    var R = rule(), rows = [L()];
+    var p = rep(' ', Math.floor((RW - 22) / 2));
+    ['.###.', '#...#', '#####', '#...#', '#...#'].forEach(function (bits, i) {
+      var row = bits.split('').map(function (b) { return b === '#' ? '██' : '  '; }).join('');
+      var l = L(S(p), S(row, 'gn'));
+      if (i === 4) l.push(S('  octave 1', 'd'));
+      rows.push(l);
+    });
+    rows.push(L());
+    var left = rep(' ', Math.floor((RW - 43) / 2)), ticks = '';
+    for (var i = 0; i < 41; i++) ticks += i === 20 ? '┃' : (i % 10 === 0 ? '┆' : '·');
+    rows.push(L(S(left + (R ? '−50       −25        0        +25       +50' : '-50       -25        0        +25       +50'), 'd')));
+    rows.push(L(S(left + ' ' + ticks, 'd')));
+    rows.push(L(S(left + ' ' + rep(' ', 23)), S('▲', 'gn')));
+    rows.push(L());
+    var gesture = R ? '▼ descendre' : '▼ descends';
+    rows.push(L(S(rep(' ', Math.floor((RW - 12 - gesture.length) / 2))), S('+7 cents', 'gn'), S('    '), S(gesture, 'w')));
+    rows.push(L());
+    if (R) {
+      rows.push(L(S(' → 3 Marée basse  ♩88 6/8 · Reggae rond', 'd')));
+      rows.push(L(S('     scénette : présenter le groupe', 'y')));
+    } else {
+      rows.push(L(S(' ── ensuite (→) : 3 · Marée basse  ♩88', 'd')));
+      rows.push(L(S('     Reggae rond', 'd')));
+      rows.push(L(S('     Dub', 'd')));
+      rows.push(L(S('    › scénette : présenter le groupe', 'y')));
+    }
+    return rows;
+  }
+  function rightBox() {
+    var R = rule(), F = foot(), v = state.view;
+    var cur = SOUNDS[state.snd], other = SOUNDS[1 - state.snd];
+    if (v === 'tuner') {
+      return { title: L(S(R ? 'ACCORDEUR' : 'ACCORDEUR · ma basse est coupée partout · micro et clic continuent', 'vb')), rt: null, rows: tunerRows(), bc: 'v' };
+    }
+    if (v === 'aim' && F && !R) {
+      return { title: L(S('→ 4 Néon   ① Chorus clair · ② Disto · ③ —   ④ annuler', 'd')), rt: null, bc: 'd',
+        rows: [L(S(' 4 Néon   ♩112', 'y bl')), L(), L(S('    ① Chorus clair', 'y bl')), L(S('    ② Disto', 'y bl')), L(), L(S(' tu joues : Le Phare · ' + cur, 'g'))] };
+    }
+    var labeled = v !== 'noprompt', rows = band(labeled).concat([L()]);
+    if (labeled) rows = rows.concat(prompter());
+    else rows.push(L(S(R ? '  Pas de prompteur' : '  pas de prompteur pour ce morceau', 'd')));
+    if (!R) rows = rows.concat(nextBlock());
+    if (R) {
+      return { title: L(S('2 Le Phare', 'w'), S(' · ' + cur + ' ' + (state.snd + 1) + '/2', 'd')),
+        rt: v === 'aim' ? L(S('▶ 4 Néon', 'yb')) : L(S('→ ', 'd'), S(state.snd === 0 ? other : '3 Marée basse · Reggae rond')), rows: rows, bc: 'd' };
+    }
+    var head = '2 · Le Phare · son ' + (state.snd + 1) + '/2 ' + cur + ' · PgDn : ';
+    var next = state.snd === 0 ? other : '3 · Marée basse ● ' + clipTo('Reggae rond', RW - 2 - head.length - 18);
+    return { title: L(S(head + next, 'd')), rt: null, rows: rows, bc: 'd' };
+  }
+
+  function body() {
+    var R = rule(), tun = state.view === 'tuner';
+    var left = leftRows(), box = rightBox();
+    if (tun) left = left.map(grey);
+    var lt = R ? L(S('Set', 'd')) : L(S('♪ Samedi · La Péniche · 2/5', 'd'));
+    var out = [boxTop(lt, null, LW, 'd').concat(boxTop(box.title, box.rt, RW, box.bc))];
+    for (var i = 0; i < ROWS; i++) out.push(boxRow(left[i] || L(), LW, 'd').concat(boxRow(box.rows[i] || L(), RW, box.bc)));
+    out.push(boxBottom(LW, 'd').concat(boxBottom(RW, box.bc)));
+    return out;
+  }
+
+  // ------------------------------------------------------------ mesures et indicateurs
+  var SIT = { ok: {}, lim: { lim: 2.3 }, load: { load: 86 }, xrun: { xr: 3 }, clip: { clip: true }, clock: { clock: true }, instr: { instr: true } };
+  function meter(fill, n, clip) { return [S(rep('█', clip ? n : fill), clip ? 'r' : 'g'), S(rep('░', clip ? 0 : n - fill), 'tr')]; }
+  function indicators(s) {
+    var items = [
+      { name: 'limiteur', bad: !!s.lim, cls: 'ir', val: s.lim ? '−' + fr(s.lim, 1) + ' dB' : '0 dB' },
+      { name: 'charge', bad: !!s.load, cls: 'iy', val: (s.load || 15) + ' %' },
+      { name: 'craquements', bad: !!s.xr, cls: 'ir', val: String(s.xr || 0) }
+    ], out = [];
+    items.forEach(function (it) {
+      out.push(S('   '));
+      if (it.bad) out.push(S(' ' + it.name.toUpperCase() + ' ' + it.val + ' ', it.cls));
+      else out.push(S(it.name + ' ', 'd'), S(it.val));
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------ l'écran d'aujourd'hui
+  function todayMessage() {
+    var v = state.view, other = SOUNDS[1 - state.snd];
+    var t = {
+      sound: '2/5 · Le Phare · son ' + (state.snd + 1) + '/2',
+      end: 'fin du set',
+      locked: LOCK,
+      beat: state.beat ? 'battue : cet appui est le 1 de la mesure 3 (♩124 4/4)' : 'battue arrêtée',
+      tap: 'tempo 124.0 BPM (tap)',
+      click: 'aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup',
+      missing: "ce son n'est pas jouable (preset introuvable)",
+      load: 'chargement impossible : lecture de SVT Classic.nam : No such file or directory (os error 2)',
+      pc: "PC 7 : la banque n'a que 5 place(s) (P les montre)",
+      forget: 'tu joues toujours 2 Le Phare',
+      nosound: "« Néon » n'a pas de son 3"
+    };
+    if (state.ev) return t[state.ev];
+    if (v === 'tuner') return 'u → basse coupée, accordeur';
+    if (state.back) return 'u → son rendu';
+    if (v === 'aim' && foot()) return '→ 4 Néon';
+    return LOCK;
+  }
+  function today() {
+    var s = SIT[state.sit], v = state.view, tun = v === 'tuner', F = foot(), out = [];
+    var hl = L(S('namfoop run', 'w'), S(' '), S(' 🔒 SET  Samedi · La Péniche ', 'ig'));
+    if (v === 'aim' && F) hl.push(S('  '), S(' → 4 Néon ', 'iy bl'));
+    if (tun) hl.push(S('  '), S(' 🔇 BASSE COUPÉE ', 'iv'));
+    else if (state.back) hl.push(S('  '), S(' ♪ SON RENDU ', 'ig'));
+    hl.push(S('  ♩ 124 (' + (s.clock ? 'horloge perdue' : state.tap ? 'tap' : 'preset') + ')', s.clock ? 'yb' : state.tap ? 'w' : 'd'));
+    var hr = L(S('set : samedi.set.toml ✓', 'g'), S('  '), S(' Jazz Bass ', s.instr ? 'iy' : 'ig'));
+    if (llen(hl) + llen(hr) + 1 > W) hr = L(S('set : samedi.set.toml ✓', 'g'));
+    var head = between(hl, hr, W);
+    if (tun) head = head.map(function (x) { return x.c === 'iv' ? x : S(x.t, 'd'); });
+    out.push(head);
+    out = out.concat(body());
+    if (tun) {
+      out.push(L(S(' ♪ basse coupée · ni traitée ni en DI · micro et clic continuent', 'vb')));
+      out.push(L());
+    } else {
+      out.push(L(S('♪ set :', 'gb'), S(' 2/5 · Le Phare · son ' + (state.snd + 1) + '/2 › basse › ' + CHAIN_TODAY[state.snd])));
+      out.push(L(S('   ♩ 124 (' + (state.tap ? 'tap' : 'preset') + ')  4/4   volume -1.5 dB', 'd')));
+    }
+    var m = L(S(' in ')).concat(meter(8, 12, s.clip), [S(s.clip ? '   -0.1 dB' : '  -17.3 dB'), S(s.clip ? ' [CLIP]' : '', 'r'), S(' → modèle -38 dB', 'd'), S('   out ')], meter(7, 12),
+      [S('  -18.5 dB'), S(s.lim ? '   lim -' + s.lim.toFixed(1) + ' dB' : '   lim    -   '), S('   dsp ' + ('   ' + (s.load || 15)).slice(-4) + ' %  xruns ' + (s.xr || 0))]);
+    out.push(tun ? grey(m) : m);
+    out.push(L(S(todayMessage(), tun ? 'd' : 'y')));
+    var bar;
+    if (v === 'quit') {
+      bar = F ? ['① ▲ réponse   ② ▼ réponse   ③ valider   ④ la réponse sûre · tenu : retour au jeu', '']
+              : ['↑↓ choisir   Q quitter la scène   Échap rester', ''];
+    } else if (tun) {
+      bar = F ? ['① son 1 · SVT clair   ② son 2 · Muff fuzz   ③ —   ④ rendre le son · tenu : outils', '']
+              : ['u/Échap rendre le son   PgDn/PgUp son   →/← morceau   j jeu   h aide   q quitter', ''];
+    } else if (v === 'aim' && F) {
+      bar = ['① → Néon · Chorus clair   ② → Néon · Disto   ③ —   ④ ✕ annuler · tenu : retour au jeu', ''];
+    } else if (F) {
+      bar = ['① son 1 · SVT clair · tenu : ◀ morceau   ② son 2 · Muff fuzz · tenu : morceau ▶   ③ — · tenu : accordeur', '④ ♩ tap tempo · tenu : outils'];
+    } else {
+      bar = ['PgDn/PgUp son   ↑↓ Entrée morceau   i détail   Espace battue   Fin/Début section   * tap   k clic', 'u accordeur   h aide   q quitter'];
+    }
+    out.push(L(S(bar[0], 'd')), L(S(bar[1], 'd')));
+    if (v === 'quit') {
+      var inner = 46, rows = [
+        boxTop(L(S('Quitter la scène ?', 'yb pb')), null, inner, 'pb'),
+        boxRow(L(S(' Le set joue.', 'pb')), inner, 'pb'),
+        boxRow(L(), inner, 'pb'),
+        boxRow(L(S(' ▶ Rester           ', 'iy'), S('  Entrée · Échap  ', 'w pb'), S(' ③ · ④', 'd pb')), inner, 'pb'),
+        boxRow(L(S('   Quitter la scène ', 'pb'), S('  Q', 'w pb')), inner, 'pb'),
+        boxBottom(inner, 'pb')
+      ];
+      windowOver(out, rows, inner + 2);
+    }
+    return out.map(function (l) { return cut(l, W); });
+  }
+
+  // ------------------------------------------------------------ l'écran selon les règles
+  function ruleMessage() {
+    var arr = FX === state.ev, cur = SOUNDS[state.snd], other = SOUNDS[1 - state.snd];
+    switch (state.ev) {
+      case 'click': return L(S('! Aucune sortie pour le clic', 'y' + (arr ? ' fx-y' : '')));
+      case 'missing': return L(S('! ' + other + ' introuvable', 'y' + (arr ? ' fx-y' : '')));
+      case 'load': return L(S('✕ ' + other + ' non chargé · ' + cur + ' gardé', 'r' + (arr ? ' fx-r' : '')));
+      case 'pc': return L(S('! PC 7 hors du set', 'y' + (arr ? ' fx-y' : '')));
+    }
+    return L();
+  }
+  function footBar(taps, holds, hot, tapCls) {
+    var col = Math.floor(W / 4), a = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var body = taps[i].slice(1), c = i === hot ? 'gb' : (tapCls && i < 2 ? tapCls : '');
+      if (body === ' —') c = 'd' + (i === 2 ? fx('nosound', 'fx-w') : '');
+      a = a.concat(pad(L(S(taps[i].slice(0, 1), 'b'), S(body, c)), col));
+      b = b.concat(pad(holds[i] ? L(S('  tenu ', 'tr'), S(holds[i], 'd')) : L(), col));
+    }
+    return [a, b];
+  }
+  function ruleScreen() {
+    var s = SIT[state.sit], v = state.view, tun = v === 'tuner', F = foot(), out = [];
+    var hl = L(S(' SCÈNE ', tun ? 'd' : 'ig' + fx('locked', 'fx-ig')), S(' Samedi · La Péniche', tun ? 'd' : 'w'), S('  2/5', 'd'));
+    if (tun) hl.push(S('  '), S(' BASSE COUPÉE ', 'iv'));
+    else if (state.back) hl.push(S('  '), S(' SON RENDU ', 'ig'));
+    var hr = L(s.instr && !tun ? S(' JAZZ BASS · NON CALIBRÉE ', 'iy') : S('Jazz Bass', 'd'), S('   '));
+    if (s.clock) hr.push(S(' HORLOGE PERDUE ', tun ? 'd' : 'iy'), S(' '));
+    hr.push(S('♩ 124', (tun ? 'd' : '') + fx('tap', 'fx-w')));
+    if (state.tap && !s.clock) hr.push(S(' tap', 'd'));
+    if (state.ev === 'click') hr.push(S(' '), S('! clic', 'y' + fx('click', 'fx-y')));
+    out.push(between(hl, hr, W));
+    out = out.concat(body());
+    var cur = SOUNDS[state.snd];
+    if (tun) out.push(L(S('♪ ', 'd'), S('Le Phare · ' + cur, 'st'), S('   basse › ' + CHAIN_RULE[state.snd], 'd')));
+    else out.push(L(S('♪ Le Phare · ' + cur, 'gb'), S('   basse › ' + CHAIN_RULE[state.snd], 'd')));
+    var m = L(S(' in ')).concat(meter(8, 12, s.clip), [S(s.clip ? '   −0,1 dB' : '  −17,3 dB', s.clip ? 'r' : ''), S('   out ')], meter(7, 12), [S('  −18,5 dB')]);
+    m = between(m, indicators(s), W);
+    out.push(tun ? grey(m) : m);
+    out.push(ruleMessage());
+    var bar;
+    if (v === 'quit') {
+      bar = F ? footBar(['① ▲', '② ▼', '③ valider', '④ rester'], ['', '', '', 'retour au jeu'], -1)
+              : [between(L(S('↑↓ choisir   Entrée valider', 'd')), L(S('Échap rester   Q quitter la scène', 'd')), W), L()];
+    } else if (tun) {
+      bar = F ? footBar(['① SVT clair', '② Muff fuzz', '③ —', '④ rendre le son'], ['◀ morceau', 'morceau ▶', 'rendre le son', 'outils'], -1)
+              : [between(L(S('u rendre le son   PgDn/PgUp son   ←/→ morceau', 'd')), L(S('h aide   q quitter', 'd')), W), L()];
+    } else if (v === 'aim' && F) {
+      bar = footBar(['① Chorus clair', '② Disto', '③ —', '④ ✕ annuler'], ['◀ morceau', 'morceau ▶', 'accordeur', 'retour au jeu'], -1, 'y');
+    } else if (F) {
+      bar = footBar(['① SVT clair', '② Muff fuzz', '③ —', '④ ♩ tap'], ['◀ morceau', 'morceau ▶', 'accordeur', 'outils'], state.snd);
+    } else if (v === 'aim') {
+      bar = [between(L(S('Entrée jouer   ↑↓ morceau   j annuler', 'd')), L(S('h aide   q quitter', 'd')), W), L()];
+    } else {
+      bar = [between(L(S('PgDn/PgUp son   ↑↓ morceau   Espace battue   * tap   k clic   u accordeur', 'd')), L(S('h aide   q quitter', 'd')), W), L()];
+    }
+    out.push(bar[0], bar[1]);
+    if (v === 'quit') {
+      var inner = 34, k1 = F ? '④' : 'Échap', k2 = F ? '' : 'Q';
+      var r1 = between(L(S(' ▶ Rester ', 'iy')), L(S(k1 + ' ', 'd pb')), inner);
+      var r2 = between(L(S('   Quitter la scène', 'pb')), L(S(k2 + ' ', 'd pb')), inner);
+      r1 = r1.map(function (x) { return x.c ? x : S(x.t, 'pb'); });
+      r2 = r2.map(function (x) { return x.c ? x : S(x.t, 'pb'); });
+      windowOver(out, [
+        boxTop(L(S('Quitter la scène ?', 'yb pb')), null, inner, 'y pb'),
+        [S('│', 'y pb')].concat(r1, [S('│', 'y pb')]),
+        [S('│', 'y pb')].concat(r2, [S('│', 'y pb')]),
+        boxBottom(inner, 'y pb')
+      ], inner + 2);
+    }
+    return out;
+  }
+  // la fenêtre se centre sur le corps de l'écran (lignes 1 à ROWS + 2)
+  function windowOver(out, rows, w) {
+    var top = 1 + Math.floor((ROWS + 2 - rows.length) / 2), col = Math.floor((W - w) / 2);
+    rows.forEach(function (r, i) {
+      r = r.map(function (x) { return /pb|iy/.test(x.c) ? x : S(x.t, (x.c ? x.c + ' ' : '') + 'pb'); });
+      out[top + i] = overlay(out[top + i], col, r);
+    });
+  }
+
+  // ------------------------------------------------------------ la légende sous l'écran
+  var EVENTS = {
+    sound: ['Changer de son', "le signe « ♪ » passe sur le nouveau son, qui s'allume un instant. Aucun texte."],
+    end: ['Buter en fin de set', "le curseur s'allume un instant en blanc. Aucun texte."],
+    locked: ["Touche d'édition", "le bandeau SCÈNE s'allume un instant. Aucun texte."],
+    beat: ['Battue', "le signe ⏵ ou ⏸ de la bande change et s'allume un instant. Aucun texte."],
+    tap: ['Tap tempo', "le tempo de l'en-tête s'allume, suivi de « tap ». Aucun texte."],
+    click: ['Clic sans sortie', "un « ! » près du tempo, et le constat sur la ligne du bas, jusqu'au geste suivant."],
+    missing: ['Son introuvable', "le son refusé s'allume en ambre et garde son « ! » ; le constat est sur la ligne du bas."],
+    load: ['Chargement impossible', "le son s'allume en rouge et garde son « ✕ » ; la ligne dit ce qui a échoué et ce qui sonne encore."],
+    pc: ['PC hors du set', "rien à désigner à l'écran : la ligne du bas arrive en aplat ambre."],
+    forget: ['Oublier la visée', "le curseur revient sur le morceau joué et s'allume un instant. Aucun texte."],
+    nosound: ['Switch sans son', "la case « ③ — » de la barre s'allume un instant. Aucun texte."]
+  };
+  var VIEWS = {
+    play: "Le jeu : la set list, la bande de battue, le prompteur, ce qui sonne, les mesures.",
+    aim: "Un morceau est visé, rien n'a changé à l'oreille. Au pédalier, ses sons passent sous ① ② ③ ; au clavier, Entrée le joue. Avec les règles, le prompteur du morceau joué reste à l'écran.",
+    detail: "Le détail du morceau joué, déplié à la demande : Program Change, valeur du CC 69, volume de chaque son.",
+    tuner: "La basse est coupée : l'écran passe en gris, l'accordeur prend la colonne du prompteur.",
+    quit: "La seule question de la scène. La réponse sûre est surlignée.",
+    noprompt: "Le morceau joué n'a pas de prompteur : la bande de battue compte les mesures."
+  };
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // les signes absents de la police reçoivent une case de large (deux pour un emoji), comme dans le terminal
+  function cell(t) {
+    return esc(t).replace(/[⏵⏸]/g, function (ch) { return '<span class="fw">' + ch + '\uFE0E</span>'; })
+      .replace(/[①②③④]/g, function (ch) { return '<span class="fw fwc">' + ch + '</span>'; })
+      .replace(/[●○≡◀✕✓]/g, function (ch) { return '<span class="fw">' + ch + '</span>'; })
+      .replace(/[\u{1F300}-\u{1FAFF}]/gu, function (ch) { return '<span class="fw fw2">' + ch + '</span>'; });
+  }
+  function caption() {
+    if (state.ev) {
+      var e = EVENTS[state.ev];
+      return '<strong>' + esc(e[0]) + '.</strong> Aujourd\'hui : <span class="m">' + esc(todayMessage()) + '</span><br>Avec les règles : ' + esc(e[1]);
+    }
+    return esc(VIEWS[state.view]);
+  }
+
+  function render() {
+    var lines = rule() ? ruleScreen() : today();
+    document.getElementById('screen').innerHTML = lines.map(function (line) {
+      return line.map(function (s) { return s.c ? '<span class="' + s.c + '">' + cell(s.t) + '</span>' : cell(s.t); }).join('');
+    }).join('\n');
+    document.getElementById('caption').innerHTML = caption();
+    Array.prototype.forEach.call(document.querySelectorAll('.seg[data-key]'), function (seg) {
+      var key = seg.getAttribute('data-key');
+      Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+        b.setAttribute('aria-pressed', String(state[key] === b.getAttribute('data-v')));
+      });
+    });
+    FX = null;
+  }
+
+  document.querySelector('.controls').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var seg = b.closest('.seg[data-key]');
+    if (seg) {
+      var key = seg.getAttribute('data-key'), val = b.getAttribute('data-v');
+      // quitter l'accordeur rend le son : le bandeau le dit deux secondes
+      if (key === 'view' && state.view === 'tuner' && val !== 'tuner') {
+        state.back = true; clearTimeout(timer);
+        timer = setTimeout(function () { state.back = false; render(); }, 2000);
+      }
+      state[key] = val; state.ev = null;
+    }
+    var f = b.getAttribute('data-fire');
+    if (f) {
+      FX = f; state.ev = f; state.back = false;
+      if (f === 'sound') state.snd = 1 - state.snd;
+      if (f === 'beat') state.beat = !state.beat;
+      if (f === 'tap') state.tap = true;
+      if (f === 'nosound') { state.view = 'aim'; state.bar = 'foot'; }
+      else if (state.view === 'aim' || state.view === 'tuner' || state.view === 'quit') state.view = 'play';
+    }
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

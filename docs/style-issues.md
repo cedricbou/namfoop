@@ -77,6 +77,18 @@ seul ». Une story qui ne touche à aucune commande le dit en une phrase sous la
 C'est ce qui empêche une action d'arriver au clavier seul, ou un switch de changer de sens d'un
 espace à l'autre, sans que personne l'ait décidé.
 
+## Une story qui change ce qu'un écran dit
+
+Ce qu'un écran montre et dit suit les [règles d'interface](design/regles-interface.md). Une story
+qui reprend un écran, ou qui lui ajoute un message ou un signal, s'appuie sur une **maquette
+validée** par celui qui joue (§ 10 des règles) : sans elle, la story naît à cadrer.
+
+Son cadrage technique porte, sous la rubrique « ce que l'écran dit », un tableau à une ligne par
+événement : ce qui se passe, le texte de la ligne de message (ou « — » quand l'écran ne dit rien),
+le **ton** (silence, sans effet, info, fait, attention, erreur, coupé) et la **cible** de l'éclat.
+Le tableau de la scène, au § 8 des règles, en est le modèle. Un message qui cite une touche, ou un
+refus sans cible, se corrige avant de coder.
+
 ## Une issue à cadrer
 
 Une story ou une épique qui n'est pas assez approfondie pour être codée porte, en plus de son type,
