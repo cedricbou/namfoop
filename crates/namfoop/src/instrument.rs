@@ -112,18 +112,18 @@ impl Calibration {
     }
 
     /// La ligne de démarrage (§ 4), avec le niveau retenu :
-    /// `instrument  1 BB 735A · calibrée sur itwo (trim -17,5 dB) · niveau match`.
+    /// `instrument  1 BB 735A · calibrée sur itwo (trim −17,5 dB) · niveau match`.
     pub fn startup_line(&self, level: LevelMode) -> Option<String> {
         let who = self.instrument.as_deref()?;
-        let trim = format!("{:+.1}", self.trim_db).replace('.', ",");
+        let trim = crate::num::db_signed(self.trim_db, 1);
         let what = match (&self.state, &self.card) {
-            (State::Calibrated, Some(c)) => format!("calibrée sur {c} (trim {trim} dB)"),
+            (State::Calibrated, Some(c)) => format!("calibrée sur {c} (trim {trim})"),
             (State::Skipped, Some(c)) => format!("jouée sans calibration sur {c}"),
             (State::Uncalibrated, Some(c)) => format!(
                 "pas calibrée sur {c} : joue sans calibration (`namfoop calibrate --instrument \"{}\"`)",
                 who.split_once(' ').map_or(who, |x| x.1)
             ),
-            (State::Borrowed { card }, _) => format!("calibration de {card} (trim {trim} dB)"),
+            (State::Borrowed { card }, _) => format!("calibration de {card} (trim {trim})"),
             _ => "aucune calibration".into(),
         };
         let level = match level {
@@ -375,7 +375,7 @@ mod tests {
         let c = resolve(&conf, &two(), None, &Card::Real("itwo".into()), &d).unwrap();
         assert_eq!(
             c.startup_line(LevelMode::Match).unwrap(),
-            "instrument  1 BB 735A · calibrée sur itwo (trim -17,5 dB) · niveau match"
+            "instrument  1 BB 735A · calibrée sur itwo (trim −17,5 dB) · niveau match"
         );
         let c = resolve(&conf, &two(), Some("2"), &Card::Real("mtk".into()), &d).unwrap();
         assert_eq!(

@@ -36,7 +36,7 @@ fn ir_tab_marks_recommended_and_blend() {
     s.on_key(Key::Char(' '));
     let t = screen(&s);
     assert!(t.contains("aucune IR") && t.contains("★"), "{t}");
-    assert!(t.contains("[mélange +0 dB]"), "{t}");
+    assert!(t.contains("[mélange 0 dB]"), "zéro ne porte pas de signe :\n{t}");
     s.on_key(Key::Tab);
     let t = screen(&s);
     assert!(t.contains("alignement automatique : oui") && t.contains("p polarité"), "{t}");
@@ -159,11 +159,12 @@ fn input_meter_shows_calibration_mark_and_model_level() {
     let st =
         Status { in_peak: dsp::db_to_gain(-9.0), in_mark: Some(-8.5), trim_db: -21.5, ..Default::default() };
     let t = crate::tui::screen_text(140, 24, |f| render(&s, &st, f));
-    assert!(t.contains("┃") && t.contains("→ modèle -30 dB"), "{t}");
+    assert!(t.contains("┃") && t.contains("→ modèle −30 dB"), "{t}");
 }
 
 /// **L'instrument joué** (`docs/design/instruments.md` § 7) : à droite de l'en-tête quand il y
-/// tient, sinon en tête de la ligne d'état — jamais perdu, jamais deux fois.
+/// tient, sinon en tête de la ligne d'état — jamais perdu, jamais deux fois. Sans calibration, il
+/// s'écrit en capitales, suivi de `NON CALIBRÉE` (`docs/design/regles-interface.md` § 7).
 #[test]
 fn the_played_instrument_is_always_on_screen_once() {
     let s = sample();
@@ -173,10 +174,10 @@ fn the_played_instrument_is_always_on_screen_once() {
     };
     for w in [80, 160] {
         let t = crate::tui::screen_text(w, 25, |f| render(&s, &st, f));
-        assert_eq!(t.matches("2 Fretless · itwo · non calibrée").count(), 1, "{w} colonnes :\n{t}");
+        assert_eq!(t.matches("2 FRETLESS · ITWO · NON CALIBRÉE").count(), 1, "{w} colonnes :\n{t}");
     }
     let wide = crate::tui::screen_text(160, 25, |f| render(&s, &st, f));
-    assert!(wide.lines().next().unwrap().contains("2 Fretless"), "en-tête :\n{wide}");
+    assert!(wide.lines().next().unwrap().contains("2 FRETLESS"), "en-tête :\n{wide}");
 }
 
 /// Le préchargement de la banque se voit tant qu'il reste des places, et disparaît ensuite.
@@ -318,6 +319,10 @@ fn the_spectrum_panel_appears_from_128_columns() {
 mod beat;
 mod chain;
 mod foot;
+/// Les états de l'en-tête : la source du tempo, le clic, l'instrument joué.
+mod header;
+/// La ligne de mesures : les indicateurs de part et d'autre de leur seuil, et sur 80 colonnes.
+mod measures;
 mod prompt;
 mod set;
 
@@ -342,7 +347,7 @@ fn the_header_shows_whether_the_clock_source_is_playing() {
     feed(&mut s, &mut at, 3, 0);
     let t = screen(&s);
     // « temps à confirmer » : on s'est raccroché au milieu d'un flux, c'est attendu ici
-    assert!(t.contains("♩ 120 (MIDI, temps à confirmer"), "le tempo vient de l'horloge\n{t}");
+    assert!(t.contains("♩ 120 MIDI · temps à confirmer"), "le tempo vient de l'horloge\n{t}");
     assert!(!t.contains('⏵') && !t.contains('⏸'), "aucun transport reçu : rien à montrer\n{t}");
 
     // la source lance sa lecture : l'en-tête le dit

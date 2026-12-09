@@ -9,7 +9,6 @@ use ratatui::Frame;
 use super::state::space::Space;
 use super::state::{AbState, Editor, Field, IrChoice, IrRow, ModelRow, State, Tab, FIELDS};
 use crate::theme;
-use crate::tui::{meter_marked, meter_width};
 use library::recommend::NeedsIr;
 
 mod bands;
@@ -18,6 +17,10 @@ mod beat;
 mod editor;
 mod footer;
 mod fx;
+/// Les états de l'en-tête : le tempo et sa source, le clic, l'instrument joué.
+mod header;
+/// La ligne de mesures : les niveaux, et les indicateurs qui passent en aplat hors du normal.
+mod measures;
 mod picker;
 mod prompt;
 mod rows;
@@ -29,6 +32,7 @@ mod tuner;
 mod windows;
 
 use editor::*;
+use header::instrument_badge;
 use spectrum::render_spectrum;
 pub use spectrum::SPECTRUM_MIN_WIDTH;
 
@@ -53,13 +57,6 @@ pub struct Status {
     /// L'instrument joué, sa carte et son état (`docs/design/instruments.md` § 7), et s'il est
     /// calibré : à droite de l'en-tête quand il y tient, sinon en tête de la ligne d'état.
     pub instrument: Option<(String, bool)>,
-}
-
-/// Le badge de l'instrument joué : aplat vert s'il est calibré, jaune sinon, texte à l'encre.
-fn instrument_badge(st: &Status) -> Option<Span<'static>> {
-    let (text, calibrated) = st.instrument.as_ref()?;
-    let bg = if *calibrated { theme::ok() } else { theme::warn() };
-    Some(Span::styled(format!(" {text} "), Style::new().fg(theme::on_accent()).bg(bg)))
 }
 
 pub(super) fn cursor_span(on: bool) -> Span<'static> {
@@ -263,53 +260,20 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         ));
     }
     // la basse coupée, ou le son qui vient d'être rendu : après le nom du set, avant le tempo
-    let banner = tuner::banner(s).map(|b| {
+    let mut banner = tuner::banner(s).map(|b| {
         head.push(Span::raw("  "));
         let x = Line::from(head.clone()).width() as u16;
         head.push(b.clone());
         (x, b)
     });
-    // le tempo et **d'où il vient** (ADR 0008) : sans la source, on ne saurait pas pourquoi le
-    // delay ne suit pas ce qu'on croit avoir réglé
-    {
-        use engine::tempo::TempoSource;
-        let src = s.tempo_source();
-        head.push(Span::raw("  "));
-        head.push(Span::styled(
-            format!(
-                "♩ {:.0}{} ({}{}){}",
-                s.heard_tempo_bpm(),
-                // **l'état du transport**, quand la source en envoie un : c'est lui qui dit si le
-                // temps 1 est tenu par la source ou s'il reste à taper, et sans set à l'écran
-                // rien d'autre ne le montre. Les mêmes signes que la bande de battue
-                // (`docs/design/set.md` § 11), pour qu'un seul vocabulaire serve aux deux.
-                //
-                // **Avant** la parenthèse, et non après : « horloge perdue » pousse déjà
-                // l'en-tête au-delà de 80 colonnes, où le dernier champ se fait couper.
-                match s.transport() {
-                    Some(engine::tempo::Transport::Playing) => " ⏵",
-                    Some(engine::tempo::Transport::Stopped) => " ⏸",
-                    None => "",
-                },
-                src.label(),
-                // Une horloge nue ne dit pas lequel de ses 24 tops porte le temps : entré au
-                // milieu d'un flux, on l'a deviné. Le dire, parce que c'est à l'oreille
-                // indiscernable d'un tempo faux, et que la réponse est de taper `*`.
-                if src == TempoSource::MidiClock && !s.clock_phase_confirmed() {
-                    ", temps à confirmer : *"
-                } else {
-                    ""
-                },
-                if s.metronome { " ·clic" } else { "" }
-            ),
-            match src {
-                // une horloge perdue doit sauter aux yeux : le son ne suit plus le groupe
-                TempoSource::ClockLost => Style::new().fg(theme::warn()).add_modifier(Modifier::BOLD),
-                TempoSource::MidiClock => Style::new().fg(theme::ok()),
-                TempoSource::Tap => Style::new().fg(theme::value()),
-                TempoSource::Preset => Style::new().fg(theme::dim()),
-            },
-        ));
+    // le tempo entendu, sa source quand elle compte (ADR 0008), le clic
+    head.push(Span::raw("  "));
+    head.extend(header::tempo(s));
+    // à l'étroit, le nom du programme cède sa place : l'en-tête se coupe à droite, et c'est là
+    // que se lisent le tempo et une horloge perdue
+    if Line::from(head.clone()).width() > spaces.width as usize {
+        let title = head.remove(0).width() as u16;
+        banner = banner.map(|(x, b)| (x.saturating_sub(title), b));
     }
     let mut right_spans: Vec<Span<'static>> = Vec::new();
     if !what.is_empty() {
@@ -320,19 +284,22 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             if up_to_date { Style::new().fg(theme::ok()) } else { Style::new().fg(theme::warn()) },
         ));
     }
-    // l'instrument joué, en aplat : vert calibré, jaune sinon (§ 7). Il ne prend la place que si
-    // tout l'en-tête tient ; sinon il passe en tête de la ligne d'état, qui a la largeur.
+    // l'instrument joué : gris calibré, en aplat ambre sinon (`header::instrument_badge`). Il ne
+    // prend la place que si tout l'en-tête tient ; sinon il passe en tête de la ligne d'état, qui a
+    // la largeur.
     let width = |v: &[Span]| v.iter().map(|sp| sp.content.chars().count()).sum::<usize>();
     let mut instrument_in_head = false;
     if let Some(badge) = instrument_badge(st) {
-        if width(&head) + width(&right_spans) + badge.content.chars().count() + 3 <= spaces.width as usize {
+        // deux cellules avant lui, deux après le tempo, une de marge
+        if width(&head) + width(&right_spans) + badge.content.chars().count() + 5 <= spaces.width as usize {
             right_spans.push(Span::raw("  "));
             right_spans.push(badge);
             instrument_in_head = true;
         }
     }
     if !right_spans.is_empty() {
-        let pad = (spaces.width as usize).saturating_sub(width(&head) + width(&right_spans) + 1);
+        // deux cellules au moins : le tempo ne se colle pas à ce qui suit, même à l'étroit
+        let pad = (spaces.width as usize).saturating_sub(width(&head) + width(&right_spans) + 1).max(2);
         head.push(Span::raw(" ".repeat(pad)));
         head.extend(right_spans);
     }
@@ -528,7 +495,10 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                 let it = &s.irs[p.ir];
                 lines.push(Line::from(vec![
                     cursor_span(i == cur),
-                    Span::styled(format!("{:+5.0} dB ", p.gain_db), Style::new().fg(theme::blend())),
+                    Span::styled(
+                        format!("{:>8} ", crate::num::db_signed(p.gain_db, 0)),
+                        Style::new().fg(theme::blend()),
+                    ),
                     Span::raw(if p.invert { "ø " } else { "  " }),
                     Span::raw(it.label.clone()),
                     Span::styled(format!("  [{}]", it.pack), Style::new().fg(theme::dim())),
@@ -566,33 +536,11 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         }
     }
 
-    let mut meters = vec![Span::raw(" in ")];
-    meters.extend(meter_marked(st.in_peak, 12, st.in_mark, accent(s)));
-    if let Some(m) = s.model {
-        // ce que reçoit le modèle : carte + trim + entrée propre (+ essai dans l'éditeur)
-        let model_db = s.saved_meta(m).input_db + s.input_offset();
-        let text = if st.in_peak > 1e-6 {
-            format!(" → modèle {:.0} dB", dsp::gain_to_db(st.in_peak) + st.trim_db + model_db)
-        } else {
-            " → modèle  -inf".to_string()
-        };
-        meters.push(Span::styled(text, Style::new().fg(theme::dim())));
-    }
-    meters.push(Span::raw("   out "));
-    meters.extend(meter_width(st.out_peak, 12, accent(s)));
-    meters.push(Span::raw(if st.limiter > 0.05 {
-        format!("   lim -{:.1} dB", st.limiter)
-    } else {
-        "   lim    -   ".to_string()
-    }));
-    meters.push(Span::raw(format!("   dsp {:>4.0} %  xruns {}", st.load * 100.0, st.xruns)));
-    if st.loading {
-        meters.push(Span::styled("  chargement…", Style::new().fg(theme::warn())));
-    }
-    // préchargement de la banque : visible seulement tant qu'il reste des places
-    if let Some((done, total)) = st.bank.filter(|(d, t)| d < t) {
-        meters.push(Span::styled(format!("  banque {done}/{total}"), Style::new().fg(theme::dim())));
-    }
+    // ce que reçoit le modèle écouté : carte + trim + entrée propre (+ essai dans l'éditeur). La
+    // scène ne le montre pas : on n'y règle rien.
+    let to_model_db =
+        s.model.filter(|_| !s.locked).map(|m| st.trim_db + s.saved_meta(m).input_db + s.input_offset());
+    let meters = measures::line(st, &measures::View { accent: accent(s), to_model_db }, now.width);
     // la ligne d'écoute : on sait toujours ce qu'on entend (§ 2, règle 2)
     let (heard, second) = if s.bass_cut() {
         // l'écoute dit la coupure, en violet : c'est la première chose qu'on vérifie
@@ -611,7 +559,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         };
         let volume = match s.fx.chain.volume_db {
             0.0 => String::new(),
-            v => format!("   volume {v:+.1} dB"),
+            v => format!("   volume {}", crate::num::db_signed(v, 1)),
         };
         (
             Line::from(vec![
@@ -662,7 +610,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         Paragraph::new(vec![
             heard,
             second,
-            Line::from(meters),
+            meters,
             match (s.message.text(), instrument_in_head) {
                 (None, false) if st.instrument.is_some() => Line::from(vec![
                     Span::raw(" "),
@@ -678,13 +626,16 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         now,
     );
 
-    // un pédalier entendu : la barre dit ce que font ses switchs, à la place des touches — à
-    // l'accordage aussi, où ④ et les sons rendent le son
     // la barre de la surface où l'on est : ses touches, tirées de sa table — l'accordeur compris —,
-    // ou ses switchs une fois un pédalier entendu
-    let keys = footer::switches(s)
-        .unwrap_or_else(|| format!("{}{}", footer::keys(s, lib), footer::window_suffix(s)));
-    f.render_widget(Paragraph::new(help_bar(&keys, foot.width)), foot);
+    // ou ses switchs une fois un pédalier entendu. La mise en page est celle de tous les écrans.
+    let bar = match footer::switches(s) {
+        Some(switches) => crate::bar::switches(&switches, foot.width),
+        None => {
+            let (entries, exits) = footer::keys(s);
+            crate::bar::keys(&entries, &exits, foot.width)
+        }
+    };
+    f.render_widget(Paragraph::new(bar), foot);
 
     // **La pile des surfaces se dessine dans son ordre** (ADR 0014) : le jeu, puis l'accordeur,
     // puis les fenêtres et les questions, puis l'aide. La basse coupée (`docs/design/accordeur.md`
@@ -732,60 +683,6 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     if s.help {
         windows::render_help(s, f.area(), f);
     }
-}
-
-/// La barre d'aide, sur les **deux lignes** du bas. Elle est coupée **aux séparateurs de touches**
-/// (trois espaces) et non au milieu d'un mot, et quand le terminal est trop étroit les touches du
-/// milieu sautent (remplacées par `…`) : les **touches de sortie** restent toujours lisibles.
-/// L'overlay `h` donne le détail.
-///
-/// Ce qui est protégé est **le défaut**, et il est le même partout : les trois derniers segments,
-/// que les étages de `state/bindings/` placent en fin de table (`h aide`, l'autre espace,
-/// `q quitter`). Le jour où un écran devra en protéger d'autres — l'édition d'un set aimerait
-/// garder `Échap sortir` —, c'est **sa table** qui le dira, par un champ sur `Binding` ; cette
-/// fonction comptera alors les segments marqués au lieu d'en compter trois. Tant que personne ne
-/// le demande, il n'y a rien à écrire : le défaut suffit.
-fn help_bar(keys: &str, width: u16) -> Vec<Line<'static>> {
-    /// Les segments de sortie, jamais coupés.
-    const SORTIES: usize = 3;
-    let w = (width as usize).max(24) - 1;
-    let grey = Style::new().fg(theme::dim());
-    let seg: Vec<&str> = keys.split("   ").filter(|p| !p.is_empty()).collect();
-    let cut = seg.len().saturating_sub(SORTIES);
-    // range les segments sur deux lignes au plus ; `None` : ça ne tient pas
-    let lay = |parts: &[&str]| -> Option<Vec<String>> {
-        let mut lines: Vec<String> = vec![String::new()];
-        for p in parts {
-            let n = p.chars().count();
-            let line = lines.last_mut().expect("une ligne");
-            if line.is_empty() {
-                if n + 1 > w {
-                    return None;
-                }
-                *line = format!(" {p}");
-            } else if line.chars().count() + 3 + n <= w {
-                *line = format!("{line}   {p}");
-            } else {
-                if lines.len() == 2 || n + 1 > w {
-                    return None;
-                }
-                lines.push(format!(" {p}"));
-            }
-        }
-        Some(lines)
-    };
-    for n in (0..=cut).rev() {
-        let mut parts: Vec<&str> = seg[..n].to_vec();
-        if n < cut {
-            parts.push("…");
-        }
-        parts.extend_from_slice(&seg[cut..]);
-        if let Some(lines) = lay(&parts) {
-            return lines.into_iter().map(|l| Line::styled(l, grey)).collect();
-        }
-    }
-    // terminal minuscule : on coupe net
-    vec![Line::styled(format!(" {}", keys.chars().take(w).collect::<String>()), grey)]
 }
 
 /// Pendant un essai du sélecteur : ce qu'on entend n'est pas encore gardé (§ 5).

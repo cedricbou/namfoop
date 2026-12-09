@@ -199,12 +199,12 @@ fn the_synoptic_draws_the_four_shapes_with_aligned_columns() {
     assert_eq!(lines.len(), 2);
     assert!(lines[0].starts_with("IN ─ gate -60 ─ ◆─┬─ < 150 Hz ─ son direct"), "{}", lines[0]);
     // la sortie du parallèle (`◇`) se dessine entre les branches et ce qui suit
-    assert!(lines[0].contains("-2 dB ─┬─ ◇ ─ peak ─ reverb ─ OUT"), "{}", lines[0]);
+    assert!(lines[0].contains("−2 dB ─┬─ ◇ ─ peak ─ reverb ─ OUT"), "{}", lines[0]);
     assert!(lines[1].contains("└─ > 150 Hz ─ nam·B7K Ultra ─ ir·121 Lower - Cap ─"), "{}", lines[1]);
     assert!(lines[1].contains("0 dB ─┘"), "{}", lines[1]);
     // les gains sont alignés à droite, dans la même colonne
     let col = |l: &str, pat: &str| l.find(pat).map(|b| l[..b].chars().count());
-    assert_eq!(col(&lines[0], "-2 dB"), col(&lines[1], " 0 dB"), "gains alignés à droite");
+    assert_eq!(col(&lines[0], "−2 dB"), col(&lines[1], " 0 dB"), "gains alignés à droite");
 
     // 3. copie à 3 branches (Hysteria) : noms de branches, gains, remplissage
     let lines = draw(vec![
@@ -222,8 +222,8 @@ fn the_synoptic_draws_the_four_shapes_with_aligned_columns() {
     assert!(lines[1].contains("├─ fuzz   ─ nam·B7K Ultra ─"), "{}", lines[1]);
     assert!(lines[2].contains("└─ ampli  ─ nam·800D Modern ─ peak"), "{}", lines[2]);
     assert!(lines[0].contains("0 dB ─┬─ ◇ ─ gate -50 ─ OUT"), "{}", lines[0]);
-    assert!(lines[1].contains("-3 dB ─┤"), "{}", lines[1]);
-    assert!(lines[2].contains("-4 dB ─┘"), "{}", lines[2]);
+    assert!(lines[1].contains("−3 dB ─┤"), "{}", lines[1]);
+    assert!(lines[2].contains("−4 dB ─┘"), "{}", lines[2]);
     for (a, b, ra, rb) in [('┬', '├', 0, 1), ('├', '└', 1, 2)] {
         assert_eq!(
             lines[ra].chars().position(|c| c == a),
@@ -251,7 +251,7 @@ fn the_synoptic_draws_the_four_shapes_with_aligned_columns() {
     assert!(lines[1].contains("├─ 100–400 Hz  ─ nam·B7K Ultra"), "{}", lines[1]);
     assert!(lines[2].contains("├─ 400–1.6 kHz ─ nam·800D Modern"), "{}", lines[2]);
     assert!(lines[3].contains("└─ > 1.6 kHz   ─ chorus"), "{}", lines[3]);
-    assert!(lines[3].contains("-6 dB ─┘"), "{}", lines[3]);
+    assert!(lines[3].contains("−6 dB ─┘"), "{}", lines[3]);
 }
 
 /// Branche muette, branche hors solo, bloc coupé : assombris (et le bloc coupé est barré).
@@ -285,7 +285,7 @@ fn muted_soloed_and_bypassed_are_dimmed() {
     let lines = syn.lines(400, 0);
     let text: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
     // la branche muette affiche « muet » à la place de son gain ; la branche inversée, « ø »
-    assert!(text[1].contains("-3 dB ø"), "{}", text[1]);
+    assert!(text[1].contains("−3 dB ø"), "{}", text[1]);
     assert!(text[2].contains("muet"), "{}", text[2]);
     assert!(text[0].contains("0 dB S"), "solo marqué d'un S : {}", text[0]);
     // le bloc coupé est barré
@@ -587,6 +587,48 @@ fn the_permanent_help_bar_always_says_how_to_get_out() {
     }
 }
 
+/// **Les sorties sont à droite de la première ligne de la barre**, dans les trois espaces et sur
+/// scène, quelle que soit la largeur : on les retrouve au même endroit d'un écran à l'autre. À
+/// l'étroit, ce sont des entrées qui partent, entières.
+#[test]
+fn the_exits_are_always_at_the_right_of_the_bar() {
+    use super::set::{concert, staged};
+    let first_bar_line = |s: &State, w: u16| {
+        let t = crate::tui::screen_text(w, 30, |f| render(s, &Status::default(), f));
+        t.lines().rev().nth(1).expect("la barre a deux lignes").trim_end().to_string()
+    };
+    let spaces = [
+        ('1', "h aide   2 Chaîne 3 Set   q quitter"),
+        ('2', "h aide   1 Bibliothèque 3 Set   q quitter"),
+        ('3', "h aide   1 2 espaces   q quitter"),
+    ];
+    for w in [80, 100, 120, 190] {
+        for (key, exits) in spaces {
+            let mut s = staged(concert(), Some((1, 0)));
+            s.on_key(Key::Char(key));
+            let bar = first_bar_line(&s, w);
+            assert!(bar.ends_with(exits), "espace {key} en {w} colonnes : {bar}");
+            assert_eq!(bar.chars().count(), w as usize - 1, "espace {key} en {w} colonnes : {bar}");
+        }
+        let mut stage = staged(concert(), Some((1, 0)));
+        stage.locked = true;
+        let bar = first_bar_line(&stage, w);
+        assert!(bar.starts_with(" PgDn/PgUp son   ↑↓ Entrée morceau"), "la scène en {w} colonnes : {bar}");
+        assert!(bar.ends_with("   h aide   q quitter"), "la scène en {w} colonnes : {bar}");
+        assert_eq!(bar.chars().count(), w as usize - 1, "la scène en {w} colonnes : {bar}");
+    }
+    // la scène sur 120 colonnes : tout tient sur une ligne, la deuxième reste vide
+    let mut stage = staged(concert(), Some((1, 0)));
+    stage.locked = true;
+    let t = crate::tui::screen_text(120, 30, |f| render(&stage, &Status::default(), f));
+    assert_eq!(
+        t.lines().rev().nth(1).unwrap(),
+        " PgDn/PgUp son   ↑↓ Entrée morceau   i détail   Espace battue   Fin/Début section   * tap   k clic   \
+         h aide   q quitter "
+    );
+    assert_eq!(t.lines().last().unwrap().trim(), "u accordeur");
+}
+
 /// L'overlay `h` : contextuel, il se referme à n'importe quelle touche, et `h` pendant une saisie
 /// s'écrit dans le filtre.
 #[test]
@@ -655,7 +697,7 @@ fn the_output_of_a_parallel_is_visible_and_explained() {
         assert!(t.contains("─ ◇ ─ OUT"), "{w}×{h} : la sortie est dessinée\n{t}");
         assert!(t.contains("sortie du parallèle · 2 branches sommées"), "{w}×{h} :\n{t}");
         assert!(t.contains("◇ somme de 2 branches") && t.contains("bandes"), "{w}×{h} :\n{t}");
-        assert!(t.contains("< 150 Hz -2 dB") && t.contains("> 150 Hz 0 dB"), "les gains :\n{t}");
+        assert!(t.contains("< 150 Hz −2 dB") && t.contains("> 150 Hz 0 dB"), "les gains :\n{t}");
         assert!(t.contains("a : ajouter après le parallèle"), "{w}×{h} :\n{t}");
         let mut der: Vec<&str> = t.lines().rev().take(3).collect();
         der.reverse();

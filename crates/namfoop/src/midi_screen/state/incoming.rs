@@ -53,7 +53,7 @@ impl State {
                 device: device.to_string(),
                 channel: None,
                 message: "horloge".into(),
-                effect: format!("→ ♩ {bpm:.1} BPM").replace('.', ","),
+                effect: format!("→ ♩ {}", crate::num::unit(bpm, 1, "BPM")),
                 tone: Tone::Plain,
             };
             self.log.push_back(ligne);

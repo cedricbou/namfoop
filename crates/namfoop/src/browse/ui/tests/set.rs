@@ -179,7 +179,7 @@ fn the_detail_key_shows_pc_and_cc_values() {
     s.on_key(Key::Char('i'));
     let out = shot(&s, 160, 36);
     assert!(out.contains("CC69:0") && out.contains("CC69:1"), "{out}");
-    assert!(out.contains("+2.0 dB"), "le volume propre du son : {out}");
+    assert!(out.contains("+2,0 dB"), "le volume propre du son : {out}");
     assert!(out.contains("PC 4"), "{out}");
     // et `i` replie
     s.on_key(Key::Char('i'));
@@ -317,8 +317,8 @@ fn the_edition_table_shows_every_song_on_the_whole_width() {
     assert!(out.contains("fuzz") && out.contains("clean"), "{out}");
     // le son joué est entre crochets : la couleur ne suffit pas à le dire
     assert!(out.contains("[fuzz]"), "{out}");
-    assert!(out.contains("-1.5 dB"), "le volume propre d'un son : {out}");
-    assert!(out.contains("+2.0 dB"), "{out}");
+    assert!(out.contains("−1,5 dB"), "le volume propre d'un son : {out}");
+    assert!(out.contains("+2,0 dB"), "{out}");
     // le rappel des touches, groupé comme l'écran (morceau, puis son) — il vient de la table
     assert!(out.contains("a ajouter") && out.contains("[ ] déplacer"), "{out}");
     assert!(out.contains("Entrée remplacer") && out.contains(", . volume"), "{out}");
@@ -341,7 +341,7 @@ fn the_edition_table_still_fits_a_narrow_terminal() {
     s.on_key(Key::Char('.'));
     let out = shot(&s, 80, 25);
     assert!(out.contains("● non enregistré"), "{out}");
-    assert!(out.contains("+0.5 dB"), "{out}");
+    assert!(out.contains("+0,5 dB"), "{out}");
 }
 
 /// Les **trois fenêtres** de l'édition : la saisie, la liste des presets, la confirmation de `X`.

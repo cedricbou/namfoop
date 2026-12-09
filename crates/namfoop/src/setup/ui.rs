@@ -228,7 +228,7 @@ mod tests {
         let txt = screen(&s);
         assert!(txt.contains("étape 3/6 : entrées"), "{txt}");
         assert!(txt.contains("◀ BASSE") && txt.contains("◀ MICRO"), "{txt}");
-        assert!(txt.contains("-12.0 dB") && txt.contains("-inf"), "{txt}");
+        assert!(txt.contains("−12,0 dB") && txt.contains("−inf dB"), "{txt}");
         assert!(txt.contains("◀ signal"), "entrée 3 active non affectée : {txt}");
     }
 

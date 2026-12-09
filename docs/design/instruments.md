@@ -186,16 +186,17 @@ l'amène à la cible à l'entrée des modèles, et l'enregistrement qui sert de 
 
 ## 7. À l'écran
 
-L'en-tête de `browse` et de la scène porte, à droite, l'instrument joué, la carte et l'état :
+L'en-tête de `browse` et de la scène porte, à droite, l'instrument joué et la carte ; l'état ne
+s'écrit que s'il sort du normal ([`regles-interface.md`](regles-interface.md) § 7) :
 
 ```
- namfoop run  🔒 SET  Groupe 1 · Live Mairie                    ♩ 124 4/4    1 BB 735A · iTwo · calibrée
+ namfoop run  🔒 SET  Groupe 1 · Live Mairie                    ♩ 124 4/4    1 BB 735A · iTwo
 ```
 
 | État | Texte | Couleur |
 |---|---|---|
-| calibré sur cette carte | `1 BB 735A · iTwo · calibrée` | aplat vert, texte noir d'encre |
-| joué sans calibration | `2 Fretless · iTwo · non calibrée` | aplat jaune, texte noir d'encre |
+| calibré sur cette carte | `1 BB 735A · iTwo` | gris : c'est l'état normal, sans mot |
+| joué sans calibration | `2 FRETLESS · ITWO · NON CALIBRÉE` | aplat ambre, texte noir d'encre |
 | carte simulée | `1 BB 735A · carte simulée` | gris |
 
 - **Le vumètre d'entrée** garde son repère : la crête attendue quand on joue fort, d'après la

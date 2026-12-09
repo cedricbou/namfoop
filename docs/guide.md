@@ -78,7 +78,8 @@ Signature 12 MTK : 14 entrées / 12 sorties USB).
   basse brute au son traité (effet de filtre en peigne), et provoque un larsen si un câble relie une
   sortie à une entrée.
 - Gain d'entrée de la carte : assez haut pour un bon niveau, jamais au point d'allumer la LED clip
-  (namfoop affiche alors `[CLIP]`, [§ 8](#8-jouer)).
+  (dans le navigateur, la barre et la valeur de `in` passent alors au rouge ; `run` affiche
+  `[CLIP]`, [§ 8](#8-jouer)).
 
 **Retours in-ear avec une table** (ex. Soundcraft Signature 12 MTK) : envoie la sortie de l'iTwo sur
 une tranche (ex. 7/8) et le son de l'ordinateur sur une autre (ex. le retour USB sur 11/12). Vérifie
@@ -495,8 +496,9 @@ direct. Conséquences :
   qu'en `normalize` et `raw` ;
 - les conseils du type « monte la sortie de 8 à 10 dB » des notices (komposition101 par exemple)
   visent les lecteurs sans alignement : ignore-les ici ;
-- le volume général se règle avec `--master-db`, et `lim` en bas du navigateur montre si le
-  limiteur travaille (s'il est souvent actif, baisse le master, pas l'entrée).
+- le volume général se règle avec `--master-db`, et `limiteur` en bas du navigateur montre si le
+  limiteur travaille : `limiteur 0 dB` au repos, `LIMITEUR −2,3 dB` en aplat rouge dès qu'il réduit
+  (s'il est souvent actif, baisse le master, pas l'entrée).
 
 À retenir : l'alignement vise un même volume ressenti, pas un même grain. À niveau aligné, un son
 clair peut paraître un peu moins présent qu'un son saturé — le **volume du preset** (`,` et `.`)
@@ -1175,8 +1177,8 @@ Trois règles tiennent l'ensemble :
 
   Le prix : pendant ce temps, **deux chaînes tournent** (la queue et la nouvelle), donc jusqu'à deux
   fois la charge DSP — pour b7k, 3,4 % du budget d'un bloc qui passent à 6,8 %. C'est sans
-  conséquence sur un PC ; si tu entends des décrochages (`xruns` qui montent dans la barre du bas)
-  sur un Raspberry Pi ou avec un preset à deux modèles en parallèle, coupe la queue :
+  conséquence sur un PC ; si tu entends des décrochages (`CRAQUEMENTS` en aplat rouge en bas de
+  l'écran) sur un Raspberry Pi ou avec un preset à deux modèles en parallèle, coupe la queue :
 
   ```sh
   namfoop browse --no-trails     # ou namfoop run --no-trails
@@ -1205,8 +1207,14 @@ Trois règles tiennent l'ensemble :
   lettres sont des commandes.
 - **`e` modifie et calibre** le modèle sous le curseur, sans couper le son (voir ci-dessous). Un
   modèle corrigé est marqué ✎.
-- En bas : le son en cours, les vumètres, la réduction du limiteur (`lim`), la charge DSP et les
-  xruns.
+- En bas : le son en cours, puis la **ligne de mesures**, la même dans les trois espaces et sur
+  scène. À gauche les niveaux `in` et `out`, barre et décibels ; à droite `limiteur 0 dB`,
+  `charge 15 %` et `craquements 0`, le nom en gris tant que tout va bien. Ce qui sort du normal
+  passe en capitales dans un aplat de couleur : `LIMITEUR −2,3 dB` en rouge dès que le limiteur
+  réduit, `CHARGE 86 %` en ambre à partir de 80 %, `CRAQUEMENTS 3` en rouge au premier
+  décrochage. Une entrée qui sature se voit à sa barre et à sa valeur rouges. Sur un écran
+  étroit, les indicateurs au repos laissent leur place — `craquements 0` d'abord, la charge en
+  dernier — et un indicateur hors du normal reste toujours lisible.
 - **Quitter : `q`.** Échap ne quitte jamais : il revient d'un niveau (il sort du filtre, annule la
   saisie d'un nom, ferme l'éditeur `e`, revient des réglages d'un effet à la chaîne puis au
   catalogue) et, quand il n'y a plus rien à remonter, il le dit. Si quelque chose n'est pas
@@ -1248,7 +1256,7 @@ enregistré ; `q` veut quitter `browse`, et prévient alors que le brouillon n'e
 
 **Calibrer à l'oreille.** Les packs ne sont pas calibrés au même niveau d'entrée (Tone3000,
 packs achetés…). Joue comme sur scène et règle l'entrée jusqu'au grain voulu, en surveillant `out`
-et `lim` en bas. Pour comparer avec un autre modèle, ferme l'éditeur, passe au modèle suivant et
+et `limiteur` en bas. Pour comparer avec un autre modèle, ferme l'éditeur, passe au modèle suivant et
 reviens. Le volume, lui, est aligné par `--level`.
 
 **Baffle inclus ou pas ?** Appuie sur **`b`** pour couper et remettre l'IR (ou passe l'IR préférée
@@ -1391,11 +1399,12 @@ refuse : baisse le gain de la carte et recommence.
 Au lancement de `browse`, `run` et `run --set`, une ligne dit ce qui joue :
 
 ```
-instrument  1 BB 735A · calibrée sur itwo (trim -17,5 dB) · niveau match
+instrument  1 BB 735A · calibrée sur itwo (trim −17,5 dB) · niveau match
 ```
 
-L'écran de `browse` et la scène le rappellent à droite de l'en-tête — en vert `calibrée`, en jaune
-`non calibrée` —, ou en tête de la ligne d'état quand l'en-tête n'a pas la place.
+L'écran de `browse` et la scène le rappellent à droite de l'en-tête, ou en tête de la ligne d'état
+quand l'en-tête n'a pas la place : en gris quand l'instrument est calibré (`1 BB 735A · itwo`), en
+capitales dans un aplat ambre sinon (`2 FRETLESS · ITWO · NON CALIBRÉE`).
 
 **Un instrument jamais calibré sur la carte branchée** : avant d'ouvrir la carte, namfoop pose la
 question, et rien ne sort tant que tu n'as pas répondu.
@@ -1419,7 +1428,7 @@ réponse surlignée, `Échap` donne la réponse sûre, la lettre d'une réponse 
   rangée, l'écran s'ouvre. Une mesure refusée (entrée saturée, signal trop faible) dit quoi
   corriger et repose la question.
 - **Jouer sans calibrer, cette fois** (`Échap`) joue sans calibration (trim nul, pas de repère sur
-  le vumètre d'entrée, `non calibrée` dans l'en-tête), **sans rien retenir** : la question reviendra
+  le vumètre d'entrée, `NON CALIBRÉE` dans l'en-tête), **sans rien retenir** : la question reviendra
   au prochain lancement.
 - **Ne plus demander** (`N`, au clavier seulement) joue sans et le retient dans le fichier de
   l'instrument : les lancements suivants ne demandent plus rien. La première calibration efface ce
@@ -1983,8 +1992,9 @@ intervalles, donc taper quatre à cinq fois donne une valeur plus sûre. Une fra
 précédentes (une hésitation, ou un autre tempo) **repart** une séquence au lieu de polluer la
 moyenne, et trois secondes sans frappe la terminent.
 
-L'en-tête affiche en permanence le tempo **et d'où il vient** : `♩ 104 (tap)`, `♩ 92 (preset)`.
-Sans cette mention, on ne saurait pas pourquoi le delay ne suit pas ce qu'on croit avoir réglé.
+L'en-tête affiche en permanence le tempo, **et d'où il vient quand ce n'est pas du preset** :
+`♩ 104 tap`, `♩ 120 MIDI` ; `♩ 92` seul est le tempo du preset. Sans cette mention, on ne saurait
+pas pourquoi le delay ne suit pas ce qu'on croit avoir réglé.
 
 Un tempo tapé **modifie le preset**, comme n'importe quel autre réglage : l'étoile « non
 enregistré » apparaît, `S` l'enregistre, et passer au preset suivant restaure le tempo de celui-là.
@@ -2021,7 +2031,7 @@ rien de plus à régler : une sortie in-ear reçoit le clic *si* tu l'allumes. P
 
 **Comment on l'allume.** `k` dans `browse`, `--click` pour `run`. Il est **éteint au démarrage**,
 toujours : c'est une aide d'écoute, pas un son, et il ne s'enregistre donc pas dans un preset.
-Allumé, l'en-tête l'affiche à côté du tempo : `♩ 104 (tap) ·clic`.
+Allumé, l'en-tête l'affiche après le tempo : `♩ 104 tap clic`.
 
 ```sh
 namfoop run --preset "chill verse" --click      # le clic dans les in-ears, au tempo du preset
@@ -2073,7 +2083,7 @@ sont des octets identiques. Trois façons de le lui apprendre, par ordre de fiab
 
 Si namfoop se raccroche au milieu d'un flux déjà en cours, il ne peut que deviner : le premier top
 reçu n'est un début de temps qu'une fois sur vingt-quatre. L'en-tête le dit alors —
-`♩ 142 (MIDI, temps à confirmer : *)` —, parce que c'est à l'oreille indiscernable d'un tempo faux.
+`♩ 142 MIDI · temps à confirmer : *` —, parce que c'est à l'oreille indiscernable d'un tempo faux.
 
 Cet avertissement ne concerne donc que le **premier** flux d'une session, et seulement si l'horloge
 tournait déjà au lancement : dès que namfoop a vu une horloge se taire puis reprendre, il sait que
@@ -2853,8 +2863,9 @@ cc_sound = 69     # le CC qui choisit le son du morceau (défaut 34, convention 
 ### Le tempo : l'horloge d'Ableton, ou le tap au pied
 
 Les effets calés sur le tempo (delay en `1/8.`, chorus) suivent le tempo **entendu**, et l'en-tête
-de `browse` dit toujours d'où il vient : `♩ 120 (MIDI)`, `(tap)`, `(preset)` ou `(horloge perdue)`.
-La ligne d'état de `run` porte le même champ.
+de `browse` dit d'où il vient dès que ce n'est pas du preset : `♩ 120 MIDI`, `♩ 120 tap`, ou
+`HORLOGE PERDUE` en aplat ambre. La ligne d'état de `run` nomme toujours la source, entre
+parenthèses : `(MIDI)`, `(tap)`, `(preset)` ou `(horloge perdue)`.
 
 **L'horloge d'Ableton** (Beat Clock, 24 tops par noire) donne ce tempo dès qu'elle est verrouillée,
 c'est-à-dire après une noire de tops cohérents. Ce qui se passe ensuite est fait pour la scène :
@@ -2866,12 +2877,12 @@ c'est-à-dire après une noire de tops cohérents. Ce qui se passe ensuite est f
 - `Start` remet la battue sur le **temps 1**, `Continue` reprend sans la recaler, `Stop` **garde** le
   dernier tempo ;
 - **l'en-tête dit ce que la source a annoncé** : `⏵` quand elle lit, `⏸` quand elle s'est arrêtée,
-  juste après le tempo (`♩ 120 ⏵ (MIDI)`). Un clavier qui n'envoie que des tops n'affiche ni l'un
+  juste après le tempo (`♩ 120 ⏵ MIDI`). Un clavier qui n'envoie que des tops n'affiche ni l'un
   ni l'autre : il n'y a pas de transport à montrer, et c'est précisément ce qu'on veut savoir —
-  sans transport, le temps 1 reste à taper (`*`). `⏵` **avec** « horloge perdue » veut dire que
+  sans transport, le temps 1 reste à taper (`*`). `⏵` **avec** `HORLOGE PERDUE` veut dire que
   l'horloge s'est tue sans que la source annonce l'arrêt : câble débranché, source éteinte ;
-- l'horloge qui **se tait** (500 ms sans top) garde son dernier tempo, et l'en-tête passe en
-  « horloge perdue » **en jaune**. Jamais de retour silencieux au tempo du preset : ce serait un
+- l'horloge qui **se tait** (500 ms sans top) garde son dernier tempo, et l'en-tête affiche
+  `HORLOGE PERDUE` **en aplat ambre**. Jamais de retour silencieux au tempo du preset : ce serait un
   changement de son causé par une panne de câble.
 
 **Le tap au pied** est le **CC 14** (le tap Fractal) : il fait exactement ce que fait la touche `*`
@@ -3026,10 +3037,11 @@ Dans l'espace Set (`3`) et sur scène (`run --set`) :
   temps que le pied se lève.
 - **Un switch sans son** le dit et ne change rien : `« Néon » n'a pas de son 3`.
 - **La barre du bas montre les switchs** dès le premier reçu dans la session, à la place des
-  touches : ce que fait chaque switch, appui bref et tenu, avec le nom du son. Rien ne
+  touches : quatre colonnes, une par switch, l'appui bref sur la première ligne avec le nom du
+  son, le maintien dessous, précédé de « tenu ». Un switch sans commande montre `—`. Rien ne
   s'enregistre ; `h` donne aussi les gestes au pied.
 - **④ tape le tempo** dans tous les espaces. Une frappe seule affiche le tempo et ne change rien ;
-  deux frappes le fixent, `♩ 118 (tap)` dans l'en-tête. La frappe compte **au moment de l'appui**,
+  deux frappes le fixent, `♩ 118 tap` dans l'en-tête. La frappe compte **au moment de l'appui**,
   même si ④ ne part qu'au relâcher : le tempo est aussi juste qu'avec le CC 14.
 - **3 tenu coupe la basse et ouvre l'accordeur**, dans tous les espaces ; ④ rend le son, et un son,
   un preset ou une ligne le rendent aussi en agissant. Le clic continue.
@@ -3580,8 +3592,9 @@ Les options de la ligne de commande priment toujours sur ce fichier.
 **Le son traité est bien plus fort que le son clair.** Passe en `--level match` (après
 calibration), ou baisse `--master-db`.
 
-**`[CLIP]` sur l'entrée.** Le préampli de la carte sature avant namfoop : baisse le gain de
-l'entrée de la carte (aucun réglage logiciel ne rattrape cette saturation).
+**`in` en rouge dans le navigateur, `[CLIP]` dans `run`.** Le préampli de la carte sature avant
+namfoop : baisse le gain de l'entrée de la carte (aucun réglage logiciel ne rattrape cette
+saturation).
 
 **Craquements, xruns.** Relance `namfoop setup` (étape buffer), augmente `--buffer` (ALSA : 64),
 utilise le backend ALSA, ferme les applications lourdes, ou choisis un modèle plus léger

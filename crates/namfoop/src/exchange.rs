@@ -289,7 +289,7 @@ pub fn seconds(s: f64) -> String {
     if s >= 10.0 {
         format!("{s:.0} s")
     } else {
-        format!("{s:.1} s").replace('.', ",")
+        crate::num::unit(s, 1, "s")
     }
 }
 

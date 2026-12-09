@@ -7,6 +7,18 @@ use midi_io::Event;
 
 const MS: u64 = 1000;
 
+/// Les deux lignes de la barre des switchs : la frappe, puis le maintien.
+fn bar(screen: &str) -> (String, String) {
+    let lines: Vec<&str> = screen.lines().collect();
+    (lines[lines.len() - 2].to_string(), lines[lines.len() - 1].to_string())
+}
+
+/// La cellule où commence `what` dans une ligne.
+fn column(line: &str, what: &str) -> usize {
+    let at = line.find(what).unwrap_or_else(|| panic!("« {what} » manque : {line}"));
+    line[..at].chars().count()
+}
+
 #[test]
 fn la_barre_des_switchs_remplace_celle_du_clavier_au_premier_switch() {
     let mut s = staged(concert(), Some((1, 0)));
@@ -15,9 +27,18 @@ fn la_barre_des_switchs_remplace_celle_du_clavier_au_premier_switch() {
     s.on_midi(Event::Control { cc: 108, value: 127 }, 0, 0);
     s.on_midi(Event::Control { cc: 108, value: 0 }, 100 * MS, 0);
     let t = shot(&s, 120, 30);
-    assert!(t.contains("① son 1 · fuzz · tenu : ◀ morceau"), "{t}");
-    assert!(t.contains("② son 2 · clean · tenu : morceau ▶"), "{t}");
-    assert!(t.contains("③ — · tenu : accordeur") && t.contains("④ ♩ tap tempo · tenu : outils"), "{t}");
+    // quatre colonnes, une par switch : la frappe au-dessus, le maintien dessous
+    let (taps, holds) = bar(&t);
+    let pairs = [
+        ("① son 1 · fuzz", "tenu ◀ morceau"),
+        ("② son 2 · clean", "tenu morceau ▶"),
+        ("③ —", "tenu accordeur"),
+        ("④ ♩ tap tempo", "tenu outils"),
+    ];
+    for (i, (tap, hold)) in pairs.iter().enumerate() {
+        assert_eq!(column(&taps, tap), 1 + i * (119 / 4), "le switch {} à sa colonne :\n{t}", i + 1);
+        assert_eq!(column(&holds, hold), column(&taps, tap) + 2, "son maintien dessous :\n{t}");
+    }
     assert!(!t.contains("PgDn/PgUp son"), "la barre du clavier a laissé la place :\n{t}");
 }
 
@@ -43,7 +64,9 @@ fn la_couche_d_outils_montre_ses_entrees_sous_leur_switch() {
     assert!(t.contains("OUTILS · page 1/2") && t.contains("OUTILS 1/2"), "la fenêtre et l'en-tête :\n{t}");
     assert!(t.contains("① espace ▸") && t.contains("② tempo · clic ▸") && t.contains("③ preset ▸"), "{t}");
     assert!(t.contains("le son ne change pas"), "{t}");
-    assert!(t.contains("④ ✕ sortir · tenu : page suivante"), "la barre des switchs :\n{t}");
+    let (taps, holds) = bar(&t);
+    assert_eq!(column(&holds, "tenu page suivante"), column(&taps, "④ ✕ sortir") + 2, "la barre :\n{t}");
+    assert!(!holds[..holds.find("tenu").unwrap()].contains('①'), "① n'a pas de maintien ici :\n{t}");
     s.on_midi(Event::Control { cc: 105, value: 127 }, 1_000 * MS, 0);
     s.on_midi(Event::Control { cc: 105, value: 0 }, 1_100 * MS, 0);
     let t = shot(&s, 120, 30);
@@ -59,7 +82,9 @@ fn a_l_accordage_la_barre_dit_encore_ce_que_font_les_switchs() {
     s.on_midi(Event::Control { cc: 107, value: 0 }, 750 * MS, 0);
     assert!(s.bass_cut());
     let t = shot(&s, 120, 30);
-    assert!(t.contains("④ rendre le son") && t.contains("tenu : rendre le son"), "{t}");
+    let (taps, holds) = bar(&t);
+    assert_eq!(column(&holds, "tenu rendre le son"), column(&taps, "③ —") + 2, "3 tenu rend le son :\n{t}");
+    assert!(taps.contains("④ rendre le son"), "{t}");
     assert!(t.contains("① son 1 · fuzz"), "{t}");
 }
 

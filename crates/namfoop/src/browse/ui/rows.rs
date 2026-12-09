@@ -64,7 +64,11 @@ pub(super) fn ir_line(
     spans.push(Span::styled(format!("  [{}]", it.pack), Style::new().fg(theme::dim())));
     if let Some(p) = s.blend.iter().find(|p| p.ir == idx) {
         spans.push(Span::styled(
-            format!("  [mélange {:+.0} dB{}]", p.gain_db, if p.invert { " ø" } else { "" }),
+            format!(
+                "  [mélange {}{}]",
+                crate::num::db_signed(p.gain_db, 0),
+                if p.invert { " ø" } else { "" }
+            ),
             Style::new().fg(theme::blend()),
         ));
     }

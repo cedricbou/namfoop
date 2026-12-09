@@ -164,12 +164,24 @@ Le nom d'un appareil ne suffit pas à reconnaître un pédalier (derrière une i
 le nom de l'interface), et les CC de switch ont une valeur par défaut sur tout canal : ni l'un ni
 l'autre ne déclenche la barre.
 
+La barre a **quatre colonnes**, une par switch : la frappe sur la première ligne, le maintien
+dessous, précédé de « tenu » ([`regles-interface.md`](regles-interface.md) § 3). On retrouve son
+switch à sa place, sans lire la ligne.
+
 ```
- ① son 1 · Fuzz  · tenu : ◀ morceau   ② son 2 · Clair · tenu : morceau ▶   ③ son 3 · Octave · tenu : accordeur   ④ ♩ tap tempo · tenu : outils
+ ① son 1 · Fuzz              ② son 2 · Clair             ③ son 3 · Octave            ④ ♩ tap tempo
+   tenu ◀ morceau              tenu morceau ▶              tenu accordeur              tenu outils
 ```
 
-Dans la Chaîne : `① ◀ preset · tenu : page ◀   ② preset ▶ · tenu : page ▶   ③ — · tenu : accordeur   ④ ♩ tap tempo · tenu : outils`.
-Un switch sans commande montre `—`.
+Dans la Chaîne :
+
+```
+ ① ◀ preset                  ② preset ▶                  ③ —                         ④ ♩ tap tempo
+   tenu page ◀                 tenu page ▶                 tenu accordeur              tenu outils
+```
+
+Un switch sans commande montre `—` ; sans maintien, sa deuxième ligne reste vide. Un libellé trop
+long pour sa colonne finit par `…` : la colonne voisine commence toujours à sa place.
 
 ## 5. Le morceau visé
 
@@ -198,7 +210,8 @@ Un morceau **se vise, puis se joue**, comme ↑↓ puis Entrée au clavier ([`se
 │      ① Octave                           ││                                                            │
 │   4 Marée basse      ♩82 6/8            ││                                                            │
 └─────────────────────────────────────────┘└────────────────────────────────────────────────────────────┘
- ① → Néon · Octave   ② —   ③ —   ④ ✕ annuler · tenu : retour au jeu
+ ① → Néon · Octave           ② —                         ③ —                         ④ ✕ annuler
+                                                                                       tenu retour au jeu
 ```
 
 - **En-tête** : `→ 3 Néon`, en aplat ambre, clignote après le nom de l'espace.
@@ -263,7 +276,7 @@ s'oublient en entrant et en sortant.
 
 - **Une frappe de ④** affiche le tempo deux secondes dans la colonne de droite (`♩ 124 du morceau ·
   une frappe n'a rien changé`) et ne change rien ; **deux frappes dans les deux secondes** fixent le
-  tempo, affiché `♩ 118 (tap)` dans l'en-tête. Le tempo tapé suit l'[ADR 0008](../adr/0008-tempo-et-divisions.md).
+  tempo, affiché `♩ 118 tap` dans l'en-tête. Le tempo tapé suit l'[ADR 0008](../adr/0008-tempo-et-divisions.md).
   La frappe est datée à l'appui (§ 3).
 - **3 tenu** coupe la basse et affiche l'accordeur, tel que le décrit [`accordeur.md`](accordeur.md)
   (§ 2 à § 9). ④ ou 3 tenu rendent le son ; tout geste de jeu — un son, un preset, une ligne — rend

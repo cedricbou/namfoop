@@ -148,7 +148,7 @@ impl State {
         // part ailleurs dans la liste des blocs
         let volume = match self.fx.chain.volume_db {
             0.0 => String::new(),
-            v => format!(" · volume {v:+.0} dB"),
+            v => format!(" · volume {}", crate::num::db_signed(v, 0)),
         };
         match &self.preset {
             // la place dans la banque : le repère du pédalier

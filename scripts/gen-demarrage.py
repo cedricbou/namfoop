@@ -174,7 +174,7 @@ class Term:
     def warn_xruns(self, name):
         """Une machine occupée fait décrocher la carte simulée, et l'écran capturé le montre : le
         dire, pour que la scène soit rejouée (`--only`) plutôt que publiée avec ses décrochages."""
-        if "xruns" in self.text() and "xruns 0" not in self.text():
+        if "CRAQUEMENTS" in self.text():
             print(f"  ⚠ {name} : la carte simulée a décroché pendant la capture, la rejouer (--only {name})")
 
     def grid(self):
