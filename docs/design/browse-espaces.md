@@ -82,7 +82,8 @@ Sous le cadre, la **ligne d'écoute** dit ce qu'on entend, en clair :
  ♪ chaîne : basse › gate -60 › ◆[ direct | nam·B7K Ultra › ir·8x10 SM57 ] › peak › reverb
 ```
 
-En bas de l'écran, les vumètres, `lim`, `dsp` et `xruns` valent pour tous les espaces.
+En bas de l'écran, la ligne de mesures — les niveaux, `limiteur`, `charge` et `craquements`
+([`regles-interface.md`](regles-interface.md) § 7) — vaut pour tous les espaces.
 
 ## 3. Bibliothèque : le banc d'essai
 

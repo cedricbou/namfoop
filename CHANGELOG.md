@@ -6,6 +6,33 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#527)
+- **Les niveaux et ce qui sort du normal se lisent d'un coup d'œil**, dans les trois espaces et sur
+  scène. À droite des niveaux, `limiteur 0 dB`, `charge 15 %` et `craquements 0` remplacent `lim`,
+  `dsp` et `xruns`, le nom en gris tant que tout va bien. Dès qu'une mesure sort du normal, elle
+  passe en capitales dans un aplat de couleur : `LIMITEUR −2,3 dB` en rouge quand le limiteur
+  réduit, `CHARGE 86 %` en ambre à partir de 80 %, `CRAQUEMENTS 3` en rouge au premier
+  décrochage. Une entrée qui sature se voit à sa barre et à sa valeur rouges.
+- **Sur un écran étroit, la ligne de mesures ne se coupe pas** : ce que reçoit le modèle, la
+  largeur des barres puis les indicateurs au repos laissent leur place, `craquements 0` d'abord,
+  la charge en dernier. Un indicateur hors du normal reste toujours lisible. `→ modèle` ne
+  s'affiche pas sur scène.
+- **Les nombres s'écrivent partout de la même façon** dans les écrans : virgule décimale, vrai
+  signe moins, unité séparée par une espace (`−17,3 dB`, `86 %`, `+2,0 dB`). Un gain nul s'écrit
+  `0 dB`, sans signe. Les messages de la ligne du bas, les réglages d'un effet et la ligne d'état
+  de `run` gardent leur écriture.
+- **L'en-tête ne dit la source du tempo que si elle compte** : rien après le tempo quand il vient
+  du preset ou du morceau, `tap` ou `MIDI` sinon. Une horloge perdue passe en aplat ambre,
+  `HORLOGE PERDUE`. `clic` s'affiche après le tempo quand le clic est allumé. Sur un écran
+  étroit, le nom du programme laisse sa place pour que ces états ne soient pas coupés.
+- **L'instrument joué est nommé en gris quand il est calibré**, en capitales dans un aplat ambre
+  suivi de `NON CALIBRÉE` sinon. La ligne de démarrage écrit le trim avec un vrai signe moins.
+- **L'aide et quitter sont toujours à droite de la barre du bas**, sur sa première ligne, avec les
+  autres espaces dans `browse`. Quand la place manque, les dernières touches de la barre partent,
+  entières ; `h` les donne toutes.
+- **Au pédalier, la barre a quatre colonnes**, une par switch : l'appui bref sur la première ligne,
+  le maintien dessous, précédé de « tenu ». Un switch sans commande montre `—`.
+
 ### Atelier (#526)
 - **Un seul passage pour ce que l'écran dit** : les écrans de jeu, l'écran MIDI et la
   configuration écrivent leur message au même endroit. Rien ne change à l'écran : les mêmes

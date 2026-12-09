@@ -56,10 +56,10 @@ pub struct Binding {
     /// Les touches concernées. **Vide** = ce n'est pas une touche mais une **note** de l'aide
     /// (`division`, `niveau DI`, `◇`, `tape`) : l'aide l'affiche, la jointure l'ignore.
     ///
-    /// Ce champ n'est lu **que par les tests**, et c'est voulu : c'est lui qui porte le contrat
-    /// « ce qui est annoncé est possédé » (`keyboard.rs`). L'affichage, lui, n'a besoin que de
-    /// `label`, `what` et `bar`.
-    #[allow(dead_code, reason = "lu par la jointure annoncé ↔ possédé, dans keyboard.rs")]
+    /// C'est ce champ qui porte le contrat « ce qui est annoncé est possédé » (la jointure de
+    /// `keyboard.rs`), et c'est par lui qu'une entrée se reconnaît : une surcharge d'étage
+    /// (`assemble`), une sortie ([`Binding::is_exit`]). L'affichage, lui, n'écrit que `label`,
+    /// `what` et `bar`.
     pub keys: &'static [KeySpec],
     /// L'étiquette telle qu'on l'écrit à l'écran (`PgDn / PgUp`, `b / r`).
     pub label: &'static str,
@@ -69,9 +69,19 @@ pub struct Binding {
     /// (`↑↓ choisir`). Vide : cette touche n'est pas dans la barre — l'aide `h` la donne.
     ///
     /// Deux rendus, **une** déclaration. La barre garde un texte taillé à la main — il est lu sur
-    /// scène, et `help_bar` compte ses segments pour toujours garder les trois derniers —, mais ce
-    /// texte ne vit qu'ici.
+    /// scène —, mais ce texte ne vit qu'ici. Plusieurs entrées dans un même segment se séparent
+    /// par trois espaces : la barre en retire des entières quand la place manque.
     pub bar: &'static str,
+}
+
+impl Binding {
+    /// Une **sortie** : l'aide, les autres espaces, quitter. La barre du bas les range à droite,
+    /// où on les retrouve d'un écran à l'autre (`crate::bar::keys`). Elle se reconnaît à ses
+    /// touches, pas à ses mots : un écran qui la redéclare avec d'autres mots — la scène, pour
+    /// qui quitter ouvre une question — reste rangé avec les autres.
+    pub fn is_exit(&self) -> bool {
+        [HELP_KEY, QUIT_KEY, FROM_LIBRARY, FROM_CHAIN, FROM_SET].iter().any(|exit| exit.keys == self.keys)
+    }
 }
 
 /// **Une ligne par touche.** Les quatre champs sont toujours dans le même ordre — les touches,
@@ -143,9 +153,9 @@ pub(super) const PEDAL: &[Binding] = &[
     ),
 ];
 
-/// **Les sorties**, toujours les trois dernières : l'aide, l'autre espace, quitter. `help_bar`
-/// (`ui/mod.rs`) les garde quelle que soit la largeur du terminal — c'est le **défaut**, et le jour
-/// où un écran devra en protéger d'autres, il le dira dans sa table plutôt que dans `help_bar`.
+/// **Les sorties**, toujours les trois dernières : l'aide, les autres espaces, quitter. La barre
+/// du bas les pose à droite et les garde quelle que soit la largeur du terminal
+/// ([`Binding::is_exit`]).
 const HELP_KEY: Binding = bind!(&[k('h'), k('?')], "h", "cette aide", "h aide");
 const QUIT_KEY: Binding =
     bind!(&[k('q')], "q", "quitter — Échap ne quitte jamais, il remonte d'un niveau", "q quitter");
@@ -239,8 +249,8 @@ pub fn bindings(ctx: Context) -> &'static [Binding] {
 }
 
 impl KeySpec {
-    /// La touche réelle : les réglables sont résolues contre la config lue au démarrage. Comme
-    /// `Binding::keys`, lu par la jointure seulement.
+    /// La touche réelle : les réglables sont résolues contre la config lue au démarrage. Lue par
+    /// la jointure seulement.
     #[allow(dead_code, reason = "lu par la jointure annoncé ↔ possédé, dans keyboard.rs")]
     pub fn resolve(
         self,

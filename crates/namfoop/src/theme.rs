@@ -216,6 +216,19 @@ pub fn error() -> Color {
     pick(Color::Red, RED)
 }
 
+/// **L'aplat d'un état sorti du normal** (`docs/design/regles-interface.md` § 7) : une mesure ou
+/// un état qui dépasse son seuil passe en capitales sur un fond de la couleur de son alarme —
+/// [`clip`] ou [`error`] pour ce qui abîme le son, [`warn`] pour ce qui demande un geste. Réservé à
+/// ce cas : c'est parce qu'il est rare qu'il se voit.
+pub fn out_of_normal(alarm: Color) -> Style {
+    Style::new().fg(on_accent()).bg(alarm).add_modifier(Modifier::BOLD)
+}
+
+/// Ce qui s'efface derrière le texte secondaire : le mot « tenu » de la barre des switchs.
+pub fn faint() -> Color {
+    pick(Color::DarkGray, TRACK)
+}
+
 /// Un texte peint pour une commande qui écrit ligne à ligne (`export`, `import`) : la couleur
 /// seulement si la sortie est un terminal et que `NO_COLOR` n'est pas posé, sinon le texte nu —
 /// un journal ou un script ne reçoit pas de séquences d'échappement.

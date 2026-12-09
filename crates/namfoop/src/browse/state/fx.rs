@@ -250,7 +250,7 @@ impl State {
             }
             Field::Gain => {
                 let v = branch.map_or(0.0, |b| b.gain_db);
-                (format!("{} dB", chain::num(v)), (v + 60.0) / 72.0)
+                (crate::num::db(v, crate::num::decimals(v)), (v + 60.0) / 72.0)
             }
             Field::Phase => {
                 let v = branch.is_some_and(|b| b.invert);

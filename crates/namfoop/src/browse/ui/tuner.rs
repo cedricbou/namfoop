@@ -84,16 +84,6 @@ fn big_note(name: &str) -> [String; 5] {
     rows
 }
 
-/// L'écart écrit : `+7 cents`, `−25 cents`, `±0 cents`.
-fn cents_text(cents: f32) -> String {
-    let c = cents.round() as i32;
-    match c {
-        0 => "±0 cents".into(),
-        c if c > 0 => format!("+{c} cents"),
-        c => format!("−{} cents", -c),
-    }
-}
-
 /// Les lignes de l'accordeur, pour une largeur `w` et une hauteur `h`.
 fn lines(s: &State, w: usize, h: u16) -> Vec<Line<'static>> {
     let view = s.tuner_view().unwrap_or(TunerView::Idle);
@@ -177,7 +167,7 @@ fn lines(s: &State, w: usize, h: u16) -> Vec<Line<'static>> {
             } else {
                 Span::styled("▲ monte", theme::tuner_far())
             };
-            let text = cents_text(r.cents);
+            let text = crate::num::cents(r.cents);
             let width = text.chars().count() + 4 + gesture.content.chars().count();
             out.push(Line::from(vec![
                 Span::raw(pad(width)),
@@ -249,12 +239,5 @@ mod tests {
         assert_eq!(e[0], "██████████");
         let eb = big_note("E♭");
         assert_eq!(eb[0].chars().count(), 10 + 2 + 6);
-    }
-
-    #[test]
-    fn cents_are_written_with_their_sign() {
-        assert_eq!(cents_text(7.2), "+7 cents");
-        assert_eq!(cents_text(-25.0), "−25 cents");
-        assert_eq!(cents_text(0.3), "±0 cents");
     }
 }

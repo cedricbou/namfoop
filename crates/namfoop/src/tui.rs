@@ -1,5 +1,5 @@
 //! Briques communes des écrans plein écran (`setup`, `browse`) : touches, session terminal,
-//! vumètre.
+//! vumètre. La barre du bas est dans `crate::bar`, l'écriture des nombres dans `crate::num`.
 
 use crate::theme;
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEventKind};
@@ -225,22 +225,29 @@ pub fn meter_marked(
     out
 }
 
-/// Barre de niveau dans la couleur de `accent` ; jaune et rouge, les alarmes, en sortent.
+/// Le niveau (dBFS) au-delà duquel une entrée ou une sortie **sature** : la barre et la valeur
+/// passent au rouge, et c'est leur seule marque (`docs/design/regles-interface.md` § 7).
+pub const SATURATION_DB: f32 = -3.0;
+
+/// Barre de niveau dans la couleur de `accent`, suivie de sa valeur en décibels ; jaune et rouge,
+/// les alarmes, en sortent. Saturée, la valeur est rouge comme la barre.
 pub fn meter_width(level: f32, width: usize, accent: theme::Accent) -> Vec<Span<'static>> {
     let d = db(level);
     let filled = (((d + 60.0) / 60.0).clamp(0.0, 1.0) * width as f32).round() as usize;
-    let style = if d > -3.0 {
+    let saturated = d > SATURATION_DB;
+    let style = if saturated {
         Style::new().fg(theme::meter_clip())
     } else if d > -12.0 {
         Style::new().fg(theme::meter_warn())
     } else {
         theme::grade(accent, theme::Step::Mid)
     };
-    let text = if level <= 1e-6 { "  -inf".to_string() } else { format!("{d:>6.1}") };
+    // la valeur garde sa largeur d'un niveau à l'autre : ce qui la suit ne bouge pas
+    let text = format!(" {:>9}", crate::num::db(if level <= 1e-6 { f32::NEG_INFINITY } else { d }, 1));
     vec![
         Span::styled("█".repeat(filled), style),
         Span::styled("░".repeat(width - filled), Style::new().fg(theme::meter_track())),
-        Span::raw(format!(" {text} dB")),
+        if saturated { Span::styled(text, Style::new().fg(theme::meter_clip())) } else { Span::raw(text) },
     ]
 }
 
@@ -302,6 +309,24 @@ mod tests {
         assert_eq!(spans[0].content.chars().count(), BAR);
         assert_eq!(spans[0].style.fg, Some(theme::meter_clip()));
         assert_eq!(meter(0.01)[0].style.fg, theme::grade(theme::Accent::Neutral, theme::Step::Mid).fg);
+    }
+
+    /// Un niveau s'écrit comme tout nombre de l'écran, et garde sa largeur ; saturé, sa valeur
+    /// est rouge comme sa barre, sans autre marque.
+    #[test]
+    fn a_level_is_written_like_any_number_and_turns_red_with_its_bar() {
+        let text = |level: f32| meter(level)[2].content.to_string();
+        assert_eq!(text(dsp::db_to_gain(-17.3)), "  −17,3 dB");
+        assert_eq!(text(dsp::db_to_gain(-3.5)), "   −3,5 dB");
+        assert_eq!(text(0.0), "   −inf dB", "sans signal");
+        assert_eq!(text(1.0), "    0,0 dB");
+        for (db, red) in [(-17.3, false), (-3.5, false), (-2.5, true), (-0.1, true)] {
+            let spans = meter(dsp::db_to_gain(db));
+            let clip = Some(theme::meter_clip());
+            assert_eq!(spans[0].style.fg == clip, red, "{db} dB : la barre");
+            assert_eq!(spans[2].style.fg == clip, red, "{db} dB : la valeur");
+            assert!(!spans[2].content.contains('['), "{db} dB : aucune autre marque");
+        }
     }
 
     #[test]

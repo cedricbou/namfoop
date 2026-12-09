@@ -147,7 +147,7 @@ fn render_list(s: &State, set: &ActiveSet, f: &mut Frame, area: Rect) {
                 let mark = if here { "●" } else { "○" };
                 let detail = if set.is_expanded(i) {
                     let vol = if sound.volume_db != 0.0 {
-                        format!(" {:+.1} dB", sound.volume_db)
+                        format!(" {}", crate::num::db_signed(sound.volume_db, 1))
                     } else {
                         String::new()
                     };
@@ -471,7 +471,7 @@ fn render_edit(set: &ActiveSet, edit: &Edit, f: &mut Frame, area: Rect) {
     );
 }
 
-/// Une ligne de la table : `▶ 2  Le Phare   PC 12  ♩ 92  ≡  [Fuzz] +0.5 dB · Néon`.
+/// Une ligne de la table : `▶ 2  Le Phare   PC 12  ♩ 92  ≡  [Fuzz] +0,5 dB · Néon`.
 ///
 /// Trois marques, et elles ne disent pas la même chose : `▶` le son **joué** (ce qu'on entend),
 /// le fond jaune ce qui est **visé** (ce que la prochaine touche changera), et `●` du titre le
@@ -543,7 +543,10 @@ fn edit_row(
             },
         ));
         if sound.volume_db != 0.0 {
-            spans.push(Span::styled(format!(" {:+.1} dB", sound.volume_db), Style::new().fg(theme::dim())));
+            spans.push(Span::styled(
+                format!(" {}", crate::num::db_signed(sound.volume_db, 1)),
+                Style::new().fg(theme::dim()),
+            ));
         }
     }
     Line::from(spans)

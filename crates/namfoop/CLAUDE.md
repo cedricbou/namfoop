@@ -109,8 +109,24 @@ theme.rs        LA liste des couleurs des écrans (et `paint` pour les commandes
                 (grain, Bandes, corps des vumètres) passent par `grade(Accent, Step)` : la rampe
                 de l'espace (charte, « Les gradations ») ; seules les alarmes (meter_warn,
                 meter_clip) en sortent
+num.rs          L'ÉCRITURE DES NOMBRES À L'ÉCRAN (docs/design/regles-interface.md § 6) : virgule
+                décimale, vrai signe moins, unité après une espace (`db`, `db_signed`, `percent`,
+                `cents`, `unit`) ; jamais de zéro négatif, zéro sans signe. Tout nombre qu'un
+                écran affiche avec son unité passe par ici. N'y passent pas : un fichier TOML, la
+                sortie d'une sous-commande en ligne (un script la découpe), les messages de
+                `browse` (figés par l'oracle du clavier), ce que `dsp` et `library` écrivent
+                eux-mêmes (réglages d'un effet, étiquettes d'un profil)
+bar.rs          LA MISE EN PAGE DE LA BARRE DU BAS (§ 3), pour tout écran plein écran : `keys`
+                (des entrées et des sorties : les sorties à droite de la première ligne, les
+                dernières entrées retirées entières quand la place manque, deux lignes au plus) et
+                `switches` (le pédalier : quatre colonnes, la frappe au-dessus, le maintien
+                dessous après « tenu », `—` sans commande). Compte en cellules ; ne sait rien de
+                l'écran qui l'appelle. `browse` s'en sert (browse/ui/footer.rs rend les données) ;
+                `midi_screen` et `setup` gardent leur barre
 tui.rs          commun aux écrans plein écran : Key, poll_key, Session (logs coupés, stderr
-                redirigé, terminal restauré), meter, screen_text (tests)
+                redirigé, terminal restauré), meter (la barre et sa valeur, rouges toutes deux
+                au-delà de SATURATION_DB : c'est la seule marque d'une saturation), screen_text
+                (tests)
 browse/         `browse` et `run --set` : voir src/browse/CLAUDE.md
 setup/          `setup` plein écran : state.rs (logique pure, testée ; AUCUNE étape MIDI : `to_config`
                 garde le `[midi]` de la config, que `namfoop midi` règle par le nom des

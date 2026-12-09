@@ -3,25 +3,35 @@
 //! Son texte **n'est pas écrit ici** : il vient du champ `bar` de la table (`state/bindings/`),
 //! seule déclaration des touches. Ce fichier ne garde que ce qui est vraiment **dynamique** — un
 //! verbe qui change, une case qui n'apparaît que parfois, la tête de navigation de la Chaîne qui
-//! dépend de l'endroit du curseur.
+//! dépend de l'endroit du curseur. Une barre écrite à côté de la table diverge de `on_key` : une
+//! touche annoncée mais morte, une touche traitée mais annoncée nulle part.
 //!
-//! Avant, la barre était une cascade de littéraux **parallèle** à celle de `on_key` : rien ne les
-//! reliait, et cinq divergences y vivaient (`S` annoncé mais mort dans la banque, `3` traité mais
-//! annoncé nulle part, `k` actif dans la Bibliothèque sans y être dit, `?` jamais annoncé, `L`
-//! promis « comme ailleurs » mais mort hors de l'espace Set).
+//! Sa **mise en page** n'est pas ici non plus : ce fichier rend des données — les entrées et les
+//! sorties d'une barre de touches, ou ce que font les quatre switchs — et `crate::bar` les range,
+//! comme pour tout écran.
 
 use super::*;
+use crate::bar::Switch;
 use crate::browse::state::bindings::{bindings, Binding};
 use crate::browse::state::context::Context;
 
-/// Les touches à afficher, assemblées depuis la table du contexte où l'on est.
-pub(super) fn keys(s: &State, _lib: bool) -> String {
+/// Ce qui sépare deux entrées dans un segment de la table ou dans une tête de barre.
+const GAP: &str = "   ";
+
+/// **La barre des touches** du contexte où l'on est, assemblée depuis sa table : les entrées, puis
+/// les sorties (l'aide, les autres espaces, quitter), que la barre pose à droite.
+pub(super) fn keys(s: &State) -> (Vec<String>, Vec<String>) {
     let ctx = s.context();
-    let mut parts = head(s, ctx);
-    parts.extend(
-        bindings(ctx).iter().filter(|b| !b.bar.is_empty() && shown(s, ctx, b)).map(|b| b.bar.to_string()),
-    );
-    parts.join("   ")
+    let split =
+        |text: &str| text.split(GAP).filter(|e| !e.is_empty()).map(str::to_string).collect::<Vec<_>>();
+    let mut entries: Vec<String> = head(s, ctx).iter().flat_map(|h| split(h)).collect();
+    let mut exits = Vec::new();
+    for b in bindings(ctx).iter().filter(|b| !b.bar.is_empty() && shown(s, ctx, b)) {
+        if b.is_exit() { &mut exits } else { &mut entries }.extend(split(b.bar));
+    }
+    // dans une fenêtre restée au clavier, un pédalier entendu : le seul geste qui y vaut
+    entries.extend(window_suffix(s).map(str::to_string));
+    (entries, exits)
 }
 
 /// Ce qui ne peut pas être figé dans la table : un verbe qui change, la tête de navigation de la
@@ -55,27 +65,18 @@ fn shown(s: &State, ctx: Context, b: &Binding) -> bool {
 /// **La barre des switchs** (`docs/design/pilotage-au-pied.md` § 4) : dès qu'un switch a été reçu
 /// dans la session, la barre dit ce que font les quatre switchs, appui bref et maintien, sur la
 /// surface où l'on est. Elle se calcule depuis la liaison du contexte : un switch sans commande
-/// montre `—`. `None` : pas de pédalier entendu, ou rien au pied ici — la barre du clavier reste.
-pub(super) fn switches(s: &State) -> Option<String> {
+/// rend `None`. `None` pour le tout : pas de pédalier entendu, ou rien au pied ici — la barre du
+/// clavier reste.
+pub(super) fn switches(s: &State) -> Option<[Switch; crate::browse::state::pedal::SWITCHES]> {
     use crate::browse::state::bindings::foot::{command_in, foot_bindings, FootGesture as G};
     let ctx = s.context();
     // une fenêtre restée au clavier garde la barre de ses touches (`window_suffix` y ajoute 4 tenu)
     if !s.pedal.seen || !pedal_surface(ctx) || foot_bindings(ctx).is_empty() {
         return None;
     }
-    let segs: Vec<String> = (0..crate::browse::state::pedal::SWITCHES)
-        .map(|i| {
-            let under = s.game_context();
-            let tap = command_in(ctx, under, G::Tap(i)).and_then(|c| foot_text(s, c));
-            let held = command_in(ctx, under, G::Hold(i)).and_then(|c| foot_text(s, c));
-            let mut seg = format!("{} {}", windows::foot_label(G::Tap(i)), tap.as_deref().unwrap_or("—"));
-            if let Some(h) = held {
-                seg.push_str(&format!(" · tenu : {h}"));
-            }
-            seg
-        })
-        .collect();
-    Some(segs.join("   "))
+    let under = s.game_context();
+    let text = |g: G| command_in(ctx, under, g).and_then(|c| foot_text(s, c));
+    Some(std::array::from_fn(|i| Switch { tap: text(G::Tap(i)), hold: text(G::Hold(i)) }))
 }
 
 /// Ce qu'une commande au pied ferait **maintenant**, en quelques mots. `None` : rien.
@@ -137,12 +138,8 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
 
 /// Dans une fenêtre restée au clavier, un pédalier entendu : la barre des touches gagne le seul
 /// geste qui y vaut, 4 tenu (`pilotage-au-pied.md` § 10).
-pub(super) fn window_suffix(s: &State) -> &'static str {
-    if s.pedal.seen && !pedal_surface(s.context()) {
-        "   4 tenu : retour au jeu"
-    } else {
-        ""
-    }
+fn window_suffix(s: &State) -> Option<&'static str> {
+    (s.pedal.seen && !pedal_surface(s.context())).then_some("4 tenu : retour au jeu")
 }
 
 /// Les surfaces qui se pilotent au pied, dont la barre montre les switchs : le jeu, la couche

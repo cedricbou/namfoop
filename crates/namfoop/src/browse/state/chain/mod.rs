@@ -139,12 +139,12 @@ impl Branch {
         Self { blocks, ..Default::default() }
     }
 
-    /// Gain affiché à droite de la branche : `muet`, sinon `-3 dB` avec `ø` et `S`.
+    /// Gain affiché à droite de la branche : `muet`, sinon `−3 dB` avec `ø` et `S`.
     pub fn gain_text(&self) -> String {
         if self.mute {
             return "muet".into();
         }
-        let mut s = format!("{}{} dB", if self.gain_db > 0.0 { "+" } else { "" }, num(self.gain_db));
+        let mut s = crate::num::db_signed(self.gain_db, crate::num::decimals(self.gain_db));
         if self.invert {
             s += " ø";
         }

@@ -254,8 +254,8 @@ le message a apporté (`midi_io::Message::clock_seq`) : une constante entre deux
 l'endroit du tour où la boucle l'écrit n'a aucune importance. `State::clock_phase_confirmed` dit
 si l'ancre a été observée ou devinée, et l'en-tête l'annonce (« temps à confirmer : * »).
 `State::transport` dit ce que la source a **annoncé** (`Start` / `Stop`) : l'en-tête le montre par
-`⏵` / `⏸`, les signes de la bande de battue (`docs/design/set.md` § 11), **avant** la parenthèse de
-la source parce qu'« horloge perdue » pousse déjà l'en-tête au-delà de 80 colonnes. Sans set à
+`⏵` / `⏸`, les signes de la bande de battue (`docs/design/set.md` § 11), juste après le tempo et
+**avant** la source. Sans set à
 l'écran, c'est la seule chose qui distingue « je reçois le transport » de « je ne reçois que des
 tops », et c'est elle qui dit si le temps 1 est tenu ou s'il reste à taper. Un Song Position
 Pointer, lui, est un **événement** : il va dans la ligne de message, et seulement sans morceau joué
@@ -450,12 +450,28 @@ Chacun porte son contrat dans son en-tête `//!` ; voici la carte, et ce qui ne 
 ## Le dessin — `ui/`
 
 Ratatui, testé sur `TestBackend` : un fichier par zone (`mod.rs` listes et barre d'état,
+`header.rs` (le tempo, sa source, le clic, l'instrument), `measures.rs` (la ligne de mesures),
 `synoptic.rs`, `spectrum.rs`, `bands.rs`, `rows.rs`, `picker.rs`, `set.rs`, `prompt.rs` (le
 prompteur et ses grilles), `editor.rs`, `fx.rs`, `footer.rs`, `windows.rs`). Ce qui ne se devine
 pas en les lisant :
 
-- `help_bar` (`mod.rs`) coupe la barre aux séparateurs de touches en gardant **toujours** les trois
-  dernières (`h` aide / l'autre espace / `q` quitter) ;
+- **les emplacements communs sont dessinés une fois**, par `mod.rs::render`, pour la Bibliothèque,
+  la Chaîne, le Set et la scène : l'en-tête, la ligne d'écoute, la ligne de mesures, la ligne de
+  message, la barre. Un écran n'y apporte que ses données (`docs/design/regles-interface.md` § 3) ;
+- **la ligne de mesures** (`measures.rs`, § 7) : ses indicateurs sont des **données**
+  (`INDICATORS` : nom, mesure lue dans `Status`, seuil, couleur de l'aplat) et le dessin est le
+  même pour tous. Elle ne coupe rien, quelque chose cède : `→ modèle`, la largeur des barres, les
+  indicateurs **au repos** (`YIELDS`), puis les niveaux eux-mêmes ; un indicateur hors du normal
+  ne cède jamais. `LOAD_PERCENT`, le seuil de charge, n'est pas mesuré sur le Pi ;
+- **les états de l'en-tête** (`header.rs`, § 7) : c'est le dessin qui tait la source `Preset`,
+  `engine::tempo::TempoSource::label` les nomme toutes pour `run` et la trace. À l'étroit, le nom
+  du programme cède sa place avant que le tempo et `HORLOGE PERDUE` ne soient coupés ;
+- **la barre** : `footer.rs` rend des données — les entrées et les sorties
+  (`bindings::Binding::is_exit` : l'aide, les autres espaces, quitter), ou ce que font les quatre
+  switchs — et `crate::bar` les met en page, comme pour tout écran : les sorties à droite de la
+  première ligne, des entrées retirées entières, quatre colonnes au pédalier ;
+- **tout nombre affiché avec son unité passe par `crate::num`** (`−17,3 dB`, `86 %`). Les messages
+  (`State::message`) n'y passent pas : l'oracle du clavier les fige ;
 - les **largeurs** commandent les panneaux : le Spectre à partir de 128 colonnes (police 10×20 du
   Pi), les Bandes sous lui au-delà de 128 et sous la liste en dessous (±12 dB sur 5 lignes, 3 dB par
   demi-bloc, ▲/▼ hors échelle), la set list sur 44 colonnes au-delà de 100, 30 en dessous et une

@@ -229,7 +229,7 @@ fn help_lines(s: &State) -> (String, Vec<Line<'static>>) {
 
 /// Le nom d'un geste au pied tel que l'écran l'écrit : ① pour un appui bref, « 1 tenu » pour un
 /// maintien.
-pub(super) fn foot_label(g: crate::browse::state::bindings::foot::FootGesture) -> &'static str {
+fn foot_label(g: crate::browse::state::bindings::foot::FootGesture) -> &'static str {
     use crate::browse::state::bindings::foot::FootGesture as G;
     const TAP: [&str; 4] = ["①", "②", "③", "④"];
     const HOLD: [&str; 4] = ["1 tenu", "2 tenu", "3 tenu", "4 tenu"];

@@ -36,7 +36,7 @@ pub(super) fn render_editor(s: &State, ed: &Editor, f: &mut Frame, area: ratatui
             ),
             Field::Input => (
                 "Entrée",
-                format!("◀ {:+.0} dB ▶", d.input_db),
+                format!("◀ {} ▶", crate::num::db_signed(d.input_db, 0)),
                 match &s.editor_grain {
                     Some(g) => format!("grain : {g}"),
                     None => "plus = plus de saturation ; s'ajoute à --input-db".to_string(),

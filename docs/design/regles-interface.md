@@ -11,9 +11,11 @@ ce qui prépare la traduction. Il vaut pour `namfoop browse`, la scène `namfoop
 battue et le prompteur dans [`set.md`](set.md) § 10 et § 11 et dans [`prompteur.md`](prompteur.md).
 Ce fichier dit comment ces écrans s'expriment, sans redire ce qu'ils font.
 
-**État** : spécification **à livrer**. Rien ici n'est vérifié par un test (§ 12) : c'est la cible
-que suivent les stories de l'épique « Lire l'écran d'un coup d'œil : des signaux plutôt que des
-phrases », un écran à la fois (§ 10). Les spécifications d'écran citées plus haut montrent des
+**État** : spécification **à livrer**, un écran à la fois (§ 10) : c'est la cible que suivent les
+stories de l'épique « Lire l'écran d'un coup d'œil : des signaux plutôt que des phrases ». Ce qui a
+un test est nommé au § 12 — l'écriture des nombres, la ligne de mesures, les états de l'en-tête, la
+mise en page de la barre ; le reste se tient à la relecture et sur maquette. Les spécifications
+d'écran citées plus haut montrent des
 textes et des signes écrits avant ces règles ; chaque story aligne celle de son écran. À mesure que
 les écrans sont livrés, le code, les oracles et les tests font foi, et ce paragraphe se retire.
 
@@ -90,8 +92,12 @@ un texte utile ne tient pas.
 | Aide | tout le reste | phrases complètes, tutoiement | libre |
 
 **La barre retire des entrées plutôt que de les tronquer.** Ce qui n'y tient pas se lit dans
-l'aide. Au pédalier, elle prend quatre colonnes, une par switch : la frappe sur la première ligne,
-le maintien dessous, précédé de « tenu ».
+l'aide : les entrées remplissent la première ligne puis la seconde, et quand la place manque ce
+sont les dernières qui partent, entières, remplacées par `…`. Les sorties — l'aide, quitter, et
+dans `browse` les autres espaces — sont à droite de la première ligne, quelle que soit la largeur.
+Au pédalier, la barre prend quatre colonnes, une par switch : la frappe sur la première ligne, le
+maintien dessous, précédé de « tenu » ; un switch sans commande montre `—`, et un libellé trop long
+pour sa colonne finit par `…`.
 
 **Une Question montre les touches de l'appareil utilisé.** Chaque réponse porte sa touche directe,
 au clavier ou au pédalier selon la barre affichée ; se déplacer et valider se lisent dans la barre.
@@ -204,6 +210,15 @@ nombre qui permet de régler. Ce qui change, c'est sa forme quand elle sort du n
 Les niveaux gardent leurs barres et leurs décibels ; limiteur, charge et craquements se lisent à
 droite de la même ligne. Un aplat réservé à ce qui sort du normal reste rare, donc visible : un nom
 d'instrument en aplat vert à côté du bandeau de mode dirait deux choses avec la même forme.
+
+**Les seuils.** Le limiteur sort du normal au-delà de 0,05 dB de réduction, la charge à partir de
+80 %, les craquements dès le premier. Un niveau sature au-delà de −3 dBFS.
+
+**Sur un écran étroit, quelque chose cède, jamais ce qui sort du normal.** Dans l'ordre : ce que
+reçoit le modèle, la largeur des barres, puis les indicateurs **au repos** — `craquements 0`,
+`limiteur 0 dB`, et la charge en dernier, parce que son nombre sert à régler. Sur 80 colonnes, on
+lit ainsi les niveaux, `limiteur 0 dB` et `charge 15 %`. Si les trois indicateurs sortent du normal
+à la fois, ce sont les niveaux qui s'effacent : leurs barres, puis la sortie.
 
 ## 8. La scène
 
@@ -318,9 +333,18 @@ pas validée ne se code pas.
 
 ## 12. Tests attendus
 
-Aucune de ces règles n'a encore de mécanisme : elles se tiennent à la relecture et sur maquette.
-Le socle commun de l'épique apporte ceux qui se mécanisent, et chaque ligne ci-dessous rejoint
-alors le code qui la vérifie :
+Ce qui a son mécanisme :
+
+- **l'écriture des nombres** (§ 6) : `crates/namfoop/src/num.rs`, la seule fonction, dont les tests
+  fixent le zéro, le signe et l'arrondi ;
+- **la ligne de mesures** (§ 7) : `crates/namfoop/src/browse/ui/tests/measures.rs` — chaque
+  indicateur de part et d'autre de son seuil, la saturation, ce qui cède sur 80 colonnes ;
+- **les états de l'en-tête** (§ 7) : `crates/namfoop/src/browse/ui/tests/header.rs` ;
+- **la mise en page de la barre** (§ 3) : `crates/namfoop/src/bar.rs` — les sorties à droite, des
+  entrées retirées entières, quatre colonnes au pédalier.
+
+Le reste se tient à la relecture et sur maquette. Le socle commun de l'épique apporte les
+mécanismes qui suivent, et chaque ligne rejoint alors le code qui la vérifie :
 
 - **Un message sans ton ni cible ne compile pas** : on ne parle à l'écran que par une fonction qui
   exige les deux.

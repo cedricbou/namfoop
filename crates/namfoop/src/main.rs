@@ -1,4 +1,5 @@
 mod amp;
+mod bar;
 mod browse;
 mod calibrate;
 mod cards;
@@ -23,6 +24,7 @@ mod midi_rules;
 mod midi_screen;
 mod models_cmd;
 mod notice;
+mod num;
 mod offline;
 mod prepare;
 mod presets_cmd;
