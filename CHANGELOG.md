@@ -6,6 +6,11 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Atelier (#524)
+- **Les règles d'interface** : ce qu'un écran montre, ce qu'il dit et ce qu'il laisse à l'aide est
+  écrit dans la documentation de conception, avec la maquette de l'écran de scène. Les écrans s'y
+  alignent un à un ; rien ne change encore à l'écran.
+
 ### Atelier (#520)
 - **Une seule liste des questions** : le clavier, la barre du bas, le pied et les contrôles la
   lisent au même endroit, et un test vérifie qu'elle correspond à ce que l'écran demande. Une
