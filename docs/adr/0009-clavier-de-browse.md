@@ -13,6 +13,11 @@ rien changer à l'ordre des étages :
 - **l'oracle du clavier est rejoint par l'oracle des commandes**, engendré de la même
   déclaration et vérifié de la même façon : relu dans le diff, refusé au commit s'il ment.
 
+**Amendé par l'[ADR 0015](0015-ton-cible-eclat.md)** (ce que l'écran répond) : une touche possédée
+qui ne change rien ne s'**explique** plus par un message, elle répond par un **éclat** sur sa
+cible, sans texte, à mesure que les écrans sont repris. Le reste est inchangé : la propriété
+statique, les listes blanches, et la touche sans propriétaire retenue dans `State::unhandled`.
+
 ## Le problème
 
 `browse` a trois espaces, une dizaine de fenêtres et deux saisies de texte. Rien n'écrivait **à

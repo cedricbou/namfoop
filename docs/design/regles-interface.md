@@ -14,7 +14,9 @@ Ce fichier dit comment ces écrans s'expriment, sans redire ce qu'ils font.
 **État** : spécification **à livrer**, un écran à la fois (§ 10) : c'est la cible que suivent les
 stories de l'épique « Lire l'écran d'un coup d'œil : des signaux plutôt que des phrases ». Ce qui a
 un test est nommé au § 12 — l'écriture des nombres, la ligne de mesures, les états de l'en-tête, la
-mise en page de la barre ; le reste se tient à la relecture et sur maquette. Les spécifications
+mise en page de la barre, et ce que l'écran répond : le ton, la cible, l'éclat et leurs durées
+(§ 4), dont la scène se sert pour ses déplacements, ses butées et ses sons qui manquent (§ 8) ; le
+reste se tient à la relecture et sur maquette. Les spécifications
 d'écran citées plus haut montrent des
 textes et des signes écrits avant ces règles ; chaque story aligne celle de son écran. À mesure que
 les écrans sont livrés, le code, les oracles et les tests font foi, et ce paragraphe se retire.
@@ -341,22 +343,32 @@ Ce qui a son mécanisme :
   indicateur de part et d'autre de son seuil, la saturation, ce qui cède sur 80 colonnes ;
 - **les états de l'en-tête** (§ 7) : `crates/namfoop/src/browse/ui/tests/header.rs` ;
 - **la mise en page de la barre** (§ 3) : `crates/namfoop/src/bar.rs` — les sorties à droite, des
-  entrées retirées entières, quatre colonnes au pédalier.
+  entrées retirées entières, quatre colonnes au pédalier ;
+- **ce que l'écran répond** (§ 4, [ADR 0015](../adr/0015-ton-cible-eclat.md)) :
+  `crates/namfoop/src/notice/`. Les règles qui suivent valent pour un écran repris — la scène ; un
+  écran qui ne l'est pas dit ses messages sans ton ni cible, comptés par zone dans
+  `crates/namfoop/src/notice/legacy.txt`. Chacune est jouée aussi sur un cas fautif écrit à la
+  main :
+  - **un message sans ton ni cible ne compile pas** : `Notice::say` et `Notice::flash` exigent les
+    deux ;
+  - **les durées** : les tests de `crates/namfoop/src/notice/mod.rs`, sur l'horloge fournie — une
+    information s'efface à 2 s, un refus au geste suivant, une erreur survit à un geste avant 4 s ;
+  - **les oracles du clavier et des commandes notent le ton et la cible** de chaque geste
+    (`[ton → cible]`). Deux règles en sortent, dans
+    `crates/namfoop/src/browse/state/keyboard/signals.rs` : ne rien changer et répondre par l'éclat
+    « sans effet » vont ensemble ; un refus ou une erreur a un ton et une cible ;
+  - **le catalogue des messages est testé**, à côté de lui
+    (`crates/namfoop/src/browse/state/set/says.rs` pour la scène) : longueur en cellules sous le
+    budget de la ligne (§ 3), glyphes du vocabulaire seulement (§ 5), aucun emoji, pas de point
+    final, aucune touche citée ;
+  - **chaque cible déclarée est allumée par au moins un écran**, comme une touche annoncée doit
+    avoir un propriétaire : `crates/namfoop/src/browse/ui/tests/said.rs`, qui vérifie aussi
+    l'aplat de chaque réponse de la scène et le signe que sa cible garde.
 
-Le reste se tient à la relecture et sur maquette. Le socle commun de l'épique apporte les
-mécanismes qui suivent, et chaque ligne rejoint alors le code qui la vérifie :
+Le reste se tient à la relecture et sur maquette. Reste à mécaniser :
 
-- **Un message sans ton ni cible ne compile pas** : on ne parle à l'écran que par une fonction qui
-  exige les deux.
-- **Les oracles du clavier et des commandes notent le ton et la cible** de chaque geste. Trois
-  règles en sortent : une touche possédée qui ne change rien produit l'éclat « sans effet » ; un
-  refus ou une erreur a une cible ; aucun message ne cite une touche.
-- **Le catalogue des messages est testé** : longueur en cellules sous le budget de la ligne (§ 3),
-  glyphes du vocabulaire seulement (§ 5), aucun emoji, pas de point final.
-- **Chaque cible déclarée est allumée par au moins un écran**, comme une touche annoncée doit avoir
-  un propriétaire.
-- **Les nombres passent par leur fonction** : un contrôle refuse une virgule ou un signe posé à la
-  main dans un message.
+- **Un nombre dans un message passe par sa fonction** : un contrôle refuse une virgule ou un signe
+  posé à la main dans un message.
 
 Restent à la relecture, sans mécanisme : le choix du ton, la justesse d'un mot, et le respect d'une
 place fixe d'un écran à l'autre.

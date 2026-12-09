@@ -213,15 +213,21 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         (Space::Set, Some(set)) => (format!("set : {}.set.toml", set.stem), true),
         _ => s.preset_label(),
     };
-    // `run --set` (§ 9) : on ne montre pas trois espaces qu'on ne peut pas ouvrir. Le cadenas
-    // dit en un regard qu'on est en concert et que rien ne s'édite.
+    // `run --set` (§ 9) : on ne montre pas trois espaces qu'on ne peut pas ouvrir. Le bandeau
+    // `SCÈNE` dit en un regard qu'on est en concert ; il s'allume quand une touche est refusée.
     let mut head = if s.locked {
         vec![
             Span::styled(" namfoop run  ", Style::new().add_modifier(Modifier::BOLD)),
             Span::styled(
-                format!(" 🔒 SET  {} ", set_title(s)),
-                Style::new().fg(theme::on_accent()).bg(theme::set()).add_modifier(Modifier::BOLD),
+                " SCÈNE ",
+                crate::notice::ui::style(
+                    &s.message,
+                    s.now(),
+                    &[crate::notice::Target::Mode],
+                    Style::new().fg(theme::on_accent()).bg(theme::set()).add_modifier(Modifier::BOLD),
+                ),
             ),
+            Span::styled(format!(" {}", set_title(s)), Style::new().add_modifier(Modifier::BOLD)),
         ]
     } else {
         vec![
@@ -617,10 +623,10 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                     instrument_badge(st).unwrap_or_default(),
                     Span::styled(format!(" {}", st.device), Style::new().fg(theme::warn())),
                 ]),
-                _ => Line::from(Span::styled(
-                    s.message.text().map_or_else(|| format!(" {}", st.device), str::to_string),
-                    Style::new().fg(theme::warn()),
-                )),
+                // la ligne de message : son éclat et sa couleur viennent de `notice::ui`
+                _ => crate::notice::ui::line(&s.message, s.now()).unwrap_or_else(|| {
+                    Line::from(Span::styled(format!(" {}", st.device), Style::new().fg(theme::warn())))
+                }),
             },
         ]),
         now,
@@ -683,6 +689,8 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     if s.help {
         windows::render_help(s, f.area(), f);
     }
+    // une erreur qui n'a rien à désigner allume le tour de l'écran
+    crate::notice::ui::frame(&s.message, s.now(), f);
 }
 
 /// Pendant un essai du sélecteur : ce qu'on entend n'est pas encore gardé (§ 5).

@@ -190,7 +190,7 @@ L'en-tête de `browse` et de la scène porte, à droite, l'instrument joué et l
 s'écrit que s'il sort du normal ([`regles-interface.md`](regles-interface.md) § 7) :
 
 ```
- namfoop run  🔒 SET  Groupe 1 · Live Mairie                    ♩ 124 4/4    1 BB 735A · iTwo
+ namfoop run   SCÈNE  Groupe 1 · Live Mairie                   ♩ 124 4/4    1 BB 735A · iTwo
 ```
 
 | État | Texte | Couleur |

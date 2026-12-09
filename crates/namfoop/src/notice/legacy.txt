@@ -27,7 +27,7 @@
 
 # Le reste des écrans de jeu, que les espaces partagent : le clavier, les espaces, le tempo et le
 # clic, la boucle, l'écriture des presets et des mélanges.
-30  commun        browse
+29  commun        browse
 
 # L'écran de `namfoop midi`. Ses messages portent le ton de ses lignes (`Said`).
 11  midi_screen   midi_screen

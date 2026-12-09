@@ -285,8 +285,8 @@ pub struct State {
     /// passé » devient diagnosticable, sans rien afficher à l'utilisateur.
     pub unhandled: Option<crate::tui::Key>,
     /// **`run --set` : la scène verrouillée** (§ 9). Seuls les gestes de scène répondent —
-    /// changer de son, de morceau, voir un détail, taper le tempo. Tout le reste affiche
-    /// `🔒 run --set : rien ne s'édite ici`. On ne modifie pas un preset par mégarde en concert.
+    /// changer de son, de morceau, voir un détail, taper le tempo. Tout le reste allume le
+    /// bandeau `SCÈNE`, sans rien changer. On ne modifie pas un preset par mégarde en concert.
     pub locked: bool,
     /// Le **clic du métronome** est-il allumé ? Éteint au démarrage, toujours : c'est une aide
     /// d'écoute, pas un son, et il ne vit donc pas dans un preset (ADR 0008). `k` le bascule.
@@ -413,6 +413,12 @@ impl State {
             metronome_routed: false,
             pending: None,
         }
+    }
+
+    /// L'instant de l'horloge fournie (ms), celui du dernier [`State::tick`] : le dessin s'en sert
+    /// pour savoir si un éclat est encore allumé.
+    pub fn now(&self) -> u64 {
+        self.now
     }
 
     fn tab_index(&self) -> usize {
@@ -634,6 +640,8 @@ impl State {
     /// Horloge (ms) : déclenche l'écoute différée et la mesure du grain de l'éditeur.
     pub fn tick(&mut self, now_ms: u64) -> Action {
         self.now = now_ms;
+        // ce que l'écran dit s'efface à son heure : l'éclat, puis la ligne selon son ton
+        self.message.expire(now_ms);
         // une horloge MIDI qui se tait doit se voir : le tempo, lui, est gardé
         self.tempo.poll(now_ms * 1000);
         // **la battue** (§ 11 du mode Set) : la position avance avec l'horloge fournie, et rien

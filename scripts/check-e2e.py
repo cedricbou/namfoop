@@ -19,7 +19,7 @@ Ce que ce harnais sait, et qui coûte une demi-journée à redécouvrir :
    réponse ; dans un pseudo-terminal muet il échoue au bout de deux secondes. Ce harnais répond
    (`ESC [ 1 ; 1 R`), ce qui rend testable le retour de `$EDITOR`.
 4. Un emoji occupe DEUX cellules du tampon ratatui : ne jamais coller une assertion à droite d'un
-   emoji (« 🔒 SET » se lit « 🔒  SET »). `voir()` normalise les espaces pour cette raison.
+   emoji. `voir()` normalise les espaces pour cette raison.
 5. Dans un écran à deux colonnes, chercher une ligne attrape les DEUX colonnes mêlées.
 6. **Dormir n'est pas attendre** : seul `lire()` vide le pseudo-terminal. Un `time.sleep()` le
    laisse se remplir, et namfoop **se bloque** en écrivant son écran — l'écran se figerait au
@@ -120,9 +120,13 @@ class Ecran:
         os.write(self.maitre, touches.encode())
         return self.lire(duree)
 
-    def voir(self):
-        """L'écran en texte : séquences d'échappement retirées, espaces normalisés (piège 4)."""
-        t = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", self.tampon)
+    def voir(self, depuis=0):
+        """L'écran en texte : séquences d'échappement retirées, espaces normalisés (piège 4).
+
+        `depuis` : un repère pris par `len(self.tampon)`, pour ne lire que ce qui a été redessiné
+        ensuite. C'est ce qui montre un **éclat** : la scène répond à un geste sans effet en
+        allumant un élément un instant, sans texte, et ratatui réécrit alors ses cellules."""
+        t = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", self.tampon[depuis:])
         t = re.sub(r"\x1b[()][B0]|\x1b[=>]|\x1b\][^\x07]*\x07", "", t)
         return re.sub(r"[ \t]+", " ", t)
 
@@ -572,11 +576,14 @@ def scenario_pedalier(binaire, lignes, colonnes):
             frappe(107)
             verifier(len(chaines()) == avant, f"{taille} : ③ sans son 3 ne change rien")
             verifier("pasdeson3" in vu_serre(), f"{taille} : et le dit")
-            # 2 tenu : viser le morceau suivant ; le set n'en a qu'un, il ne boucle pas
+            # 2 tenu : viser le morceau suivant ; le set n'en a qu'un, il ne boucle pas. La scène
+            # répond sans phrase : le curseur s'allume un instant, donc sa ligne est redessinée
             avant = len(chaines())
+            repere = len(ec.tampon)
             frappe(106, tenu=0.9)
             verifier(len(chaines()) == avant, f"{taille} : un maintien ne joue aucun son")
-            verifier("fin du set" in ec.voir(), f"{taille} : 2 tenu au dernier morceau dit « fin du set »")
+            verifier("fin du set" not in ec.voir(), f"{taille} : 2 tenu au dernier morceau ne dit aucune phrase")
+            verifier("▶ 1 Le Phare" in ec.voir(repere), f"{taille} : et le curseur s'allume un instant")
             # ④ deux fois, à 400 ms d'appui : le tempo tapé (150 BPM), dans la trace avec sa source
             avant_t = len(ec.lignes_de_trace())
             os.write(fd, b"cc 108 127\n")
@@ -699,7 +706,7 @@ def scenario_midi_set(binaire, lignes, colonnes):
         )
         try:
             ec.lire(3.0)
-            verifier("🔒" in ec.voir(), f"{taille} : la scène verrouillée est ouverte")
+            verifier("SCÈNE" in ec.voir(), f"{taille} : la scène verrouillée est ouverte")
             fd = None
             for _ in range(50):
                 try:
@@ -757,11 +764,16 @@ def scenario_midi_set(binaire, lignes, colonnes):
             verifier("⏸" in ec.voir(), f"{taille} : `stop` arrête la battue")
 
             # **morceau suivant au pied** (CC 104) : le set n'a qu'un morceau, donc la borne, qui
-            # ne boucle pas ; le relâcher (valeur 0) ne dit rien. Le CC 103 est testé dans l'état :
-            # « premier » réécrirait « dernier » case par case, que le tampon ne relit pas en entier
+            # ne boucle pas. La scène répond sans phrase : le curseur s'allume un instant, donc sa
+            # ligne est redessinée, et aucune chaîne n'est installée. Le CC 103 est testé dans l'état
+            avant = len([l for l in ec.lignes_de_trace() if "chaîne=" in l])
+            repere = len(ec.tampon)
             os.write(fd, b"cc 104 127\ncc 104 0\n")
             ec.lire(0.8)
-            verifier("dernier morceau" in ec.voir(), f"{taille} : CC 104 suit le set, sans boucler")
+            chaines = [l for l in ec.lignes_de_trace() if "chaîne=" in l]
+            verifier(len(chaines) == avant, f"{taille} : CC 104 au dernier morceau ne boucle pas")
+            verifier("dernier morceau" not in ec.voir(), f"{taille} : la borne ne dit aucune phrase")
+            verifier("▶ 1 Le Phare" in ec.voir(repere), f"{taille} : et le curseur s'allume un instant")
 
             # **l'accordeur depuis Ableton** (CC 15) : entrée, idempotence, sortie, puis le retour
             # automatique par un PC et par un Start

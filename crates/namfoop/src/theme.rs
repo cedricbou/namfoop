@@ -165,6 +165,26 @@ pub fn aimed() -> Style {
     Style::new().fg(on_accent()).bg(edit()).add_modifier(Modifier::BOLD | Modifier::SLOW_BLINK)
 }
 
+// --- Ce que l'écran dit (docs/design/regles-interface.md § 4) ---------------------------------
+// `notice::ui` est seul à poser ces styles : un écran ne choisit pas la couleur d'un éclat.
+
+/// L'éclat d'un geste sans effet ou d'une information : le blanc pur, qui ne dit aucun état.
+pub fn flash_plain() -> Color {
+    pick(Color::White, WHITE)
+}
+
+/// **L'éclat** : l'aplat tenu un instant sur la cible d'un message, dans la couleur de son ton —
+/// [`flash_plain`], [`ok`], [`warn`] ou [`error`].
+pub fn flash(tone: Color) -> Style {
+    Style::new().fg(on_accent()).bg(tone).add_modifier(Modifier::BOLD)
+}
+
+/// La ligne d'un message, et le signe (`!`, `✕`) que sa cible garde : la couleur du ton, sans
+/// aplat.
+pub fn toned(tone: Color) -> Style {
+    Style::new().fg(tone).add_modifier(Modifier::BOLD)
+}
+
 // --- Le texte -------------------------------------------------------------------------------
 
 /// Texte courant d'une liste ou d'un panneau.

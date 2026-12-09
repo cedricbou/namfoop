@@ -639,10 +639,20 @@ pub fn run(
                 status.loading = false;
                 match b {
                     // les vumètres de la chaîne qui vient d'être installée
-                    Built::Ok(meters) => st.set_chain_meters(meters),
-                    Built::Unchanged => {}
+                    Built::Ok(meters) => {
+                        st.set_chain_meters(meters);
+                        st.sound_installed();
+                    }
+                    Built::Unchanged => st.sound_installed(),
                     Built::Preloading(done, total) => status.bank = Some((done, total)),
-                    Built::Err(e) => st.message.legacy(format!("chargement impossible : {e}")),
+                    Built::Err(e) => {
+                        // le détail technique va dans la trace ; la scène, elle, dit quel son n'a
+                        // pas chargé et lequel sonne encore
+                        trace(&format!("chargement impossible : {e}"));
+                        if !st.sound_not_loaded() {
+                            st.message.legacy(format!("chargement impossible : {e}"));
+                        }
+                    }
                 }
             }
             // la largeur décide des panneaux réservés aux écrans larges (Bandes)

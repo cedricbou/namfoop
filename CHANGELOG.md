@@ -6,6 +6,31 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#528)
+- **Sur scène, l'écran répond là où tu regardes** (`run --set`) : un éclat d'un tiers de seconde
+  sur ce que ton geste concerne, à la place d'une phrase en bas. Changer de son allume le son qui
+  sonne, changer de morceau allume le morceau, et la ligne du bas reste vide ; buter au bout du set
+  allume le curseur, sans « fin du set » ; une touche qui n'existe pas sur scène allume le bandeau
+  `SCÈNE`, sans la phrase de cent caractères. Le bandeau de la scène s'écrit ` SCÈNE ` en aplat
+  vert, sans cadenas.
+- **Un son qui manque ou qui ne charge pas se voit sur le son** : un preset introuvable l'allume
+  en ambre, il garde un `!` et la ligne dit `! SVT clair introuvable` jusqu'au geste suivant ; un
+  son qui ne se charge pas s'allume en rouge, garde un `✕`, et la ligne dit
+  `✕ SVT clair non chargé · Muff fuzz gardé` quatre secondes au moins — à la place de l'erreur
+  brute du système, qui va dans la trace. Un preset illisible du set est dit de la même façon, au
+  lieu de passer pour joué.
+- Dans `browse` (Bibliothèque, Chaîne, espace Set), rien ne change : les mêmes messages, au même
+  moment.
+
+### Atelier (#528)
+- **Un message a un ton et une cible** (ADR 0015) : on ne parle à l'écran que par deux entrées qui
+  exigent les deux, les durées sont des constantes comptées sur l'horloge de l'écran, et une seule
+  fonction rend l'éclat. Les oracles du clavier et des commandes notent `[ton → cible]` ; celui
+  des commandes dit en plus ce que l'écran répond à chaque geste au pied. Les messages de la scène
+  sont rangés dans un catalogue, vérifié par un test : 48 cellules au plus, les signes du
+  vocabulaire, pas de point final, aucune touche citée. Messages écrits à l'ancienne façon : 246
+  (le commun passe de 30 à 29).
+
 ### Changé (#527)
 - **Les niveaux et ce qui sort du normal se lisent d'un coup d'œil**, dans les trois espaces et sur
   scène. À droite des niveaux, `limiteur 0 dB`, `charge 15 %` et `craquements 0` remplacent `lim`,
