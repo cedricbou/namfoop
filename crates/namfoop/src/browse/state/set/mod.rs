@@ -223,18 +223,20 @@ impl State {
     pub(super) fn step_set(&mut self, down: bool) -> Action {
         let Some(s) = self.set.as_ref() else {
             // possédée mais sans objet : on le dit plutôt que de ne rien faire (ADR 0009)
-            self.message = Some("aucun set : L pour en choisir un".into());
+            self.message.legacy("aucun set : L pour en choisir un".into());
             return Action::None;
         };
         if !s.is_playable() {
-            self.message =
-                Some(format!("set « {} » : aucun son jouable (presets introuvables : namfoop sets)", s.stem));
+            self.message.legacy(format!(
+                "set « {} » : aucun son jouable (presets introuvables : namfoop sets)",
+                s.stem
+            ));
             return Action::None;
         }
         match s.step(down) {
             Some(at) => self.play_set_sound(at),
             None => {
-                self.message = Some(if down { "fin du set" } else { "début du set" }.to_string());
+                self.message.legacy(if down { "fin du set" } else { "début du set" }.to_string());
                 Action::None
             }
         }
@@ -250,7 +252,7 @@ impl State {
         match s.step_song(down) {
             Some(at) => self.play_set_sound(at),
             None => {
-                self.message = Some(if down { "dernier morceau" } else { "premier morceau" }.to_string());
+                self.message.legacy(if down { "dernier morceau" } else { "premier morceau" }.to_string());
                 Action::None
             }
         }
@@ -271,7 +273,7 @@ impl State {
     pub fn play_set_sound(&mut self, at: At) -> Action {
         let Some(s) = self.set.as_ref() else { return Action::None };
         let Some(slot) = s.slot(at) else {
-            self.message = Some("ce son n'est pas jouable (preset introuvable)".into());
+            self.message.legacy("ce son n'est pas jouable (preset introuvable)".into());
             return Action::None;
         };
         let (volume, tempo, label) = (s.volume_db(at), s.tempo_bpm(at), s.label(at));
@@ -292,7 +294,7 @@ impl State {
         let back = was_cut && !self.bass_cut();
         // le preset de ce son a des réglages non enregistrés : on les joue, et on le dit (§ 9)
         let label = if self.has_draft_current() { format!("{label} ● (tes réglages)") } else { label };
-        self.message = Some(if back { format!("{label} · son rendu") } else { label });
+        self.message.legacy(if back { format!("{label} · son rendu") } else { label });
         action
     }
 
@@ -492,7 +494,7 @@ mod tests {
         assert!(s.set.is_none());
         // la banque est vide dans ce harnais : le message est celui d'avant le mode Set
         s.on_key(Key::PageDown);
-        assert_eq!(s.message.as_deref(), Some("aucun preset enregistré : S enregistre la chaîne"));
+        assert_eq!(s.message.text(), Some("aucun preset enregistré : S enregistre la chaîne"));
     }
 
     /// **De bout en bout dans l'état** : `PgDn` avec un set actif joue le son suivant, pose le
@@ -518,7 +520,7 @@ mod tests {
         assert_eq!(s.set.as_ref().unwrap().at, Some((0, 0)));
         assert_eq!(s.fx.chain.volume_db, 0.0);
         assert_eq!(s.heard_tempo_bpm(), 124.0, "le tempo du morceau prime sur celui du preset");
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("Le Phare")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("Le Phare")), "{:?}", s.message);
 
         // son 2 : volume du preset (-3) PLUS celui du morceau (-1,5)
         s.on_key(Key::PageDown);
@@ -537,14 +539,14 @@ mod tests {
         // la fin du set : rien ne bouge, et le message le dit (§ 5)
         s.on_key(Key::PageDown);
         assert_eq!(s.set.as_ref().unwrap().at, Some((1, 1)), "on reste sur le dernier son");
-        assert_eq!(s.message.as_deref(), Some("fin du set"));
+        assert_eq!(s.message.text(), Some("fin du set"));
         // et dans l'autre sens, le début
         for _ in 0..3 {
             s.on_key(Key::PageUp);
         }
         assert_eq!(s.set.as_ref().unwrap().at, Some((0, 0)));
         s.on_key(Key::PageUp);
-        assert_eq!(s.message.as_deref(), Some("début du set"));
+        assert_eq!(s.message.text(), Some("début du set"));
     }
 
     /// Les touches réglables de la config se lisent par leur nom (§ 9).
@@ -629,7 +631,7 @@ mod independence_tests {
         assert_eq!(s.set.as_ref().unwrap().at, Some((1, 0)), "son suivant du set");
         s.on_key(Key::PageDown);
         assert_eq!(s.set.as_ref().unwrap().at, Some((1, 0)), "pas de bouclage : fin du set");
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("fin du set")));
+        assert!(s.message.text().is_some_and(|m| m.contains("fin du set")));
 
         // on part travailler dans la Chaîne : la banque défile, le set reste où il est
         s.on_key(Key::Char('2'));
@@ -650,7 +652,7 @@ mod independence_tests {
         let mut s = with_chain(vec![]);
         s.on_key(Key::Char('3'));
         s.on_key(Key::PageDown);
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("L pour")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("L pour")), "{:?}", s.message);
     }
 }
 

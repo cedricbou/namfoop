@@ -178,7 +178,7 @@ impl State {
             Pick::Nothing => Action::None,
             Pick::WritesAtKeyboard => {
                 let letter = q.replies[self.question_cursor()].letter.map(String::from).unwrap_or_default();
-                self.message = Some(format!("au pied, rien ne s'écrit : {letter} au clavier"));
+                self.message.legacy(format!("au pied, rien ne s'écrit : {letter} au clavier"));
                 Action::None
             }
             Pick::Answer(i) => {

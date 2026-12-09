@@ -26,6 +26,41 @@ pub enum Tone {
     Cut,
 }
 
+/// Ce que l'écran dit, et le ton qui colore sa ligne : le message passe par [`Notice`], le ton
+/// reste celui des lignes de cet écran.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Said {
+    notice: Notice,
+    tone: Tone,
+}
+
+impl Default for Said {
+    fn default() -> Self {
+        Self { notice: Notice::default(), tone: Tone::Plain }
+    }
+}
+
+impl Said {
+    /// Dit `text` sur ce ton : il remplace le message courant.
+    pub fn legacy(&mut self, text: String, tone: Tone) {
+        self.notice.legacy(text);
+        self.tone = tone;
+    }
+
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn text(&self) -> Option<&str> {
+        self.notice.text()
+    }
+
+    /// Le ton du message courant ; il n'a de sens que si [`Said::text`] rend un texte.
+    pub fn tone(&self) -> Tone {
+        self.tone
+    }
+}
+
 /// Un appareil tel que le port le voit, rafraîchi à chaque tour.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DeviceLive {

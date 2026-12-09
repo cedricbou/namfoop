@@ -106,7 +106,7 @@ fn a_new_song_takes_the_first_free_pc_and_its_title_right_away() {
     // un titre vide est refusé pour un morceau tout juste créé
     s.on_key(Key::Enter);
     assert_eq!(songs(&s).len(), 4, "le morceau est encore là");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("besoin d'un titre")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("besoin d'un titre")), "{:?}", s.message);
 }
 
 /// `a` puis Échap ne laisse **pas** un morceau sans titre derrière soi.
@@ -135,12 +135,12 @@ fn a_pc_already_taken_is_refused_and_the_message_names_the_song() {
     type_text(&mut s, "12");
     s.on_key(Key::Enter);
     assert_eq!(songs(&s)[1].pc, None, "refusé");
-    let m = s.message.clone().unwrap_or_default();
+    let m = s.message.text().unwrap_or_default();
     assert!(m.contains("déjà pris") && m.contains('A'), "{m}");
     // hors bornes aussi
     type_text(&mut s, "200");
     s.on_key(Key::Enter);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("entre 1 et 128")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("entre 1 et 128")), "{:?}", s.message);
 }
 
 /// `T` : **vide = le tempo des presets** (§ 8). C'est le défaut du format, pas un trou.
@@ -157,13 +157,13 @@ fn an_empty_tempo_follows_the_presets() {
     s.on_key(Key::Backspace);
     s.on_key(Key::Enter);
     assert_eq!(songs(&s)[0].tempo_bpm, None);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("presets")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("presets")), "{:?}", s.message);
     // et une valeur impossible est refusée **avec la raison**
     s.on_key(Key::Char('T'));
     type_text(&mut s, "abc");
     s.on_key(Key::Enter);
     assert_eq!(songs(&s)[0].tempo_bpm, None);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("refusé")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("refusé")), "{:?}", s.message);
 }
 
 /// Une saisie passe **avant toutes les touches** : dans un titre, `a` est une lettre.
@@ -237,7 +237,7 @@ fn removing_a_sound_is_immediate_but_a_song_is_confirmed() {
     assert!(s.set_edit.as_ref().unwrap().confirm_remove);
     s.on_key(Key::Esc);
     assert_eq!(songs(&s).len(), 2, "annulé");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("gardé")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("gardé")), "{:?}", s.message);
     s.on_key(Key::Char('X'));
     s.on_key(Key::Char('X'));
     assert_eq!(songs(&s).len(), 1, "confirmé");
@@ -252,10 +252,10 @@ fn moving_a_sound_changes_its_cc69_and_the_played_sound_follows() {
     s.on_key(Key::Char('}'));
     assert_eq!(songs(&s)[0].sounds[1].preset, "Punk chorus");
     assert_eq!(s.set.as_ref().unwrap().at, Some((0, 1)), "le son joué a suivi");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("CC 69 = 1")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("CC 69 = 1")), "{:?}", s.message);
     // au bout, on le dit au lieu de ne rien faire
     s.on_key(Key::Char('}'));
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("dernier")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("dernier")), "{:?}", s.message);
     // et un morceau se déplace de la même façon
     s.on_key(Key::Left);
     s.on_key(Key::Char(']'));
@@ -273,11 +273,11 @@ fn the_sound_volume_moves_in_half_decibels() {
     assert_eq!(songs(&s)[0].sounds[0].volume_db, 2.0 * VOLUME_STEP_DB);
     s.on_key(Key::Char(','));
     assert_eq!(songs(&s)[0].sounds[0].volume_db, VOLUME_STEP_DB);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("+0.5 dB")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("+0.5 dB")), "{:?}", s.message);
     // sur la ligne d'un morceau, la touche dit ce qu'il faut viser
     s.on_key(Key::Left);
     s.on_key(Key::Char('.'));
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("viser un son")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("viser un son")), "{:?}", s.message);
 }
 
 /// **`S`** : le set s'enregistre (l'écriture est à la boucle), et il refuse ce qui ne se joue
@@ -291,7 +291,7 @@ fn saving_refuses_what_cannot_be_played() {
     type_text(&mut s, "Vide");
     s.on_key(Key::Enter);
     assert!(matches!(s.on_key(Key::Char('S')), Action::None));
-    let m = s.message.clone().unwrap_or_default();
+    let m = s.message.text().unwrap_or_default();
     assert!(m.contains("aucun son") && m.contains("Vide"), "{m}");
 }
 
@@ -351,7 +351,7 @@ fn the_edition_does_not_let_the_stage_keys_through() {
         assert!(s.set_picker.is_none(), "{key:?} a ouvert la fenêtre des sets");
         assert!(s.bank.is_none(), "{key:?} a ouvert la banque");
         assert!(!s.fx.chain.is_empty(), "{key:?} a vidé la chaîne");
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("en édition")), "{key:?}");
+        assert!(s.message.text().is_some_and(|m| m.contains("en édition")), "{key:?}");
     }
     // PgDn joue le son suivant sans sortir de l'édition
     s.on_key(Key::PageDown);

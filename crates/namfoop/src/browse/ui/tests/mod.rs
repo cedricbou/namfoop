@@ -365,7 +365,7 @@ fn the_header_shows_whether_the_clock_source_is_playing() {
 fn a_song_position_is_announced_without_a_set() {
     let mut s = sample();
     s.on_midi(midi_io::Event::SongPosition(16), 1000, 0);
-    assert_eq!(s.message.as_deref(), Some("position reçue : temps 5"), "{:?}", s.message);
+    assert_eq!(s.message.text(), Some("position reçue : temps 5"), "{:?}", s.message);
 }
 
 /// La palette ne change que les couleurs : même texte, et en couleurs exactes plus aucune couleur

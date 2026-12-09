@@ -335,9 +335,9 @@ fn ab_with_reference_equal_to_current_ir_is_explained() {
     assert_eq!(s.ir_at_cursor(), Some(2));
     s.on_key(Key::Char('c'));
     assert_eq!(s.ab_state(), AbState::Same);
-    assert!(s.message.as_deref().unwrap().contains("choisis maintenant une autre IR"));
+    assert!(s.message.text().unwrap().contains("choisis maintenant une autre IR"));
     assert_eq!(s.on_key(Key::Char('r')), Action::None, "rien à comparer");
-    assert!(s.message.as_deref().unwrap().contains("même IR"));
+    assert!(s.message.text().unwrap().contains("même IR"));
     // une autre IR choisie : A = 0, B = ◆ 2
     s.on_key(Key::Down);
     assert_eq!(s.listen(), Action::Play { model: Some(1), ir: IrChoice::Item(0) });
@@ -364,7 +364,7 @@ fn ab_with_reference_equal_to_current_ir_is_explained() {
     s.on_key(Key::Char('b'));
     assert_eq!(s.ab_state(), AbState::Same);
     assert_eq!(s.on_key(Key::Char('r')), Action::None);
-    assert!(s.message.as_deref().unwrap().contains("copies identiques"));
+    assert!(s.message.text().unwrap().contains("copies identiques"));
 }
 
 /// Des profils mesurés pour chaque modèle **et** chaque IR, tous différents (sinon `c` / `r` les
@@ -434,7 +434,7 @@ fn model_ab_same_model_is_explained() {
     s.on_key(Key::Char('c'));
     assert_eq!(s.ab_state(), AbState::Same);
     assert_eq!(s.on_key(Key::Char('r')), Action::None);
-    assert!(s.message.as_deref().unwrap().contains("même modèle"));
+    assert!(s.message.text().unwrap().contains("même modèle"));
 }
 
 #[test]
@@ -477,7 +477,7 @@ fn the_three_library_tabs_loop_and_the_arrows_stay_in_the_library() {
     }
     s.on_key(Key::Right);
     assert_eq!(s.tab, Tab::Blend, "→ ne va pas plus loin");
-    assert_eq!(s.message.as_deref(), Some("→ ne va pas plus loin : 2 pour la Chaîne"));
+    assert_eq!(s.message.text(), Some("→ ne va pas plus loin : 2 pour la Chaîne"));
     assert_eq!(s.space, space::Space::Library);
     for want in [Tab::Irs, Tab::Models] {
         s.on_key(Key::Left);
@@ -490,7 +490,7 @@ fn the_three_library_tabs_loop_and_the_arrows_stay_in_the_library() {
     assert!(matches!(s.on_key(Key::Char('2')), Action::Play { .. }));
     assert_eq!(s.space, space::Space::Chain);
     assert_eq!(s.on_key(Key::Char('2')), Action::None);
-    assert_eq!(s.message.as_deref(), Some("tu es déjà dans la Chaîne"));
+    assert_eq!(s.message.text(), Some("tu es déjà dans la Chaîne"));
     assert!(matches!(s.on_key(Key::Char('1')), Action::Play { .. }));
     assert_eq!(s.space, space::Space::Library);
     assert_eq!(s.tab, Tab::Models, "chaque espace garde son état");

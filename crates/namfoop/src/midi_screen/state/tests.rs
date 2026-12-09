@@ -94,10 +94,7 @@ fn x_hors_d_une_ligne_de_canal_le_dit() {
     let mut s = new();
     s.cursor = Row::Gesture(None, Gesture::Tap);
     s.on_key(Key::Char('x'));
-    assert_eq!(
-        s.message.as_ref().map(|m| m.0.as_str()),
-        Some("x retire un canal : vise sa ligne « Canal n »")
-    );
+    assert_eq!(s.message.text(), Some("x retire un canal : vise sa ligne « Canal n »"));
 }
 
 /// § 5, la table des refus : chacun laisse la fenêtre ouverte et ne change rien.
@@ -262,7 +259,7 @@ fn b_decoche_un_appareil_et_coupe_un_geste() {
     assert!(s.draft.muted.is_empty());
     s.cursor = Row::Channel(None);
     s.on_key(Key::Char('b'));
-    assert!(s.message.as_ref().is_some_and(|m| m.0.starts_with("b coupe un geste ou un appareil")));
+    assert!(s.message.text().is_some_and(|m| m.starts_with("b coupe un geste ou un appareil")));
 }
 
 /// § 4 : `Entrée` sur un appareil lui confie l'horloge ; une seconde fois la rend au premier qui
@@ -345,14 +342,14 @@ fn sans_config_s_le_dit() {
     s.cursor = Row::Gesture(None, Gesture::Tap);
     s.on_key(Key::Char('b'));
     assert_eq!(s.on_key(Key::Char('S')), Action::None);
-    assert!(s.message.as_ref().is_some_and(|m| m.0.contains("--no-config")));
+    assert!(s.message.text().is_some_and(|m| m.contains("--no-config")));
 }
 
 #[test]
 fn echap_ne_quitte_pas() {
     let mut s = new();
     assert_eq!(s.on_key(Key::Esc), Action::None);
-    assert_eq!(s.message.as_ref().map(|m| m.0.as_str()), Some("Échap ne quitte pas : q pour quitter"));
+    assert_eq!(s.message.text(), Some("Échap ne quitte pas : q pour quitter"));
 }
 
 #[test]
@@ -436,7 +433,7 @@ fn une_adresse_de_port_ecrite_par_setup_est_retiree_au_s() {
     let s = State::new(Midi { input: Some("28:0".into()), ..Default::default() }, true);
     assert_eq!(s.draft.input, None);
     assert!(s.dirty(), "S a quelque chose à écrire");
-    assert!(s.message.as_ref().is_some_and(|(m, _)| m.contains("28:0") && m.contains("S le retire")));
+    assert!(s.message.text().is_some_and(|m| m.contains("28:0") && m.contains("S le retire")));
     let s = State::new(Midi { input: Some("MC6".into()), ..Default::default() }, true);
     assert_eq!(s.draft.input.as_deref(), Some("MC6"));
     assert!(!s.dirty());

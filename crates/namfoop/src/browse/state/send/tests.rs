@@ -66,7 +66,7 @@ fn a_non_empty_chain_always_asks_which_block() {
     s.on_key(Key::Esc);
     assert!(s.send.is_none());
     assert_eq!(s.fx.chain, before);
-    assert_eq!(s.message.as_deref(), Some("rien n'est changé dans la chaîne"));
+    assert_eq!(s.message.text(), Some("rien n'est changé dans la chaîne"));
 }
 
 /// Remplacer : on reste dans la Bibliothèque, et l'IR du banc va dans le bloc `ir` voisin — ou
@@ -82,7 +82,7 @@ fn replacing_a_block_also_places_the_ir() {
     assert_eq!(s.chain_text(), "nam·800D Modern › ir·Powerhouse 410");
     assert!(
         s.message
-            .as_deref()
+            .text()
             .is_some_and(|m| m.starts_with("nam·B7K Ultra remplacé par nam·800D Modern › ir·Powerhouse 410")
                 && m.ends_with("2 pour voir la chaîne")),
         "{:?}",
@@ -93,7 +93,7 @@ fn replacing_a_block_also_places_the_ir() {
     s.on_key(Key::Enter);
     s.on_key(Key::Enter);
     assert_eq!(s.chain_text(), "nam·800D Modern › ir·Powerhouse 410 › reverb");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("(bloc ajouté)")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("(bloc ajouté)")), "{:?}", s.message);
     // case décochée (Espace) : le modèle seul
     let mut s = bench_on_800d(vec![Block::Leaf(nam(0)), fx_block("reverb")]);
     s.on_key(Key::Enter);
@@ -109,7 +109,7 @@ fn replacing_a_block_also_places_the_ir() {
     s.on_key(Key::Enter);
     s.on_key(Key::Enter);
     assert_eq!(s.chain_text(), "◆[ lpf 250 | nam·800D Modern › ir·Powerhouse 410 ]");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("(branche fuzz)")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("(branche fuzz)")), "{:?}", s.message);
 }
 
 /// Une capture qui inclut son baffle : pas de case « avec son IR ». Depuis l'onglet IR, la fenêtre
@@ -161,7 +161,7 @@ fn adding_goes_to_the_chain_in_place_mode() {
     s.on_key(Key::Esc);
     assert!(s.place.is_none() && s.space == Space::Library);
     assert_eq!(s.fx.chain, before);
-    assert_eq!(s.message.as_deref(), Some("rien n'est changé dans la chaîne"));
+    assert_eq!(s.message.text(), Some("rien n'est changé dans la chaîne"));
     // on recommence : le curseur sur le gate, Entrée pose juste après
     s.on_key(Key::Enter);
     s.on_key(Key::Down);
@@ -171,7 +171,7 @@ fn adding_goes_to_the_chain_in_place_mode() {
     assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }));
     assert!(s.place.is_none(), "posé");
     assert_eq!(s.chain_text(), "gate -60 › nam·800D Modern › ir·Powerhouse 410 › reverb");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("posé") && m.contains("[ ] pour le déplacer")));
+    assert!(s.message.text().is_some_and(|m| m.contains("posé") && m.contains("[ ] pour le déplacer")));
     assert_eq!(s.space, Space::Chain, "après la pose, on reste dans la Chaîne");
 }
 

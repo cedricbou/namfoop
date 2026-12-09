@@ -96,7 +96,7 @@ fn the_preset_volume_is_adjusted_saved_and_bounded() {
         s.on_key(Key::Char(','));
     }
     assert_eq!(s.fx.chain.volume_db, chain::VOLUME_MIN_DB);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("borne")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("borne")), "{:?}", s.message);
     for _ in 0..60 {
         s.on_key(Key::Char('.'));
     }
@@ -132,7 +132,7 @@ fn a_preset_whose_sound_is_missing_says_so() {
     assert!(s.presets[0].chain.is_none());
     assert!(s.preset_line(0).contains("modèle introuvable"), "{}", s.preset_line(0));
     assert_eq!(s.load_preset(0), Action::None);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("Perdu")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("Perdu")), "{:?}", s.message);
     // l'identifiant sert de filet quand le chemin a bougé
     let spec = PresetSpec {
         name: "Bougé".into(),
@@ -183,7 +183,7 @@ fn s_asks_for_a_name_and_the_header_follows() {
     let mut vide = with_chain(Vec::new());
     vide.on_key(Key::Char('S'));
     assert!(vide.naming.is_none());
-    assert_eq!(vide.message.as_deref(), Some("chaîne vide : rien à enregistrer"));
+    assert_eq!(vide.message.text(), Some("chaîne vide : rien à enregistrer"));
 }
 
 /// `P` : la banque, son filtre, et le chargement — qui demande **une fois** si la chaîne en cours
@@ -241,7 +241,7 @@ fn the_bank_loads_a_preset_and_asks_once_if_needed() {
     assert!(s.confirm_switch && s.pending_switch.is_some(), "la question s'ouvre");
     s.on_key(Key::Esc);
     assert!(!s.confirm_switch && s.pending_switch.is_none());
-    assert_eq!(s.message.as_deref(), Some("on reste sur cette chaîne"));
+    assert_eq!(s.message.text(), Some("on reste sur cette chaîne"));
     // Entrée : on charge quand même
     s.on_key(Key::Char('P'));
     s.on_key(Key::Enter);
@@ -307,7 +307,7 @@ fn page_keys_step_through_the_bank() {
     s.mark_start();
     // aucun preset : on le dit
     s.on_key(Key::PageDown);
-    assert_eq!(s.message.as_deref(), Some("aucun preset enregistré : S enregistre la chaîne"));
+    assert_eq!(s.message.text(), Some("aucun preset enregistré : S enregistre la chaîne"));
 
     let p = |name: &str, m: usize| with_chain(vec![Block::Leaf(nam(m))]).to_preset(name);
     s.adopt_presets(vec![
@@ -324,7 +324,7 @@ fn page_keys_step_through_the_bank() {
         assert!(matches!(s.on_key(Key::PageDown), Action::Play { .. }));
         assert_eq!(s.preset.as_ref().unwrap().name, attendu);
     }
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("(1/3)")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("(1/3)")), "{:?}", s.message);
     // et on recule, en bouclant dans l'autre sens
     for attendu in ["Zen", "Fuzz", "Ampli"] {
         s.on_key(Key::PageUp);
@@ -352,7 +352,7 @@ fn page_keys_step_through_the_bank() {
     assert_eq!(un.preset.as_ref().unwrap().name, "Seul");
     un.mark_start();
     un.on_key(Key::PageDown);
-    assert!(un.message.as_deref().is_some_and(|m| m.contains("un seul preset")), "{:?}", un.message);
+    assert!(un.message.text().is_some_and(|m| m.contains("un seul preset")), "{:?}", un.message);
 
     // dans la Bibliothèque, PgDn défile la liste et ne touche pas au preset
     let mut lib = sample();
@@ -387,14 +387,14 @@ fn n_starts_a_blank_chain_detached_from_the_preset() {
     assert_eq!(s.preset_label(), (String::new(), true), "l'en-tête n'annonce ni preset ni alerte");
     assert!(s.unsaved().is_empty(), "la chaîne vide est la nouvelle référence");
     assert_eq!(s.space, space::Space::Chain, "on arrive dans la Chaîne pour la bâtir");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("vierge")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("vierge")), "{:?}", s.message);
     // `S` ne réenregistre pas « Ampli » : la chaîne est vide, il n'y a rien à écrire
     s.on_key(Key::Char('S'));
-    assert_eq!(s.message.as_deref(), Some("chaîne vide : rien à enregistrer"));
+    assert_eq!(s.message.text(), Some("chaîne vide : rien à enregistrer"));
     assert!(s.naming.is_none());
     // déjà vierge et sans preset : `n` ne refait rien et le dit
     s.on_key(Key::Char('n'));
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("déjà vierge")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("déjà vierge")), "{:?}", s.message);
 
     // un bloc ajouté : `S` propose un nom neuf, pas celui de l'ancien preset (et au singulier)
     s.fx.chain = chain::Chain { blocks: vec![Block::Leaf(nam(1))], volume_db: 0.0, ..Default::default() };
@@ -517,7 +517,7 @@ fn d_asks_before_going_back_to_the_saved_preset() {
     let p = |name: &str, m: usize| with_chain(vec![Block::Leaf(nam(m))]).to_preset(name);
     s.adopt_presets(vec![("p1".into(), "Ampli".into(), "/x/a.preset.toml".into(), p("Ampli", 0))]);
     s.on_key(Key::Char('d'));
-    assert_eq!(s.message.as_deref(), Some("pas de preset : rien à quoi revenir"));
+    assert_eq!(s.message.text(), Some("pas de preset : rien à quoi revenir"));
     s.load_preset(0);
     s.on_key(Key::Char('d'));
     assert!(!s.ask_revert, "rien à défaire : pas de question");

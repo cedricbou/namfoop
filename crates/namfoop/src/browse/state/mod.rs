@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 
+use crate::notice::Notice;
 use crate::tui::Key;
 use library::recommend::NeedsIr;
 
@@ -187,7 +188,7 @@ pub struct State {
     pub align: bool,
     pub naming: Option<String>,
     pub editor: Option<Editor>,
-    pub message: Option<String>,
+    pub message: Notice,
     /// IR de référence épinglée (`c`), superposée dans le panneau spectre.
     pub reference: Option<usize>,
     /// Modèle de référence épinglé (`c` dans l'onglet Modèles) ; exclusif avec `reference`.
@@ -351,7 +352,7 @@ impl State {
             align: true,
             naming: None,
             editor: None,
-            message: None,
+            message: Notice::default(),
             reference: None,
             ref_model: None,
             editor_grain: None,
@@ -461,7 +462,7 @@ impl State {
                     Some(ModelRow::Direct) => {
                         self.model = None;
                         self.fresh();
-                        self.message = Some(match self.ir {
+                        self.message.legacy(match self.ir {
                             IrChoice::None => {
                                 "son direct de la basse : choisis une IR (onglet IR) pour l'écouter seule"
                                     .into()
@@ -478,12 +479,12 @@ impl State {
                 match (needs, self.ir) {
                     (NeedsIr::No, IrChoice::Item(_) | IrChoice::Blend) => {
                         self.ir = IrChoice::None;
-                        self.message = Some("baffle inclus dans la capture : IR retirée".into());
+                        self.message.legacy("baffle inclus dans la capture : IR retirée".into());
                     }
                     (NeedsIr::Yes, IrChoice::None) => {
                         if let Some(&best) = self.models[m].recommended.first() {
                             self.ir = IrChoice::Item(best);
-                            self.message = Some(format!("IR conseillée : {}", self.irs[best].label));
+                            self.message.legacy(format!("IR conseillée : {}", self.irs[best].label));
                         }
                     }
                     _ => {}
@@ -553,14 +554,14 @@ impl State {
     /// croire à une panne.
     fn toggle_metronome(&mut self) -> Action {
         if !self.metronome_routed {
-            self.message = Some(
+            self.message.legacy(
                 "aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup".into(),
             );
             return Action::None;
         }
         self.metronome = !self.metronome;
-        self.message =
-            Some(if self.metronome { "clic allumé (dans les in-ears)" } else { "clic éteint" }.into());
+        self.message
+            .legacy(if self.metronome { "clic allumé (dans les in-ears)" } else { "clic éteint" }.into());
         Action::None
     }
 
@@ -622,10 +623,10 @@ impl State {
             if self.space != space::Space::Chain {
                 self.start_fx.tempo_bpm = bpm;
             }
-            self.message = Some(format!("tempo {bpm:.1} BPM (tap)"));
+            self.message.legacy(format!("tempo {bpm:.1} BPM (tap)"));
         } else {
             // une seule frappe ne mesure rien : le dire plutôt que de ne rien faire
-            self.message = Some(format!("tempo {bpm:.1} BPM — tape encore pour le donner"));
+            self.message.legacy(format!("tempo {bpm:.1} BPM — tape encore pour le donner"));
         }
         Action::None
     }
@@ -675,7 +676,7 @@ impl State {
         self.moved();
         // une ligne fait entendre un son : à l'accordeur, elle rend le son, comme un preset
         if self.sound_changed() {
-            self.message = Some("son rendu".into());
+            self.message.legacy("son rendu".into());
         }
     }
 

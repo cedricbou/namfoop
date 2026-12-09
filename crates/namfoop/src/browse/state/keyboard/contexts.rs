@@ -74,7 +74,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 let mut s = staged_set();
                 s.play_set_sound((0, 0));
                 s.on_key(Key::Char('2'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.space == Space::Chain && s.set.is_some(),
@@ -136,7 +136,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
             build: || {
                 let mut s = staged_set();
                 s.play_set_sound((0, 0));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.space == Space::Set && s.set.as_ref().is_some_and(|x| x.at.is_some()),
@@ -147,7 +147,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 let mut s = staged_set();
                 s.play_set_sound((0, 0));
                 s.on_key(Key::Char('e'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.set_edit.is_some(),
@@ -159,7 +159,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.play_set_sound((0, 0));
                 s.on_key(Key::Char('e'));
                 s.on_key(Key::Char('r')); // renommer : la saisie prend TOUT le clavier
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.set_edit.as_ref().is_some_and(|e| e.typing.is_some()),
@@ -172,7 +172,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_key(Key::Char('e'));
                 s.on_key(Key::Right); // viser un son, puis Entrée ouvre la liste
                 s.on_key(Key::Enter);
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.set_edit.as_ref().is_some_and(|e| e.picking.is_some()),
@@ -184,7 +184,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.play_set_sound((0, 0));
                 s.on_key(Key::Char('e'));
                 s.on_key(Key::Char('X'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.set_edit.as_ref().is_some_and(|e| e.confirm_remove),
@@ -271,7 +271,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 let mut s = staged_set();
                 s.locked = true;
                 s.play_set_sound((0, 0));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.locked,
@@ -283,7 +283,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.locked = true;
                 s.play_set_sound((0, 0));
                 s.on_key(Key::Char('q'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.locked && s.confirm_quit,
@@ -295,7 +295,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_key(Key::Down);
                 s.tick(10_000); // l'écoute différée part : le banc joue, la chaîne est restée vide
                 s.on_key(Key::Char('q'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.confirm_quit && s.empty_chain_warning().is_some(),
@@ -310,7 +310,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                     s.on_key(Key::Down); // Type -> Entrée -> IR -> Marque
                 }
                 s.on_key(Key::Enter);
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.editor.as_ref().is_some_and(|e| e.typing.is_some()),
@@ -321,7 +321,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 let mut s = chain_of_three();
                 s.on_key(Key::Enter); // le sélecteur sur le bloc nam
                 s.on_key(Key::Char('/'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.picker.as_ref().is_some_and(|p| p.filtering),
@@ -333,7 +333,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_key(Key::Char('s')); // le nam et son ir partent en parallèle de bandes
                 s.on_key(Key::Right);
                 s.on_key(Key::Right); // dernier bloc de la branche -> la sortie ◇
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| matches!(s.fx.cursor, chain::Cursor::Merge(_)),
@@ -346,7 +346,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_midi(midi_io::Event::Control { cc: 108, value: 127 }, 0, 0);
                 s.tick(700);
                 s.on_midi(midi_io::Event::Control { cc: 108, value: 0 }, 750_000, 0);
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.tools.as_ref().is_some_and(|t| t.list.is_none()),
@@ -360,7 +360,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_midi(midi_io::Event::Control { cc: 108, value: 0 }, 750_000, 0);
                 s.on_midi(midi_io::Event::Control { cc: 105, value: 127 }, 1_000_000, 0);
                 s.on_midi(midi_io::Event::Control { cc: 105, value: 0 }, 1_100_000, 0);
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.tools.as_ref().is_some_and(|t| t.list.is_some()),
@@ -374,7 +374,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_midi(midi_io::Event::Control { cc: 108, value: 0 }, 750_000, 0);
                 s.on_midi(midi_io::Event::Control { cc: 106, value: 127 }, 1_000_000, 0);
                 s.on_midi(midi_io::Event::Control { cc: 106, value: 0 }, 1_100_000, 0);
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.tools.as_ref().is_some_and(|t| t.tempo),
@@ -388,7 +388,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_midi(midi_io::Event::Control { cc: 108, value: 0 }, 750_000, 0);
                 s.on_midi(midi_io::Event::Control { cc: 107, value: 127 }, 1_000_000, 0);
                 s.on_midi(midi_io::Event::Control { cc: 107, value: 0 }, 1_100_000, 0);
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.tools.as_ref().is_some_and(|t| t.preset),
@@ -401,7 +401,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
                 s.on_key(Key::Char('2'));
                 s.fx.chain.volume_db = 2.0; // le preset joué a des réglages
                 s.on_key(Key::Char('d'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.ask_revert,
@@ -411,7 +411,7 @@ pub(in crate::browse::state) fn contexts() -> Vec<Ctx> {
             build: || {
                 let mut s = staged_set();
                 s.on_key(Key::Char('u'));
-                s.message = None;
+                s.message.clear();
                 s
             },
             check: |s| s.bass_cut() && s.space == Space::Set,
@@ -475,6 +475,6 @@ fn staged_set() -> State {
     let find = |q: &str| names.iter().position(|n| n == q);
     s.set = Some(super::super::set::ActiveSet::new("s".into(), "concert".into(), spec, &find));
     s.on_key(Key::Char('3'));
-    s.message = None;
+    s.message.clear();
     s
 }

@@ -74,14 +74,14 @@ impl State {
         let (nam, what, model, ir) = match self.tab {
             Tab::Models => {
                 let Some(m) = self.model else {
-                    self.message = Some("son direct : rien à mettre dans la chaîne".into());
+                    self.message.legacy("son direct : rien à mettre dans la chaîne".into());
                     return Action::None;
                 };
                 (true, self.models[m].label.clone(), Some(m), self.ir)
             }
             Tab::Irs | Tab::Blend => {
                 if self.ir == IrChoice::None {
-                    self.message = Some(
+                    self.message.legacy(
                         "aucune IR : rien à mettre dans la chaîne (x dans la Chaîne retire un bloc)".into(),
                     );
                     return Action::None;
@@ -111,15 +111,15 @@ impl State {
             let labels: Vec<String> = items.iter().map(|l| self.leaf_label(l)).collect();
             self.fx.chain.blocks = items.into_iter().map(Block::Leaf).collect();
             self.fx.cursor = Cursor::Top(0);
-            self.message =
-                Some(format!("chaîne créée : {}  ·  2 pour l'habiller d'effets", labels.join(" › ")));
+            self.message
+                .legacy(format!("chaîne créée : {}  ·  2 pour l'habiller d'effets", labels.join(" › ")));
             return action;
         }
         // sinon, toujours la fenêtre : un `remplacer` par bloc du bon type, puis `ajouter`
         send.opts = self.blocks_of_kind(nam).into_iter().map(SendOpt::Replace).collect();
         send.opts.push(SendOpt::Add);
         self.send = Some(send);
-        self.message = None;
+        self.message.clear();
         action
     }
 
@@ -211,7 +211,7 @@ impl State {
             Key::Enter => return Some(self.apply_send()),
             Key::Esc => {
                 self.send = None;
-                self.message = Some("rien n'est changé dans la chaîne".into());
+                self.message.legacy("rien n'est changé dans la chaîne".into());
             }
             _ => {}
         }
@@ -228,7 +228,7 @@ impl State {
                 // on passe dans la Chaîne pour choisir l'endroit ; rien n'est écrit encore
                 self.place = Some(Place { items, label: labels.join(" › ") });
                 self.space = Space::Chain;
-                self.message = None;
+                self.message.clear();
                 self.play()
             }
             SendOpt::Replace(cur) => {
@@ -260,8 +260,8 @@ impl State {
                     }
                 }
                 let new = self.fx.chain.leaf(cur).map(|l| self.leaf_label(l)).unwrap_or_default();
-                self.message =
-                    Some(format!("{old}{branch} remplacé par {new}{extra}  ·  2 pour voir la chaîne"));
+                self.message
+                    .legacy(format!("{old}{branch} remplacé par {new}{extra}  ·  2 pour voir la chaîne"));
                 // on reste dans la Bibliothèque ; la chaîne n'est pas écoutée, rien à reconstruire
                 Action::None
             }
@@ -296,13 +296,13 @@ impl State {
                     self.insert_leaf(leaf, false);
                 }
                 let branch = self.branch_of(self.fx.cursor);
-                self.message = Some(format!("{} posé{branch}  ·  [ ] pour le déplacer", p.label));
+                self.message.legacy(format!("{} posé{branch}  ·  [ ] pour le déplacer", p.label));
                 return Some(self.play());
             }
             Key::Esc => {
                 self.place = None;
                 self.space = Space::Library;
-                self.message = Some("rien n'est changé dans la chaîne".into());
+                self.message.legacy("rien n'est changé dans la chaîne".into());
                 return Some(self.play());
             }
             _ => {}

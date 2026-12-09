@@ -42,7 +42,7 @@ impl State {
         // mais sous les saisies, où `h` est une lettre.
         if matches!(key, Key::Char('h') | Key::Char('?')) && !self.typing() {
             self.help = true;
-            self.message = None;
+            self.message.clear();
             return Action::None;
         }
         // **L'étage pédale passe au-dessus des fenêtres** (ADR 0009 : `*` et `k` sont des gestes
@@ -75,7 +75,7 @@ impl State {
                     return self.return_to_game();
                 }
                 self.tools = None;
-                self.message = None;
+                self.message.clear();
                 // sur scène, la touche passe par le verrou : `1` n'y change pas d'espace
                 return if self.locked {
                     self.locked_key(key)
@@ -92,7 +92,7 @@ impl State {
                 _ => None,
             };
             // le message d'annulation de la fenêtre n'a plus d'intérêt : le geste demandé parle
-            self.message = None;
+            self.message.clear();
             return self.pedal_key(key).unwrap_or(Action::None);
         }
         match ctx {
@@ -139,21 +139,21 @@ impl State {
         let u = self.tuner_key.label();
         if key == self.tuner_key || key == Key::Esc {
             self.restore_sound();
-            self.message =
-                Some(format!("{} → son rendu", if key == Key::Esc { "Échap" } else { u.as_str() }));
+            self.message
+                .legacy(format!("{} → son rendu", if key == Key::Esc { "Échap" } else { u.as_str() }));
             return Action::None;
         }
         match key {
             Key::Char('j') => return self.return_to_game(),
             Key::Char('h') | Key::Char('?') => {
                 self.help = true;
-                self.message = None;
+                self.message.clear();
                 return Action::None;
             }
             // la question « Quitter ? » s'ouvre par-dessus l'accordeur, la basse restant coupée
             Key::Char('q') if self.locked => {
                 self.confirm_quit = true;
-                self.message = None;
+                self.message.clear();
                 return Action::None;
             }
             Key::Char('q') => return self.quit_or_confirm(),
@@ -178,7 +178,7 @@ impl State {
         if plays {
             return if self.locked { self.locked_key(key) } else { self.tiers(key) };
         }
-        self.message = Some(format!("l'accordeur coupe la basse : {u} ou Échap rend le son"));
+        self.message.legacy(format!("l'accordeur coupe la basse : {u} ou Échap rend le son"));
         Action::None
     }
 
@@ -222,7 +222,7 @@ impl State {
                 let preset = std::mem::take(&mut self.naming_preset);
                 self.naming = None;
                 if n.is_empty() {
-                    self.message = Some(
+                    self.message.legacy(
                         if preset {
                             "nom vide : preset non enregistré"
                         } else {
@@ -295,7 +295,7 @@ impl State {
             Key::Char('j') => self.return_to_game(),
             Key::Char('h') | Key::Char('?') => {
                 self.help = true;
-                self.message = None;
+                self.message.clear();
                 Action::None
             }
             _ => return None,
@@ -326,11 +326,11 @@ impl State {
             Key::Char('n') => self.new_chain_or_confirm(),
             Key::Char('P') => {
                 self.bank = Some(preset::Bank::default());
-                self.message = if self.presets.is_empty() {
-                    Some("aucun preset enregistré : S enregistre la chaîne".into())
+                if self.presets.is_empty() {
+                    self.message.legacy("aucun preset enregistré : S enregistre la chaîne".into());
                 } else {
-                    None
-                };
+                    self.message.clear();
+                }
                 Action::None
             }
             _ => return None,
@@ -346,7 +346,7 @@ impl State {
     /// ignorer la zone de message — elle ne doit annoncer que ce qui est vrai.
     fn global_key(&mut self, key: Key) -> Action {
         match key {
-            Key::Esc => self.message = Some("Échap ne quitte pas : q pour quitter".into()),
+            Key::Esc => self.message.legacy("Échap ne quitte pas : q pour quitter".into()),
             _ => self.unhandled = Some(key),
         }
         Action::None
@@ -394,10 +394,10 @@ impl State {
                     self.listen_ref = false;
                     if self.ref_model == Some(m) {
                         self.ref_model = None;
-                        self.message = Some("modèle de référence retiré".into());
+                        self.message.legacy("modèle de référence retiré".into());
                     } else {
                         self.ref_model = Some(m);
-                        self.message = Some(if self.model == Some(m) {
+                        self.message.legacy(if self.model == Some(m) {
                             format!(
                                 "◆ modèle de référence (B) : {} — choisis maintenant un autre modèle (A), puis r",
                                 self.models[m].label
@@ -422,12 +422,12 @@ impl State {
                     if self.reference == Some(i) {
                         self.reference = None;
                         self.listen_ref = false;
-                        self.message = Some("référence retirée".into());
+                        self.message.legacy("référence retirée".into());
                         return Some(self.play());
                     }
                     self.reference = Some(i);
                     self.listen_ref = false;
-                    self.message = Some(if self.ir == IrChoice::Item(i) {
+                    self.message.legacy(if self.ir == IrChoice::Item(i) {
                         format!(
                             "◆ référence (B) : {} — choisis maintenant une autre IR (A) avec ↑↓, puis r pour comparer",
                             self.irs[i].label
@@ -470,7 +470,7 @@ impl State {
             }
             Key::Char('s') if self.tab == Tab::Blend => {
                 if self.blend.is_empty() {
-                    self.message = Some("mélange vide : espace sur une IR (onglet IR) pour l'ajouter".into());
+                    self.message.legacy("mélange vide : espace sur une IR (onglet IR) pour l'ajouter".into());
                 } else {
                     self.naming = Some(self.default_blend_name());
                 }
@@ -521,13 +521,13 @@ impl State {
             Key::Char('j') => self.return_to_game(),
             Key::Char('h') | Key::Char('?') => {
                 self.help = true;
-                self.message = None;
+                self.message.clear();
                 Action::None
             }
             Key::Char('q') => {
                 // la scène se quitte volontairement : la fenêtre le demande (§ 9)
                 self.confirm_quit = true;
-                self.message = None;
+                self.message.clear();
                 Action::None
             }
             _ => {
@@ -538,7 +538,7 @@ impl State {
                     .filter(|b| !b.bar.is_empty())
                     .map(|b| b.bar)
                     .collect();
-                self.message = Some(format!("🔒 run --set : rien ne s'édite ici ({})", ok.join(" · ")));
+                self.message.legacy(format!("🔒 run --set : rien ne s'édite ici ({})", ok.join(" · ")));
                 Action::None
             }
         }

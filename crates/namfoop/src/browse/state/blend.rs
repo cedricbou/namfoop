@@ -23,7 +23,7 @@ impl State {
         } else {
             self.ir = IrChoice::Blend;
         }
-        self.message = Some(format!("mélange : {} IR", self.blend.len()));
+        self.message.legacy(format!("mélange : {} IR", self.blend.len()));
         self.play()
     }
 

@@ -179,8 +179,8 @@ pub fn render(s: &State, base: &crate::config::Config, f: &mut Frame) {
     f.render_widget(Paragraph::new(lines).block(Block::bordered()).wrap(Wrap { trim: false }), body);
 
     let mut foot = vec![help(keys)];
-    if let Some(m) = &s.message {
-        foot.insert(0, Line::from(Span::styled(m.clone(), Style::new().fg(theme::warn()))));
+    if let Some(m) = s.message.text() {
+        foot.insert(0, Line::from(Span::styled(m.to_string(), Style::new().fg(theme::warn()))));
     }
     f.render_widget(Paragraph::new(foot), bottom);
 }

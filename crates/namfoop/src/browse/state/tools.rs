@@ -163,7 +163,7 @@ impl State {
     pub(super) fn open_tools(&mut self) -> Action {
         self.forget_aim(false);
         self.tools = Some(Tools::default());
-        self.message = Some("outils : le son ne change pas".into());
+        self.message.legacy("outils : le son ne change pas".into());
         Action::None
     }
 
@@ -180,13 +180,13 @@ impl State {
                     .position(|(sp, tab, _)| *sp == self.space && (*sp != Space::Library || *tab == self.tab))
                     .unwrap_or(0);
                 self.open_tool_list(ListKind::Space, here);
-                self.message = None;
+                self.message.clear();
             }
             Entry::TempoClick => {
                 if let Some(t) = self.tools.as_mut() {
                     t.tempo = true;
                 }
-                self.message = Some(format!("♩ {:.0} · ① ② tapent, ③ le clic", self.heard_tempo_bpm()));
+                self.message.legacy(format!("♩ {:.0} · ① ② tapent, ③ le clic", self.heard_tempo_bpm()));
             }
             // les autres entrées arrivent avec leurs stories ; d'ici là, l'entrée le dit et
             // renvoie à la touche qui fait déjà la chose
@@ -194,22 +194,22 @@ impl State {
                 if let Some(t) = self.tools.as_mut() {
                     t.preset = true;
                 }
-                self.message = None;
+                self.message.clear();
             }
             Entry::Instrument => {
                 if self.instrument.list.is_empty() {
-                    self.message = Some("aucun instrument : namfoop instrument en déclare un".into());
+                    self.message.legacy("aucun instrument : namfoop instrument en déclare un".into());
                 } else {
                     let now = self.instrument.now;
                     let here = self.instrument.list.iter().position(|(n, _)| Some(*n) == now).unwrap_or(0);
                     self.open_tool_list(ListKind::Instrument, here);
-                    self.message = None;
+                    self.message.clear();
                 }
             }
             // la liste des sets est demandée à la boucle, qui seule voit la bibliothèque
             Entry::Set => {
                 self.open_tool_list(ListKind::Set, 0);
-                self.message = None;
+                self.message.clear();
                 return Action::ListSets;
             }
         }
@@ -263,7 +263,7 @@ impl State {
             if to < n {
                 t.page = to;
             }
-            self.message = Some(format!("outils {}/{n}", t.page + 1));
+            self.message.legacy(format!("outils {}/{n}", t.page + 1));
         }
         Action::None
     }
@@ -277,7 +277,7 @@ impl State {
         }
         if let Some(t) = self.tools.as_mut() {
             t.page = (t.page + 1) % n;
-            self.message = Some(format!("outils {}/{n}", t.page + 1));
+            self.message.legacy(format!("outils {}/{n}", t.page + 1));
         }
         Action::None
     }
@@ -285,7 +285,7 @@ impl State {
     /// ④ dans la couche : on en sort, le son n'a pas changé.
     pub(super) fn exit_tools(&mut self) -> Action {
         self.tools = None;
-        self.message = Some(self.playing_line());
+        self.message.legacy(self.playing_line());
         Action::None
     }
 
@@ -342,7 +342,7 @@ impl State {
         } else {
             Action::None
         };
-        self.message = Some(format!("espace : {}", &label[2..]));
+        self.message.legacy(format!("espace : {}", &label[2..]));
         action
     }
 
@@ -353,7 +353,7 @@ impl State {
             t.list = None;
             t.preset = false;
         }
-        self.message = None;
+        self.message.clear();
         Action::None
     }
 
@@ -361,11 +361,11 @@ impl State {
     /// pas de nom. Une chaîne sans nom se nomme au clavier.
     pub(super) fn tools_save_preset(&mut self) -> Action {
         let Some(name) = self.preset.as_ref().map(|p| p.name.clone()) else {
-            self.message = Some("cette chaîne n'a pas encore de nom : S au clavier".into());
+            self.message.legacy("cette chaîne n'a pas encore de nom : S au clavier".into());
             return Action::None;
         };
         if !self.has_draft_current() {
-            self.message = Some(format!("« {name} » est déjà tel qu'enregistré"));
+            self.message.legacy(format!("« {name} » est déjà tel qu'enregistré"));
             return Action::None;
         }
         Action::SavePreset(name)
@@ -378,7 +378,7 @@ impl State {
     pub fn return_to_game(&mut self) -> Action {
         self.forget_aim(false);
         let last = self.close_surfaces();
-        self.message = Some(self.playing_line());
+        self.message.legacy(self.playing_line());
         last
     }
 
@@ -439,7 +439,7 @@ impl State {
             Key::Down if in_list => self.tools_list_step(true),
             Key::Enter if in_list => self.tools_list_choose(),
             _ => {
-                self.message = Some("outils : ④ ou Échap pour sortir, j pour revenir au jeu".into());
+                self.message.legacy("outils : ④ ou Échap pour sortir, j pour revenir au jeu".into());
                 Action::None
             }
         }
@@ -470,7 +470,7 @@ mod tests {
     }
 
     fn msg(s: &State) -> String {
-        s.message.clone().unwrap_or_default()
+        s.message.text().unwrap_or_default().to_string()
     }
 
     #[test]

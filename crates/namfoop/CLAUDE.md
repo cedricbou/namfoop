@@ -59,6 +59,13 @@ question/       LA QUESTION (docs/design/pilotage-au-pied.md § 8), la seule for
                 proposée ; ce que font une touche et une intention au pied ; une réponse qui écrit
                 ne se valide pas au pied), ui.rs (le dessin). browse (state/question.rs) et
                 prepare.rs la posent ; ce que fait chaque réponse reste chez eux
+notice/         CE QUE L'ÉCRAN DIT (docs/design/regles-interface.md), le seul passage pour l'écrire :
+                mod.rs (pur : `Notice`, le message courant, aux champs privés ; `legacy` le dit
+                sans ton, sans cible et sans durée, `clear` l'efface, `text` le lit pour le
+                dessin, les oracles et les tests). Les `State` de browse et de setup le portent
+                dans `message` ; celui de midi_screen porte `Said`, le même passage plus le ton
+                de sa ligne. legacy.txt : les appels à `legacy(` comptés par zone ;
+                check-arch.sh exige ces comptes, qui ne font que descendre
 stage.rs        LA SESSION QUI JOUE ET SES RELANCES (`browse`, `run --set`) : préparation, écran,
                 et, quand l'écran rend `Outcome::relaunch` (un autre instrument confirmé au pied,
                 ou le même à recalibrer, docs/design/instruments.md § 8), on recommence avec cet

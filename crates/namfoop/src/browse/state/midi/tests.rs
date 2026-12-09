@@ -30,7 +30,7 @@ fn a_program_change_installs_the_bank_slot() {
     assert_eq!(s.presets.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Chill verse", "Punk chorus"]);
     assert!(matches!(s.on_midi(Event::ProgramChange(2), 0, 0), Action::Play { .. }));
     assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Punk chorus".into()));
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("Punk chorus")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("Punk chorus")), "{:?}", s.message);
     assert!(s.unsaved().is_empty(), "le preset chargé est la référence");
     // et le premier aussi : la place 1 est bien la première, pas la seconde
     assert!(matches!(s.on_midi(Event::ProgramChange(1), 0, 0), Action::Play { .. }));
@@ -66,12 +66,12 @@ fn a_program_change_out_of_the_bank_is_ignored_and_said() {
     let mut s = bank();
     for n in [3, 128] {
         assert_eq!(s.on_midi(Event::ProgramChange(n), 0, 0), Action::None);
-        assert!(s.message.as_deref().is_some_and(|m| m.contains("2 place")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.contains("2 place")), "{:?}", s.message);
         assert!(s.preset.is_none(), "aucun preset n'a été installé");
     }
     let mut vide = with_chain(vec![Block::Leaf(nam(0))]);
     assert_eq!(vide.on_midi(Event::ProgramChange(1), 0, 0), Action::None);
-    assert!(vide.message.as_deref().is_some_and(|m| m.contains("aucun preset")), "{:?}", vide.message);
+    assert!(vide.message.text().is_some_and(|m| m.contains("aucun preset")), "{:?}", vide.message);
 }
 
 /// Un preset illisible : le message le nomme, et le son ne change pas.
@@ -81,7 +81,7 @@ fn a_broken_preset_called_by_midi_keeps_the_sound() {
     s.presets[0].chain = None;
     s.presets[0].broken = Some("modèle introuvable".into());
     assert_eq!(s.on_midi(Event::ProgramChange(1), 0, 0), Action::None);
-    let m = s.message.clone().unwrap_or_default();
+    let m = s.message.text().unwrap_or_default();
     assert!(m.contains("Chill verse") && m.contains("modèle introuvable"), "{m}");
     assert!(s.preset.is_none(), "rien n'a été installé");
 }
@@ -94,7 +94,7 @@ fn a_program_change_waits_for_the_end_of_a_text_entry() {
     s.on_key(Key::Char('S')); // nommer le preset
     assert!(s.typing());
     assert_eq!(s.on_midi(Event::ProgramChange(2), 0, 0), Action::None);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("saisie")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("saisie")), "{:?}", s.message);
     assert!(s.preset.is_none());
 }
 
@@ -104,11 +104,11 @@ fn a_program_change_waits_for_the_end_of_a_text_entry() {
 fn the_known_ccs_say_why_they_do_nothing_without_a_set() {
     let mut s = bank();
     assert_eq!(s.on_midi(Event::Control { cc: 34, value: 2 }, 0, 0), Action::None);
-    let m = s.message.clone().unwrap_or_default();
+    let m = s.message.text().unwrap_or_default();
     assert!(m.contains("CC 34") && m.contains("sans set"), "{m}");
 
     assert_eq!(s.on_midi(Event::Control { cc: super::CC_BANK_SELECT, value: 1 }, 0, 0), Action::None);
-    let m = s.message.clone().unwrap_or_default();
+    let m = s.message.text().unwrap_or_default();
     assert!(m.contains("Bank Select") && m.contains("set"), "{m}");
     assert!(s.preset.is_none(), "aucun de ces CC n'installe quoi que ce soit");
 }
@@ -119,10 +119,10 @@ fn the_sound_cc_number_is_configurable() {
     let mut s = bank();
     s.midi = super::MidiKeys { cc_sound: 69, ..Default::default() };
     s.on_midi(Event::Control { cc: 69, value: 2 }, 0, 0);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("CC 69")), "{:?}", s.message);
-    s.message = None;
+    assert!(s.message.text().is_some_and(|m| m.contains("CC 69")), "{:?}", s.message);
+    s.message.clear();
     s.on_midi(Event::Control { cc: 34, value: 2 }, 0, 0);
-    assert_eq!(s.message, None, "34 ne veut plus rien dire : ignoré sans bruit");
+    assert_eq!(s.message.text(), None, "34 ne veut plus rien dire : ignoré sans bruit");
 }
 
 /// Une horloge de `beats` noires à `bpm`, en partant de `from_us`. Rend l'instant du dernier
@@ -198,7 +198,7 @@ fn a_foot_tap_is_exactly_the_star_key() {
     tap(&mut s, at + 1 + 400_000); // deux frappes à 400 ms = 150 BPM
     assert_eq!(s.tempo_source(), TempoSource::Tap, "le tap passe devant l'horloge");
     assert!((s.heard_tempo_bpm() - 150.0).abs() < 1.0, "{} BPM", s.heard_tempo_bpm());
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("(tap)")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("(tap)")), "{:?}", s.message);
     // comme `*`, il modifie le preset : l'étoile « non enregistré » apparaît (ADR 0008)
     assert!(!s.unsaved().is_empty());
     // et l'horloge ne reprend la main que sur un événement net
@@ -236,9 +236,9 @@ fn the_tap_cc_number_is_configurable() {
     s.on_midi(Event::Control { cc: 64, value: 127 }, 500_000, 0);
     assert_eq!(s.tempo_source(), TempoSource::Tap);
     s.midi = super::MidiKeys::default();
-    s.message = None;
+    s.message.clear();
     s.on_midi(Event::Control { cc: 64, value: 127 }, 1_000_000, 0);
-    assert_eq!(s.message, None, "64 ne veut plus rien dire : ignoré sans bruit");
+    assert_eq!(s.message.text(), None, "64 ne veut plus rien dire : ignoré sans bruit");
 }
 
 /// Le morceau des tests du set : 2 mesures de 4/4 liées à `clean`, 1 de 4/4 liée à `fuzz`,
@@ -288,7 +288,7 @@ pub(in crate::browse::state) fn scene() -> State {
     s.on_key(Key::Char('3'));
     s.play_set_sound((0, 0));
     s.mark_start();
-    s.message = None;
+    s.message.clear();
     s
 }
 
@@ -309,7 +309,7 @@ fn a_program_change_calls_the_song_with_that_pc() {
     // la fenêtre passée, le morceau se joue sur son son 1
     assert!(matches!(s.tick(100), Action::Play { .. }));
     assert_eq!(at(&s), Some((1, 0)));
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("Marée basse")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("Marée basse")), "{:?}", s.message);
     // et une seule fois : la demande est consommée
     assert_eq!(s.tick(200), Action::None);
 }
@@ -344,7 +344,7 @@ fn a_late_cc_speaks_of_the_song_being_played() {
 fn a_pc_no_song_carries_is_ignored_and_said() {
     let mut s = scene();
     assert_eq!(s.on_midi(Event::ProgramChange(3), 0, 0), Action::None);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("PC 3")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("PC 3")), "{:?}", s.message);
     assert_eq!(s.tick(100), Action::None, "et rien ne se joue ensuite");
     assert_eq!(at(&s), Some((0, 0)));
 }
@@ -358,7 +358,7 @@ fn a_cc_calls_the_sound_of_the_song_played() {
     assert_eq!(at(&s), Some((0, 1)));
 
     assert_eq!(s.on_midi(Event::Control { cc: 34, value: 5 }, 1000, 0), Action::None);
-    let m = s.message.clone().unwrap_or_default();
+    let m = s.message.text().unwrap_or_default();
     assert!(m.contains("Le Phare") && m.contains("2 sons"), "{m}");
     assert_eq!(at(&s), Some((0, 1)), "le son joué n'a pas changé");
 }
@@ -398,7 +398,7 @@ fn a_song_position_lands_in_the_right_bar() {
 
     // au-delà de ce que le morceau déclare : on le dit, et la battue ne bouge pas
     s.on_midi(Event::SongPosition(500), 2000, 0);
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("au-delà")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("au-delà")), "{:?}", s.message);
     let set = s.set.as_ref().expect("set");
     assert_eq!((set.prompt_section, set.beat.bar, set.beat.tick), (2, 0, 0));
 }
@@ -421,15 +421,15 @@ fn cc_15_cuts_and_gives_back_and_is_not_a_toggle() {
     let mut s = bank();
     s.on_midi(Event::Control { cc: 15, value: 127 }, 0, 0);
     assert!(s.bass_cut());
-    assert_eq!(s.message.as_deref(), Some("CC 15 = 127 → basse coupée, accordeur"));
+    assert_eq!(s.message.text(), Some("CC 15 = 127 → basse coupée, accordeur"));
     s.on_midi(Event::Control { cc: 15, value: 127 }, 0, 0);
     assert!(s.bass_cut(), "pas une bascule");
-    assert_eq!(s.message.as_deref(), Some("CC 15 = 127 : la basse est déjà coupée, rien ne change"));
+    assert_eq!(s.message.text(), Some("CC 15 = 127 : la basse est déjà coupée, rien ne change"));
     s.on_midi(Event::Control { cc: 15, value: 0 }, 0, 0);
     assert!(!s.bass_cut());
-    assert_eq!(s.message.as_deref(), Some("CC 15 = 0 → son rendu"));
+    assert_eq!(s.message.text(), Some("CC 15 = 0 → son rendu"));
     s.on_midi(Event::Control { cc: 15, value: 0 }, 0, 0);
-    assert_eq!(s.message.as_deref(), Some("CC 15 = 0 : la basse n'est pas coupée, rien ne change"));
+    assert_eq!(s.message.text(), Some("CC 15 = 0 : la basse n'est pas coupée, rien ne change"));
 }
 
 /// **Jamais muet au début d'un titre** : un PC et un `Start` rendent le son ; `Continue` et
@@ -443,7 +443,7 @@ fn a_program_change_or_start_gives_the_sound_back() {
     assert!(s.bass_cut(), "ni Continue ni l'horloge ne rendent le son");
     s.on_midi(Event::ProgramChange(2), 0, 0);
     assert!(!s.bass_cut(), "un PC rend le son");
-    assert!(s.message.as_deref().unwrap_or("").ends_with("son rendu"), "{:?}", s.message);
+    assert!(s.message.text().unwrap_or("").ends_with("son rendu"), "{:?}", s.message);
     s.on_midi(Event::Control { cc: 15, value: 127 }, 0, 0);
     s.on_midi(Event::ClockStart, 0, 0);
     assert!(!s.bass_cut(), "Start rend le son");
@@ -499,7 +499,7 @@ fn a_muted_gesture_does_nothing_and_says_so() {
     ];
     let cc = Event::Control { cc: 34, value: 1 };
     assert_eq!(s.on_midi_from(cc, Some(1), 0, 0), Action::None);
-    assert!(s.message.clone().unwrap_or_default().contains("coupé"), "{:?}", s.message);
+    assert!(s.message.text().unwrap_or_default().contains("coupé"), "{:?}", s.message);
     assert!(
         matches!(s.on_midi_from(cc, Some(5), 1000, 0), Action::Play { .. }),
         "le canal 5 n'est pas coupé"
@@ -518,11 +518,11 @@ fn the_song_ccs_step_through_the_set_like_the_arrows() {
     assert_eq!(s.on_midi(Event::Control { cc: 104, value: 0 }, 1000, 0), Action::None, "le relâcher");
     assert_eq!(at(&s), Some((1, 0)), "une seule fois");
     assert_eq!(s.on_midi(Event::Control { cc: 104, value: 127 }, 2000, 0), Action::None);
-    assert_eq!(s.message.as_deref(), Some("dernier morceau"), "pas de bouclage");
+    assert_eq!(s.message.text(), Some("dernier morceau"), "pas de bouclage");
     assert!(matches!(s.on_midi(Event::Control { cc: 103, value: 127 }, 3000, 0), Action::Play { .. }));
     assert_eq!(at(&s), Some((0, 0)));
     assert_eq!(s.on_midi(Event::Control { cc: 103, value: 64 }, 4000, 0), Action::None);
-    assert_eq!(s.message.as_deref(), Some("premier morceau"));
+    assert_eq!(s.message.text(), Some("premier morceau"));
 }
 
 /// Pendant l'accordage, changer de morceau au pied **rend le son**, comme tout chargement.
@@ -542,7 +542,7 @@ fn the_song_ccs_without_a_set_say_so() {
     let mut s = bank();
     s.on_key(Key::Char('1'));
     assert_eq!(s.on_midi(Event::Control { cc: 104, value: 127 }, 0, 0), Action::None);
-    assert_eq!(s.message.as_deref(), Some("CC 104 : aucun set ouvert"));
+    assert_eq!(s.message.text(), Some("CC 104 : aucun set ouvert"));
 }
 
 /// Un PC en attente est oublié par un changement de morceau au pied : la dernière demande gagne.
@@ -567,7 +567,7 @@ fn the_song_ccs_are_settable_and_mutable() {
     s.midi_channels = vec![(1, crate::cli_midi::Numbers { muted, ..Default::default() })];
     assert_eq!(s.on_midi_from(Event::Control { cc: 103, value: 127 }, Some(1), 2000, 0), Action::None);
     assert!(
-        s.message.clone().unwrap_or_default().contains("le morceau précédent est coupé"),
+        s.message.text().unwrap_or_default().contains("le morceau précédent est coupé"),
         "{:?}",
         s.message
     );

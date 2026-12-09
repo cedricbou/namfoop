@@ -82,7 +82,7 @@ fn i_deplie_et_c_choisit_le_canal() {
     s.on_key(Key::Char('i'));
     assert!(s.open.contains(&0));
     s.on_key(Key::Char('C'));
-    assert!(s.message.as_ref().is_some_and(|m| m.0.starts_with("aucun canal réglé")));
+    assert!(s.message.text().is_some_and(|m| m.starts_with("aucun canal réglé")));
     s.on_key(Key::BackTab);
     for c in ["5", "1"] {
         s.on_key(Key::Char('a'));
@@ -105,10 +105,7 @@ fn s_enregistre_le_set_sur_le_plan_et_quitter_l_onglet_previent() {
     s.on_key(Key::Enter);
     assert_eq!(s.on_key(Key::Char('S')), Action::SaveSet);
     s.on_key(Key::Left);
-    assert_eq!(
-        s.message.as_ref().map(|m| m.0.as_str()),
-        Some("set non enregistré : S sur Plan du set pour le garder")
-    );
+    assert_eq!(s.message.text(), Some("set non enregistré : S sur Plan du set pour le garder"));
     assert_eq!(s.on_key(Key::Char('q')), Action::None);
     assert_eq!(s.modal, Some(Modal::Quit), "le set non enregistré passe par la fenêtre");
     s.on_key(Key::Esc);
@@ -124,9 +121,9 @@ fn les_fleches_aux_bouts_le_disent() {
     s.on_key(Key::Right);
     assert_eq!(s.tab, Tab::Fiche);
     s.on_key(Key::Right);
-    assert!(s.message.as_ref().is_some_and(|m| m.0.starts_with("→ ne va pas plus loin")));
+    assert!(s.message.text().is_some_and(|m| m.starts_with("→ ne va pas plus loin")));
     keys(&mut s, &[Key::Left, Key::Left, Key::Left]);
-    assert!(s.message.as_ref().is_some_and(|m| m.0.starts_with("← ne va pas plus loin")));
+    assert!(s.message.text().is_some_and(|m| m.starts_with("← ne va pas plus loin")));
 }
 
 // ------------------------------------------------------------------ la Fiche (§ 7)
@@ -152,7 +149,7 @@ fn entree_ecrit_la_fiche_et_s_enregistre_tout() {
     s.on_key(Key::Tab);
     assert_eq!(s.on_key(Key::Enter), Action::WriteFiche);
     assert_eq!(s.on_key(Key::Char('S')), Action::None, "rien à enregistrer");
-    assert!(s.message.as_ref().is_some_and(|m| m.0.contains("se calcule toute seule")));
+    assert!(s.message.text().is_some_and(|m| m.contains("se calcule toute seule")));
     s.cursor = Row::Gesture(None, Gesture::Tap);
     s.tab = Tab::Devices;
     s.on_key(Key::Char('b'));

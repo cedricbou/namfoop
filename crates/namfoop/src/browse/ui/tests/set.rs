@@ -588,7 +588,7 @@ fn changing_sound_or_song_gives_the_sound_back() {
             s.on_key(key);
             assert!(!s.bass_cut(), "{what} (verrou {locked}) rend le son");
             assert!(s.sound_back(), "{what} : le bandeau « son rendu »");
-            assert!(s.message.as_deref().unwrap_or("").ends_with("son rendu"), "{what} : {:?}", s.message);
+            assert!(s.message.text().unwrap_or("").ends_with("son rendu"), "{what} : {:?}", s.message);
         }
         // `Entrée` sur un morceau visé
         let mut s = staged(concert(), Some((1, 0)));

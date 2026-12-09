@@ -2,6 +2,7 @@
 //! Toute la navigation et les affectations sont testées ici ; `mod.rs` exécute les actions.
 
 use crate::config::{AudioConfig, Config};
+use crate::notice::Notice;
 use engine::router::{OutputRoute, Routing, Source};
 use model::BackendKind as Kind; // backend de la config ; audio_io::Kind à l'ouverture
 
@@ -151,7 +152,7 @@ pub struct State {
     pub buffers: Vec<BufferCandidate>,
     pub buf_cursor: usize,
     pub periods: u32,
-    pub message: Option<String>,
+    pub message: Notice,
     pub finished: bool,
 }
 
@@ -174,7 +175,7 @@ impl State {
             buffers: Vec::new(),
             buf_cursor: 0,
             periods: 3,
-            message: None,
+            message: Notice::default(),
             finished: false,
         }
     }
@@ -221,7 +222,7 @@ impl State {
     }
 
     pub fn device_failed(&mut self, err: String) {
-        self.message = Some(format!("impossible d'ouvrir la carte : {err}"));
+        self.message.legacy(format!("impossible d'ouvrir la carte : {err}"));
         self.step = Step::Card;
     }
 
@@ -255,7 +256,7 @@ impl State {
     }
 
     fn go(&mut self, step: Step) -> Action {
-        self.message = None;
+        self.message.clear();
         self.step = step;
         match step {
             Step::Card => Action::LoadDevices(self.kind()),
@@ -273,7 +274,7 @@ impl State {
     }
 
     fn back(&mut self) -> Action {
-        self.message = None;
+        self.message.clear();
         match self.step {
             Step::Backend => Action::None,
             Step::Card => {
@@ -326,9 +327,9 @@ impl State {
                 Key::Up => up(&mut self.card),
                 Key::Down => down(&mut self.card, self.devices.len()),
                 Key::Enter | Key::Right | Key::Tab => match self.device() {
-                    None => self.message = Some("aucune carte trouvée".into()),
+                    None => self.message.legacy("aucune carte trouvée".into()),
                     Some(d) if !d.usable() => {
-                        self.message = Some(format!("« {} » n'a pas d'entrée ou de sortie", d.label))
+                        self.message.legacy(format!("« {} » n'a pas d'entrée ou de sortie", d.label))
                     }
                     Some(_) => return self.go(Step::Inputs),
                 },
@@ -343,24 +344,24 @@ impl State {
                     if self.mic_in == self.bass_in {
                         self.mic_in = None;
                     }
-                    self.message = Some(format!("basse = entrée {}", self.in_cursor + 1));
+                    self.message.legacy(format!("basse = entrée {}", self.in_cursor + 1));
                 }
                 Key::Char('m') => {
                     if self.bass_in == Some(self.in_cursor) {
-                        self.message = Some("cette entrée est déjà celle de la basse".into());
+                        self.message.legacy("cette entrée est déjà celle de la basse".into());
                     } else {
                         self.mic_in = Some(self.in_cursor);
-                        self.message = Some(format!("micro = entrée {}", self.in_cursor + 1));
+                        self.message.legacy(format!("micro = entrée {}", self.in_cursor + 1));
                     }
                 }
                 Key::Char('x') => {
                     self.mic_in = None;
                     self.roles.iter_mut().filter(|r| **r == OutRole::Mic).for_each(|r| *r = OutRole::Nothing);
-                    self.message = Some("pas de micro".into());
+                    self.message.legacy("pas de micro".into());
                 }
                 Key::Right | Key::Tab => {
                     if self.bass_in.is_none() {
-                        self.message = Some("choisis l'entrée de la basse (Entrée)".into());
+                        self.message.legacy("choisis l'entrée de la basse (Entrée)".into());
                     } else {
                         return self.go(Step::Outputs);
                     }
@@ -375,7 +376,7 @@ impl State {
                 Key::Left | Key::Backspace => self.cycle_role(-1),
                 Key::Enter | Key::Tab => {
                     if !self.roles.iter().any(|r| *r != OutRole::Nothing) {
-                        self.message = Some("au moins une sortie doit recevoir un signal".into());
+                        self.message.legacy("au moins une sortie doit recevoir un signal".into());
                     } else {
                         return self.go(Step::Buffer);
                     }
@@ -554,7 +555,7 @@ mod tests {
         s.set_devices(vec![hdmi()], None);
         assert_eq!(s.on_key(Key::Enter), Action::None);
         assert_eq!(s.step, Step::Card);
-        assert!(s.message.as_deref().unwrap().contains("pas d'entrée"));
+        assert!(s.message.text().unwrap().contains("pas d'entrée"));
     }
 
     #[test]

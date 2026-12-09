@@ -48,7 +48,7 @@ fn arrows_try_in_the_chain_and_enter_keeps() {
     s.on_key(Key::Enter);
     assert!(s.picker.is_none());
     assert_eq!(s.fx.chain.blocks[1], Block::Leaf(nam(2)));
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("« Angel_v2 » gardé")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("« Angel_v2 » gardé")), "{:?}", s.message);
     assert_eq!(s.unsaved().len(), 1, "gardé : la chaîne a changé");
 }
 
@@ -66,7 +66,7 @@ fn escape_puts_the_old_one_back() {
     assert!(s.picker.is_none());
     assert_eq!(s.fx.chain, before, "la chaîne est celle d'avant");
     assert_eq!(heard(&s), "nam·B7K Ultra ir·Powerhouse 410");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("retour à « B7K Ultra »")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("retour à « B7K Ultra »")), "{:?}", s.message);
 }
 
 /// Le sélecteur d'une IR : les mélanges enregistrés en tête, `★` sur les conseillées du `nam`
@@ -150,7 +150,7 @@ fn the_catalog_posts_an_empty_block_and_opens_the_picker() {
     s.on_key(Key::Esc);
     assert_eq!(s.fx.chain.blocks.len(), 1, "le bloc est retiré");
     assert!(s.unsaved().is_empty(), "{:?}", s.unsaved());
-    assert_eq!(s.message.as_deref(), Some("rien n'est ajouté"));
+    assert_eq!(s.message.text(), Some("rien n'est ajouté"));
     // avec Entrée, il reste
     s.on_key(Key::Char('a'));
     s.on_key(Key::Enter);
@@ -178,12 +178,12 @@ fn the_picker_filters_and_refuses_to_quit() {
     // `Tab` est bien retenue : elle n'appartient pas à la pédale
     assert_eq!(s.on_key(Key::Tab), Action::None);
     assert!(s.picker.is_some());
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("valide (Entrée) ou annule (Échap)")));
+    assert!(s.message.text().is_some_and(|m| m.contains("valide (Entrée) ou annule (Échap)")));
     // `e` (calibrer) n'est pas accessible d'ici (§ 9) : il dit où il se trouve
     s.on_key(Key::Char('e'));
     assert!(s.picker.is_some() && s.editor.is_none());
     assert!(
-        s.message.as_deref().is_some_and(|m| m.contains("calibrer (e) se fait dans la Bibliothèque")),
+        s.message.text().is_some_and(|m| m.contains("calibrer (e) se fait dans la Bibliothèque")),
         "{:?}",
         s.message
     );
@@ -191,7 +191,7 @@ fn the_picker_filters_and_refuses_to_quit() {
     for key in [Key::Char('a'), Key::Char('i'), Key::Char('x'), Key::Char('s'), Key::Char('v')] {
         s.on_key(key);
         assert!(
-            s.message.as_deref().is_some_and(|m| m.contains("valide (Entrée) ou annule (Échap)")),
+            s.message.text().is_some_and(|m| m.contains("valide (Entrée) ou annule (Échap)")),
             "{key:?} : {:?}",
             s.message
         );
@@ -260,7 +260,7 @@ fn c_switches_between_the_current_and_the_trial() {
     // sans essai : `c` explique quoi faire
     s.on_key(Key::Char('c'));
     assert!(
-        s.message.as_deref().is_some_and(|m| m.contains("choisis d'abord un autre modèle avec ↑↓")),
+        s.message.text().is_some_and(|m| m.contains("choisis d'abord un autre modèle avec ↑↓")),
         "{:?}",
         s.message
     );
@@ -272,7 +272,7 @@ fn c_switches_between_the_current_and_the_trial() {
     assert!(s.picker.as_ref().unwrap().ab);
     assert_eq!(heard(&s), "gate -60 nam·B7K Ultra", "l'actuel, dans la chaîne avec ses effets");
     assert_eq!(s.pick_cursor(), 1, "le curseur n'a pas bougé");
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("tu réentends l'actuel")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("tu réentends l'actuel")), "{:?}", s.message);
     // `c` de nouveau : l'essai
     s.on_key(Key::Char('c'));
     assert_eq!(heard(&s), "gate -60 nam·800D Modern");
@@ -289,7 +289,7 @@ fn c_switches_between_the_current_and_the_trial() {
     assert_eq!(heard(&s), "gate -60 nam·B7K Ultra");
     assert!(s.unsaved().is_empty(), "rien n'a changé : {:?}", s.unsaved());
     assert!(
-        s.message.as_deref().is_some_and(|m| m.contains("« B7K Ultra » conservé (tu écoutais l'actuel)")),
+        s.message.text().is_some_and(|m| m.contains("« B7K Ultra » conservé (tu écoutais l'actuel)")),
         "{:?}",
         s.message
     );
@@ -299,5 +299,5 @@ fn c_switches_between_the_current_and_the_trial() {
     s.on_key(Key::Enter); // `nam` : bloc vide + sélecteur
     s.on_key(Key::Down);
     s.on_key(Key::Char('c'));
-    assert!(s.message.is_none() && !s.picker.as_ref().unwrap().ab, "{:?}", s.message);
+    assert!(s.message.text().is_none() && !s.picker.as_ref().unwrap().ab, "{:?}", s.message);
 }

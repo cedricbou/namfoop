@@ -129,11 +129,11 @@ impl State {
         // **`Start` rend le son** (`docs/design/accordeur.md` § 3) : Ableton lance le morceau, on
         // ne reste pas muet — que l'horloge soit écoutée ou non. `Continue` et l'horloge, non.
         if event == Event::ClockStart && self.restore_sound() {
-            self.message = Some("Start → son rendu".into());
+            self.message.legacy("Start → son rendu".into());
         }
         match event {
             Event::ProgramChange(n) if keys.muted.pc => {
-                self.message = Some(format!("PC {n} ignoré : le Program Change est coupé sur ce canal"));
+                self.message.legacy(format!("PC {n} ignoré : le Program Change est coupé sur ce canal"));
                 Action::None
             }
             Event::ProgramChange(n) => {
@@ -182,14 +182,14 @@ impl State {
                 self.tempo.clock_song_position(sixteenths);
                 if self.set.as_ref().is_some_and(|s| s.at.is_some()) {
                     if !self.beat_seek_sixteenths(sixteenths, at_us / 1000) {
-                        self.message =
-                            Some(format!("position {sixteenths} : au-delà de ce que le morceau déclare"));
+                        self.message
+                            .legacy(format!("position {sixteenths} : au-delà de ce que le morceau déclare"));
                     }
                 } else {
                     // Sans morceau joué, la bande de battue — qui montrerait le saut — n'est pas
                     // à l'écran : on le dit. En **temps**, car une double-croche vaut le quart
                     // d'une noire quelle que soit la mesure, qu'une horloge nue ne donne pas.
-                    self.message = Some(format!("position reçue : temps {}", sixteenths / 4 + 1));
+                    self.message.legacy(format!("position reçue : temps {}", sixteenths / 4 + 1));
                 }
                 Action::None
             }
@@ -201,7 +201,7 @@ impl State {
     /// **PC n : la place n de la banque** (numérotée de 1 à 128, comme le `pc` d'un set).
     fn midi_program(&mut self, n: u8, at_us: u64) -> Action {
         if self.typing() {
-            self.message = Some(format!("PC {n} ignoré : une saisie est en cours"));
+            self.message.legacy(format!("PC {n} ignoré : une saisie est en cours"));
             return Action::None;
         }
         // Avec un set ouvert, un PC appelle un **morceau** et non une place de banque (§ 12) :
@@ -211,11 +211,11 @@ impl State {
         }
         let total = self.presets.len();
         if total == 0 {
-            self.message = Some(format!("PC {n} : aucun preset enregistré (S enregistre la chaîne jouée)"));
+            self.message.legacy(format!("PC {n} : aucun preset enregistré (S enregistre la chaîne jouée)"));
             return Action::None;
         }
         let Some(i) = (n as usize).checked_sub(1).filter(|i| *i < total) else {
-            self.message = Some(format!("PC {n} : la banque n'a que {total} place(s) (P les montre)"));
+            self.message.legacy(format!("PC {n} : la banque n'a que {total} place(s) (P les montre)"));
             return Action::None;
         };
         self.switch_to(i)
@@ -232,7 +232,7 @@ impl State {
                 Action::None
             }
             Err(r) => {
-                self.message = Some(format!("PC {n} : {}", r.reason()));
+                self.message.legacy(format!("PC {n} : {}", r.reason()));
                 Action::None
             }
         }
@@ -257,11 +257,11 @@ impl State {
         let (song, _) = match crate::midi_rules::sound_of(&set.spec, playing, k) {
             Ok(at) => at,
             Err(crate::midi_rules::Refusal::NoSongPlayed) => {
-                self.message = Some(format!("CC {cc_sound} ignoré : aucun morceau joué"));
+                self.message.legacy(format!("CC {cc_sound} ignoré : aucun morceau joué"));
                 return Action::None;
             }
             Err(r) => {
-                self.message = Some(format!("CC {cc_sound} = {k} : {}", r.reason()));
+                self.message.legacy(format!("CC {cc_sound} = {k} : {}", r.reason()));
                 return Action::None;
             }
         };
@@ -277,16 +277,17 @@ impl State {
         if value >= 64 && !self.bass_cut() {
             // un automatisme referme ce qui attend, puis agit (`pilotage-au-pied.md` § 1, règle 4)
             let a = self.open_tuner();
-            self.message = Some(format!("CC {cc} = {value} → basse coupée, accordeur"));
+            self.message.legacy(format!("CC {cc} = {value} → basse coupée, accordeur"));
             return a;
         }
-        self.message = Some(if value >= 64 {
+        let m = if value >= 64 {
             format!("CC {cc} = {value} : la basse est déjà coupée, rien ne change")
         } else if self.restore_sound() {
             format!("CC {cc} = {value} → son rendu")
         } else {
             format!("CC {cc} = {value} : la basse n'est pas coupée, rien ne change")
-        });
+        };
+        self.message.legacy(m);
         Action::None
     }
 
@@ -307,7 +308,7 @@ impl State {
             return self.step_preset(down);
         }
         if self.set.is_none() {
-            self.message = Some(format!("CC {cc} : aucun set ouvert"));
+            self.message.legacy(format!("CC {cc} : aucun set ouvert"));
             return Action::None;
         }
         self.midi_pc = None;
@@ -320,8 +321,8 @@ impl State {
         // les switchs d'abord : un geste au pied, pas un message à traduire tel quel (ADR 0014)
         if let Some(switch) = keys.cc_switch.iter().position(|n| *n == cc) {
             if keys.muted.switches {
-                self.message =
-                    Some(format!("CC {cc} ignoré : les switchs du pédalier sont coupés sur ce canal"));
+                self.message
+                    .legacy(format!("CC {cc} ignoré : les switchs du pédalier sont coupés sur ce canal"));
                 return Action::None;
             }
             return self.midi_switch(switch, value, at_us);
@@ -335,7 +336,7 @@ impl State {
             (keys.cc_instrument, keys.muted.instrument, "l'instrument"),
         ];
         if let Some((_, _, quoi)) = coupe.iter().find(|(n, off, _)| *off && *n == cc) {
-            self.message = Some(format!("CC {cc} ignoré : {quoi} est coupé sur ce canal"));
+            self.message.legacy(format!("CC {cc} ignoré : {quoi} est coupé sur ce canal"));
             return Action::None;
         }
         if cc == keys.cc_instrument {
@@ -360,14 +361,14 @@ impl State {
             return self.midi_step_song(cc, value, cc == keys.cc_next_song);
         }
         if cc == CC_BANK_SELECT {
-            self.message =
-                Some(format!("Bank Select (CC 0 = {value}) ignoré : le choix du set par MIDI viendra"));
+            self.message
+                .legacy(format!("Bank Select (CC 0 = {value}) ignoré : le choix du set par MIDI viendra"));
         } else if cc == keys.cc_sound {
             if self.set.is_some() {
                 return self.midi_sound(cc, value, at_us);
             }
-            self.message =
-                Some(format!("CC {cc} ({value}) ignoré : il n'y a pas de son de morceau sans set"));
+            self.message
+                .legacy(format!("CC {cc} ({value}) ignoré : il n'y a pas de son de morceau sans set"));
         }
         Action::None
     }

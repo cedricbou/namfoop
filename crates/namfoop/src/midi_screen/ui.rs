@@ -389,8 +389,8 @@ pub fn render(s: &State, port: &str, now_ms: u64, f: &mut Frame) {
     }
     f.render_widget(Paragraph::new(lines), inner);
 
-    if let Some((m, t)) = &s.message {
-        f.render_widget(Paragraph::new(Span::styled(format!(" {m}"), tone(*t))), msg);
+    if let Some(m) = s.message.text() {
+        f.render_widget(Paragraph::new(Span::styled(format!(" {m}"), tone(s.message.tone()))), msg);
     }
     f.render_widget(Paragraph::new(zone_recu(s)), recu);
     let [l1, l2] = table::bar(table::context(s));

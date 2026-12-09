@@ -30,7 +30,7 @@ impl State {
 
     pub(super) fn open_editor(&mut self) -> Action {
         let Some(m) = self.model_at_cursor() else {
-            self.message = Some("son direct : pas de modèle à modifier".into());
+            self.message.legacy("son direct : pas de modèle à modifier".into());
             return Action::None;
         };
         let draft = self.saved_meta(m);
@@ -40,7 +40,7 @@ impl State {
         self.editor_grain = self.models[m].profile.as_ref().and_then(|d| d.grain.clone());
         self.grain_due = None;
         self.editor = Some(Editor { model: m, field: 0, draft, typing: None });
-        self.message = None;
+        self.message.clear();
         action
     }
 
@@ -132,7 +132,7 @@ impl State {
             Key::Char('s') => {
                 let draft = ed.draft.clone();
                 self.editor = None;
-                self.message = Some(format!("{} enregistré", self.models[m].id));
+                self.message.legacy(format!("{} enregistré", self.models[m].id));
                 return Action::SaveMeta(vec![(m, draft)]);
             }
             Key::Char('a') => {
@@ -143,7 +143,7 @@ impl State {
                 let set_type = draft.gear_type != saved.gear_type;
                 let set_input = draft.input_db != saved.input_db;
                 if !set_type && !set_input {
-                    self.message = Some("rien à appliquer : change d'abord le type ou l'entrée".into());
+                    self.message.legacy("rien à appliquer : change d'abord le type ou l'entrée".into());
                     return Action::None;
                 }
                 let all: Vec<(usize, ModelMeta)> = self
@@ -168,7 +168,7 @@ impl State {
                     what.push(format!("entrée {:+.0} dB", draft.input_db));
                 }
                 self.editor = None;
-                self.message = Some(format!("{} appliqué(s) à {} modèles", what.join(" et "), all.len()));
+                self.message.legacy(format!("{} appliqué(s) à {} modèles", what.join(" et "), all.len()));
                 return Action::SaveMeta(all);
             }
             _ => {}

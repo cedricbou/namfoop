@@ -663,14 +663,14 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             heard,
             second,
             Line::from(meters),
-            match (&s.message, instrument_in_head) {
+            match (s.message.text(), instrument_in_head) {
                 (None, false) if st.instrument.is_some() => Line::from(vec![
                     Span::raw(" "),
                     instrument_badge(st).unwrap_or_default(),
                     Span::styled(format!(" {}", st.device), Style::new().fg(theme::warn())),
                 ]),
                 _ => Line::from(Span::styled(
-                    s.message.clone().unwrap_or_else(|| format!(" {}", st.device)),
+                    s.message.text().map_or_else(|| format!(" {}", st.device), str::to_string),
                     Style::new().fg(theme::warn()),
                 )),
             },

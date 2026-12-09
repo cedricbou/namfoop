@@ -78,9 +78,9 @@ impl State {
                 ctx,
                 Context::Chain | Context::ChainMerge | Context::Models | Context::Irs | Context::Blend
             ) {
-                self.message = Some("③ n'a rien à faire ici".into());
+                self.message.legacy("③ n'a rien à faire ici".into());
             } else if ctx == Context::Tuner {
-                self.message = Some("l'accordeur coupe la basse : ④ rend le son".into());
+                self.message.legacy("l'accordeur coupe la basse : ④ rend le son".into());
             } else if !matches!(
                 ctx,
                 Context::Tools
@@ -90,7 +90,7 @@ impl State {
                     | Context::Set
                     | Context::Stage
             ) {
-                self.message = Some("cette fenêtre se ferme au clavier, ou 4 tenu".into());
+                self.message.legacy("cette fenêtre se ferme au clavier, ou 4 tenu".into());
             }
             return Action::None;
         }
@@ -109,12 +109,12 @@ impl State {
             Some(FootCommand::TapTempo) => self.foot_tap(at_ms),
             Some(FootCommand::Tuner) => {
                 let a = self.open_tuner();
-                self.message = Some("accordeur · basse coupée".into());
+                self.message.legacy("accordeur · basse coupée".into());
                 a
             }
             Some(FootCommand::RestoreSound) => {
                 self.restore_sound();
-                self.message = Some("son rendu".into());
+                self.message.legacy("son rendu".into());
                 Action::None
             }
             Some(FootCommand::Click) => self.toggle_metronome(),
@@ -149,14 +149,14 @@ impl State {
     /// **Le son k du morceau joué**, ou du morceau visé : tout de suite, sur ce son-là.
     fn foot_play(&mut self, k: usize) -> Action {
         let Some(set) = self.set.as_ref() else {
-            self.message = Some("aucun set ouvert : L en choisit un".into());
+            self.message.legacy("aucun set ouvert : L en choisit un".into());
             return Action::None;
         };
         let song = self.aim.map(|a| a.song).or(set.at.map(|a| a.0)).unwrap_or(set.cursor);
         let count = set.spec.songs.get(song).map_or(0, |s| s.sounds.len());
         if k >= count {
             let title = crate::midi_rules::title(&set.spec, song);
-            self.message = Some(format!("« {title} » n'a pas de son {}", k + 1));
+            self.message.legacy(format!("« {title} » n'a pas de son {}", k + 1));
             return Action::None;
         }
         self.aim = None;
@@ -167,7 +167,7 @@ impl State {
     /// pas. Le Set ne boucle pas : au bout, on le dit et la visée reste où elle est.
     fn aim_step(&mut self, down: bool, now_ms: u64) -> Action {
         let Some(set) = self.set.as_mut() else {
-            self.message = Some("aucun set ouvert : L en choisit un".into());
+            self.message.legacy("aucun set ouvert : L en choisit un".into());
             return Action::None;
         };
         let from = self.aim.map(|a| a.song).or(set.at.map(|a| a.0)).unwrap_or(set.cursor);
@@ -176,13 +176,13 @@ impl State {
             if let Some(a) = self.aim.as_mut() {
                 a.last_ms = now_ms;
             }
-            self.message = Some(if down { "fin du set" } else { "début du set" }.into());
+            self.message.legacy(if down { "fin du set" } else { "début du set" }.into());
             return Action::None;
         }
         set.cursor = to;
         let title = crate::midi_rules::title(&set.spec, to);
         self.aim = Some(Aim { song: to, last_ms: now_ms, from: set.at });
-        self.message = Some(format!("→ {} {title}", to + 1));
+        self.message.legacy(format!("→ {} {title}", to + 1));
         Action::None
     }
 
@@ -197,7 +197,7 @@ impl State {
             set.cursor = song;
         }
         if say {
-            self.message = Some(match set.at {
+            self.message.legacy(match set.at {
                 Some((song, _)) => {
                     format!("tu joues toujours {} {}", song + 1, crate::midi_rules::title(&set.spec, song))
                 }
@@ -230,7 +230,7 @@ mod tests {
     }
 
     fn msg(s: &State) -> String {
-        s.message.clone().unwrap_or_default()
+        s.message.text().unwrap_or_default().to_string()
     }
 
     #[test]

@@ -106,7 +106,7 @@ fn enter_on_an_empty_chain_creates_it() {
     assert_eq!(s.on_key(Key::Enter), Action::None);
     assert_eq!(s.chain_text(), "nam·800D Modern › ir·Powerhouse 410");
     assert!(
-        s.message.as_deref().is_some_and(|m| m.starts_with("chaîne créée : nam·800D Modern › ir·")
+        s.message.text().is_some_and(|m| m.starts_with("chaîne créée : nam·800D Modern › ir·")
             && m.contains("2 pour l'habiller d'effets")),
         "{:?}",
         s.message
@@ -138,7 +138,7 @@ fn enter_on_an_empty_chain_creates_it() {
     let mut s = sample();
     s.on_key(Key::Enter);
     assert!(s.fx.chain.is_empty());
-    assert_eq!(s.message.as_deref(), Some("son direct : rien à mettre dans la chaîne"));
+    assert_eq!(s.message.text(), Some("son direct : rien à mettre dans la chaîne"));
 }
 
 /// Au lancement, le banc démarre sur le modèle (et l'IR) de la chaîne de départ (§ 2).
@@ -231,7 +231,7 @@ fn the_chain_editor_keys_still_answer() {
     // `v` : les vumètres du synoptique
     assert!(s.show_meters);
     s.on_key(Key::Char('v'));
-    assert!(!s.show_meters && s.message.as_deref() == Some("vumètres masqués"));
+    assert!(!s.show_meters && s.message.text() == Some("vumètres masqués"));
     s.on_key(Key::Char('v'));
     assert!(s.show_meters);
     // `s` met en parallèle, `+` ajoute une branche, `m` / `o` / `p` agissent sur la branche
@@ -257,7 +257,7 @@ fn the_chain_editor_keys_still_answer() {
     s.on_key(Key::Char(']'));
     assert_eq!(s.chain_text(), "ir·Powerhouse 410 › nam·B7K Ultra › reverb");
     s.on_key(Key::Char('b'));
-    assert!(s.message.as_deref().is_some_and(|m| m.contains("coupé")), "{:?}", s.message);
+    assert!(s.message.text().is_some_and(|m| m.contains("coupé")), "{:?}", s.message);
     // Tab : les réglages de l'élément sous le curseur (§ 2)
     s.fx.cursor = chain::Cursor::Top(2);
     s.on_key(Key::Tab);

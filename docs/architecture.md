@@ -124,5 +124,6 @@ dev-dependencies). Une crate nouvelle ajoute ses règles à la table du script *
 | tout le code | aucun `audio_io::start` / `start_with` hors d'`engine` et `audio-io` (contrôle textuel) |
 | tout le code | aucun `midi_io::open` hors de `cli_midi.rs` et `midi_cmd.rs` (contrôle textuel) : ailleurs, on reçoit un port déjà ouvert, et la règle « un port absent n'empêche jamais de démarrer » tient en un endroit |
 | `namfoop` | aucune couleur nommée (`Color::…`) hors de `theme.rs` (contrôle textuel) |
+| `namfoop` | les appels à `legacy(` (un message sans ton, sans cible ni durée) comptés par zone dans `crates/namfoop/src/notice/legacy.txt` : un compte ne monte pas, et il baisse dans le commit qui retire un appel (contrôle textuel) |
 | `namfoop` | ni `ratatui` ni `crossterm` sous `browse/state/` : la logique des surfaces ne connaît aucun rendu ([ADR 0014](adr/0014-commandes-gestes-liaisons.md), contrôle textuel) |
 | toutes     | un `CLAUDE.md` par crate, cité dans la carte racine et ici ; `.rs` > 1 000 lignes refusé (`check-docs.sh`) |

@@ -392,13 +392,13 @@ pub fn run(
     if let Some(query) = wanted_set.as_deref() {
         match actions::set::open_set(library, query, &st) {
             Ok(set) => {
-                st.message = Some(format!("set « {} » : {} morceaux", set.stem, set.spec.songs.len()));
+                st.message.legacy(format!("set « {} » : {} morceaux", set.stem, set.spec.songs.len()));
                 st.adopt_prompts(actions::set::read_prompts(&set.spec));
                 st.set = Some(set);
             }
             // `run --set` ne tolère pas un set illisible : on le dit et on sort (code d'erreur)
             Err(e) if start_with.locked => anyhow::bail!("set « {query} » : {e:#}"),
-            Err(e) => st.message = Some(format!("set « {query} » : {e:#}")),
+            Err(e) => st.message.legacy(format!("set « {query} » : {e:#}")),
         }
     } else if start_with.locked {
         anyhow::bail!(
@@ -477,8 +477,8 @@ pub fn run(
                                  // un instrument joué sans calibration : le geste qui la fait se dit à l'ouverture (§ 15)
     if let (Some(who), Some(card)) = (cal.instrument.as_ref(), cal.card.as_ref()) {
         if matches!(cal.state, crate::instrument::State::Uncalibrated | crate::instrument::State::Skipped) {
-            st.message =
-                Some(format!("{who} joue sans calibration sur {card} : son geste, deux fois, la calibre"));
+            st.message
+                .legacy(format!("{who} joue sans calibration sur {card} : son geste, deux fois, la calibre"));
         }
     }
     let mut relaunch = None;
@@ -642,7 +642,7 @@ pub fn run(
                     Built::Ok(meters) => st.set_chain_meters(meters),
                     Built::Unchanged => {}
                     Built::Preloading(done, total) => status.bank = Some((done, total)),
-                    Built::Err(e) => st.message = Some(format!("chargement impossible : {e}")),
+                    Built::Err(e) => st.message.legacy(format!("chargement impossible : {e}")),
                 }
             }
             // la largeur décide des panneaux réservés aux écrans larges (Bandes)

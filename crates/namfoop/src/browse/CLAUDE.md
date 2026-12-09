@@ -288,6 +288,20 @@ casser :
    `tuner::grey_out`, puis l'accordeur, la ligne d'écoute et le bandeau. Le test
    `behind_the_tuner_everything_is_grey` vérifie qu'aucune couleur d'espace ne survit.
 
+## Ce que l'écran dit — `State::message`
+
+Le message de la ligne d'état est un `crate::notice::Notice` : ses champs sont privés, il ne
+s'écrit que par `message.legacy(texte)`, ne s'efface que par `message.clear()` et ne se lit que par
+`message.text()` — le dessin (`ui/mod.rs`), l'oracle du clavier et les tests. Il reste à l'écran
+jusqu'au suivant ou jusqu'à un `clear()`.
+
+`legacy` dit un message sans ton, sans cible et sans durée. Ses appels sont comptés par zone dans
+`crates/namfoop/src/notice/legacy.txt`, qui dit quels fichiers font une zone, et
+`scripts/check-arch.sh` exige ces comptes : **un message nouveau ne passe pas par `legacy`**, et
+retirer un appel baisse le compte de sa zone dans le même commit. Un argument qui emprunte tout
+l'état (`self.add_branch()`) se calcule dans un `let` avant l'appel : `message` est déjà emprunté
+quand l'argument s'évalue.
+
 ## L'exécution des actions — `actions/`
 
 `state` **décide** et c'est testé sans terminal ni carte ; `actions/` **exécute**. La frontière est

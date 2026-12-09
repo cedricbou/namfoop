@@ -54,7 +54,7 @@ impl State {
         let n = value as u32 + 1;
         if self.instrument.label(n).is_none() {
             self.instrument.pending = None;
-            self.message = Some(format!("CC {cc} = {value} : aucun instrument {n}"));
+            self.message.legacy(format!("CC {cc} = {value} : aucun instrument {n}"));
             return Action::None;
         }
         self.propose_instrument(n, at_us / 1000, "Refais le geste (5 s)")
@@ -76,10 +76,10 @@ impl State {
             // rien ne se perd sans prévenir : la relance rouvre la session depuis les fichiers
             let unsaved = self.unsaved();
             if !unsaved.is_empty() {
-                self.message = Some(format!("{} : S l'enregistre, puis refais le geste", unsaved[0]));
+                self.message.legacy(format!("{} : S l'enregistre, puis refais le geste", unsaved[0]));
                 return Action::None;
             }
-            self.message = Some(if same {
+            self.message.legacy(if same {
                 format!("recalibrage de {label}…")
             } else {
                 format!("passage à {label}…")
@@ -87,7 +87,7 @@ impl State {
             return Action::Relaunch(Relaunch { number: n, recalibrate: same });
         }
         self.instrument.pending = Some((n, now_ms + CONFIRM_MS));
-        self.message = Some(if same {
+        self.message.legacy(if same {
             let card = self.instrument.card.as_deref().unwrap_or("cette carte");
             format!("Recalibrer {label} sur {card} ? {again}")
         } else {
@@ -99,7 +99,7 @@ impl State {
     /// Un autre geste pendant l'attente : il agit normalement, et le changement est abandonné.
     pub(super) fn abandon_instrument(&mut self) {
         if self.instrument.pending.take().is_some() {
-            self.message = Some("Changement d'instrument abandonné".into());
+            self.message.legacy("Changement d'instrument abandonné".into());
         }
     }
 
@@ -107,7 +107,7 @@ impl State {
     pub(in crate::browse::state) fn expire_instrument(&mut self, now_ms: u64) {
         if self.instrument.pending.is_some_and(|(_, until)| now_ms > until) {
             self.instrument.pending = None;
-            self.message = Some("Geste oublié : rien n'a changé".into());
+            self.message.legacy("Geste oublié : rien n'a changé".into());
         }
     }
 }
@@ -138,9 +138,9 @@ mod tests {
     fn one_gesture_asks_and_is_forgotten() {
         let mut s = two();
         assert_eq!(cc(&mut s, 1, 1_000), Action::None);
-        assert_eq!(s.message.as_deref(), Some("Passer à 2 Fretless ? Refais le geste (5 s)"));
+        assert_eq!(s.message.text(), Some("Passer à 2 Fretless ? Refais le geste (5 s)"));
         s.tick(6_001);
-        assert_eq!(s.message.as_deref(), Some("Geste oublié : rien n'a changé"));
+        assert_eq!(s.message.text(), Some("Geste oublié : rien n'a changé"));
         assert_eq!(cc(&mut s, 1, 6_500), Action::None, "l'attente est repartie de zéro");
     }
 
@@ -157,7 +157,7 @@ mod tests {
     fn the_playing_instrument_offers_to_recalibrate() {
         let mut s = two();
         cc(&mut s, 0, 0);
-        assert_eq!(s.message.as_deref(), Some("Recalibrer 1 BB 735A sur itwo ? Refais le geste (5 s)"));
+        assert_eq!(s.message.text(), Some("Recalibrer 1 BB 735A sur itwo ? Refais le geste (5 s)"));
         assert_eq!(cc(&mut s, 0, 100), Action::Relaunch(Relaunch { number: 1, recalibrate: true }));
     }
 
@@ -173,7 +173,7 @@ mod tests {
         assert_eq!(cc(&mut s, 1, 2_000), Action::None, "on repart d'une question");
         // un autre instrument remplace la question au lieu de confirmer
         assert_eq!(cc(&mut s, 0, 2_500), Action::None);
-        assert!(s.message.as_deref().is_some_and(|m| m.starts_with("Recalibrer")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.starts_with("Recalibrer")), "{:?}", s.message);
     }
 
     /// Un numéro sans instrument ne fait rien, et le dit.
@@ -181,7 +181,7 @@ mod tests {
     fn an_unknown_number_says_so() {
         let mut s = two();
         assert_eq!(cc(&mut s, 6, 0), Action::None);
-        assert_eq!(s.message.as_deref(), Some("CC 102 = 6 : aucun instrument 7"));
+        assert_eq!(s.message.text(), Some("CC 102 = 6 : aucun instrument 7"));
     }
 
     /// Une chaîne non enregistrée : la relance la perdrait, le geste le dit et ne relance pas.
@@ -191,7 +191,7 @@ mod tests {
         s.fx.chain.volume_db = 4.0;
         cc(&mut s, 1, 0);
         assert_eq!(cc(&mut s, 1, 100), Action::None);
-        assert!(s.message.as_deref().is_some_and(|m| m.ends_with("S l'enregistre, puis refais le geste")));
+        assert!(s.message.text().is_some_and(|m| m.ends_with("S l'enregistre, puis refais le geste")));
     }
 
     /// Le geste coupé est ignoré, et le dit.
@@ -200,6 +200,6 @@ mod tests {
         let mut s = two();
         s.midi.muted.instrument = true;
         assert_eq!(cc(&mut s, 1, 0), Action::None);
-        assert_eq!(s.message.as_deref(), Some("CC 102 ignoré : l'instrument est coupé sur ce canal"));
+        assert_eq!(s.message.text(), Some("CC 102 ignoré : l'instrument est coupé sur ce canal"));
     }
 }

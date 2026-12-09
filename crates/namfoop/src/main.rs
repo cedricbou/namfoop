@@ -22,6 +22,7 @@ mod midi_cmd;
 mod midi_rules;
 mod midi_screen;
 mod models_cmd;
+mod notice;
 mod offline;
 mod prepare;
 mod presets_cmd;
