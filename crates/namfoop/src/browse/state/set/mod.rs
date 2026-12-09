@@ -238,8 +238,25 @@ use super::{chain, Action, State};
 use crate::notice::{Target, Tone};
 
 impl State {
-    /// **Le geste sans effet, sur scène** (ADR 0015) : l'éclat sur `target`, sans texte. Rend
-    /// faux hors de la scène, où l'appelant garde le message qu'il disait.
+    /// **L'écran où l'on est répond-il selon les règles** — un ton, une cible, un éclat
+    /// (ADR 0015) — ou garde-t-il ses phrases sans ton ? Vrai sur la scène, seul écran repris.
+    ///
+    /// **Entrée provisoire**, comme [`State::stage_bump`] : les fonctions que la scène partage
+    /// avec l'espace Set y passent pour choisir entre la réponse des règles et la phrase que
+    /// l'espace Set dit encore. Aucune ne lit `locked` elle-même pour ce choix. Les appels à ces
+    /// deux entrées sont comptés dans `crates/namfoop/src/notice/legacy.txt`, et
+    /// `scripts/check-arch.sh` exige ce compte : il tombe à zéro quand l'espace Set répond comme
+    /// la scène, et les deux entrées se suppriment alors avec la branche « phrase » de chaque
+    /// appelant.
+    pub(in crate::browse::state) fn answers_by_rules(&self) -> bool {
+        self.locked
+    }
+
+    /// **Le geste sans effet** : sur un écran qui répond selon les règles, l'éclat sur `target`,
+    /// sans texte. Rend faux ailleurs, où l'appelant garde le message qu'il disait.
+    ///
+    /// **Entrée provisoire**, comptée avec [`State::answers_by_rules`] : quand l'espace Set
+    /// répond comme la scène, chaque appelant fait l'éclat sans condition.
     pub(in crate::browse::state) fn stage_bump(&mut self, target: Target) -> bool {
         if self.locked {
             self.message.flash(Tone::Bump, target, self.now);
@@ -316,7 +333,7 @@ impl State {
     pub(in crate::browse::state) fn play_set(&mut self, at: At, lit: Target) -> Action {
         let Some(s) = self.set.as_ref() else { return Action::None };
         let Some(slot) = s.slot(at) else {
-            if self.locked {
+            if self.answers_by_rules() {
                 let sound = s.sound_name(at);
                 self.message.say(
                     Tone::Warn,
@@ -345,7 +362,7 @@ impl State {
             s.cursor = at.0;
         }
         self.apply_set_sound(volume, tempo);
-        if self.locked {
+        if self.answers_by_rules() {
             // le son rendu a son bandeau, et rien ne s'édite sur scène : ni l'un ni l'autre ne se dit
             if !(unreadable && self.sound_not_loaded()) {
                 self.message.flash(Tone::Info, lit, self.now);
@@ -377,7 +394,7 @@ impl State {
     /// La position dans le set reste sur le son qui n'a pas chargé : le geste suivant repart de
     /// là, et personne ne reste bloqué devant un son cassé.
     pub fn sound_not_loaded(&mut self) -> bool {
-        if !self.locked {
+        if !self.answers_by_rules() {
             return false;
         }
         let Some((at, set)) = self.set.as_ref().and_then(|s| Some((s.at?, s))) else { return false };

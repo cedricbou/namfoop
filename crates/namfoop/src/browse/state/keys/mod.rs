@@ -537,7 +537,8 @@ impl State {
                 // hors de la liste blanche : le refus tient au mode, et c'est son bandeau qui
                 // s'allume, sans texte (ADR 0015). Les touches qui répondent se lisent dans la
                 // barre et dans l'aide.
-                self.stage_bump(crate::notice::Target::Mode);
+                use crate::notice::{Target, Tone};
+                self.message.flash(Tone::Bump, Target::Mode, self.now);
                 Action::None
             }
         }

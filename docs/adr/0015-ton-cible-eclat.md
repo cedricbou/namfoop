@@ -108,7 +108,10 @@ fondu ; l'aplat en est la forme fidèle sur une console.
 Les écrans passent à ce mécanisme un par un (`regles-interface.md` § 10), la scène d'abord. D'ici
 là, `Notice::legacy` dit les messages sans ton, sans cible ni durée ; ses appels sont comptés par
 zone dans `crates/namfoop/src/notice/legacy.txt`, et `scripts/check-arch.sh` refuse qu'un compte
-monte. Une fonction partagée entre la scène et un écran non repris branche sur `State::locked`.
+monte. Une fonction partagée entre la scène et un écran non repris choisit entre la réponse des
+règles et l'ancienne phrase par des entrées provisoires nommées (`State::answers_by_rules`,
+`State::stage_bump`) : leurs appels sont comptés dans le même fichier, le contrôle en refuse un de
+plus, et le compte tombe à zéro quand l'écran non repris répond comme la scène.
 
 ## Ce qu'on a écarté
 

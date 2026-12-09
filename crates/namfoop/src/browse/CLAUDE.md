@@ -307,8 +307,7 @@ s'écrit que par ses entrées. **Un message a un ton et une cible** :
   `format!` sur place ;
 - `message.flash(ton, cible, self.now)` : l'éclat seul. C'est la réponse d'un geste **sans effet**
   (`Tone::Bump` : bout de liste, touche refusée par un mode) et d'un changement qu'un signal montre
-  déjà (`Tone::Info` : le son ou le morceau qui change). `State::stage_bump` est le raccourci du
-  premier cas, et rend faux hors de la scène.
+  déjà (`Tone::Info` : le son ou le morceau qui change).
 
 L'instant est toujours `State::now`, l'horloge fournie. `tick` appelle `message.expire`, qui retire
 l'éclat et efface la ligne selon son ton ; `on_key` et le geste au pied (`midi/foot.rs`) appellent
@@ -318,10 +317,18 @@ l'éclat et efface la ligne selon son ton ; `on_key` et le geste au pied (`midi/
 
 **La scène est reprise, le reste garde ses phrases** (`regles-interface.md` § 8 et § 10). Une
 fonction que la scène partage avec l'espace Set (`step_set`, `step_set_song`, `play_set`, `↑↓`,
-`aim_step`) branche sur `State::locked` : l'éclat sur scène, le message d'avant ailleurs. Un son
-qui ne se charge pas arrive par la boucle (`mod.rs`, `Built::Err`) et par un preset illisible
-(`play_set`) : `State::sound_not_loaded` le dit sur le son, avec celui qui sonne encore
-(`ActiveSet::heard`, mis à jour par `sound_installed` quand une chaîne s'installe).
+`aim_step`, `sound_not_loaded`) choisit entre la réponse des règles et la phrase d'avant par
+**deux entrées provisoires**, et par elles seules : `State::answers_by_rules` (l'écran répond-il
+selon les règles ?) et `State::stage_bump` (l'éclat « sans effet », faux hors de la scène).
+**Jamais un `self.locked` nu pour ce choix** : les appels à ces deux entrées sont comptés dans
+`crates/namfoop/src/notice/legacy.txt` (la ligne `scene-ou-phrase`), `scripts/check-arch.sh`
+refuse un appel de plus, et le compte tombe à zéro quand l'espace Set répond comme la scène —
+elles se suppriment alors, avec la branche « phrase » de chaque appelant. Les autres lectures de
+`locked` (la liste blanche, l'en-tête, ce qui ne s'édite pas sur scène) sont des faits de la
+scène : elles n'y passent pas. Un son qui ne se charge pas arrive par la boucle (`mod.rs`,
+`Built::Err`) et par un preset illisible (`play_set`) : `State::sound_not_loaded` le dit sur le
+son, avec celui qui sonne encore (`ActiveSet::heard`, mis à jour par `sound_installed` quand une
+chaîne s'installe).
 
 `legacy` dit un message sans ton, sans cible et sans durée : il reste à l'écran jusqu'au suivant
 ou jusqu'à un `clear()`. Ses appels sont comptés par zone dans

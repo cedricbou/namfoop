@@ -30,6 +30,10 @@ section prend le numéro de version.
   sont rangés dans un catalogue, vérifié par un test : 48 cellules au plus, les signes du
   vocabulaire, pas de point final, aucune touche citée. Messages écrits à l'ancienne façon : 246
   (le commun passe de 30 à 29).
+- **Les branchements provisoires sont comptés** : les fonctions que la scène partage avec l'espace
+  Set choisissent entre la réponse des règles et l'ancienne phrase par deux entrées nommées, dont
+  les appels sont comptés dans le dépôt (7 au départ). Un contrôle refuse un appel de plus, et le
+  compte tombe à zéro quand l'espace Set répond comme la scène.
 
 ### Changé (#527)
 - **Les niveaux et ce qui sort du normal se lisent d'un coup d'œil**, dans les trois espaces et sur
