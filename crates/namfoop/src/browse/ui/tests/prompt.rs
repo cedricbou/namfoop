@@ -81,12 +81,12 @@ fn row(buf: &Buffer, y: u16) -> String {
     (0..buf.area.width).map(|x| buf[(x, y)].symbol()).collect()
 }
 
-/// **La mesure allumée** : le texte des cellules en inverse vert sur la ligne courante (`›`) de
+/// **La mesure allumée** : le texte des cellules en inverse vert sur la ligne courante (`▶`) de
 /// la grille — la bande de battue et la set list ont aussi des cellules allumées, d'où le repère.
 fn lit_bar(buf: &Buffer) -> Option<String> {
     (0..buf.area.height).find_map(|y| {
         let line = row(buf, y);
-        if !(line.contains(" › ") && line.contains('|')) {
+        if !(line.contains(" ▶ |") && line.contains('|')) {
             return None;
         }
         let lit: String = (0..buf.area.width)
@@ -115,8 +115,11 @@ fn a_grid_file_shows_named_sections_bars_and_cues() {
     for (w, h) in [(160, 50), (80, 25)] {
         let out = text(&draw(&s, w, h));
         assert!(!out.to_lowercase().contains("label="), "{w}×{h} : le nom, pas la directive\n{out}");
-        assert!(out.contains("▸ INTRO") && out.contains("8 mes."), "{w}×{h}\n{out}");
-        assert!(out.contains("Le Phare · Em ·"), "{w}×{h} : la tonalité dans le titre\n{out}");
+        assert!(out.contains("▶ INTRO") && out.contains("8 mes."), "{w}×{h}\n{out}");
+        assert!(
+            out.contains("1 Le Phare · clean-svt 1/2 · Em"),
+            "{w}×{h} : la tonalité dans le titre\n{out}"
+        );
         assert!(out.contains("basse seule les 4 premières"), "{w}×{h} : la cue de l'intro\n{out}");
         // les cases s'alignent sur la plus large de la section : `G . . .` est complétée
         assert!(out.contains("| Em . . . | Em . . . | G . . .  | D . . .  |"), "{w}×{h}\n{out}");
@@ -148,7 +151,7 @@ fn the_bar_being_played_is_lit() {
         let buf = draw(&s, w, h);
         assert_eq!(lit_bar(&buf).as_deref(), Some("G . . ."), "{w}×{h}\n{}", text(&buf));
         // les deux premières mesures de la ligne sont déjà jouées : en gris
-        let y = (0..h).find(|y| row(&buf, *y).contains(" › ")).unwrap();
+        let y = (0..h).find(|y| row(&buf, *y).contains(" ▶ |")).unwrap();
         let line = row(&buf, y);
         let x = line.chars().position(|c| c == 'E').unwrap() as u16;
         assert_eq!(buf[(x, y)].fg, theme::dim(), "{w}×{h} : la mesure jouée est grisée\n{line}");
@@ -200,18 +203,18 @@ fn a_cut_up_section_reads_at_a_glance() {
         assert!(at.iter().all(|x| *x == at[0]), "{w}×{h} : les paroles à la même colonne {at:?}\n{out}");
         // la 4ᵉ colonne est large (G . D D#dim), les autres gardent la leur
         assert!(out.contains("| E . . . | A/5 . . . | C . . .   | G . D D#dim |"), "{w}×{h}\n{out}");
-        assert!(out.contains(" 2/4 › | D E     | E .       | E .       |"), "{w}×{h}\n{out}");
+        assert!(out.contains(" 2/4 ▶ | D E     | E .       | E .       |"), "{w}×{h}\n{out}");
         // la bande compte dans le refrain entier, annonce la suite, et le 4/4 qui revient à part
         assert!(out.contains("mes. 10/22 REFRAIN"), "{w}×{h}\n{out}");
         assert!(out.contains("COUPLET 3 dans 13 mes.") && out.contains("passe en 4/4 dans 3 mes."), "{out}");
     }
     // l'écran du Pi : la set list est là, réduite, avec le morceau suivant
     let out = text(&draw(&s, 128, 36));
-    assert!(out.contains("♪ Groupe 1"), "la set list n'est pas repliée\n{out}");
-    assert!(column_of(&out, "┌ 1 · Le Phare") == 30, "elle fait 30 colonnes\n{out}");
+    assert!(out.contains("┌ Set ─"), "la set list n'est pas repliée\n{out}");
+    assert!(column_of(&out, "┌─ 1 Le Phare") == 30, "elle fait 30 colonnes\n{out}");
     assert!(out.contains("2 Néon"), "{out}");
     // en 80 colonnes, la grille ne tient pas même à côté de 30 : la set list se replie
     let out = text(&draw(&s, 80, 25));
-    assert!(!out.contains("♪ Groupe 1"), "{out}");
+    assert!(!out.contains("┌ Set ─"), "{out}");
     assert!(out.contains("Quand les jours"), "{out}");
 }

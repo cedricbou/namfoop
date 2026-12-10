@@ -613,7 +613,7 @@ fn the_exits_are_always_at_the_right_of_the_bar() {
         let mut stage = staged(concert(), Some((1, 0)));
         stage.locked = true;
         let bar = first_bar_line(&stage, w);
-        assert!(bar.starts_with(" PgDn/PgUp son   ↑↓ Entrée morceau"), "la scène en {w} colonnes : {bar}");
+        assert!(bar.starts_with(" PgDn/PgUp son   ↑↓ morceau"), "la scène en {w} colonnes : {bar}");
         assert!(bar.ends_with("   h aide   q quitter"), "la scène en {w} colonnes : {bar}");
         assert_eq!(bar.chars().count(), w as usize - 1, "la scène en {w} colonnes : {bar}");
     }
@@ -621,12 +621,13 @@ fn the_exits_are_always_at_the_right_of_the_bar() {
     let mut stage = staged(concert(), Some((1, 0)));
     stage.locked = true;
     let t = crate::tui::screen_text(120, 30, |f| render(&stage, &Status::default(), f));
-    assert_eq!(
-        t.lines().rev().nth(1).unwrap(),
-        " PgDn/PgUp son   ↑↓ Entrée morceau   i détail   Espace battue   Fin/Début section   * tap   k clic   \
-         h aide   q quitter "
+    let bar = t.lines().rev().nth(1).unwrap();
+    assert!(
+        bar.starts_with(" PgDn/PgUp son   ↑↓ morceau   Espace battue   * tap   k clic   u accordeur   ")
+            && bar.ends_with("   h aide   q quitter "),
+        "{bar}"
     );
-    assert_eq!(t.lines().last().unwrap().trim(), "u accordeur");
+    assert_eq!(t.lines().last().unwrap().trim(), "");
 }
 
 /// L'overlay `h` : contextuel, il se referme à n'importe quelle touche, et `h` pendant une saisie

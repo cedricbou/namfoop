@@ -181,23 +181,24 @@ fn an_unreadable_preset_is_an_error_and_blocks_nobody() {
     assert_eq!(at(&s), Some((1, 0)), "le geste suivant repart de là");
 }
 
-/// Hors de la scène, rien ne change : l'espace Set garde ses phrases, et un chargement
-/// impossible reste à la boucle.
+/// Hors de la scène, l'espace Set répond pareil : la même vue de jeu, les mêmes éclats, et un
+/// son introuvable se dit sur le son.
 #[test]
-fn outside_the_stage_the_set_space_keeps_its_sentences() {
+fn outside_the_stage_the_set_space_answers_the_same() {
     let mut s = scene();
-    s.on_key(Key::PageUp);
-    assert_eq!(s.message.text(), Some("début du set"));
-    assert_eq!(s.message.answer(), None, "ni ton ni cible");
-    s.on_key(Key::Left);
-    assert_eq!(s.message.text(), Some("premier morceau"));
-    s.on_key(Key::Up);
-    assert_eq!(s.message.text(), Some("premier morceau"), "↑ en haut de la liste ne dit rien");
+    for key in [Key::PageUp, Key::Left, Key::Up] {
+        s.message.clear();
+        s.on_key(key);
+        assert_eq!(
+            (s.message.text(), s.message.answer()),
+            (None, Some((Tone::Bump, Target::Cursor))),
+            "{key:?}"
+        );
+    }
     s.on_key(Key::PageDown);
-    assert_eq!(s.message.text(), Some("1/2 · Le Phare · son 2/2"));
+    assert_eq!((s.message.text(), s.message.answer()), (None, Some((Tone::Info, Target::Sound(0, 1)))));
     lose_punk_chorus(&mut s);
     s.play_set_sound((1, 0));
-    assert_eq!(s.message.text(), Some("ce son n'est pas jouable (preset introuvable)"));
-    assert!(!s.sound_not_loaded(), "hors de la scène, la boucle garde son message");
-    assert_eq!(s.message.text(), Some("ce son n'est pas jouable (preset introuvable)"));
+    assert_eq!(s.message.answer(), Some((Tone::Warn, Target::Sound(1, 0))));
+    assert!(s.message.text().is_some_and(|m| m.starts_with("! ") && m.ends_with(" introuvable")));
 }

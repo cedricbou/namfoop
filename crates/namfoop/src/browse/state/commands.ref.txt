@@ -13,16 +13,16 @@
 ## Stage
   ①        son 1 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : [info → morceau 1 · son 1]
   ②        son 2 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : [info → morceau 1 · son 2]
-  ③        son 3 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : « « A » n'a pas de son 3 »
+  ③        son 3 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : [sans effet → switch 3]
   1 tenu   viser le morceau précédent · au maintien · clavier : ↑ · répond : [sans effet → curseur]
-  2 tenu   viser le morceau suivant · au maintien · clavier : ↓ · répond : « → 2 B »
-  ④        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
+  2 tenu   viser le morceau suivant · au maintien · clavier : ↓ · répond : rien
+  ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
   PgDn / PgUp son suivant / précédent du set (sans bouclage) · sans geste · clavier seul
   morceau  morceau suivant / précédent, sur son premier son ([set] next_song) · sans geste · clavier seul
   Entrée   jouer le morceau visé, sur son premier son · sans geste · clavier seul
-  i        déplier le détail du morceau : PC, CC 69, volumes, prompteur · sans geste · clavier seul
+  i        déplier le détail du morceau : CC de chaque son, volumes, Program Change · sans geste · clavier seul
   Espace   lancer / arrêter la battue : l'appui est le 1 de la mesure en cours ([set] prompt_play) · sans geste · clavier seul
   Fin / Début section suivante / précédente du prompteur, recalée sur son 1 — le son ne change pas · sans geste · clavier seul
   k        clic du métronome · sans geste · outils › tempo · clic ▸
@@ -35,38 +35,38 @@
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
   ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : rien
   ④        la réponse sûre · au relâcher · clavier : Échap · répond : rien
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues 1 A · Punk chorus »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Help
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## ConfirmQuit
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
   ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : « on reste : rien n'est perdu »
   ④        la réponse sûre · au relâcher · clavier : Échap · répond : « on reste : rien n'est perdu »
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## ConfirmQuitEmpty
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
   ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : « chaîne créée : nam·B7K Ultra  ·  2 pour l'habiller d'effets »
   ④        la réponse sûre · au relâcher · clavier : Échap · répond : « on reste : rien n'est perdu »
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## ConfirmSwitch
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
   ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : « preset « Chill verse » chargé (1/2) »
   ④        la réponse sûre · au relâcher · clavier : Échap · répond : « on reste sur cette chaîne »
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## AskRevert
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
   ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : « réglages de « Punk chorus » gardés »
   ④        la réponse sûre · au relâcher · clavier : Échap · répond : « réglages de « Punk chorus » gardés »
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues 1 A · Punk chorus »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Tools
   ①        entrée 1 des outils · au relâcher · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : rien
@@ -82,91 +82,91 @@
   ②        ligne suivante · à l'appui · clavier : ↓ · répond : rien
   ③        choisir · à l'appui · clavier : Entrée · répond : « espace : Bibliothèque › Modèles »
   ④        revenir aux outils · au relâcher · clavier : Échap · répond : rien
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## ToolsTempo
-  ①        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
-  ②        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
-  ③        clic · à l'appui · clavier : 'k' · répond : « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
-  ④        retour au jeu · au relâcher · clavier : Échap · répond : « tu écoutes le banc d'essai »
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  ①        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
+  ②        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
+  ③        clic · à l'appui · clavier : 'k' · répond : « ! Aucune sortie pour le clic » [attention → clic]
+  ④        retour au jeu · au relâcher · clavier : Échap · répond : rien
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## ToolsPreset
   ①        enregistrer le preset · à l'appui · clavier : 'S' · répond : « cette chaîne n'a pas encore de nom : S au clavier »
   ②        revenir au preset enregistré · à l'appui · clavier : 'd' · répond : « pas de preset : rien à quoi revenir »
   ④        revenir aux outils · au relâcher · clavier : Échap · répond : rien
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## EditorTyping
-  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : rien
 
 ## Editor
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Naming
-  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : rien
 
 ## Filtering
-  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : rien
 
 ## Bank
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Send
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Place
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu écoutes le banc d'essai »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Picker
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## PickerFiltering
-  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : rien
 
 ## Catalog
-  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : rien
 
 ## SetPicker
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Params
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## SetEditTyping
-  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : « tu joues 1 A · Punk chorus »
+  4 tenu   retour au jeu · au maintien · clavier : au pied seul : pendant une saisie, j est une lettre · répond : rien
 
 ## SetEditPicking
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues 1 A · Punk chorus »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## SetEditRemove
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
   ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : « morceau gardé »
   ④        la réponse sûre · au relâcher · clavier : Échap · répond : « morceau gardé »
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues 1 A · Punk chorus »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## SetEdit
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues 1 A · Punk chorus »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Tuner
   ④        rendre le son · au relâcher · clavier : Échap · répond : « son rendu »
   3 tenu   rendre le son · au maintien · clavier : 'u' · répond : « son rendu »
-  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : « tu joues la chaîne »
+  4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Set
-  ①        son 1 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : « 1/2 · A · son 1/2 »
-  ②        son 2 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : « 1/2 · A · son 2/2 »
-  ③        son 3 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : « « A » n'a pas de son 3 »
-  1 tenu   viser le morceau précédent · au maintien · clavier : ↑ · répond : « début du set »
-  2 tenu   viser le morceau suivant · au maintien · clavier : ↓ · répond : « → 2 B »
-  ④        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
+  ①        son 1 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : [info → morceau 1 · son 1]
+  ②        son 2 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : [info → morceau 1 · son 2]
+  ③        son 3 · au relâcher · clavier : au pied seul : le clavier joue le son voisin (PgUp PgDn) ou le morceau visé sur son son 1 (Entrée) · répond : [sans effet → switch 3]
+  1 tenu   viser le morceau précédent · au maintien · clavier : ↑ · répond : [sans effet → curseur]
+  2 tenu   viser le morceau suivant · au maintien · clavier : ↓ · répond : rien
+  ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
   PgDn / PgUp son suivant / précédent du set (sans bouclage) · sans geste · clavier seul
   morceau  morceau suivant / précédent, sur son premier son ([set] next_song) · sans geste · clavier seul
   Entrée   jouer le morceau visé, sur son premier son · sans geste · clavier seul
-  i        déplier le détail du morceau : PC, CC 69, volumes, prompteur · sans geste · clavier seul
+  i        déplier le détail du morceau : CC de chaque son, volumes, Program Change · sans geste · clavier seul
   Espace   lancer / arrêter la battue : l'appui est le 1 de la mesure en cours ([set] prompt_play) · sans geste · clavier seul
   Fin / Début section suivante / précédente du prompteur, recalée sur son 1 — le son ne change pas · sans geste · clavier seul
   t        écrire le texte du morceau dans $EDITOR (ChordPro ; créé s'il n'existe pas) · sans geste · clavier seul
@@ -186,7 +186,7 @@
   ②        preset suivant · au relâcher · clavier : PgDn · répond : « aucun preset enregistré : S enregistre la chaîne »
   1 tenu   page précédente · au maintien · clavier : Début · répond : « aucun preset enregistré : S enregistre la chaîne »
   2 tenu   page suivante · au maintien · clavier : Fin · répond : « aucun preset enregistré : S enregistre la chaîne »
-  ④        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
+  ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
   a        ajouter un bloc **après** le parallèle · sans geste · clavier seul
@@ -210,7 +210,7 @@
   ②        preset suivant · au relâcher · clavier : PgDn · répond : « preset « Chill verse » chargé (1/2) »
   1 tenu   page précédente · au maintien · clavier : Début · répond : « preset « Chill verse » chargé (1/2) »
   2 tenu   page suivante · au maintien · clavier : Fin · répond : « preset « Chill verse » chargé (1/2) »
-  ④        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
+  ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
   ←→ ↑↓    se déplacer : séries et branches · sans geste · clavier seul
@@ -239,7 +239,7 @@
   ②        ligne suivante · au relâcher · clavier : PgDn ↓ · répond : « 2/4 »
   1 tenu   page précédente · au maintien · clavier : Début · répond : « 4/4 »
   2 tenu   page suivante · au maintien · clavier : Fin · répond : « 4/4 »
-  ④        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
+  ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
   Entrée   mettre le son du banc dans la chaîne · sans geste · clavier seul
@@ -264,7 +264,7 @@
   ②        ligne suivante · au relâcher · clavier : PgDn ↓ · répond : « 2/4 »
   1 tenu   page précédente · au maintien · clavier : Début · répond : « 4/4 »
   2 tenu   page suivante · au maintien · clavier : Fin · répond : « 4/4 »
-  ④        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
+  ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
   Entrée   mettre le son du banc dans la chaîne · sans geste · clavier seul
@@ -289,7 +289,7 @@
   ②        ligne suivante · au relâcher · clavier : PgDn ↓ · répond : « rien ne correspond au filtre : / au clavier pour le changer »
   1 tenu   page précédente · au maintien · clavier : Début · répond : « rien ne correspond au filtre : / au clavier pour le changer »
   2 tenu   page suivante · au maintien · clavier : Fin · répond : « rien ne correspond au filtre : / au clavier pour le changer »
-  ④        tap tempo · daté à l'appui · clavier : '*' · répond : « tempo 120.0 BPM — tape encore pour le donner »
+  ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
   Entrée   mettre le son du banc dans la chaîne · sans geste · clavier seul

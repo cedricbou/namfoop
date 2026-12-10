@@ -348,8 +348,8 @@ fn the_header_shows_whether_the_clock_source_is_playing() {
     };
     feed(&mut s, &mut at, 3, 0);
     let t = screen(&s);
-    // « temps à confirmer » : on s'est raccroché au milieu d'un flux, c'est attendu ici
-    assert!(t.contains("♩ 120 MIDI · temps à confirmer"), "le tempo vient de l'horloge\n{t}");
+    // le temps 1 est à confirmer : on s'est raccroché au milieu d'un flux, c'est attendu ici
+    assert!(t.contains("♩ 120  TEMPS À CONFIRMER "), "le tempo vient de l'horloge\n{t}");
     assert!(!t.contains('⏵') && !t.contains('⏸'), "aucun transport reçu : rien à montrer\n{t}");
 
     // la source lance sa lecture : l'en-tête le dit

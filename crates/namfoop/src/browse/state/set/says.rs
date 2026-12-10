@@ -1,5 +1,6 @@
-//! **Ce que la scène dit** : le catalogue de ses messages (`docs/design/regles-interface.md` § 8
-//! et § 9). Une entrée par message, avec ses paramètres : le code nomme l'entrée et donne les
+//! **Ce que la vue de jeu dit** — la scène et l'espace Set, et ce que les trois espaces disent du
+//! tempo, du clic et du MIDI d'un set : le catalogue de leurs messages
+//! (`docs/design/regles-interface.md` § 8 et § 9). Une entrée par message, avec ses paramètres : le code nomme l'entrée et donne les
 //! valeurs, la phrase s'écrit ici et nulle part ailleurs. Le ton et la cible se donnent à
 //! `Notice::say`, qui ajoute le glyphe du ton.
 //!
@@ -9,9 +10,17 @@
 
 use crate::notice::{cells, fit, Message, LINE_CELLS};
 
-/// Un message de la scène.
+/// Un message de la vue de jeu.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Says {
+    /// Le morceau n'a aucun son dont le preset existe : `! Néon sans son jouable`.
+    SongNotPlayable { song: String },
+    /// Le MIDI demande un son que le morceau n'a pas (compté de un) : `! Le Phare sans son 4`.
+    SongHasNoSound { song: String, sound: usize },
+    /// Un Program Change qu'aucun morceau du set ne porte : `! PC 7 hors du set`.
+    PcOutOfSet { pc: u8 },
+    /// Le clic ne va vers aucune sortie : `! Aucune sortie pour le clic`.
+    ClickNoOutput,
     /// Le preset de ce son ne figure pas dans la bibliothèque : `! SVT clair introuvable`.
     SoundMissing { sound: String },
     /// Ce son ne s'est pas chargé : `✕ SVT clair non chargé · Muff fuzz gardé`. `kept` : le son
@@ -26,6 +35,15 @@ impl Message for Says {
     fn words(&self) -> String {
         let room = |fixed: &str| LINE_CELLS - GLYPH - cells(fixed);
         match self {
+            Says::SongNotPlayable { song } => {
+                format!("{} sans son jouable", fit(song, room(" sans son jouable")))
+            }
+            Says::SongHasNoSound { song, sound } => {
+                let tail = format!(" sans son {sound}");
+                format!("{}{tail}", fit(song, room(&tail)))
+            }
+            Says::PcOutOfSet { pc } => format!("PC {pc} hors du set"),
+            Says::ClickNoOutput => "Aucune sortie pour le clic".into(),
             Says::SoundMissing { sound } => format!("{} introuvable", fit(sound, room(" introuvable"))),
             Says::SoundNotLoaded { sound, kept: None } => {
                 format!("{} non chargé", fit(sound, room(" non chargé")))
@@ -61,6 +79,14 @@ mod tests {
             ]
         };
         let of = |entry: &Says| match entry {
+            Says::SongNotPlayable { .. } => both(Tone::Warn, &|song, _| Says::SongNotPlayable { song }),
+            Says::SongHasNoSound { .. } => {
+                both(Tone::Warn, &|song, _| Says::SongHasNoSound { song, sound: 12 })
+            }
+            Says::PcOutOfSet { .. } => {
+                vec![(Tone::Warn, Says::PcOutOfSet { pc: 7 }), (Tone::Warn, Says::PcOutOfSet { pc: 128 })]
+            }
+            Says::ClickNoOutput => vec![(Tone::Warn, Says::ClickNoOutput)],
             Says::SoundMissing { .. } => both(Tone::Warn, &|sound, _| Says::SoundMissing { sound }),
             Says::SoundNotLoaded { kept: None, .. } => {
                 both(Tone::Error, &|sound, _| Says::SoundNotLoaded { sound, kept: None })
@@ -70,6 +96,10 @@ mod tests {
             }
         };
         [
+            Says::SongNotPlayable { song: String::new() },
+            Says::SongHasNoSound { song: String::new(), sound: 0 },
+            Says::PcOutOfSet { pc: 0 },
+            Says::ClickNoOutput,
             Says::SoundMissing { sound: String::new() },
             Says::SoundNotLoaded { sound: String::new(), kept: None },
             Says::SoundNotLoaded { sound: String::new(), kept: Some(String::new()) },
@@ -87,6 +117,13 @@ mod tests {
     #[test]
     fn the_stage_says_what_the_rules_show() {
         let say = |tone, entry: Says| line_text(tone, &entry);
+        assert_eq!(say(Tone::Warn, Says::SongNotPlayable { song: "Néon".into() }), "! Néon sans son jouable");
+        assert_eq!(
+            say(Tone::Warn, Says::SongHasNoSound { song: "Le Phare".into(), sound: 4 }),
+            "! Le Phare sans son 4"
+        );
+        assert_eq!(say(Tone::Warn, Says::PcOutOfSet { pc: 7 }), "! PC 7 hors du set");
+        assert_eq!(say(Tone::Warn, Says::ClickNoOutput), "! Aucune sortie pour le clic");
         assert_eq!(
             say(Tone::Warn, Says::SoundMissing { sound: "SVT clair".into() }),
             "! SVT clair introuvable"

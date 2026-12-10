@@ -53,7 +53,7 @@ pub struct ActiveSet {
     /// Morceau **visé** par `↑` / `↓` dans la vue scène : viser ne change pas le son, c'est
     /// `Entrée` qui joue (§ 6). Rien ne bouge à l'oreille en parcourant la set list.
     pub cursor: usize,
-    /// Morceaux dont le **détail** est déplié (`i`) : PC, valeurs de CC 69, volumes, prompteur.
+    /// Morceaux dont le **détail** est déplié (`i`) : Program Change, valeur du CC de son, volumes.
     /// Plusieurs peuvent rester ouverts (§ 6).
     pub expanded: Vec<usize>,
     /// **Où l'on en est dans le texte** du morceau joué (§ 10) : la section, puis la ligne. La
@@ -215,19 +215,6 @@ impl ActiveSet {
             .unwrap_or_default()
     }
 
-    /// Ce que l'écran et les messages disent du son `at` : « 2/4 · Le Phare · son 2/2 ».
-    pub fn label(&self, at: At) -> String {
-        let songs = self.spec.songs.len();
-        let sounds = self.spec.songs.get(at.0).map(|s| s.sounds.len()).unwrap_or(0);
-        let title = self.spec.songs.get(at.0).map(|s| s.label()).unwrap_or("?");
-        if songs == 1 && self.spec.songs[0].title.is_none() {
-            // le show à sons : pas de titre à afficher, seulement la place du son
-            format!("son {}/{sounds}", at.1 + 1)
-        } else {
-            format!("{}/{songs} · {title} · son {}/{sounds}", at.0 + 1, at.1 + 1)
-        }
-    }
-
     /// Y a-t-il au moins un son jouable ? Sinon le set ne sert à rien et il faut le dire.
     pub fn is_playable(&self) -> bool {
         !self.flat().is_empty()
@@ -238,32 +225,6 @@ use super::{chain, Action, State};
 use crate::notice::{Target, Tone};
 
 impl State {
-    /// **L'écran où l'on est répond-il selon les règles** — un ton, une cible, un éclat
-    /// (ADR 0015) — ou garde-t-il ses phrases sans ton ? Vrai sur la scène, seul écran repris.
-    ///
-    /// **Entrée provisoire**, comme [`State::stage_bump`] : les fonctions que la scène partage
-    /// avec l'espace Set y passent pour choisir entre la réponse des règles et la phrase que
-    /// l'espace Set dit encore. Aucune ne lit `locked` elle-même pour ce choix. Les appels à ces
-    /// deux entrées sont comptés dans `crates/namfoop/src/notice/legacy.txt`, et
-    /// `scripts/check-arch.sh` exige ce compte : il tombe à zéro quand l'espace Set répond comme
-    /// la scène, et les deux entrées se suppriment alors avec la branche « phrase » de chaque
-    /// appelant.
-    pub(in crate::browse::state) fn answers_by_rules(&self) -> bool {
-        self.locked
-    }
-
-    /// **Le geste sans effet** : sur un écran qui répond selon les règles, l'éclat sur `target`,
-    /// sans texte. Rend faux ailleurs, où l'appelant garde le message qu'il disait.
-    ///
-    /// **Entrée provisoire**, comptée avec [`State::answers_by_rules`] : quand l'espace Set
-    /// répond comme la scène, chaque appelant fait l'éclat sans condition.
-    pub(in crate::browse::state) fn stage_bump(&mut self, target: Target) -> bool {
-        if self.locked {
-            self.message.flash(Tone::Bump, target, self.now);
-        }
-        self.locked
-    }
-
     /// **Son suivant / précédent du set** (`PgDn` / `PgUp`) : la liste à plat, **sans bouclage**
     /// (§ 5). Au bout, on ne fait rien et on le dit — sur scène, dépasser la fin d'un set ne doit
     /// pas rejouer le premier morceau.
@@ -284,9 +245,7 @@ impl State {
             // le son voisin : c'est lui que l'éclat montre, même quand il ouvre le morceau suivant
             Some(at) => self.play_set(at, Target::Sound(at.0, at.1)),
             None => {
-                if !self.stage_bump(Target::Cursor) {
-                    self.message.legacy(if down { "fin du set" } else { "début du set" }.to_string());
-                }
+                self.message.flash(Tone::Bump, Target::Cursor, self.now);
                 Action::None
             }
         }
@@ -302,9 +261,7 @@ impl State {
         match s.step_song(down) {
             Some(at) => self.play_set(at, Target::Song(at.0)),
             None => {
-                if !self.stage_bump(Target::Cursor) {
-                    self.message.legacy(if down { "dernier morceau" } else { "premier morceau" }.to_string());
-                }
+                self.message.flash(Tone::Bump, Target::Cursor, self.now);
                 Action::None
             }
         }
@@ -328,28 +285,23 @@ impl State {
         self.play_set(at, if same_song { Target::Sound(at.0, at.1) } else { Target::Song(at.0) })
     }
 
-    /// Joue le son `at`. Sur scène, la réponse est un éclat sur `lit` — le son ou le morceau que le
-    /// geste désignait — et la ligne reste vide : le signal a bougé, il n'y a rien à redire.
+    /// Joue le son `at`. La réponse est un éclat sur `lit` — le son ou le morceau que le geste
+    /// désignait — et la ligne reste vide : le signal a bougé, il n'y a rien à redire.
     pub(in crate::browse::state) fn play_set(&mut self, at: At, lit: Target) -> Action {
         let Some(s) = self.set.as_ref() else { return Action::None };
         let Some(slot) = s.slot(at) else {
-            if self.answers_by_rules() {
-                let sound = s.sound_name(at);
-                self.message.say(
-                    Tone::Warn,
-                    Target::Sound(at.0, at.1),
-                    &says::Says::SoundMissing { sound },
-                    self.now,
-                );
-            } else {
-                self.message.legacy("ce son n'est pas jouable (preset introuvable)".into());
-            }
+            let sound = s.sound_name(at);
+            self.message.say(
+                Tone::Warn,
+                Target::Sound(at.0, at.1),
+                &says::Says::SoundMissing { sound },
+                self.now,
+            );
             return Action::None;
         };
-        let (volume, tempo, label) = (s.volume_db(at), s.tempo_bpm(at), s.label(at));
+        let (volume, tempo) = (s.volume_db(at), s.tempo_bpm(at));
         // un preset illisible ne charge rien : la chaîne d'avant sonne encore
         let unreadable = self.presets.get(slot).is_some_and(|p| p.chain.is_none());
-        let was_cut = self.bass_cut();
         // **le prompteur suit le son** (§ 10) : avant de bouger `at`, parce que la règle dépend de
         // si l'on change de morceau ou seulement de son
         self.follow_prompt(at);
@@ -362,18 +314,10 @@ impl State {
             s.cursor = at.0;
         }
         self.apply_set_sound(volume, tempo);
-        if self.answers_by_rules() {
-            // le son rendu a son bandeau, et rien ne s'édite sur scène : ni l'un ni l'autre ne se dit
-            if !(unreadable && self.sound_not_loaded()) {
-                self.message.flash(Tone::Info, lit, self.now);
-            }
-            return action;
+        // le son rendu a son bandeau, et le signal du son a bougé : ni l'un ni l'autre ne se dit
+        if !(unreadable && self.sound_not_loaded()) {
+            self.message.flash(Tone::Info, lit, self.now);
         }
-        // le son a pu être rendu par le chargement (`apply_pending`) : le message le redit
-        let back = was_cut && !self.bass_cut();
-        // le preset de ce son a des réglages non enregistrés : on les joue, et on le dit (§ 9)
-        let label = if self.has_draft_current() { format!("{label} ● (tes réglages)") } else { label };
-        self.message.legacy(if back { format!("{label} · son rendu") } else { label });
         action
     }
 
@@ -387,16 +331,13 @@ impl State {
         }
     }
 
-    /// **Le son demandé ne s'est pas chargé**, la chaîne d'avant sonne encore. Sur scène, l'écran
-    /// le dit sur le son, qui garde son `✕`, avec ce qui sonne encore quand on le sait ; rend faux
-    /// hors de la scène, ou sans son à désigner : l'appelant garde alors son message.
+    /// **Le son demandé ne s'est pas chargé**, la chaîne d'avant sonne encore. L'écran le dit sur
+    /// le son, qui garde son `✕`, avec ce qui sonne encore quand on le sait ; rend faux sans son
+    /// à désigner : l'appelant garde alors son message.
     ///
     /// La position dans le set reste sur le son qui n'a pas chargé : le geste suivant repart de
     /// là, et personne ne reste bloqué devant un son cassé.
     pub fn sound_not_loaded(&mut self) -> bool {
-        if !self.answers_by_rules() {
-            return false;
-        }
         let Some((at, set)) = self.set.as_ref().and_then(|s| Some((s.at?, s))) else { return false };
         let sound = set.sound_name(at);
         let kept = set.heard.filter(|h| *h != at).map(|h| set.sound_name(h));
@@ -582,22 +523,6 @@ mod tests {
         assert_eq!(ActiveSet::new("s".into(), "N".into(), no_tempo, &find).tempo_bpm((0, 0)), None);
     }
 
-    /// Ce que l'écran et les messages disent : la place dans le set, et seulement le son quand le
-    /// set est un **show à sons** (un morceau sans titre, § 2).
-    #[test]
-    fn the_label_says_where_we_are() {
-        assert_eq!(set().label((0, 1)), "1/2 · Le Phare · son 2/2");
-        assert_eq!(set().label((1, 0)), "2/2 · Marée basse · son 1/2");
-        let show = SetSpec {
-            songs: vec![Song {
-                sounds: (0..3).map(|_| Sound { preset: "fuzz".into(), volume_db: 0.0 }).collect(),
-                ..Default::default()
-            }],
-            ..Default::default()
-        };
-        assert_eq!(ActiveSet::new("s".into(), "T".into(), show, &find).label((0, 2)), "son 3/3");
-    }
-
     /// **Sans set, rien ne change** (§ 13) : `PgDn` reste la banque entière, en boucle.
     #[test]
     fn without_a_set_nothing_changes() {
@@ -631,7 +556,11 @@ mod tests {
         assert_eq!(s.set.as_ref().unwrap().at, Some((0, 0)));
         assert_eq!(s.fx.chain.volume_db, 0.0);
         assert_eq!(s.heard_tempo_bpm(), 124.0, "le tempo du morceau prime sur celui du preset");
-        assert!(s.message.text().is_some_and(|m| m.contains("Le Phare")), "{:?}", s.message);
+        assert_eq!(
+            s.message.answer(),
+            Some((crate::notice::Tone::Info, crate::notice::Target::Sound(0, 0))),
+            "le son joué s'allume"
+        );
 
         // son 2 : volume du preset (-3) PLUS celui du morceau (-1,5)
         s.on_key(Key::PageDown);
@@ -647,17 +576,17 @@ mod tests {
         s.on_key(Key::PageDown);
         assert_eq!(s.set.as_ref().unwrap().at, Some((1, 1)));
 
-        // la fin du set : rien ne bouge, et le message le dit (§ 5)
+        // la fin du set : rien ne bouge, et le curseur s'allume (§ 5)
         s.on_key(Key::PageDown);
         assert_eq!(s.set.as_ref().unwrap().at, Some((1, 1)), "on reste sur le dernier son");
-        assert_eq!(s.message.text(), Some("fin du set"));
+        assert_eq!(s.message.answer(), Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)));
         // et dans l'autre sens, le début
         for _ in 0..3 {
             s.on_key(Key::PageUp);
         }
         assert_eq!(s.set.as_ref().unwrap().at, Some((0, 0)));
         s.on_key(Key::PageUp);
-        assert_eq!(s.message.text(), Some("début du set"));
+        assert_eq!(s.message.answer(), Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)));
     }
 
     /// Les touches réglables de la config se lisent par leur nom (§ 9).
@@ -742,7 +671,11 @@ mod independence_tests {
         assert_eq!(s.set.as_ref().unwrap().at, Some((1, 0)), "son suivant du set");
         s.on_key(Key::PageDown);
         assert_eq!(s.set.as_ref().unwrap().at, Some((1, 0)), "pas de bouclage : fin du set");
-        assert!(s.message.text().is_some_and(|m| m.contains("fin du set")));
+        assert_eq!(
+            s.message.answer(),
+            Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)),
+            "le curseur s'allume"
+        );
 
         // on part travailler dans la Chaîne : la banque défile, le set reste où il est
         s.on_key(Key::Char('2'));

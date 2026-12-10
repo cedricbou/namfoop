@@ -68,10 +68,12 @@ fn the_scene_view_shows_the_song_the_sound_and_what_comes_next() {
     let out = shot(&s, 160, 30);
     // l'en-tête : les trois espaces, le set actif
     assert!(out.contains("3 Set Groupe 1 · Live Mairie"), "{out}");
-    // la set list : le morceau joué porte ▶ et déplie ses sons
+    // la set list, titrée `Set` : le morceau joué porte ▶ (le curseur y est) et déplie ses sons
+    assert!(out.contains("┌ Set ─"), "{out}");
     assert!(out.contains("▶ 2 Le Phare"), "{out}");
-    assert!(out.contains("● fuzz"), "le son joué : {out}");
-    assert!(out.contains("○ clean"), "l'autre son du morceau : {out}");
+    assert!(out.contains("♪ fuzz"), "le son qui sonne : {out}");
+    assert!(out.contains("       clean"), "l'autre son du morceau, sans signe : {out}");
+    assert!(!out.contains('≡') && !out.contains('○'), "plus de signe « a un prompteur » : {out}");
     // la fenêtre commence UN morceau avant celui qu'on joue (§ 6)
     assert!(out.contains("1 Ouverture"), "{out}");
     // le tempo du morceau et la mesure quand elle n'est pas 4/4
@@ -87,32 +89,34 @@ fn the_scene_view_shows_the_song_the_sound_and_what_comes_next() {
         .take(44)
         .collect();
     assert!(!ouverture.contains("4/4"), "{ouverture}");
-    // le cadre : ce qu'on joue, et CE QUE FERA LE PROCHAIN APPUI
-    assert!(out.contains("son 1/2"), "{out}");
-    assert!(out.contains("PgDn : clean "), "même morceau : le son suivant, sans plus {out}");
-    // le morceau suivant, pour voir venir
-    assert!(out.contains("ensuite (→) : 3 · Néon"), "{out}");
-    // la ligne d'écoute dit où l'on est dans le set
-    assert!(out.contains("♪ set : 2/6 · Le Phare · son 1/2"), "{out}");
-    // et la barre d'aide est celle de la scène
+    // le cadre : en titre le morceau et le son joués, dans le coin ce qui vient ensuite
+    let frame = out.lines().find(|l| l.contains("┌─ 2 Le Phare")).expect("le titre du cadre");
+    assert!(frame.contains("2 Le Phare · fuzz 1/2"), "{frame}");
+    assert!(frame.trim_end().ends_with("→ clean ┐"), "même morceau : le son suivant {frame}");
+    // plus de bloc « ensuite » en bas du cadre
+    assert!(!out.contains("ensuite"), "{out}");
+    // la ligne d'écoute : ♪, le morceau et le son, puis le chemin du signal
+    assert!(out.contains("♪ Le Phare · fuzz   basse › "), "{out}");
+    // et la barre d'aide est celle de l'espace Set
     assert!(out.contains("↑↓ Entrée jouer un morceau"), "{out}");
-    // le son suivant est dans un AUTRE morceau : son numéro et son titre d'abord
+    // le son suivant est dans un AUTRE morceau : son numéro, son titre, puis son son
     let s = staged(concert(), Some((1, 1)));
     let out = shot(&s, 160, 30);
-    assert!(out.contains("PgDn : 3 · Néon ● drive "), "{out}");
-    // à l'étroit, c'est le nom du preset qui se coupe, jamais le morceau
-    let out = shot(&s, 89, 30);
-    let title = out.lines().find(|l| l.contains("PgDn")).expect("le titre du cadre");
-    assert!(title.contains("PgDn : 3 · Néon ● ") && title.contains('…'), "{title}");
+    assert!(out.contains("→ 3 Néon · drive ┐"), "{out}");
+    // à l'étroit, le titre du morceau joué reste entier
+    let out = shot(&s, 80, 30);
+    let title = out.lines().find(|l| l.contains("┌─ 2 Le Phare · clean 2/2")).expect("le titre du cadre");
+    assert!(!title.contains('…'), "{title}");
 }
 
-/// Au **dernier son du set**, le cadre dit `fin du set` : on ne laisse pas croire qu'un appui de
-/// plus jouerait quelque chose.
+/// Au **dernier son du set**, le coin du cadre reste vide : on ne laisse pas croire qu'un appui
+/// de plus jouerait quelque chose.
 #[test]
-fn the_last_sound_says_the_set_ends() {
+fn the_last_sound_announces_nothing() {
     let s = staged(concert(), Some((5, 0)));
     let out = shot(&s, 160, 30);
-    assert!(out.contains("PgDn : fin du set"), "{out}");
+    let title = out.lines().find(|l| l.contains("┌─ 6 Rappel")).expect("le titre du cadre");
+    assert!(!title.contains('→') && title.trim_end().ends_with("─┐"), "{title}");
 }
 
 /// **Un set sans titres** (le show à trois sons) : la colonne de gauche liste directement les
@@ -135,10 +139,10 @@ fn an_untitled_set_lists_its_sounds_directly() {
     let s = staged(spec, Some((0, 1)));
     let out = shot(&s, 120, 24);
     assert!(out.contains("Trio acoustique"), "{out}");
-    assert!(out.contains("○ fuzz") && out.contains("● clean") && out.contains("○ drive"), "{out}");
+    assert!(out.contains("       fuzz") && out.contains("♪ clean") && out.contains("       drive"), "{out}");
     assert!(!out.contains("(sans titre)"), "pas de titre fantôme : {out}");
-    // le cadre dit la place du son, sans numéro de morceau
-    assert!(out.contains("son 2/3"), "{out}");
+    // le cadre dit le son et sa place, sans numéro de morceau
+    assert!(out.contains("┌─ clean 2/3 "), "{out}");
 }
 
 /// **Terminal étroit** : sous 70 colonnes, la set list disparaît au profit d'une ligne qui dit
@@ -148,7 +152,7 @@ fn a_narrow_terminal_keeps_what_matters() {
     let s = staged(concert(), Some((1, 0)));
     let out = shot(&s, 64, 24);
     assert!(out.contains("2/6 Le Phare"), "la ligne compacte : {out}");
-    assert!(out.contains("● fuzz"), "{out}");
+    assert!(out.contains("♪ fuzz"), "{out}");
     assert!(out.contains("→ clean"), "ce qui vient : {out}");
     assert!(!out.contains("Ouverture"), "la set list a bien disparu : {out}");
 
@@ -164,8 +168,8 @@ fn a_narrow_terminal_keeps_what_matters() {
     }
 }
 
-/// **`i`** déplie le détail du morceau visé : son PC, et la valeur de CC 69 de chaque son avec son
-/// volume propre (§ 6).
+/// **`i`** déplie le détail du morceau visé : son Program Change, et la valeur du CC de son de
+/// chaque son avec son volume propre (§ 6 ; `regles-interface.md` § 8).
 #[test]
 fn the_detail_key_shows_pc_and_cc_values() {
     let mut s = staged(concert(), Some((1, 0)));
@@ -175,15 +179,16 @@ fn the_detail_key_shows_pc_and_cc_values() {
     s.on_key(Key::Down);
     assert_eq!(s.set.as_ref().unwrap().cursor, 3, "Marée basse visé");
     let out = shot(&s, 160, 36);
-    assert!(!out.contains("CC69:1"), "replié, aucun détail : {out}");
+    let cc = s.midi.cc_sound;
+    assert!(!out.contains(&format!("CC{cc} 1")), "replié, aucun détail : {out}");
     s.on_key(Key::Char('i'));
     let out = shot(&s, 160, 36);
-    assert!(out.contains("CC69:0") && out.contains("CC69:1"), "{out}");
+    assert!(out.contains(&format!("CC{cc} 0")) && out.contains(&format!("CC{cc} 1")), "{out}");
     assert!(out.contains("+2,0 dB"), "le volume propre du son : {out}");
     assert!(out.contains("PC 4"), "{out}");
     // et `i` replie
     s.on_key(Key::Char('i'));
-    assert!(!shot(&s, 160, 36).contains("CC69:1"));
+    assert!(!shot(&s, 160, 36).contains(&format!("CC{cc} 1")));
 }
 
 /// **Sans set**, l'espace 3 ne laisse pas l'utilisateur devant un écran vide : il dit quoi faire.
@@ -231,28 +236,35 @@ fn the_set_picker_lists_sets_and_the_two_special_rows() {
     assert!(out.contains("Entrée activer"), "{out}");
 }
 
-/// **`run --set` : la scène verrouillée** (§ 9). L'en-tête porte le bandeau `SCÈNE` et le nom du
-/// set au lieu des trois espaces — on ne montre pas des espaces qu'on ne peut pas ouvrir —, sans
-/// cadenas ni emoji, et la barre du bas ne propose que ce qui marche.
+/// **`run --set` : la scène verrouillée** (§ 9). L'en-tête porte le bandeau `SCÈNE`, le nom du
+/// set et la place du morceau joué au lieu des trois espaces — on ne montre pas des espaces qu'on
+/// ne peut pas ouvrir —, sans commande, cadenas ni emoji ; le tempo est à droite. La barre du bas
+/// ne propose que l'essentiel (`regles-interface.md` § 8), le reste se lit dans l'aide.
 #[test]
 fn the_locked_stage_shows_its_banner_and_only_its_own_keys() {
     let mut s = staged(concert(), Some((1, 0)));
     s.locked = true;
     let out = shot(&s, 130, 24);
-    assert!(out.contains("namfoop run"), "{out}");
-    assert!(out.contains(" SCÈNE  Groupe 1 · Live Mairie"), "{out}");
+    let head = out.lines().next().unwrap_or_default();
+    assert!(head.starts_with(" SCÈNE  Groupe 1 · Live Mairie  2/6"), "{head}");
+    assert!(head.trim_end().ends_with("♩ 124"), "le tempo à droite : {head}");
+    assert!(!out.contains("namfoop run"), "{out}");
     assert!(!out.contains("🔒"), "aucun emoji : {out}");
     assert!(!out.contains("1 Bibliothèque"), "aucun espace proposé : {out}");
     assert!(!out.contains("2 Chaîne"), "{out}");
     // la vue scène, elle, est entière
-    assert!(out.contains("▶ 2 Le Phare") && out.contains("● fuzz"), "{out}");
+    assert!(out.contains("▶ 2 Le Phare") && out.contains("♪ fuzz"), "{out}");
     // la barre du bas : ni L, ni les espaces
     // « PgDn » apparaît aussi dans le cadre du morceau : la barre est la DERNIÈRE de ces lignes
     // la barre tient sur les DEUX dernières lignes
     let lines: Vec<&str> = out.lines().collect();
     let at = lines.iter().rposition(|l| l.contains("PgDn")).expect("la barre du bas");
     let bar = lines[at..].join(" ");
-    assert!(bar.contains("i détail") && bar.contains("* tap") && bar.contains("q quitter"), "{bar}");
+    for entry in ["PgDn/PgUp son", "↑↓ morceau", "Espace battue", "* tap", "k clic", "u accordeur"] {
+        assert!(bar.contains(entry), "« {entry} » : {bar}");
+    }
+    assert!(bar.contains("h aide") && bar.contains("q quitter"), "{bar}");
+    assert!(!bar.contains("i détail") && !bar.contains("section"), "dans l'aide seulement : {bar}");
     assert!(!bar.contains("L sets"), "{bar}");
     assert!(!bar.contains("espaces"), "{bar}");
 
@@ -286,7 +298,7 @@ fn the_locked_help_says_where_to_go_to_edit() {
     s.locked = true;
     s.on_key(Key::Char('h'));
     let out = shot(&s, 130, 30);
-    assert!(out.contains("run --set — la scène"), "{out}");
+    assert!(out.contains("La scène") && !out.contains("run --set"), "ni cadenas ni commande : {out}");
     assert!(out.contains("Rien ne s'édite ici"), "{out}");
     assert!(out.contains("namfoop browse"), "{out}");
 }
@@ -421,7 +433,7 @@ fn the_prompter_shows_the_text_of_the_song_being_played() {
     // le son 1 est « fuzz » : la section qui lui est liée est le Couplet 1
     let s = with_prompt((1, 0));
     let out = shot(&s, 160, 40);
-    assert!(out.contains("▸ COUPLET 1"), "la section courante est marquée : {out}");
+    assert!(out.contains("▶ COUPLET 1"), "la section courante est marquée : {out}");
     assert!(out.contains("8 mes."), "sa durée en mesures : {out}");
     assert!(out.contains("→ fuzz"), "le son auquel elle est liée : {out}");
     assert!(out.contains("Am"), "les accords : {out}");
@@ -434,8 +446,8 @@ fn the_prompter_shows_the_text_of_the_song_being_played() {
     // sur le son « clean », c'est le refrain qui est marqué — sans que rien ne soit retapé
     let s = with_prompt((1, 1));
     let out = shot(&s, 160, 40);
-    assert!(out.contains("▸ REFRAIN"), "{out}");
-    assert!(!out.contains("▸ COUPLET 1"), "{out}");
+    assert!(out.contains("▶ REFRAIN"), "{out}");
+    assert!(!out.contains("▶ COUPLET 1"), "{out}");
 }
 
 /// Sur un **écran de scène étroit** (80×25), le prompteur garde ses sections et ses paroles : les
@@ -444,22 +456,21 @@ fn the_prompter_shows_the_text_of_the_song_being_played() {
 fn the_prompter_fits_a_narrow_terminal() {
     let s = with_prompt((1, 0));
     let out = shot(&s, 80, 25);
-    assert!(out.contains("▸ COUPLET 1"), "{out}");
+    assert!(out.contains("▶ COUPLET 1"), "{out}");
     assert!(out.contains("Le phare tourne") || out.contains("[Am]Le phare"), "{out}");
 }
 
-/// **Un morceau sans prompteur** ne laisse pas un cadre vide : il dit comment en avoir un — et
-/// jamais sur scène, où `t` est refusée.
+/// **Un morceau sans prompteur** ne laisse pas un cadre vide : il dit `Pas de prompteur`, sans la
+/// touche qui l'écrit — la barre et l'aide la donnent —, sur scène comme dans l'espace Set.
 #[test]
-fn a_song_without_a_prompt_says_what_to_do() {
+fn a_song_without_a_prompt_says_so() {
     let mut s = staged(concert(), Some((0, 0)));
-    let out = shot(&s, 120, 24);
-    assert!(out.contains("pas de prompteur pour ce morceau"), "{out}");
-    assert!(out.contains("prompts/ouverture.cho"), "le nom du fichier que t créerait : {out}");
-    s.locked = true;
-    let out = shot(&s, 120, 24);
-    assert!(out.contains("pas de prompteur pour ce morceau"), "{out}");
-    assert!(!out.contains("ton éditeur"), "sur scène, on ne propose pas d'éditer : {out}");
+    for locked in [false, true] {
+        s.locked = locked;
+        let out = shot(&s, 120, 24);
+        assert!(out.contains("Pas de prompteur"), "{out}");
+        assert!(!out.contains("ton éditeur") && !out.contains(".cho"), "aucune consigne : {out}");
+    }
 }
 
 /// Un prompteur **illisible** le dit dans le cadre, en jaune, et le concert continue : jamais
@@ -481,8 +492,8 @@ fn an_unreadable_prompt_is_said_in_the_frame() {
     assert!(out.contains("▶ 2 Le Phare"), "le reste de l'écran est intact : {out}");
 }
 
-/// La barre du bas de l'espace Set annonce les touches du prompteur, et la scène aussi — `t`,
-/// elle, n'est que dans `browse`.
+/// La barre du bas de l'espace Set annonce les touches du prompteur et `t` ; celle de la scène
+/// les laisse à l'aide (`regles-interface.md` § 8), et `t` n'y existe pas.
 #[test]
 fn the_prompt_keys_are_announced() {
     let s = with_prompt((1, 0));
@@ -500,7 +511,7 @@ fn the_prompt_keys_are_announced() {
     let lines: Vec<&str> = out.lines().collect();
     let at = lines.iter().rposition(|l| l.contains("PgDn")).expect("la barre du bas");
     let bar = lines[at..].join(" ");
-    assert!(bar.contains("Fin/Début section"), "{bar}");
+    assert!(!bar.contains("Fin/Début section"), "dans l'aide seulement : {bar}");
     assert!(!bar.contains("t prompteur"), "rien ne s'édite sur scène : {bar}");
 }
 
@@ -575,8 +586,8 @@ fn behind_the_tuner_everything_is_grey() {
 }
 
 /// **Jamais muet au début d'un titre** (§ 1, règle 3) : changer de son ou de morceau rend le son,
-/// et le message le dit — sur scène, c'est le bandeau qui le dit, la ligne reste vide ; une touche
-/// qui ne change rien au son le laisse coupé.
+/// et c'est le bandeau qui le dit, la ligne reste vide — sur scène comme dans l'espace Set ; une
+/// touche qui ne change rien au son le laisse coupé.
 #[test]
 fn changing_sound_or_song_gives_the_sound_back() {
     for locked in [false, true] {
@@ -590,11 +601,7 @@ fn changing_sound_or_song_gives_the_sound_back() {
             s.on_key(key);
             assert!(!s.bass_cut(), "{what} (verrou {locked}) rend le son");
             assert!(s.sound_back(), "{what} : le bandeau « son rendu »");
-            if locked {
-                assert_eq!(s.message.text(), None, "{what} : la scène ne redit pas le bandeau");
-            } else {
-                assert!(s.message.text().unwrap_or("").ends_with("son rendu"), "{what} : {:?}", s.message);
-            }
+            assert_eq!(s.message.text(), None, "{what} : la ligne ne redit pas le bandeau");
         }
         // `Entrée` sur un morceau visé
         let mut s = staged(concert(), Some((1, 0)));

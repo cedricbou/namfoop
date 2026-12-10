@@ -372,13 +372,20 @@ impl State {
     }
 
     /// **Le retour au jeu** : tout se referme avec sa réponse sûre — celle d'`Échap`, dans chaque
-    /// fenêtre —, la visée est oubliée, et l'écran dit ce qui joue. Le son ne change pas, sauf
-    /// pour revenir à ce qu'il était (un essai du sélecteur annulé, par exemple) : c'est l'action
-    /// rendue.
+    /// fenêtre —, et la visée est oubliée. L'écran ne dit rien : le jeu se voit de nouveau
+    /// (`regles-interface.md` § 8) ; une visée oubliée allume le curseur revenu sur le morceau
+    /// joué. Le son ne change pas, sauf pour revenir à ce qu'il était (un essai du sélecteur
+    /// annulé, par exemple) : c'est l'action rendue.
     pub fn return_to_game(&mut self) -> Action {
-        self.forget_aim(false);
+        let aimed = self.aim.is_some();
+        // déjà au jeu, rien d'ouvert ni de visé : le geste est sans effet, le curseur s'allume
+        let idle = is_game(self.context()) && !self.help && self.tools.is_none() && !aimed;
         let last = self.close_surfaces();
-        self.message.legacy(self.playing_line());
+        self.message.clear();
+        self.forget_aim(aimed);
+        if idle {
+            self.message.flash(crate::notice::Tone::Bump, crate::notice::Target::Cursor, self.now);
+        }
         last
     }
 
@@ -515,7 +522,7 @@ mod tests {
         assert_eq!(stage.context(), Context::Tools);
         hold(&mut stage, 108, 2_000);
         assert_eq!(stage.tools, None, "une seule page : 4 tenu ramène au jeu");
-        assert_eq!(msg(&stage), "tu joues 1 Le Phare · Chill verse");
+        assert_eq!(msg(&stage), "", "le retour au jeu ne dit rien : le jeu se voit");
     }
 
     #[test]
@@ -535,7 +542,7 @@ mod tests {
         assert_eq!(msg(&s), "cette fenêtre se ferme au clavier, ou 4 tenu");
         hold(&mut s, 108, 1_000);
         assert!(s.bank.is_none(), "la fenêtre est refermée");
-        assert_eq!(msg(&s), "tu écoutes le banc d'essai");
+        assert_eq!(msg(&s), "", "le retour au jeu ne dit rien : le jeu se voit");
         // une saisie : les switchs se taisent, 4 tenu la referme
         s.on_key(Key::Char('/'));
         assert_eq!(s.context(), Context::Filtering);

@@ -96,7 +96,12 @@ impl State {
             };
             // le message d'annulation de la fenêtre n'a plus d'intérêt : le geste demandé parle
             self.message.clear();
-            return self.pedal_key(key).unwrap_or(Action::None);
+            let a = self.pedal_key(key).unwrap_or(Action::None);
+            // `j` vient de refermer la fenêtre : c'est le retour au jeu, qui se tait
+            if key == Key::Char('j') {
+                self.message.clear();
+            }
+            return a;
         }
         match ctx {
             // déjà traités plus haut : le `match` reste exhaustif pour que le compilateur nomme

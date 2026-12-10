@@ -18,9 +18,9 @@
 
 use engine::tempo::TICKS_PER_BEAT;
 use library::bars::{BarMap, Meter};
-use library::set::TimeSig;
 
 use super::super::{Action, State};
+use crate::notice::{Target, Tone};
 
 /// Nombre maximal de ticks rattrapés en un tour de boucle. Une image en retard (un modèle qui se
 /// charge, un `$EDITOR` qui rend la main) ne doit pas perdre de temps ; une pause **longue** ne
@@ -33,7 +33,7 @@ const CATCH_UP_TICKS: u32 = 8;
 /// deux champs se désaligneraient.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Beat {
-    /// La battue avance-t-elle ? À l'arrêt, rien ne s'allume et la bande dit `⏸ Espace`.
+    /// La battue avance-t-elle ? À l'arrêt, rien ne s'allume et la bande montre `⏸`.
     pub running: bool,
     /// La mesure **dans la section** (0 = la première ; la bande affiche `mes. bar + 1`).
     pub bar: u32,
@@ -174,20 +174,16 @@ impl State {
             if let Some(set) = self.set.as_mut() {
                 set.beat.running = false;
             }
-            self.message.legacy("battue arrêtée".into());
+            // le signe de la bande passe à `⏸` : l'éclat le montre, rien à dire
+            self.message.flash(Tone::Info, Target::Beat, now);
             return Action::None;
         }
-        let (bpm, meter) = (self.heard_tempo_bpm(), self.band_meter());
-        let bar = self.set.as_ref().map(|s| s.beat.bar).unwrap_or(0);
         let ticks = self.clock_elapsed_ticks().unwrap_or(0);
         if let Some(set) = self.set.as_mut() {
             set.beat.start(now, ticks);
         }
-        self.message.legacy(format!(
-            "battue : cet appui est le 1 de la mesure {} (♩{bpm:.0} {})",
-            bar + 1,
-            meter.time
-        ));
+        // la bande montre la mesure, le tempo et `⏵` : l'éclat sur le signe suffit
+        self.message.flash(Tone::Info, Target::Beat, now);
         Action::None
     }
 
@@ -288,12 +284,6 @@ impl State {
         }
     }
 
-    /// La métrique de la mesure en cours, celle que la bande dessine.
-    fn band_meter(&self) -> Meter {
-        let section = self.set.as_ref().map(|s| s.prompt_section).unwrap_or(0);
-        self.bar_map().map(|m| m.meter(section)).unwrap_or_default()
-    }
-
     /// **La position avance avec l'horloge**, appelée par [`State::tick`]. Elle ne touche ni au
     /// son ni à la carte son : elle déplace la position, fait suivre le texte, et donne à l'arbitre
     /// le tempo d'une section nouvelle — comme le ferait un preset.
@@ -390,7 +380,8 @@ impl State {
             }
         }
         if ended {
-            self.message.legacy("fin du morceau : la battue s'arrête".into());
+            // la bande passe à `⏸` : l'éclat le montre
+            self.message.flash(Tone::Info, Target::Beat, self.now);
         }
     }
 
@@ -443,12 +434,6 @@ impl State {
             ahead,
             sectioned,
         })
-    }
-
-    /// La mesure du morceau joué, pour la ligne de la set list et l'en-tête : celle de la **mesure
-    /// en cours** quand la battue tourne dans un morceau qui change de mesure.
-    pub fn band_time_sig(&self) -> TimeSig {
-        self.band().map(|b| b.meter.time).unwrap_or(TimeSig::COMMON)
     }
 }
 
@@ -683,8 +668,11 @@ mod tests {
         s.on_key(Key::Char(' '));
         assert!(running(&s));
         assert_eq!(pos(&s), (0, 0, 0), "l'appui EST le 1");
-        let m = s.message.text().unwrap_or_default();
-        assert!(m.contains("mesure 1") && m.contains("♩120 4/4"), "{m}");
+        // la bande montre la mesure et le tempo : l'éclat sur `⏵`, sans phrase
+        assert_eq!(
+            (s.message.text(), s.message.answer()),
+            (None, Some((crate::notice::Tone::Info, crate::notice::Target::Beat)))
+        );
         // le premier temps dure une noire pleine depuis l'appui, et pas depuis une grille absolue
         run_to(&mut s, 1234 + 499);
         assert_eq!(pos(&s), (0, 0, 0));
@@ -692,7 +680,10 @@ mod tests {
         assert_eq!(pos(&s), (0, 0, 1));
         s.on_key(Key::Char(' '));
         assert!(!running(&s));
-        assert_eq!(s.message.text(), Some("battue arrêtée"));
+        assert_eq!(
+            (s.message.text(), s.message.answer()),
+            (None, Some((crate::notice::Tone::Info, crate::notice::Target::Beat)))
+        );
         // arrêtée, elle ne bouge plus
         run_to(&mut s, 9000);
         assert_eq!(pos(&s), (0, 0, 1));
@@ -744,7 +735,11 @@ mod tests {
         run_to(&mut s, 7750);
         assert!(!running(&s), "la battue s'est arrêtée");
         assert_eq!(pos(&s), (2, 0, 6), "sur la dernière croche du 7/8");
-        assert_eq!(s.message.text(), Some("fin du morceau : la battue s'arrête"));
+        assert_eq!(
+            (s.message.text(), s.message.answer()),
+            (None, Some((crate::notice::Tone::Info, crate::notice::Target::Beat))),
+            "`⏸` s'allume"
+        );
         // et elle ne repart pas d'elle-même
         run_to(&mut s, 20_000);
         assert_eq!(pos(&s), (2, 0, 6));
@@ -933,7 +928,10 @@ mod tests {
         assert_eq!((band.group_bar, band.group_bars), (2, Some(6)), "et sa place dans le refrain entier");
         let next = band.next.as_ref().expect("la grille suivante");
         assert!(next.inside, "elle est du même refrain");
-        assert_eq!((next.bars_left, next.meter.as_ref().map(|m| m.time)), (3, Some(TimeSig::COMMON)));
+        assert_eq!(
+            (next.bars_left, next.meter.as_ref().map(|m| m.time)),
+            (3, Some(library::set::TimeSig::COMMON))
+        );
         let ahead = band.ahead.as_ref().expect("la section d'après le refrain");
         assert_eq!((ahead.label.as_str(), ahead.bars_left), ("Couplet", Some(4)));
         // la dernière section : pas d'après, pas de suivante

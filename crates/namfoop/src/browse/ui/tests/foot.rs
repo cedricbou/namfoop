@@ -23,17 +23,17 @@ fn column(line: &str, what: &str) -> usize {
 fn la_barre_des_switchs_remplace_celle_du_clavier_au_premier_switch() {
     let mut s = staged(concert(), Some((1, 0)));
     let t = shot(&s, 120, 30);
-    assert!(t.contains("PgDn/PgUp son") && !t.contains("① son 1"), "barre du clavier :\n{t}");
+    assert!(t.contains("PgDn/PgUp son") && !t.contains("① fuzz"), "barre du clavier :\n{t}");
     s.on_midi(Event::Control { cc: 108, value: 127 }, 0, 0);
     s.on_midi(Event::Control { cc: 108, value: 0 }, 100 * MS, 0);
     let t = shot(&s, 120, 30);
     // quatre colonnes, une par switch : la frappe au-dessus, le maintien dessous
     let (taps, holds) = bar(&t);
     let pairs = [
-        ("① son 1 · fuzz", "tenu ◀ morceau"),
-        ("② son 2 · clean", "tenu morceau ▶"),
+        ("① fuzz", "tenu ◀ morceau"),
+        ("② clean", "tenu morceau ▶"),
         ("③ —", "tenu accordeur"),
-        ("④ ♩ tap tempo", "tenu outils"),
+        ("④ ♩ tap", "tenu outils"),
     ];
     for (i, (tap, hold)) in pairs.iter().enumerate() {
         assert_eq!(column(&taps, tap), 1 + i * (119 / 4), "le switch {} à sa colonne :\n{t}", i + 1);
@@ -48,11 +48,16 @@ fn le_morceau_vise_clignote_et_ce_qui_joue_reste_a_sa_place() {
     s.on_midi(Event::Control { cc: 106, value: 127 }, 0, 0);
     s.tick(700);
     let t = shot(&s, 120, 30);
-    assert!(t.contains("→ 3 Néon"), "l'en-tête et la colonne :\n{t}");
-    assert!(t.contains("▶ 2 Le Phare"), "le morceau joué garde son ▶ :\n{t}");
+    assert!(t.contains("→ 3 Néon"), "l'en-tête :\n{t}");
+    // `▶` suit le curseur, sur le morceau visé ; le morceau joué reste vert, son son garde ♪
+    assert!(t.contains("▶ 3 Néon ") && t.contains("  2 Le Phare"), "le curseur sur le morceau visé :\n{t}");
+    assert!(t.contains("♪ fuzz"), "ce qui sonne garde son ♪ :\n{t}");
     assert!(t.contains("① drive"), "le son que ① jouerait :\n{t}");
-    assert!(t.contains("tu joues : Le Phare · fuzz"), "{t}");
-    assert!(t.contains("① → Néon · drive") && t.contains("④ ✕ annuler"), "la barre :\n{t}");
+    // le coin du cadre affiche le morceau visé ; le cadre garde le morceau joué
+    let frame = t.lines().find(|l| l.contains("┌─ 2 Le Phare")).expect("le cadre du morceau joué");
+    assert!(frame.contains("▶ 3 Néon"), "{frame}");
+    let (taps, _) = bar(&t);
+    assert!(taps.contains("① drive") && taps.contains("④ ✕ annuler"), "la barre :\n{t}");
 }
 
 #[test]
@@ -85,7 +90,7 @@ fn a_l_accordage_la_barre_dit_encore_ce_que_font_les_switchs() {
     let (taps, holds) = bar(&t);
     assert_eq!(column(&holds, "tenu rendre le son"), column(&taps, "③ —") + 2, "3 tenu rend le son :\n{t}");
     assert!(taps.contains("④ rendre le son"), "{t}");
-    assert!(t.contains("① son 1 · fuzz"), "{t}");
+    assert!(taps.contains("① fuzz"), "{t}");
 }
 
 /// La pile des surfaces se dessine dans son ordre : « Quitter la scène ? », ouverte à l'accordeur,

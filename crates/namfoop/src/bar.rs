@@ -95,11 +95,13 @@ fn lay(parts: &[&str], first: usize, second: usize) -> Option<(String, String)> 
     Some((one, two))
 }
 
-/// Ce que fait un switch du pédalier, à la frappe et au maintien. `None` : rien.
+/// Ce que fait un switch du pédalier, à la frappe et au maintien. `None` : rien. `look` : le style
+/// de sa frappe, quand l'écran en donne un (un éclat, le morceau visé) ; sinon celui de la barre.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Switch {
     pub tap: Option<String>,
     pub hold: Option<String>,
+    pub look: Option<Style>,
 }
 
 /// **La barre du pédalier** : quatre colonnes de même largeur, une par switch. La frappe sur la
@@ -120,6 +122,7 @@ pub fn switches(switches: &[Switch; 4], width: u16) -> Vec<Line<'static>> {
             Some(tap) => (clip(tap, room.saturating_sub(cells(glyph) + 1)), Style::new()),
             None => (NOTHING.to_string(), grey),
         };
+        let style = switch.look.unwrap_or(style);
         let used = cells(glyph) + 1 + cells(&text);
         top.push(Span::styled(*glyph, Style::new().add_modifier(Modifier::BOLD)));
         top.push(Span::styled(format!(" {text}"), style));
@@ -223,7 +226,7 @@ mod tests {
     }
 
     fn switch(tap: Option<&str>, hold: Option<&str>) -> Switch {
-        Switch { tap: tap.map(str::to_string), hold: hold.map(str::to_string) }
+        Switch { tap: tap.map(str::to_string), hold: hold.map(str::to_string), look: None }
     }
 
     fn pedal() -> [Switch; 4] {

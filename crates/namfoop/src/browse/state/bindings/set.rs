@@ -18,7 +18,12 @@ pub(super) const SET: &[Binding] = &[
     ),
     bind!(UP_DOWN, "↑↓", "viser un morceau — rien ne change à l'oreille", "↑↓ Entrée jouer un morceau"),
     bind!(ENTER, "Entrée", "jouer le morceau visé, sur son premier son", ""),
-    bind!(&[k('i')], "i", "déplier le détail du morceau : PC, CC 69, volumes, prompteur", "i détail"),
+    bind!(
+        &[k('i')],
+        "i",
+        "déplier le détail du morceau : CC de chaque son, volumes, Program Change",
+        "i détail"
+    ),
     bind!(
         &[KeySpec::PromptPlay],
         "Espace",

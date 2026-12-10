@@ -76,7 +76,19 @@ pub(super) fn switches(s: &State) -> Option<[Switch; crate::browse::state::pedal
     }
     let under = s.game_context();
     let text = |g: G| command_in(ctx, under, g).and_then(|c| foot_text(s, c));
-    Some(std::array::from_fn(|i| Switch { tap: text(G::Tap(i)), hold: text(G::Hold(i)) }))
+    Some(std::array::from_fn(|i| {
+        let tap = text(G::Tap(i));
+        // un morceau visé : ses sons sous ① ② ③, en ambre (`regles-interface.md` § 8)
+        let aimed = s.aim.is_some() && tap.is_some() && i < 3;
+        let rest = match (&tap, aimed) {
+            (None, _) => Style::new().fg(theme::dim()),
+            (_, true) => theme::aimed(),
+            _ => Style::new(),
+        };
+        // la case du switch est la cible d'un switch sans son sur le morceau visé
+        let look = crate::notice::ui::style(&s.message, s.now(), &[crate::notice::Target::Switch(i)], rest);
+        Switch { tap, hold: text(G::Hold(i)), look: Some(look) }
+    }))
 }
 
 /// Ce qu'une commande au pied ferait **maintenant**, en quelques mots. `None` : rien.
@@ -88,10 +100,8 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
             let set = set?;
             let song = s.aim.map(|a| a.song).or(set.at.map(|a| a.0)).unwrap_or(set.cursor);
             let preset = set.slot((song, k)).and_then(|p| s.presets.get(p)).map(|p| p.name.clone())?;
-            Some(match s.aim {
-                Some(_) => format!("→ {} · {preset}", crate::midi_rules::title(&set.spec, song)),
-                None => format!("son {} · {preset}", k + 1),
-            })
+            // le nom du son suffit : le morceau visé se lit en ambre dans la set list
+            Some(preset)
         }
         C::PresetPrev => Some("◀ preset".into()),
         C::PresetNext => Some("preset ▶".into()),
@@ -102,7 +112,7 @@ fn foot_text(s: &State, c: crate::browse::state::bindings::foot::FootCommand) ->
         C::AimPrev => set.map(|_| "◀ morceau".into()),
         C::AimNext => set.map(|_| "morceau ▶".into()),
         C::TapTempo if s.aim.is_some() => Some("✕ annuler".into()),
-        C::TapTempo => Some("♩ tap tempo".into()),
+        C::TapTempo => Some("♩ tap".into()),
         C::Tuner => Some("accordeur".into()),
         C::RestoreSound => Some("rendre le son".into()),
         C::Click => Some(if s.metronome { "clic : éteindre" } else { "clic : allumer" }.into()),

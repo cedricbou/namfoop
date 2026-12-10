@@ -116,21 +116,35 @@ impl State {
         self.chain_line(&self.shown_chain())
     }
 
+    /// La chaîne écoutée en une ligne **sans les réglages des blocs** (`comp`, et non `comp 4:1`) :
+    /// la ligne d'écoute de la vue de jeu, où l'on ne règle rien (`regles-interface.md` § 8).
+    pub fn chain_names(&self) -> String {
+        self.chain_line_by(&self.shown_chain(), true)
+    }
+
     /// Une chaîne en une ligne (la chaîne écoutée, ou celle d'un preset de la banque).
     pub fn chain_line(&self, c: &chain::Chain) -> String {
+        self.chain_line_by(c, false)
+    }
+
+    /// Une chaîne en une ligne ; `bare` : les effets par leur seul nom.
+    fn chain_line_by(&self, c: &chain::Chain, bare: bool) -> String {
         let audible = |l: &Leaf| l.on() && !(self.fx.bypass_all && matches!(l, Leaf::Fx(_)));
+        let label = |l: &Leaf| match l {
+            Leaf::Fx(s) if bare => s.spec.kind().to_string(),
+            _ => self.leaf_label(l),
+        };
         let parts: Vec<String> = c
             .blocks
             .iter()
             .filter_map(|b| match b {
-                Block::Leaf(l) => audible(l).then(|| self.leaf_label(l)),
+                Block::Leaf(l) => audible(l).then(|| label(l)),
                 Block::Split(s) => {
                     let branches: Vec<String> = s
                         .branches
                         .iter()
                         .map(|br| {
-                            let v: Vec<String> =
-                                br.blocks.iter().filter(|l| audible(l)).map(|l| self.leaf_label(l)).collect();
+                            let v: Vec<String> = br.blocks.iter().filter(|l| audible(l)).map(label).collect();
                             if v.is_empty() {
                                 "direct".to_string()
                             } else {

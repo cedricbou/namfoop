@@ -146,7 +146,8 @@ mod locked_tests {
         let mut s = stage();
         s.on_key(Key::Char('*'));
         s.on_key(Key::Char('*'));
-        assert!(s.message.text().is_some_and(|m| m.contains("tempo") || m.contains("tape")));
+        // le tempo s'allume dans l'en-tête, sans phrase
+        assert_eq!(s.message.answer(), Some((crate::notice::Tone::Info, crate::notice::Target::Tempo)));
     }
 }
 
@@ -200,10 +201,10 @@ mod tier_tests {
             assert!(s.help, "h depuis {space:?}");
             let mut s = start();
             s.on_key(Key::Char('*'));
-            assert!(s.message.text().is_some(), "* répond (ou dit pourquoi) depuis {space:?}");
+            assert!(s.message.answer().is_some(), "* répond depuis {space:?}");
             let mut s = start();
             s.on_key(Key::Char('k'));
-            assert!(s.message.text().is_some(), "k répond depuis {space:?}");
+            assert!(s.message.answer().is_some(), "k répond depuis {space:?}");
         }
     }
 
@@ -315,7 +316,7 @@ mod tier_tests {
                 s.message.clear();
                 s.on_key(key);
                 assert!(!a_window(&s), "{what} : {key:?} n'a pas refermé la fenêtre");
-                assert!(s.message.text().is_some(), "{what} : {key:?} doit répondre");
+                assert!(s.message.answer().is_some(), "{what} : {key:?} doit répondre");
             }
             // `q` : ici rien n'est en jeu, donc il quitte
             let mut s = open(*setup);

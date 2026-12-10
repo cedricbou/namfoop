@@ -211,17 +211,21 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             },
         )
     };
-    // à droite, l'état d'enregistrement du preset — ou, dans la vue scène, celui du **set**
-    // (§ 6). Rien ne peut encore le modifier : l'édition est l'US 4.
-    let (what, up_to_date) = match (s.space, s.set.as_ref()) {
-        (Space::Set, Some(set)) => (format!("set : {}.set.toml", set.stem), true),
+    // à droite, l'état d'enregistrement du preset — ou, dans l'espace Set, celui du **set**
+    // (§ 6). La scène ne le montre pas : rien n'y est enregistré (`regles-interface.md` § 8).
+    let (what, up_to_date) = match (s.locked, s.space, s.set.as_ref()) {
+        (true, _, _) => (String::new(), true),
+        (_, Space::Set, Some(set)) => (format!("set : {}.set.toml", set.stem), true),
         _ => s.preset_label(),
     };
+    let tempo = header::tempo(s);
+    let tempo_w: usize = tempo.iter().map(|sp| sp.content.chars().count()).sum();
     // `run --set` (§ 9) : on ne montre pas trois espaces qu'on ne peut pas ouvrir. Le bandeau
     // `SCÈNE` dit en un regard qu'on est en concert ; il s'allume quand une touche est refusée.
+    // Puis le nom du set et la place du morceau joué ; l'instrument et le tempo vont à droite.
     let mut head = if s.locked {
-        vec![
-            Span::styled(" namfoop run  ", Style::new().add_modifier(Modifier::BOLD)),
+        let place = s.set.as_ref().and_then(|set| set.at.map(|at| (at.0 + 1, set.spec.songs.len())));
+        let mut v = vec![
             Span::styled(
                 " SCÈNE ",
                 crate::notice::ui::style(
@@ -232,9 +236,16 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                 ),
             ),
             Span::styled(format!(" {}", set_title(s)), Style::new().add_modifier(Modifier::BOLD)),
-        ]
+        ];
+        if let Some((n, of)) = place {
+            v.push(Span::styled(format!("  {n}/{of}"), Style::new().fg(theme::dim())));
+        }
+        v
     } else {
-        vec![
+        let badge = |short: bool| {
+            space_span(s.space == Space::Set, if short { "3 Set".into() } else { set_badge(s) }, theme::set())
+        };
+        let mut v = vec![
             Span::styled(" namfoop browse  ", Style::new().add_modifier(Modifier::BOLD)),
             space_span(lib, "1 Bibliothèque".into(), theme::library()),
             Span::raw(" "),
@@ -244,17 +255,20 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                 theme::chain(),
             ),
             Span::raw(" "),
-            // la basse coupée sur un écran étroit : le bandeau a besoin de la place du nom du set,
-            // que le titre de la set list porte déjà
-            space_span(
-                s.space == Space::Set,
-                if tuner::banner(s).is_some() && spaces.width < 120 { "3 Set".into() } else { set_badge(s) },
-                theme::set(),
-            ),
-        ]
+            badge(tuner::banner(s).is_some() && spaces.width < 120),
+        ];
+        // à l'étroit, le nom du set cède dans son badge avant que le tempo et ses états ne soient
+        // coupés — comme devant le bandeau de la basse coupée : le titre de la set list le porte.
+        // Le nom du programme, lui, cède de toute façon (plus bas).
+        let program = v[0].width();
+        if Line::from(v.clone()).width() - program + 2 + tempo_w > spaces.width as usize {
+            v[5] = badge(true);
+        }
+        v
     };
-    // le morceau **visé au pied** (`pilotage-au-pied.md` § 5) : en aplat ambre, il clignote
-    if let (Some(a), Some(set)) = (s.aim, s.set.as_ref()) {
+    // le morceau **visé au pied** (`pilotage-au-pied.md` § 5) : en aplat ambre. Sur scène, le
+    // coin du cadre du morceau le montre (`regles-interface.md` § 8).
+    if let (Some(a), Some(set), false) = (s.aim, s.set.as_ref(), s.locked) {
         head.push(Span::raw("  "));
         head.push(Span::styled(
             format!(" → {} {} ", a.song + 1, crate::midi_rules::title(&set.spec, a.song)),
@@ -276,12 +290,15 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         head.push(b.clone());
         (x, b)
     });
-    // le tempo entendu, sa source quand elle compte (ADR 0008), le clic
-    head.push(Span::raw("  "));
-    head.extend(header::tempo(s));
+    // le tempo entendu, sa source quand elle compte (ADR 0008), le clic : à la suite dans
+    // `browse`, à droite sur scène
+    if !s.locked {
+        head.push(Span::raw("  "));
+        head.extend(tempo.clone());
+    }
     // à l'étroit, le nom du programme cède sa place : l'en-tête se coupe à droite, et c'est là
     // que se lisent le tempo et une horloge perdue
-    if Line::from(head.clone()).width() > spaces.width as usize {
+    if !s.locked && Line::from(head.clone()).width() > spaces.width as usize {
         let title = head.remove(0).width() as u16;
         banner = banner.map(|(x, b)| (x.saturating_sub(title), b));
     }
@@ -294,6 +311,8 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             if up_to_date { Style::new().fg(theme::ok()) } else { Style::new().fg(theme::warn()) },
         ));
     }
+    // sur scène, le tempo ferme la ligne à droite ; il ne cède jamais
+    let tail: Vec<Span<'static>> = if s.locked { tempo } else { Vec::new() };
     // l'instrument joué : gris calibré, en aplat ambre sinon (`header::instrument_badge`). Il ne
     // prend la place que si tout l'en-tête tient ; sinon il passe en tête de la ligne d'état, qui a
     // la largeur.
@@ -301,11 +320,20 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     let mut instrument_in_head = false;
     if let Some(badge) = instrument_badge(st) {
         // deux cellules avant lui, deux après le tempo, une de marge
-        if width(&head) + width(&right_spans) + badge.content.chars().count() + 5 <= spaces.width as usize {
-            right_spans.push(Span::raw("  "));
+        let need = width(&head) + width(&right_spans) + width(&tail) + badge.content.chars().count() + 5;
+        if need <= spaces.width as usize {
+            if !right_spans.is_empty() {
+                right_spans.push(Span::raw("  "));
+            }
             right_spans.push(badge);
             instrument_in_head = true;
         }
+    }
+    if !tail.is_empty() {
+        if !right_spans.is_empty() {
+            right_spans.push(Span::raw("   "));
+        }
+        right_spans.extend(tail);
     }
     if !right_spans.is_empty() {
         // deux cellules au moins : le tempo ne se colle pas à ce qui suit, même à l'étroit
@@ -562,31 +590,26 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             Line::raw(""),
         )
     } else if s.space == Space::Set {
-        // § 6 : morceau › son › la chaîne en une ligne, et le volume du morceau s'il y en a un
-        let where_ = match (s.set.as_ref(), s.set.as_ref().and_then(|x| x.at)) {
-            (Some(set), Some(at)) => format!("{} › ", set.label(at)),
-            _ => String::new(),
-        };
-        let volume = match s.fx.chain.volume_db {
-            0.0 => String::new(),
-            v => format!("   volume {}", crate::num::db_signed(v, 1)),
+        // la vue de jeu (`regles-interface.md` § 8) : `♪` le morceau et le son, puis le chemin du
+        // signal sans les réglages des blocs. Le tempo est dans l'en-tête, le volume du morceau
+        // dans le détail déplié.
+        let what = match (s.set.as_ref(), s.set.as_ref().and_then(|x| x.at)) {
+            (Some(set), Some(at)) => {
+                let title = set.spec.songs.get(at.0).and_then(|x| x.title.clone());
+                let sound = set.sound_name(at);
+                match title {
+                    Some(t) => format!(" ♪ {t} · {sound} "),
+                    None => format!(" ♪ {sound} "),
+                }
+            }
+            _ => " ♪ ".into(),
         };
         (
             Line::from(vec![
-                Span::styled(" ♪ set : ", Style::new().fg(theme::set()).add_modifier(Modifier::BOLD)),
-                Span::raw(format!("{where_}basse › {}", s.chain_text())),
+                Span::styled(what, Style::new().fg(theme::set()).add_modifier(Modifier::BOLD)),
+                Span::styled(format!("  basse › {}", s.chain_names()), Style::new().fg(theme::dim())),
             ]),
-            // la **mesure** à côté du tempo (§ 11) : celle de la mesure en cours, donc celle de
-            // la section quand le morceau module
-            Line::from(Span::styled(
-                format!(
-                    "   ♩ {:.0} ({})  {}{volume}",
-                    s.heard_tempo_bpm(),
-                    s.tempo_source().label(),
-                    s.band_time_sig()
-                ),
-                Style::new().fg(theme::dim()),
-            )),
+            Line::raw(""),
         )
     } else if lib {
         (

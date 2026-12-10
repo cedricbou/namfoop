@@ -572,11 +572,12 @@ fn a_tap_gives_the_tempo_and_marks_the_preset_modified() {
     assert_eq!(s.heard_tempo_bpm(), dsp::tempo::DEFAULT_BPM);
     assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Preset);
 
-    // une seule frappe ne mesure rien, et le dit
+    // une seule frappe ne mesure rien, et l'éclat sur le tempo dit qu'elle est prise
     s.tick(0);
     s.on_key(Key::Char('*'));
     assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Preset);
-    assert!(s.message.text().is_some_and(|m| m.contains("tape encore")), "{:?}", s.message);
+    assert_eq!(s.message.answer(), Some((crate::notice::Tone::Info, crate::notice::Target::Tempo)));
+    assert_eq!(s.message.text(), None, "sans phrase");
     assert!(s.unsaved().is_empty(), "une frappe seule ne modifie pas le preset");
 
     // la deuxième donne le tempo : 652 ms -> 92 BPM
@@ -709,17 +710,19 @@ fn the_click_is_off_at_start_and_says_when_it_has_nowhere_to_go() {
     s.mark_start();
     assert!(!s.metronome, "éteint au démarrage");
 
-    // aucune sortie ne le reçoit : la touche l'explique et n'allume rien
+    // aucune sortie ne le reçoit : la ligne le dit, sans touche ni commande, et rien ne s'allume
+    use crate::notice::{Target, Tone};
     s.on_key(Key::Char('k'));
     assert!(!s.metronome, "rien à allumer sans sortie qui le reçoive");
-    let msg = s.message.text().expect("un message");
-    assert!(msg.contains("in-ear") && msg.contains("setup"), "{msg}");
+    assert_eq!(s.message.text(), Some("! Aucune sortie pour le clic"));
+    assert_eq!(s.message.answer(), Some((Tone::Warn, Target::Click)));
 
-    // une sortie le reçoit : la bascule marche, et dit où va le clic
+    // une sortie le reçoit : la bascule marche, et `clic` s'allume dans l'en-tête
     s.metronome_routed = true;
     s.on_key(Key::Char('k'));
     assert!(s.metronome);
-    assert!(s.message.text().is_some_and(|m| m.contains("in-ears")), "{:?}", s.message);
+    assert_eq!(s.message.answer(), Some((Tone::Info, Target::Click)));
+    assert_eq!(s.message.text(), None);
     s.on_key(Key::Char('k'));
     assert!(!s.metronome, "la touche éteint aussi");
 

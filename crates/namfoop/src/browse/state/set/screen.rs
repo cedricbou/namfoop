@@ -140,8 +140,8 @@ impl State {
                 let stays = to == s.cursor;
                 s.cursor = to;
                 if stays {
-                    // au bout de la set list : sur scène le curseur s'allume, sans texte
-                    self.stage_bump(crate::notice::Target::Cursor);
+                    // au bout de la set list : le curseur s'allume, sans texte
+                    self.message.flash(crate::notice::Tone::Bump, crate::notice::Target::Cursor, self.now);
                 }
                 Some(Action::None)
             }
@@ -152,7 +152,13 @@ impl State {
                 Some(match at {
                     Some(at) => self.play_set(at, crate::notice::Target::Song(at.0)),
                     None => {
-                        self.message.legacy("ce morceau n'a aucun son jouable".into());
+                        let (cursor, song) = (s.cursor, crate::midi_rules::title(&s.spec, s.cursor));
+                        self.message.say(
+                            crate::notice::Tone::Warn,
+                            crate::notice::Target::Song(cursor),
+                            &super::says::Says::SongNotPlayable { song },
+                            self.now,
+                        );
                         Action::None
                     }
                 })
@@ -310,10 +316,11 @@ mod tests {
         s.on_key(Key::Down);
         assert_eq!(s.set.as_ref().unwrap().cursor, 1);
         assert_eq!(s.set.as_ref().unwrap().at, None, "viser n'a rien joué");
-        // le second morceau n'a aucun son : Entrée le dit au lieu de ne rien faire
+        // le second morceau n'a aucun son : Entrée le dit, sur le morceau, au lieu de ne rien faire
         s.on_key(Key::Enter);
         assert_eq!(s.set.as_ref().unwrap().at, None);
-        assert!(s.message.text().is_some_and(|m| m.contains("aucun son")), "{:?}", s.message);
+        assert!(s.message.text().is_some_and(|m| m.ends_with("sans son jouable")), "{:?}", s.message);
+        assert_eq!(s.message.answer(), Some((crate::notice::Tone::Warn, crate::notice::Target::Song(1))));
         // le premier, lui, se joue
         s.on_key(Key::Up);
         s.on_key(Key::Enter);
@@ -452,7 +459,11 @@ mod foot_tests {
         // les bords ne bouclent pas (§ 5)
         s.on_key(Key::PageUp);
         assert_eq!(s.set.as_ref().unwrap().at, Some((0, 0)));
-        assert!(s.message.text().is_some_and(|m| m.contains("début du set")), "{:?}", s.message);
+        assert_eq!(
+            s.message.answer(),
+            Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)),
+            "le curseur s'allume"
+        );
     }
 
     /// Les touches de **morceau** suivant / précédent, pour la même raison : elles n'agissaient

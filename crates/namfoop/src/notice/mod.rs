@@ -97,6 +97,16 @@ pub enum Target {
     Sound(usize, usize),
     /// Un morceau d'un set, compté de zéro.
     Song(usize),
+    /// Le tempo de l'en-tête, et la source qui le suit.
+    Tempo,
+    /// `clic` après le tempo, dans l'en-tête.
+    Click,
+    /// Le signe de la battue, `⏵` ou `⏸`, dans la bande de battue.
+    Beat,
+    /// Le titre de la section en cours, dans le prompteur.
+    Section,
+    /// La case d'un switch dans la barre du pédalier, comptée de zéro.
+    Switch(usize),
 }
 
 impl Target {
@@ -110,6 +120,11 @@ impl Target {
             Target::Mode => "bandeau".into(),
             Target::Sound(song, sound) => format!("morceau {} · son {}", song + 1, sound + 1),
             Target::Song(song) => format!("morceau {}", song + 1),
+            Target::Tempo => "tempo".into(),
+            Target::Click => "clic".into(),
+            Target::Beat => "battue".into(),
+            Target::Section => "section".into(),
+            Target::Switch(n) => format!("switch {}", n + 1),
         }
     }
 }

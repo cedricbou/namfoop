@@ -6,6 +6,7 @@
 //! ligne sont celles de `ActiveSet` (`prompt_section`, `prompt_line`, `prompt_bar`), que la battue
 //! tient à jour.
 
+use crate::notice::{self, Target};
 use crate::theme;
 use library::grid::Row;
 use library::prompt::{Prompt, Section};
@@ -17,7 +18,7 @@ use super::super::state::set::ActiveSet;
 use super::super::state::State;
 use super::set::clip;
 
-/// La marge devant une ligne de mesures : `  2/4 › ` — la mesure quand elle change, puis le
+/// La marge devant une ligne de mesures : `  2/4 ▶ ` — la mesure quand elle change, puis le
 /// repère de la ligne courante.
 const ROW_LEAD: usize = 7;
 /// En dessous de cette place à droite d'une ligne de mesures, son repère passe dessous (§ 4).
@@ -26,8 +27,8 @@ const CUE_MIN: usize = 20;
 /// Le **texte du morceau joué** : sections étiquetées, accords, grilles, cues, et la position.
 ///
 /// Trois états de section, et c'est ce qui permet de se repérer d'un coup d'œil sur scène : la
-/// **courante** en vert avec `▸`, les **passées** en gris, les **suivantes** en gras. La ligne
-/// courante porte `›`. Le texte part **deux lignes avant** la position : on ne lit pas la première
+/// **courante** en vert avec `▶`, les **passées** en gris, les **suivantes** en gras. La ligne
+/// de paroles courante est en aplat, une ligne de mesures courante porte `▶`. Le texte part **deux lignes avant** la position : on ne lit pas la première
 /// ligne de l'écran, on a besoin de voir d'où l'on vient.
 pub(super) fn prompt_lines(
     s: &State,
@@ -37,18 +38,9 @@ pub(super) fn prompt_lines(
     room: usize,
 ) -> Vec<Line<'static>> {
     use crate::browse::state::set::prompt::Loaded;
-    let song = &set.spec.songs[at.0];
+    // pas de `prompt =` dans le set : l'état, sans la touche qui l'écrit (la barre la donne)
     let Some(loaded) = s.prompt_of(at.0) else {
-        // pas de `prompt =` dans le set : on dit **comment** en avoir un, pas « rien »
-        let mut v = vec![Line::styled("  pas de prompteur pour ce morceau", Style::new().fg(theme::dim()))];
-        if !s.locked {
-            let file = crate::browse::state::set::prompt::prompt_file_name(song.label());
-            v.push(Line::styled(
-                format!("  t l'écrit dans ton éditeur (ChordPro : prompts/{file})"),
-                Style::new().fg(theme::dim()),
-            ));
-        }
-        return v;
+        return vec![Line::styled("  Pas de prompteur", Style::new().fg(theme::dim()))];
     };
     let prompt = match loaded {
         Loaded::Ok(p) => p,
@@ -58,10 +50,7 @@ pub(super) fn prompt_lines(
         }
     };
     if prompt.sections.is_empty() {
-        return vec![Line::styled(
-            format!("  prompteur vide{}", if s.locked { "" } else { " : t pour l'écrire" }),
-            Style::new().fg(theme::dim()),
-        )];
+        return vec![Line::styled("  Prompteur vide", Style::new().fg(theme::dim()))];
     }
     // on met tout à plat une fois : c'est la seule façon de faire défiler le texte **et** ses
     // en-têtes de section ensemble
@@ -78,7 +67,7 @@ pub(super) fn prompt_lines(
         let head_state = if group.contains(&now) { Was::Now } else { state(group.start) };
         let first = &prompt.sections[group.start];
         if !first.label.is_empty() {
-            flat.push(section_head(&prompt.sections[group.clone()], head_state, prompt));
+            flat.push(section_head(s, &prompt.sections[group.clone()], head_state, prompt));
         }
         let cols = Columns::of(&prompt.sections[group.clone()], w);
         for i in group.clone() {
@@ -193,7 +182,7 @@ fn bar_width(open: &str, cell_w: usize) -> usize {
 /// Ce qui change le dessin d'une ligne de mesures.
 #[derive(Clone, Copy)]
 struct RowLook {
-    /// La ligne courante : `›`, et son repère en gras.
+    /// La ligne courante : `▶`, et son repère en gras.
     cur: bool,
     /// Une section passée : tout en gris.
     past: bool,
@@ -206,7 +195,7 @@ struct RowLook {
 /// (voir [`Columns`]). Une ligne trop large se coupe à une barre de mesure (§ 4).
 fn grid_row(row: &Row, tag: &str, cols: &Columns, w: usize, look: RowLook) -> Vec<Line<'static>> {
     let dim = Style::new().fg(theme::dim());
-    let mark = if look.cur { "›" } else { " " };
+    let mark = if look.cur { "▶" } else { " " };
     let lead = format!("{tag:>4} {mark} ");
     let blank_lead = " ".repeat(ROW_LEAD);
     let mut out: Vec<Line<'static>> = Vec::new();
@@ -293,9 +282,9 @@ enum Was {
 /// L'en-tête d'une section — ou d'un groupe de sections voisines de même nom : son étiquette, sa
 /// durée en mesures, ce qu'elle change (mesure, tempo), et **le son auquel elle est liée** — c'est
 /// ce qui fait le lien avec la set list.
-fn section_head(secs: &[Section], state: Was, prompt: &Prompt) -> Line<'static> {
+fn section_head(s: &State, secs: &[Section], state: Was, prompt: &Prompt) -> Line<'static> {
     let sec = &secs[0];
-    let mark = if state == Was::Now { "▸" } else { " " };
+    let mark = if state == Was::Now { "▶" } else { " " };
     let bars = match secs.iter().map(Section::bars).sum::<Option<u32>>() {
         Some(b) => format!("{b} mes."),
         None => String::new(),
@@ -315,7 +304,13 @@ fn section_head(secs: &[Section], state: Was, prompt: &Prompt) -> Line<'static> 
     let mut spans = vec![Span::styled(
         format!(" {mark} {:<14}{:<8}{extra}", sec.label.to_uppercase(), bars),
         match state {
-            Was::Now => Style::new().fg(theme::set()).add_modifier(Modifier::BOLD),
+            // la section en cours est la cible de l'éclat quand on change de section
+            Was::Now => notice::ui::style(
+                &s.message,
+                s.now(),
+                &[Target::Section],
+                Style::new().fg(theme::set()).add_modifier(Modifier::BOLD),
+            ),
             Was::Past => Style::new().fg(theme::dim()),
             Was::Next => Style::new().add_modifier(Modifier::BOLD),
         },
@@ -339,7 +334,8 @@ fn lyric_lines(line: &library::prompt::Line, w: usize, cur: bool, past: bool) ->
         (_, true, _) => Style::new().fg(theme::dim()),
         _ => Style::new(),
     };
-    let mark = if cur { "›" } else { " " };
+    // la ligne en cours se lit à son aplat : `›` ne dit que le chemin du signal (§ 5)
+    let mark = " ";
     if line.chords.is_empty() {
         return vec![Line::from(Span::styled(format!("   {mark} {}", clip(&line.text, w)), text_style))];
     }

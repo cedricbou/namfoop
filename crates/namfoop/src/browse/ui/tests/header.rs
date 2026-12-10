@@ -62,12 +62,38 @@ fn the_tempo_source_reads_only_when_it_matters() {
     assert!(head(&buf).contains("♩ 150 tap  "), "{}", head(&buf));
     assert_eq!(colors(&buf, "tap"), (theme::dim(), theme::inherit()));
 
-    // une horloge : `MIDI`
+    // une horloge lancée par la source : `MIDI`
     let mut s = sample();
+    s.on_midi(Event::ClockStart, 0, 0);
     clock(&mut s, 3);
     let buf = draw(&s, &Status::default(), 120);
-    assert!(head(&buf).contains("♩ 120 MIDI"), "{}", head(&buf));
+    assert!(head(&buf).contains("♩ 120 ⏵ MIDI"), "{}", head(&buf));
     assert_eq!(colors(&buf, "MIDI"), (theme::dim(), theme::inherit()));
+}
+
+/// **Une horloge dont le temps 1 n'est pas sûr** — rejointe au milieu d'un flux — passe en aplat
+/// ambre à la place de `MIDI`, sans touche citée ; et elle tient à 80 colonnes, dans `browse` comme
+/// sur scène (`regles-interface.md` § 7).
+#[test]
+fn an_unconfirmed_downbeat_is_an_amber_flat_that_fits_80_columns() {
+    use super::set::{concert, staged};
+    let mut browse = staged(concert(), Some((1, 0)));
+    browse.metronome_routed = true;
+    browse.metronome = true;
+    let mut stage = staged(concert(), Some((1, 0)));
+    stage.locked = true;
+    stage.metronome = true;
+    for s in [&mut browse, &mut stage] {
+        clock(s, 3);
+        assert!(!s.clock_phase_confirmed());
+        for w in [80, 120] {
+            let buf = draw(s, &Status::default(), w);
+            let t = head(&buf);
+            assert!(t.contains("♩ 120  TEMPS À CONFIRMER  clic"), "{w} colonnes : {t}");
+            assert_eq!(colors(&buf, " TEMPS À CONFIRMER "), (theme::on_accent(), theme::warn()));
+            assert!(!t.contains("MIDI") && !t.contains('*'), "{w} colonnes : {t}");
+        }
+    }
 }
 
 /// Une horloge qui se tait : le tempo est gardé, et l'état passe en aplat ambre, en capitales.
@@ -90,10 +116,13 @@ fn the_click_reads_after_the_tempo_when_it_is_on() {
     s.metronome_routed = true;
     assert!(!head(&draw(&s, &Status::default(), 120)).contains("clic"));
     s.on_key(Key::Char('k'));
+    // l'éclat passé, `clic` reste en gris
+    s.tick(crate::notice::FLASH_MS);
     let buf = draw(&s, &Status::default(), 120);
     assert!(head(&buf).contains("♩ 120 clic  "), "{}", head(&buf));
     assert_eq!(colors(&buf, "clic"), (theme::dim(), theme::inherit()));
     s.on_key(Key::Char('k'));
+    s.tick(2 * crate::notice::FLASH_MS);
     assert!(!head(&draw(&s, &Status::default(), 120)).contains("clic"));
 }
 

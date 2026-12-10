@@ -6,6 +6,35 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#542)
+- **La set list et le cadre du morceau se lisent d'un coup d'œil**, sur scène comme dans l'espace
+  Set : la set list s'appelle `Set`, `▶` suit le curseur, le son qui sonne porte `♪` en aplat vert,
+  et le signe « a un prompteur » disparaît. Le cadre porte en titre le morceau et le son joués, et
+  dans son coin ce qui vient (`→ clean`, `→ 3 Néon · drive`) : le bloc « ensuite » du bas disparaît.
+- **Viser un morceau au pied ne cache plus ce que tu joues** : le morceau visé passe en ambre dans
+  la set list, ses sons se déplient sous ① ② ③, le coin du cadre l'affiche, et la battue et le
+  prompteur du morceau joué restent à l'écran.
+- **Battue, sections, tap et clic répondent par un éclat**, sans phrase : `⏵` / `⏸` s'allume quand
+  la battue part ou s'arrête, le titre de la section quand tu en changes, le tempo quand tu tapes,
+  `clic` quand tu l'allumes ou l'éteins. Un clic sans sortie montre `! clic` en ambre et la ligne
+  dit `! Aucune sortie pour le clic`. Le tap et le clic répondent ainsi dans les trois espaces.
+- **Ce qui arrive par le MIDI d'un set** : un Program Change qu'aucun morceau ne porte dit
+  `! PC 7 hors du set` ; un son que le morceau n'a pas allume le morceau et dit
+  `! Le Phare sans son 4`. Un message coupé sur son canal ne dit plus rien à l'écran de jeu :
+  `namfoop midi` le montre.
+- **Une horloge MIDI dont le temps 1 n'est pas sûr** se lit `TEMPS À CONFIRMER` en aplat ambre, à
+  la place de `MIDI`, au lieu de « · temps à confirmer : * ».
+- **La scène** : l'en-tête dit ` SCÈNE `, le set et la place du morceau (`2/6`), et à droite le
+  tempo, sans « namfoop run » ; la barre ne garde que l'essentiel (`PgDn/PgUp son`, `↑↓ morceau`,
+  `Espace battue`, `* tap`, `k clic`, `u accordeur`), le reste est dans l'aide, titrée `La scène`.
+  La ligne d'écoute dit `♪ Le Phare · fuzz`, puis le chemin du signal sans les réglages des blocs.
+- Le détail déplié (`i`) dit, à droite de chaque son, la valeur du CC de son et son volume, puis
+  le Program Change du morceau. Un morceau sans prompteur affiche `Pas de prompteur`, et la bande
+  de battue ne rappelle plus la touche qui la lance.
+- Le retour au jeu (`j`, 4 tenu) ne dit plus « tu joues … » : le jeu se voit de nouveau.
+  L'édition du set, le choix d'un set, les gestes d'instrument et les Program Change vers la
+  banque de la Chaîne gardent leurs phrases.
+
 ### Changé (#538)
 - **`charge` dit ce que ta chaîne coûte d'habitude** : la médiane des buffers de la dernière
   seconde, et non plus le buffer le plus lent. Un buffer isolé qui traîne (la fréquence du
