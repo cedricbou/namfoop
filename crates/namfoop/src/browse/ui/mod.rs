@@ -21,6 +21,7 @@ mod fx;
 mod header;
 /// La ligne de mesures : les niveaux, et les indicateurs qui passent en aplat hors du normal.
 mod measures;
+pub use measures::Held;
 mod picker;
 mod prompt;
 mod rows;
@@ -41,7 +42,10 @@ pub use spectrum::SPECTRUM_MIN_WIDTH;
 pub struct Status {
     pub in_peak: f32,
     pub out_peak: f32,
+    /// Charge habituelle (1,0 = 100 %) : la médiane des blocs de la dernière seconde.
     pub load: f32,
+    /// Pointe de charge : le bloc le plus lourd, tenu une demi-seconde (`measures::Held`).
+    pub load_peak: f32,
     /// Crête attendue à l'entrée de la carte d'après la calibration (repère sur `in`).
     pub in_mark: Option<f32>,
     /// Trim de calibration (dB) : sert à afficher ce que reçoit le modèle.

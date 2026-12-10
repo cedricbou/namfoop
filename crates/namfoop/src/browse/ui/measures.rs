@@ -26,6 +26,33 @@ pub(super) const LOAD_PERCENT: f32 = 80.0;
 /// Le nombre de craquements à partir duquel on le dit : le premier.
 pub(super) const XRUNS: f32 = 1.0;
 
+/// Le temps (ms) qu'une crête reste affichée avant de retomber : assez pour lire un nombre, et
+/// pour que des pointes rapprochées donnent un aplat stable plutôt qu'un clignotement.
+pub const HOLD_MS: u64 = 500;
+
+/// **Le maintien d'une mesure qui retombe** — la pointe de charge, la réduction du limiteur : la valeur la
+/// plus haute tient [`HOLD_MS`], puis retombe par paliers. Une mesure plus haute s'affiche tout de
+/// suite et relance le délai. L'instant est fourni par l'appelant : rien ici ne lit l'horloge.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Held {
+    value: f32,
+    peak_at_ms: u64,
+}
+
+impl Held {
+    /// Rend la valeur à afficher pour `measured`, lu à `now_ms`. `decay` est ce qu'il reste de la
+    /// valeur à chaque appel une fois le maintien passé (0,9 : elle perd un dixième par tour).
+    pub fn update(&mut self, measured: f32, now_ms: u64, decay: f32) -> f32 {
+        if measured >= self.value {
+            self.value = measured;
+            self.peak_at_ms = now_ms;
+        } else if now_ms.saturating_sub(self.peak_at_ms) >= HOLD_MS {
+            self.value = measured.max(self.value * decay);
+        }
+        self.value
+    }
+}
+
 /// Où une mesure sort du normal.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Limit {
@@ -48,8 +75,11 @@ impl Limit {
 pub(super) struct Indicator {
     /// Son nom, en toutes lettres : en gris au repos, en capitales dans l'aplat.
     pub name: &'static str,
-    /// Ce que `Status` mesure, dans l'unité où on le lit.
+    /// Ce que `Status` mesure, dans l'unité où on le lit : la valeur au repos.
     pub read: fn(&Status) -> f32,
+    /// Ce qui se compare au seuil, et s'écrit dans l'aplat hors du normal. La même mesure que
+    /// `read`, sauf pour la charge : au repos son coût habituel, hors du normal sa pointe.
+    pub peak: fn(&Status) -> f32,
     /// Où la mesure sort du normal.
     pub limit: Limit,
     /// Comment la valeur s'écrit.
@@ -66,6 +96,7 @@ pub(super) const INDICATORS: [Indicator; 3] = [
     Indicator {
         name: "limiteur",
         read: |st| st.limiter,
+        peak: |st| st.limiter,
         limit: Limit::Above(LIMITER_DB),
         // au repos il ne réduit rien : `0 dB`, sans décimale ; au travail, de combien il réduit
         write: |db| if db > LIMITER_DB { num::db(-db, 1) } else { num::db(0.0, 0) },
@@ -74,8 +105,12 @@ pub(super) const INDICATORS: [Indicator; 3] = [
     },
     Indicator {
         name: "charge",
-        // arrondie comme on la lit : ce qui s'affiche `80 %` est hors du normal
+        // au repos, ce que la chaîne coûte d'habitude : le nombre qui sert à régler. Les pointes
+        // d'un bloc isolé (la fréquence du processeur qui baisse entre deux blocs) ne le font pas
+        // monter ; elles allument l'aplat quand l'une d'elles approche du craquement. Arrondies
+        // comme on les lit : ce qui s'affiche `80 %` est hors du normal
         read: |st| (st.load * 100.0).round(),
+        peak: |st| (st.load_peak * 100.0).round(),
         limit: Limit::From(LOAD_PERCENT),
         write: num::percent,
         room: 4,
@@ -84,6 +119,7 @@ pub(super) const INDICATORS: [Indicator; 3] = [
     Indicator {
         name: "craquements",
         read: |st| st.xruns as f32,
+        peak: |st| st.xruns as f32,
         limit: Limit::From(XRUNS),
         write: |n| format!("{n:.0}"),
         room: 1,
@@ -107,17 +143,18 @@ const GAP: &str = "   ";
 
 impl Indicator {
     fn out_of_normal(&self, st: &Status) -> bool {
-        self.limit.passed((self.read)(st))
+        self.limit.passed((self.peak)(st))
     }
 
     /// Au repos : le nom en gris, la valeur en clair. Hors du normal : le tout en capitales dans
     /// l'aplat de son alarme.
     fn spans(&self, st: &Status) -> Vec<Span<'static>> {
-        let value = (self.write)((self.read)(st));
         if self.out_of_normal(st) {
+            let value = (self.write)((self.peak)(st));
             let text = format!(" {} {value} ", self.name.to_uppercase());
             vec![Span::raw(GAP), Span::styled(text, theme::out_of_normal((self.alarm)()))]
         } else {
+            let value = (self.write)((self.read)(st));
             vec![
                 Span::raw(GAP),
                 Span::styled(format!("{} ", self.name), Style::new().fg(theme::dim())),

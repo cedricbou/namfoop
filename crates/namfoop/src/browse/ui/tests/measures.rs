@@ -8,7 +8,7 @@ use ratatui::style::Color;
 use ratatui::widgets::Paragraph;
 use ratatui::Terminal;
 
-use super::super::measures::{line, View, INDICATORS, LIMITER_DB, LOAD_PERCENT};
+use super::super::measures::{line, Held, View, HOLD_MS, INDICATORS, LIMITER_DB, LOAD_PERCENT};
 use super::super::{render, Status};
 use super::set::{concert, staged};
 use crate::browse::state::tests::sample;
@@ -23,6 +23,7 @@ fn playing() -> Status {
         in_peak: dsp::db_to_gain(-17.3),
         out_peak: dsp::db_to_gain(-18.5),
         load: 0.15,
+        load_peak: 0.42,
         ..Default::default()
     }
 }
@@ -78,10 +79,10 @@ fn each_indicator_turns_into_a_flat_when_it_leaves_the_normal() {
     assert_eq!(colors(&at(2.3), " LIMITEUR −2,3 dB "), flat(theme::clip()));
     assert!(!text(&at(2.3)).contains("limiteur"), "{}", text(&at(2.3)));
 
-    // la charge : à partir de 80 %, telle qu'on la lit
+    // la charge : quand sa pointe atteint 80 %, telle qu'on la lit ; l'aplat écrit la pointe
     assert_eq!(LOAD_PERCENT, 80.0);
-    let at = |load: f32| draw(&Status { load, ..playing() }, &VIEW, 111);
-    assert_eq!(colors(&at(0.79), "charge 79 %"), rest);
+    let at = |load_peak: f32| draw(&Status { load_peak, ..playing() }, &VIEW, 111);
+    assert_eq!(colors(&at(0.79), "charge 15 %"), rest);
     assert_eq!(colors(&at(0.80), " CHARGE 80 % "), flat(theme::warn()));
     assert_eq!(colors(&at(0.86), " CHARGE 86 % "), flat(theme::warn()));
     assert_eq!(colors(&at(1.04), " CHARGE 104 % "), flat(theme::warn()));
@@ -93,7 +94,7 @@ fn each_indicator_turns_into_a_flat_when_it_leaves_the_normal() {
     assert_eq!(colors(&at(3), " CRAQUEMENTS 3 "), flat(theme::error()));
 
     // les trois à la fois, comme la maquette les écrit
-    let buf = draw(&Status { limiter: 2.3, load: 0.86, xruns: 3, ..playing() }, &VIEW, 111);
+    let buf = draw(&Status { limiter: 2.3, load_peak: 0.86, xruns: 3, ..playing() }, &VIEW, 111);
     assert!(
         text(&buf).ends_with("    LIMITEUR −2,3 dB     CHARGE 86 %     CRAQUEMENTS 3  "),
         "{}",
@@ -171,7 +172,7 @@ fn on_80_columns_the_line_fits_and_what_leaves_the_normal_never_yields() {
 /// c'est elle qui dit une saturation.
 #[test]
 fn when_everything_leaves_the_normal_the_levels_make_room() {
-    let st = Status { limiter: 12.3, load: 1.04, xruns: 123, ..playing() };
+    let st = Status { limiter: 12.3, load_peak: 1.04, xruns: 123, ..playing() };
     let t = text(&draw(&st, &VIEW, 80));
     assert_eq!(
         t.trim_end(),
@@ -235,4 +236,52 @@ fn the_same_line_in_the_three_spaces_and_on_stage() {
     let t = shot(&stage);
     assert!(t.contains(expected), "la scène :\n{t}");
     assert!(!t.contains("modèle"), "la scène ne montre pas ce que reçoit le modèle :\n{t}");
+}
+
+/// **Au repos, la charge dit ce que la chaîne coûte d'habitude**, pas sa pointe : des blocs isolés
+/// à 70 % (la fréquence du processeur qui baisse entre deux blocs) laissent lire `charge 24 %`.
+/// Une pointe qui approche du craquement allume l'aplat, et c'est elle qu'il écrit.
+#[test]
+fn at_rest_the_load_is_the_usual_cost_and_the_flat_tells_the_peak() {
+    let at = |load_peak: f32| text(&draw(&Status { load: 0.24, load_peak, ..playing() }, &VIEW, 111));
+    let t = at(0.70);
+    assert!(t.contains("charge 24 %") && !t.contains("70"), "{t}");
+    let t = at(0.92);
+    assert!(t.contains(" CHARGE 92 % ") && !t.contains("24 %"), "{t}");
+}
+
+/// Une pointe de charge reste lisible : elle tient une demi-seconde à sa valeur, puis retombe.
+#[test]
+fn a_peak_is_held_then_falls() {
+    let mut held = Held::default();
+    assert_eq!(held.update(1.0, 0, 0.9), 1.0);
+    // la mesure est retombée, l'affichage tient
+    assert_eq!(held.update(0.2, 30, 0.9), 1.0);
+    assert_eq!(held.update(0.2, HOLD_MS - 1, 0.9), 1.0);
+    // le maintien passé, elle retombe par paliers, jamais sous la mesure
+    assert!((held.update(0.2, HOLD_MS, 0.9) - 0.9).abs() < 1e-6);
+    assert!((held.update(0.2, HOLD_MS + 30, 0.9) - 0.81).abs() < 1e-6);
+    let mut last = 1.0;
+    for k in 2..200 {
+        last = held.update(0.2, HOLD_MS + 30 * k, 0.9);
+    }
+    assert!((last - 0.2).abs() < 1e-6, "elle s'arrête à la mesure : {last}");
+}
+
+/// Des pointes rapprochées donnent un aplat stable : chaque pointe relance le maintien, et une
+/// mesure plus haute s'affiche tout de suite.
+#[test]
+fn close_peaks_do_not_flicker_and_a_higher_one_shows_at_once() {
+    let mut held = Held::default();
+    let mut st = playing();
+    for (k, now) in (0..40).map(|k| (k, 30 * k as u64)) {
+        // une pointe à 100 % tous les 300 ms, 20 % le reste du temps
+        let measured = if k % 10 == 0 { 1.0 } else { 0.2 };
+        st.load = held.update(measured, now, 0.9);
+        let charge = INDICATORS.iter().find(|i| i.name == "charge").expect("la charge");
+        assert!((charge.read)(&st) >= LOAD_PERCENT, "à {now} ms l'aplat s'éteindrait : {}", st.load);
+    }
+    let mut held = Held::default();
+    held.update(0.5, 0, 0.9);
+    assert_eq!(held.update(0.9, 10, 0.9), 0.9);
 }

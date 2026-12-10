@@ -42,6 +42,9 @@ use state::{Action, BlendPart, IrChoice, Item, ModelMeta, State};
 use engine::MAX_BLOCK;
 
 const FADE_MS: f32 = 20.0;
+/// La fenêtre (ms) sur laquelle la charge affichée est la médiane des blocs : assez longue pour
+/// qu'une pointe isolée n'y pèse rien, assez courte pour suivre un changement de son.
+const LOAD_WINDOW_MS: u64 = 1000;
 /// Queue de preset : la chaîne quittée finit de sonner au plus ce temps.
 const TRAILS_MS: f32 = 2000.0;
 
@@ -468,6 +471,9 @@ pub fn run(
     }
     let mut midi = start_with.midi.take();
     let midi_label = midi.as_ref().map(|m| format!(" · MIDI {}", m.description())).unwrap_or_default();
+    let (mut load_peak, mut limited) = (ui::Held::default(), ui::Held::default());
+    // la charge habituelle se lit sur la répartition des blocs, remise à zéro chaque seconde
+    let mut load_window_ms = 0u64;
     let mut status = ui::Status {
         device: format!("{}{midi_label} — q pour quitter", stream_label(cfg)),
         in_mark: cal.input_peak_dbfs(),
@@ -664,8 +670,21 @@ pub fn run(
             let m = engine.meters();
             status.in_peak = m.in_peak.max(status.in_peak * 0.85); // retombée douce
             status.out_peak = m.out_peak.max(status.out_peak * 0.85);
-            status.load = m.load.max(status.load * 0.9);
-            status.limiter = m.limiter_db.max(status.limiter * 0.85);
+            // la pointe de charge et le limiteur tiennent leur crête une demi-seconde avant de
+            // retomber : une pointe se lit, et des pointes rapprochées ne font pas clignoter
+            // l'aplat
+            let now_ms = start.elapsed().as_millis() as u64;
+            status.load_peak = load_peak.update(m.load, now_ms, 0.9);
+            // le nombre affiché, lui, est le coût habituel : la médiane de la dernière seconde
+            if now_ms.saturating_sub(load_window_ms) >= LOAD_WINDOW_MS {
+                let summary = engine.load_summary();
+                if summary.callbacks > 0 {
+                    status.load = summary.p50;
+                }
+                engine.clear_load_history();
+                load_window_ms = now_ms;
+            }
+            status.limiter = limited.update(m.limiter_db, now_ms, 0.85);
             status.xruns = engine.xruns();
             // vumètres du synoptique : montée immédiate, descente 28 dB/s
             st.update_meters(start.elapsed().as_millis() as u64, m.in_peak, m.out_peak);

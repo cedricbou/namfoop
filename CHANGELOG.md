@@ -6,6 +6,14 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#538)
+- **`charge` dit ce que ta chaîne coûte d'habitude** : la médiane des buffers de la dernière
+  seconde, et non plus le buffer le plus lent. Un buffer isolé qui traîne (la fréquence du
+  processeur qui baisse entre deux buffers) faisait afficher deux à quatre fois le coût réel.
+  L'aplat `CHARGE` s'allume quand un buffer atteint 80 %, et il écrit alors cette pointe.
+- **`CHARGE` et `LIMITEUR` restent affichés une demi-seconde** à leur valeur la plus haute avant de
+  retomber : une pointe se lit, et des pointes rapprochées ne font plus clignoter l'aplat.
+
 ### Corrigé (#533)
 - **Sur scène, le premier son joue dès le lancement.** Le premier morceau du set s'affichait mais
   son son n'était pas chargé : la basse sortait en direct, sans limiteur, jusqu'au premier

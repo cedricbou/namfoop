@@ -216,6 +216,16 @@ d'instrument en aplat vert à côté du bandeau de mode dirait deux choses avec 
 **Les seuils.** Le limiteur sort du normal au-delà de 0,05 dB de réduction, la charge à partir de
 80 %, les craquements dès le premier. Un niveau sature au-delà de −3 dBFS.
 
+**La charge dit le coût habituel, l'aplat la pointe.** Au repos, `charge` est la médiane des
+buffers de la dernière seconde : ce que la chaîne coûte, le nombre qui sert à régler. Un buffer
+isolé qui traîne — la fréquence du processeur qui baisse entre deux buffers — ne le fait pas
+monter. L'aplat s'allume quand un buffer atteint 80 %, et il écrit alors ce buffer.
+
+**Une crête tient une demi-seconde.** La pointe de charge et la réduction du limiteur restent
+affichées à leur valeur la plus haute pendant 500 ms avant de retomber : une pointe se lit, et des
+pointes rapprochées donnent un aplat stable, pas un clignotement. Une mesure qui monte encore s'affiche
+tout de suite.
+
 **Sur un écran étroit, quelque chose cède, jamais ce qui sort du normal.** Dans l'ordre : ce que
 reçoit le modèle, la largeur des barres, puis les indicateurs **au repos** — `craquements 0`,
 `limiteur 0 dB`, et la charge en dernier, parce que son nombre sert à régler. Sur 80 colonnes, on
