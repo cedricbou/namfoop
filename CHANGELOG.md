@@ -6,6 +6,12 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#533)
+- **Sur scène, le premier son joue dès le lancement.** Le premier morceau du set s'affichait mais
+  son son n'était pas chargé : la basse sortait en direct, sans limiteur, jusqu'au premier
+  changement de son ou de morceau. Même correction après un changement d'instrument au pied, où la
+  basse repartait en direct.
+
 ### Changé (#528)
 - **Sur scène, l'écran répond là où tu regardes** (`run --set`) : un éclat d'un tiers de seconde
   sur ce que ton geste concerne, à la place d'une phrase en bas. Changer de son allume le son qui
