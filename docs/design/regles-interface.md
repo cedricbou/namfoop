@@ -497,10 +497,9 @@ dans [`browse-chaine.md`](browse-chaine.md) ; cette section dit comment il s'exp
 - **La banque** : fenêtre `Presets` et leur nombre, `♪` sur le preset qui joue, `✕` sur un preset
   illisible.
 - **La saisie du nom** : fenêtre `Nom du preset`, comme les saisies du Set (§ 13).
-- **« Remplacer la chaîne sans nom ? »** : `Garder ma chaîne`, `Enregistrer d'abord`,
-  `Charger « Chill verse »`. **« Revenir à Muff fuzz enregistré ? »** : `Garder mes réglages`,
-  `Revenir à l'enregistré`. Sans ligne de contexte. Une réponse peut parler à la première personne :
-  c'est celui qui joue qui répond.
+- **« Remplacer la chaîne sans nom ? »** : `Garder la chaîne`, `Enregistrer d'abord`,
+  `Charger « Chill verse »`. **« Revenir à Muff fuzz enregistré ? »** : `Garder les réglages`,
+  `Revenir à l'enregistré`. Sans ligne de contexte.
 - **Écran vide** : `Chaîne vide · a ajouter un bloc`.
 
 Ce que la Chaîne dit. « — » : aucun texte.

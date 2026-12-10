@@ -236,7 +236,7 @@ footer { font-size: 13px; color: var(--steel); border-top: 1px solid var(--line)
     <div class="note"><span class="n">12</span><h3>L'en-tête : l'espace, le nom, « ● »</h3>
       <p>« 2 Chaîne », puis « Muff fuzz 2/7 ● » ; une chaîne sans preset s'écrit « Sans nom ». Le compte des blocs passe dans le titre du synoptique. Réglage « Enregistrement », geste « Preset suivant ».</p></div>
     <div class="note"><span class="n">13</span><h3>Les deux questions</h3>
-      <p>« Remplacer la chaîne sans nom ? » : Garder ma chaîne, Enregistrer d'abord, Charger « Chill verse ». « Revenir à Muff fuzz enregistré ? » : Garder mes réglages, Revenir à l'enregistré. Sans ligne de contexte. Vues « Chaîne sans nom ? » et « Revenir à l'enregistré ? ».</p></div>
+      <p>« Remplacer la chaîne sans nom ? » : Garder la chaîne, Enregistrer d'abord, Charger « Chill verse ». « Revenir à Muff fuzz enregistré ? » : Garder les réglages, Revenir à l'enregistré. Sans ligne de contexte. Vues « Chaîne sans nom ? » et « Revenir à l'enregistré ? ».</p></div>
     <div class="note"><span class="n">14</span><h3>Les vumètres des blocs ne changent pas</h3>
       <p>Une barre au-dessus de chaque bloc, sans chiffre, rouge quand elle sature ; les dB de l'entrée et de la sortie restent dans la ligne de mesures.</p></div>
   </div>
@@ -635,7 +635,7 @@ footer { font-size: 13px; color: var(--steel); border-top: 1px solid var(--line)
     if (x === 'confirm') {
       if (R) {
         over(out, 6, 24, win(L(S('Remplacer la chaîne sans nom ?', 'w pb')), '', [
-          between(L(S(' ▶ Garder ma chaîne ', 'iw')), L(S('Échap  ④ ', 'd')), 60),
+          between(L(S(' ▶ Garder la chaîne ', 'iw')), L(S('Échap  ④ ', 'd')), 60),
           between(L(S('   Enregistrer d\'abord')), L(S('S     ', 'd')), 60),
           between(L(S('   Charger « Chill verse »')), L(S('Entrée  ③ ', 'd')), 60)], 60, ''));
       } else {
@@ -649,7 +649,7 @@ footer { font-size: 13px; color: var(--steel); border-top: 1px solid var(--line)
     if (x === 'revert') {
       if (R) {
         over(out, 6, 24, win(L(S('Revenir à Muff fuzz enregistré ?', 'w pb')), '', [
-          between(L(S(' ▶ Garder mes réglages ', 'iw')), L(S('Échap  ③ · ④ ', 'd')), 60),
+          between(L(S(' ▶ Garder les réglages ', 'iw')), L(S('Échap  ③ · ④ ', 'd')), 60),
           between(L(S("   Revenir à l'enregistré")), L(S('R     ', 'd')), 60)], 60, ''));
       } else {
         over(out, 10, 22, win(L(S("Revenir à « Muff fuzz » tel qu'enregistré ?", 'w pb')), '', [
