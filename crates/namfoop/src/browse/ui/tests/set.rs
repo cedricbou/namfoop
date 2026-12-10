@@ -231,18 +231,17 @@ fn the_set_picker_lists_sets_and_the_two_special_rows() {
     assert!(out.contains("Entrée activer"), "{out}");
 }
 
-/// **`run --set` : la scène verrouillée** (§ 9). L'en-tête porte le cadenas et le nom du set
-/// au lieu des trois espaces — on ne montre pas des espaces qu'on ne peut pas ouvrir —, et la
-/// barre du bas ne propose que ce qui marche.
+/// **`run --set` : la scène verrouillée** (§ 9). L'en-tête porte le bandeau `SCÈNE` et le nom du
+/// set au lieu des trois espaces — on ne montre pas des espaces qu'on ne peut pas ouvrir —, sans
+/// cadenas ni emoji, et la barre du bas ne propose que ce qui marche.
 #[test]
-fn the_locked_stage_shows_the_padlock_and_only_its_own_keys() {
+fn the_locked_stage_shows_its_banner_and_only_its_own_keys() {
     let mut s = staged(concert(), Some((1, 0)));
     s.locked = true;
     let out = shot(&s, 130, 24);
     assert!(out.contains("namfoop run"), "{out}");
-    // un emoji occupe deux cellules du tampon : ne jamais coller une assertion à sa droite
-    assert!(out.contains("🔒"), "{out}");
-    assert!(out.contains("SET  Groupe 1 · Live Mairie"), "{out}");
+    assert!(out.contains(" SCÈNE  Groupe 1 · Live Mairie"), "{out}");
+    assert!(!out.contains("🔒"), "aucun emoji : {out}");
     assert!(!out.contains("1 Bibliothèque"), "aucun espace proposé : {out}");
     assert!(!out.contains("2 Chaîne"), "{out}");
     // la vue scène, elle, est entière
@@ -257,10 +256,12 @@ fn the_locked_stage_shows_the_padlock_and_only_its_own_keys() {
     assert!(!bar.contains("L sets"), "{bar}");
     assert!(!bar.contains("espaces"), "{bar}");
 
-    // une touche refusée le dit, avec la liste de celles qui marchent
+    // une touche refusée ne dit aucune phrase : c'est le bandeau qui s'allume (`said.rs`)
+    s.message.clear();
     s.on_key(Key::Char('S'));
     let out = shot(&s, 130, 24);
-    assert!(out.contains("rien ne s'édite ici"), "{out}");
+    assert!(!out.contains("rien ne s'édite"), "{out}");
+    assert_eq!(s.message.text(), None);
 }
 
 /// Sur scène, `q` ouvre une fenêtre qui ne propose **pas** d'enregistrer : il n'y a rien à
@@ -574,7 +575,8 @@ fn behind_the_tuner_everything_is_grey() {
 }
 
 /// **Jamais muet au début d'un titre** (§ 1, règle 3) : changer de son ou de morceau rend le son,
-/// et le message le dit ; une touche qui ne change rien au son le laisse coupé.
+/// et le message le dit — sur scène, c'est le bandeau qui le dit, la ligne reste vide ; une touche
+/// qui ne change rien au son le laisse coupé.
 #[test]
 fn changing_sound_or_song_gives_the_sound_back() {
     for locked in [false, true] {
@@ -588,7 +590,11 @@ fn changing_sound_or_song_gives_the_sound_back() {
             s.on_key(key);
             assert!(!s.bass_cut(), "{what} (verrou {locked}) rend le son");
             assert!(s.sound_back(), "{what} : le bandeau « son rendu »");
-            assert!(s.message.text().unwrap_or("").ends_with("son rendu"), "{what} : {:?}", s.message);
+            if locked {
+                assert_eq!(s.message.text(), None, "{what} : la scène ne redit pas le bandeau");
+            } else {
+                assert!(s.message.text().unwrap_or("").ends_with("son rendu"), "{what} : {:?}", s.message);
+            }
         }
         // `Entrée` sur un morceau visé
         let mut s = staged(concert(), Some((1, 0)));

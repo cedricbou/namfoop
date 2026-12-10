@@ -22,6 +22,9 @@ impl State {
     /// retombée — la saisie se termine, et la touche est relue dans un clavier devenu différent.
     pub fn on_key(&mut self, key: Key) -> Action {
         use super::context::Context as C;
+        // un geste arrive : la ligne d'un refus s'efface, celle d'une erreur une fois son minimum
+        // tenu (ADR 0015)
+        self.message.gesture();
         let ctx = self.context();
         // Les **murs**, qui passent avant l'aide elle-même : la scène verrouillée (`run --set`,
         // § 9) n'a pas de parent, et une confirmation garde l'état jusqu'à la réponse.
@@ -531,14 +534,11 @@ impl State {
                 Action::None
             }
             _ => {
-                // la liste des touches qui marchent vient de la **table**, seule déclaration :
-                // écrite ici, elle serait une copie de plus, à mettre à jour à la main
-                let ok: Vec<&str> = super::bindings::bindings(super::context::Context::Stage)
-                    .iter()
-                    .filter(|b| !b.bar.is_empty())
-                    .map(|b| b.bar)
-                    .collect();
-                self.message.legacy(format!("🔒 run --set : rien ne s'édite ici ({})", ok.join(" · ")));
+                // hors de la liste blanche : le refus tient au mode, et c'est son bandeau qui
+                // s'allume, sans texte (ADR 0015). Les touches qui répondent se lisent dans la
+                // barre et dans l'aide.
+                use crate::notice::{Target, Tone};
+                self.message.flash(Tone::Bump, Target::Mode, self.now);
                 Action::None
             }
         }

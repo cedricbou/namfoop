@@ -59,13 +59,25 @@ question/       LA QUESTION (docs/design/pilotage-au-pied.md § 8), la seule for
                 proposée ; ce que font une touche et une intention au pied ; une réponse qui écrit
                 ne se valide pas au pied), ui.rs (le dessin). browse (state/question.rs) et
                 prepare.rs la posent ; ce que fait chaque réponse reste chez eux
-notice/         CE QUE L'ÉCRAN DIT (docs/design/regles-interface.md), le seul passage pour l'écrire :
-                mod.rs (pur : `Notice`, le message courant, aux champs privés ; `legacy` le dit
-                sans ton, sans cible et sans durée, `clear` l'efface, `text` le lit pour le
-                dessin, les oracles et les tests). Les `State` de browse et de setup le portent
-                dans `message` ; celui de midi_screen porte `Said`, le même passage plus le ton
-                de sa ligne. legacy.txt : les appels à `legacy(` comptés par zone ;
-                check-arch.sh exige ces comptes, qui ne font que descendre
+notice/         CE QUE L'ÉCRAN DIT (docs/design/regles-interface.md § 4, ADR 0015), le seul passage
+                pour l'écrire : mod.rs (pur : `Notice`, aux champs privés. Un message a un TON
+                (`Tone`) et une CIBLE (`Target`, liste FERMÉE), que ses deux entrées exigent :
+                `say` — l'éclat sur la cible, puis la ligne du bas — et `flash` — l'éclat seul.
+                Les durées sont des constantes d'ici (`FLASH_MS`, `LINE_MS`, `ERROR_MIN_MS`),
+                comptées sur l'horloge que l'écran fournit : `expire` à chaque tour, `gesture`
+                à l'entrée d'un geste. `line`, `lit`, `marked` pour le dessin ; `text`, `answer`,
+                `told` pour les oracles et les tests. `Message` : une entrée d'un catalogue, que
+                `say` reçoit à la place d'une phrase assemblée ; `fit` la tient dans son budget
+                en cellules, et `faults` porte les règles d'écriture qu'un test de catalogue
+                appelle), ui.rs (LE dessin : `style`, la seule fonction qui rend l'aplat d'un
+                éclat ou la couleur d'un signe gardé, `line`, `frame` ; aucun écran ne calcule
+                une couleur d'éclat). `legacy` dit un message sans ton, sans cible et sans
+                durée, pour les écrans non repris ; `clear` efface. Les `State` de browse et de
+                setup portent le `Notice` dans `message` ; celui de midi_screen porte `Said`,
+                le même passage plus le ton de sa ligne. legacy.txt : les appels à `legacy(`
+                comptés par zone, et les appels aux entrées provisoires « réponse des règles
+                ou ancienne phrase » (browse) ; check-arch.sh exige ces comptes, qui ne font
+                que descendre
 stage.rs        LA SESSION QUI JOUE ET SES RELANCES (`browse`, `run --set`) : préparation, écran,
                 et, quand l'écran rend `Outcome::relaunch` (un autre instrument confirmé au pied,
                 ou le même à recalibrer, docs/design/instruments.md § 8), on recommence avec cet
@@ -249,6 +261,7 @@ fx_cmd.rs       `fx [nom]` : catalogue des effets et paramètres (dsp::fx::catal
 (`State::locked`, § 9 de `docs/design/set.md`), parce que la scène est exactement la vue Set, privée
 de ce qui édite. `browse::state::keys::locked_key` est une liste **blanche** (ce qui est permis) et
 non noire : une touche ajoutée ailleurs dans `browse` n'arrive donc jamais par accident sur scène.
+Une touche hors de la liste allume le bandeau `SCÈNE`, sans texte (ADR 0015).
 
 **Interdit.** Ouvrir la carte autrement que par `engine` (`scripts/check-arch.sh` refuse tout
 `audio_io::start`) ; mettre de la logique audio ou de bibliothèque ici (elle va dans la crate

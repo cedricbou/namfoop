@@ -6,6 +6,9 @@
 # « inertes » = les touches qui ne changent RIEN dans ce contexte : ni action, ni message,
 # ni le moindre champ d'état. Une touche annoncée par la barre du bas qui apparaît là est
 # un mensonge : la jointure avec la table la refuse.
+#
+# Ce que l'écran répond : « le texte de la ligne », puis [ton → cible] quand la réponse
+# en porte (ADR 0015). [ton → cible] seul : un éclat sur la cible, sans texte.
 
 ## bibliothèque · onglet Modèles
   ↓        curseur: 0 → 1
@@ -956,66 +959,67 @@
   inertes : 
 
 ## scène verrouillée (run --set)
+  ↑        [sans effet → curseur]
   ↓        set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 1, []))
-  ←        « premier morceau »
-  →        → Play   « 2/2 · B · son 1/1 »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((1, 0)), 1, []))
-  Maj+←    « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  Maj+→    « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  PgUp     « début du set »
-  PgDn     → Play   « 1/2 · A · son 2/2 »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))
-  Entrée   → Play   « 1/2 · A · son 1/2 »
-  Tab      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  Maj+Tab  « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  Échap    « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  Retour   « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
+  ←        [sans effet → curseur]
+  →        → Play   [info → morceau 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((1, 0)), 1, []))
+  Maj+←    [sans effet → bandeau]
+  Maj+→    [sans effet → bandeau]
+  PgUp     [sans effet → curseur]
+  PgDn     → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))
+  Entrée   → Play   [info → morceau 1]
+  Tab      [sans effet → bandeau]
+  Maj+Tab  [sans effet → bandeau]
+  Échap    [sans effet → bandeau]
+  Retour   [sans effet → bandeau]
   Fin      « pas de prompteur pour ce morceau »
   Début    « pas de prompteur pour ce morceau »
   Espace   « battue : cet appui est le 1 de la mesure 1 (♩120 4/4) »   battue: Some((Beat { running: false, bar: 0, tick: 0, at_ms: 0, a… → Some((Beat { running: true, bar: 0, tick: 0, at_ms: 0, at…
   '*'      « tempo 120.0 BPM — tape encore pour le donner »
-  '+'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  ','      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '-'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '.'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '/'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '1'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '2'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '3'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '='      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
+  '+'      [sans effet → bandeau]
+  ','      [sans effet → bandeau]
+  '-'      [sans effet → bandeau]
+  '.'      [sans effet → bandeau]
+  '/'      [sans effet → bandeau]
+  '1'      [sans effet → bandeau]
+  '2'      [sans effet → bandeau]
+  '3'      [sans effet → bandeau]
+  '='      [sans effet → bandeau]
   '?'      aide: false → true
-  'L'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'P'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'Q'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'R'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'S'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'T'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'X'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '['      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  ']'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'a'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'b'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'c'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'd'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'e'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
+  'L'      [sans effet → bandeau]
+  'P'      [sans effet → bandeau]
+  'Q'      [sans effet → bandeau]
+  'R'      [sans effet → bandeau]
+  'S'      [sans effet → bandeau]
+  'T'      [sans effet → bandeau]
+  'X'      [sans effet → bandeau]
+  '['      [sans effet → bandeau]
+  ']'      [sans effet → bandeau]
+  'a'      [sans effet → bandeau]
+  'b'      [sans effet → bandeau]
+  'c'      [sans effet → bandeau]
+  'd'      [sans effet → bandeau]
+  'e'      [sans effet → bandeau]
   'h'      aide: false → true
   'i'      set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 0, [0]))
   'j'      « tu joues 1 A · Punk chorus »
   'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
-  'm'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'n'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'o'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'p'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
+  'm'      [sans effet → bandeau]
+  'n'      [sans effet → bandeau]
+  'o'      [sans effet → bandeau]
+  'p'      [sans effet → bandeau]
   'q'      quitter?: false → true
-  'r'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  's'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  't'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
+  'r'      [sans effet → bandeau]
+  's'      [sans effet → bandeau]
+  't'      [sans effet → bandeau]
   'u'      « u → basse coupée, accordeur »
-  'v'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'x'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'z'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '{'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  '}'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  'é'      « 🔒 run --set : rien ne s'édite ici (PgDn/PgUp son · ↑↓ Entrée morceau · i détail · Espace battue · Fin/Début section · * tap · k clic · u accordeur · h aide · q quitter) »
-  inertes : ↑
+  'v'      [sans effet → bandeau]
+  'x'      [sans effet → bandeau]
+  'z'      [sans effet → bandeau]
+  '{'      [sans effet → bandeau]
+  '}'      [sans effet → bandeau]
+  'é'      [sans effet → bandeau]
+  inertes : 
 
 ## scène · fenêtre « quitter la scène » (q)
   ↑        réponse:  → 0

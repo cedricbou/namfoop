@@ -4,7 +4,9 @@
 # et commentaires compris, et exige le compte écrit ici : un appel de plus est refusé, un appel de
 # moins demande de baisser le compte dans le même commit. Le compte d'une zone ne fait donc que
 # descendre, à mesure que ses écrans passent aux entrées de `notice` qui portent un ton.
-# Quand tous les comptes sont à zéro, `Notice::legacy`, ce fichier et la règle se suppriment.
+# Quand tous les comptes sont à zéro — ceux des zones **et** celui des branchements provisoires,
+# en bas de ce fichier —, `Notice::legacy`, ce fichier et la règle se suppriment. Tant qu'un seul
+# reste, ni `legacy` ni la règle ne partent.
 #
 # Une ligne par zone : son compte, son nom, puis ses chemins sous crates/namfoop/src. Un fichier
 # appartient à la zone dont le chemin le plus long le contient ; `notice/` n'est pas compté, et un
@@ -27,10 +29,26 @@
 
 # Le reste des écrans de jeu, que les espaces partagent : le clavier, les espaces, le tempo et le
 # clic, la boucle, l'écriture des presets et des mélanges.
-30  commun        browse
+29  commun        browse
 
 # L'écran de `namfoop midi`. Ses messages portent le ton de ses lignes (`Said`).
 11  midi_screen   midi_screen
 
 # L'écran de `namfoop setup`.
 10  setup         setup
+
+# Les branchements provisoires « selon les règles, ou l'ancienne phrase ». La scène est reprise,
+# l'espace Set ne l'est pas, et ils partagent des fonctions (le son et le morceau voisins, le
+# morceau visé, un son qui manque ou ne charge pas) : chacune demande à l'une des entrées nommées
+# ci-dessous si l'écran répond selon les règles, et garde sinon la phrase d'avant. Aucune ne lit
+# `State::locked` pour ce choix.
+#
+# Une ligne à part : son compte, son nom, puis les entrées, chacune précédée de `fn:`. Le compte
+# est celui des appels à ces entrées dans tout crates/namfoop/src, tests et commentaires compris,
+# leurs définitions exclues. Même règle que pour une zone : un appel de plus est refusé, un appel
+# de moins baisse le compte dans le même commit.
+#
+# Il tombe à zéro quand l'espace Set répond comme la scène : chaque appelant garde alors la seule
+# branche des règles, sa phrase par `legacy` disparaît (le compte du Set baisse d'autant), et les
+# deux entrées se suppriment avec cette ligne.
+7   scene-ou-phrase  fn:stage_bump fn:answers_by_rules

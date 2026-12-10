@@ -324,6 +324,8 @@ mod header;
 /// La ligne de mesures : les indicateurs de part et d'autre de leur seuil, et sur 80 colonnes.
 mod measures;
 mod prompt;
+/// Ce que la scène répond : l'éclat, le signe gardé, la ligne du bas.
+mod said;
 mod set;
 
 /// **L'en-tête dit si la source d'horloge lit ou s'est arrêtée** : `⏵` et `⏸`,

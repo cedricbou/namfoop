@@ -117,18 +117,29 @@ echo "couleurs des écrans toutes dans theme"
 
 # Tout ce qu'un écran dit passe par `namfoop::notice`. Les messages sans ton, sans cible et sans
 # durée (`legacy(`) y sont comptés par zone, dans notice/legacy.txt : le compte d'une zone ne monte
-# jamais, et il baisse dans le commit qui reprend un écran. Le format est décrit dans ce fichier.
+# jamais, et il baisse dans le commit qui reprend un écran. Le même fichier compte les appels aux
+# entrées provisoires par lesquelles une fonction partagée choisit entre la réponse des règles et
+# l'ancienne phrase (une ligne dont les champs commencent par `fn:`) : un branchement de plus est
+# refusé, et le compte tombe à zéro quand l'écran non repris répond comme l'autre. Le format est
+# décrit dans ce fichier.
 python3 - crates/namfoop/src crates/namfoop/src/notice/legacy.txt <<'PY'
 import pathlib, re, sys
 
 src, table = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 errors, zones = [], []  # zones : (nom, compte inscrit, chemins)
+branches = []  # branchements provisoires : (nom, compte inscrit, entrées)
 for n, line in enumerate(table.read_text().splitlines(), 1):
     fields = line.split("#")[0].split()
     if not fields:
         continue
     if len(fields) < 3 or not fields[0].isdigit():
-        errors.append(f"{table}:{n} : attendu « compte nom chemin… »")
+        errors.append(f"{table}:{n} : attendu « compte nom chemin… » ou « compte nom fn:entrée… »")
+        continue
+    if any(f.startswith("fn:") for f in fields[2:]):
+        if not all(re.fullmatch(r"fn:[a-z_][a-z0-9_]*", f) for f in fields[2:]):
+            errors.append(f"{table}:{n} : une ligne d'entrées ne porte que des « fn:nom »")
+            continue
+        branches.append((fields[1], int(fields[0]), [f[3:] for f in fields[2:]]))
         continue
     for path in fields[2:]:
         if not (src / path).exists():
@@ -161,10 +172,34 @@ for name, written, _ in zones:
             f"zone « {name} » : {found[name]} appels à legacy( pour {written} inscrits. "
             f"Baisser le compte à {found[name]} dans {table}, dans le même commit."
         )
+# Les branchements provisoires : les appels aux entrées nommées, définitions exclues, dans tout
+# le binaire. Sans ligne `fn:`, il n'y a plus rien à compter : la règle a fini son travail.
+sources = [f.read_text() for f in sorted(src.rglob("*.rs"))]
+seen = []
+for name, written, entries in branches:
+    uses = re.compile(r"(?<!fn )\b(?:" + "|".join(entries) + r")\(")
+    calls = sum(len(uses.findall(text)) for text in sources)
+    for entry in entries:
+        if not any(re.search(r"\bfn " + entry + r"\(", text) for text in sources):
+            errors.append(f"{table} : l'entrée « {entry} » de « {name} » n'existe pas sous {src}")
+    seen.append(f"{name} {calls}")
+    if calls > written:
+        errors.append(
+            f"branchements « {name} » : {calls} appels à {' / '.join(entries)} pour {written} inscrits. "
+            "Un branchement provisoire de plus est refusé : l'écran répond selon les règles "
+            "(Notice::say, Notice::flash), ou il n'est pas repris."
+        )
+    elif calls < written:
+        errors.append(
+            f"branchements « {name} » : {calls} appels à {' / '.join(entries)} pour {written} inscrits. "
+            f"Baisser le compte à {calls} dans {table}, dans le même commit."
+        )
 if errors:
     print("\n".join("✗ " + e for e in errors), file=sys.stderr)
     print(f"Voir {table} et crates/namfoop/src/notice/mod.rs.", file=sys.stderr)
     sys.exit(1)
 detail = ", ".join(f"{name} {found[name]}" for name, _, _ in zones)
 print(f"messages par legacy : {sum(found.values())} ({detail}), aucun compte dépassé")
+if seen:
+    print(f"branchements provisoires « règles ou ancienne phrase » : {', '.join(seen)}, aucun de plus")
 PY

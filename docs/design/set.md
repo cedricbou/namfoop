@@ -268,11 +268,27 @@ Trois règles tiennent cet écran :
 
 ## 9. `namfoop run --set <id | mots-clés>` : la scène verrouillée
 
-- Le même écran que l'espace 3, en-tête `namfoop run  🔒 SET  <nom>`, **sans** édition, choix de set,
-  espaces, ni `t` : toute autre touche affiche `🔒 run --set : rien ne s'édite ici`.
+- Le même écran que l'espace 3, **sans** édition, choix de set, espaces, ni `t`. L'en-tête porte
+  le bandeau ` SCÈNE ` en aplat vert, puis le nom du set : ni cadenas, ni emoji.
 - Touches : `PgDn` / `PgUp`, morceau suivant / précédent, défilement et sections du prompteur, `i`, `*`,
   `u` (l'accordeur, [`accordeur.md`](accordeur.md)).
   `q` ouvre `Quitter la scène ? Q quitter · Échap rester`.
+- **Ce que la scène répond** suit les [règles d'interface](regles-interface.md) (§ 4 et § 8) : un
+  éclat bref là où l'on regarde, et une phrase seulement pour ce qui ne se voit pas.
+
+  | Ce qui se passe | Ligne de message | Ce qui s'allume |
+  |---|---|---|
+  | son suivant ou précédent | — | le son qui sonne, en blanc |
+  | morceau suivant, précédent, ou joué | — | le morceau joué, en blanc |
+  | les mêmes, au bout du set | — | le curseur, en blanc |
+  | toute autre touche | — | le bandeau `SCÈNE`, en blanc |
+  | son dont le preset manque | `! SVT clair introuvable`, jusqu'au geste suivant | le son, en ambre ; il garde `!` |
+  | son qui ne se charge pas | `✕ SVT clair non chargé · Muff fuzz gardé`, 4 s au moins | le son, en rouge ; il garde `✕` |
+
+  Un son qui ne se charge pas laisse sonner le précédent ; la position dans le set, elle, est sur
+  le son demandé, pour que le geste suivant reparte de là. Les autres gestes de la scène — le
+  prompteur, la battue, le tempo, le clic, l'accordeur, le morceau visé au pied — gardent les
+  phrases des sections qui les décrivent.
 - `run --set` sans argument prend `[set] default` de la config : c'est ce que lance le service de
   scène du Pi.
 - `run --preset` et `run --set` s'excluent.

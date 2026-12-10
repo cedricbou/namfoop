@@ -57,6 +57,8 @@ impl State {
     }
 
     fn on_gesture(&mut self, g: Gesture, now_ms: u64) -> Action {
+        // un geste arrive : comme une touche, il efface la ligne d'un refus (ADR 0015)
+        self.message.gesture();
         let ctx = self.context();
         // l'instant du geste : celui de l'**appui** pour une frappe, même partie au relâcher —
         // c'est ce qui garde le tap tempo juste (ADR 0014)
@@ -176,7 +178,9 @@ impl State {
             if let Some(a) = self.aim.as_mut() {
                 a.last_ms = now_ms;
             }
-            self.message.legacy(if down { "fin du set" } else { "début du set" }.into());
+            if !self.stage_bump(crate::notice::Target::Cursor) {
+                self.message.legacy(if down { "fin du set" } else { "début du set" }.into());
+            }
             return Action::None;
         }
         set.cursor = to;

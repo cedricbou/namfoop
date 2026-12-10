@@ -2651,8 +2651,8 @@ namfoop run --set concert        # identifiant, nom ou mots-clés (`namfoop sets
 namfoop run --set                # sans valeur : le set retenu ([set] default)
 ```
 
-L'en-tête devient `namfoop run  🔒 SET  <nom du set>`, sans les espaces, qu'on ne peut pas ouvrir
-ici. Ne répondent que les **gestes de scène** :
+L'en-tête porte le bandeau ` SCÈNE ` en vert, puis le nom du set, sans les espaces, qu'on ne peut
+pas ouvrir ici. Ne répondent que les **gestes de scène** :
 
 | touche | |
 |---|---|
@@ -2664,9 +2664,23 @@ ici. Ne répondent que les **gestes de scène** :
 | `j` | retour au jeu : referme tout, oublie le morceau visé |
 | `h` | l'aide · `q` puis `Q` : quitter la scène |
 
-**Toute autre touche est refusée** et le dit : `🔒 run --set : rien ne s'édite ici (…)`. Rien ne
+**Toute autre touche est refusée** : le bandeau `SCÈNE` s'allume un instant, sans phrase. Rien ne
 s'enregistre, aucune bibliothèque ne s'ouvre, le set lui-même ne se change pas — pour régler quelque
 chose, on quitte et on ouvre `browse`.
+
+**L'écran répond là où tu regardes**, par un éclat d'un tiers de seconde plutôt que par une phrase
+en bas :
+
+| ce qui se passe | ce que l'écran fait |
+|---|---|
+| tu changes de son | le son qui sonne s'allume en blanc ; la ligne du bas reste vide |
+| tu changes de morceau | le morceau joué s'allume en blanc |
+| tu butes au bout du set | le curseur s'allume en blanc, rien ne change |
+| le preset d'un son manque | le son s'allume en ambre et garde un `!` ; la ligne dit `! <son> introuvable` jusqu'à ton geste suivant |
+| un son ne se charge pas | le son s'allume en rouge et garde un `✕` ; la ligne dit `✕ <son> non chargé · <son joué> gardé` quatre secondes au moins, puis jusqu'à ton geste suivant |
+
+Un son qui ne se charge pas laisse sonner le précédent : le concert continue, et le geste suivant
+passe au son d'après. La raison technique va dans la trace (`NAMFOOP_BROWSE_TRACE`).
 
 `q` demande confirmation (`Quitter la scène ? Q quitter · Échap rester`) : couper le son d'un
 concert sur une seule touche serait pire que d'en taper deux.

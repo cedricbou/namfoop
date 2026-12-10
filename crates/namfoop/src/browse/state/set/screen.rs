@@ -133,14 +133,16 @@ impl State {
                 }
                 _ => None,
             },
-            Key::Up => {
+            Key::Up | Key::Down => {
                 let s = self.set.as_mut()?;
-                s.cursor = s.cursor.saturating_sub(1);
-                Some(Action::None)
-            }
-            Key::Down => {
-                let s = self.set.as_mut()?;
-                s.cursor = (s.cursor + 1).min(songs - 1);
+                let to =
+                    if key == Key::Up { s.cursor.saturating_sub(1) } else { (s.cursor + 1).min(songs - 1) };
+                let stays = to == s.cursor;
+                s.cursor = to;
+                if stays {
+                    // au bout de la set list : sur scène le curseur s'allume, sans texte
+                    self.stage_bump(crate::notice::Target::Cursor);
+                }
                 Some(Action::None)
             }
             // `Entrée` : jouer le morceau visé, sur son premier son
@@ -148,7 +150,7 @@ impl State {
                 let s = self.set.as_ref()?;
                 let at = s.first_sound(s.cursor);
                 Some(match at {
-                    Some(at) => self.play_set_sound(at),
+                    Some(at) => self.play_set(at, crate::notice::Target::Song(at.0)),
                     None => {
                         self.message.legacy("ce morceau n'a aucun son jouable".into());
                         Action::None

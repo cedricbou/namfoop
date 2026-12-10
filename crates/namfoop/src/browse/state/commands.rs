@@ -1,7 +1,8 @@
 //! **L'oracle des commandes** (`docs/design/pilotage-au-pied.md` § 15, ADR 0014) : pour chaque
 //! surface, chaque commande avec sa touche, son geste au pied et son chemin par les outils, tiré de
-//! la déclaration (`bindings/`) et figé dans `commands.ref.txt`. Toute évolution devient un diff
-//! qu'on relit, comme pour l'oracle du clavier.
+//! la déclaration (`bindings/`) et figé dans `commands.ref.txt`, avec ce que l'écran **répond** au
+//! geste — le texte de la ligne, le ton et la cible (ADR 0015) —, mesuré en le jouant. Toute
+//! évolution devient un diff qu'on relit, comme pour l'oracle du clavier.
 //!
 //! Régénérer la référence, après avoir lu le diff et l'avoir voulu :
 //!
@@ -19,7 +20,7 @@ use super::keyboard::contexts::contexts;
 use super::keyboard::{all_keys, fingerprint};
 use super::tests::sample;
 use super::tools::{is_game, Entry};
-use super::Action;
+use super::{Action, State};
 use crate::question::Choice;
 use crate::tui::Key;
 
@@ -27,14 +28,14 @@ use crate::tui::Key;
 const REF: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src/browse/state/commands.ref.txt");
 
 /// Les huit gestes d'un pédalier à quatre switchs, dans l'ordre de la barre.
-const GESTURES: [G; 8] =
+pub(in crate::browse::state) const GESTURES: [G; 8] =
     [G::Tap(0), G::Hold(0), G::Tap(1), G::Hold(1), G::Tap(2), G::Hold(2), G::Tap(3), G::Hold(3)];
 
 /// Toutes les entrées des outils, `browse` et scène confondus.
 const ENTRIES: [Entry; 5] = [Entry::Space, Entry::TempoClick, Entry::Preset, Entry::Instrument, Entry::Set];
 
 /// Le nom d'un geste, comme la barre des switchs l'écrit.
-fn gesture_name(g: G) -> String {
+pub(in crate::browse::state) fn gesture_name(g: G) -> String {
     match g {
         G::Tap(i) => ["①", "②", "③", "④"][i].to_string(),
         G::Hold(i) => format!("{} tenu", i + 1),
@@ -78,6 +79,44 @@ fn path(ctx: Context, spec: &KeySpec) -> String {
     }
 }
 
+/// **Joue un geste au pied** sur `s` : l'appui, le maintien s'il y en a un, le relâcher. `witness`
+/// vit le même temps sans le geste, pour que seul le geste fasse la différence. Rend vrai si une
+/// action en sort.
+pub(in crate::browse::state) fn play_gesture(s: &mut State, witness: &mut State, g: G) -> bool {
+    use midi_io::Event;
+    const MS: u64 = 1000;
+    let (sw, held) = match g {
+        G::Tap(i) => (i, false),
+        G::Hold(i) => (i, true),
+    };
+    let cc = 105 + sw as u8;
+    let mut acted = s.on_midi(Event::Control { cc, value: 127 }, 1_000 * MS, 0) != Action::None;
+    if held {
+        acted |= s.tick(1_650) != witness.tick(1_650);
+    }
+    let up = if held { 1_700 } else { 1_100 };
+    acted |= s.on_midi(Event::Control { cc, value: 0 }, up * MS, 0) != Action::None;
+    acted
+}
+
+/// **Ce que l'écran répond au geste** (ADR 0015), mesuré sur le dernier contexte de l'oracle du
+/// clavier qui porte cette surface — le plus garni : un set joué plutôt qu'aucun set. Le texte de
+/// la ligne, puis `[ton → cible]` quand la réponse en porte ; `rien` quand l'écran ne dit rien de
+/// plus.
+fn answer(ctx: Context, g: G) -> String {
+    let case = contexts()
+        .into_iter()
+        .rfind(|c| (c.build)().context() == ctx)
+        .unwrap_or_else(|| panic!("{ctx:?} : aucun contexte de l'oracle du clavier"));
+    let (mut s, mut witness) = ((case.build)(), (case.build)());
+    let had = s.message.clone();
+    play_gesture(&mut s, &mut witness, g);
+    if s.message == had {
+        return "rien".into();
+    }
+    s.message.told().unwrap_or_else(|| "(message effacé)".into())
+}
+
 /// La table entière, telle qu'elle est figée dans `commands.ref.txt`.
 fn table() -> String {
     let mut out = String::from(
@@ -87,7 +126,9 @@ fn table() -> String {
          # Engendré par `browse::state::commands`. Ne pas éditer à la main : lire le diff, le\n\
          # vouloir, puis NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands\n\
          #\n\
-         # « au pied » : geste, commande, quand elle part, et la même chose au clavier.\n\
+         # « au pied » : geste, commande, quand elle part, la même chose au clavier, et ce que\n\
+         # l'écran répond — « le texte de la ligne », [ton → cible] (ADR 0015), ou rien —, mesuré\n\
+         # sur le dernier contexte de l'oracle du clavier qui porte la surface.\n\
          # « sans geste » (surfaces du jeu) : les touches sans geste direct, avec leur chemin par\n\
          # les outils ou « clavier seul ». Cette liste-là raccourcit, elle ne s'allonge pas.\n",
     );
@@ -100,10 +141,11 @@ fn table() -> String {
                 Kbd::FootOnly(why) => format!("au pied seul : {why}"),
             };
             out.push_str(&format!(
-                "  {:<8} {} · {} · clavier : {kbd}\n",
+                "  {:<8} {} · {} · clavier : {kbd} · répond : {}\n",
                 gesture_name(f.gesture),
                 f.command.words(),
-                when(*ctx, f.gesture, f.command)
+                when(*ctx, f.gesture, f.command),
+                answer(*ctx, f.gesture)
             ));
         }
         if !is_game(*ctx) {
@@ -324,8 +366,6 @@ fn regle_4_quatre_tenu_ramene_toujours_quelque_part() {
 /// ni le moindre champ d'état (un message qui explique le refus est permis). Mesuré sur chaque
 /// contexte de l'oracle du clavier, chacun reconstruit à neuf pour chaque geste.
 fn rule_joint(table: Table) -> Vec<String> {
-    use midi_io::Event;
-    const MS: u64 = 1000;
     // déclaré : dans la table de la surface, ou, à l'accordeur, un son du jeu dessous
     let declared = |here: Context, under: Context, g: G| {
         table(here).iter().any(|f| f.gesture == g)
@@ -349,17 +389,7 @@ fn rule_joint(table: Table) -> Vec<String> {
             // le témoin vit le même temps, sans le geste : seul le geste fait la différence
             let mut s = (ctx.build)();
             let mut witness = (ctx.build)();
-            let (sw, held) = match g {
-                G::Tap(i) => (i, false),
-                G::Hold(i) => (i, true),
-            };
-            let cc = 105 + sw as u8;
-            let mut acted = s.on_midi(Event::Control { cc, value: 127 }, 1_000 * MS, 0) != Action::None;
-            if held {
-                acted |= s.tick(1_650) != witness.tick(1_650);
-            }
-            let up = if held { 1_700 } else { 1_100 };
-            acted |= s.on_midi(Event::Control { cc, value: 0 }, up * MS, 0) != Action::None;
+            let acted = play_gesture(&mut s, &mut witness, g);
             let diff: Vec<String> = fingerprint(&s)
                 .into_iter()
                 .zip(fingerprint(&witness))

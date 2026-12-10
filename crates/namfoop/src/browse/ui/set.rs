@@ -15,6 +15,7 @@
 //! on y voit les PC, les tempos, les sons et leurs volumes de **tous** les morceaux à la fois,
 //! parce que bâtir une set list, c'est comparer des lignes entre elles. Le prompteur est masqué.
 
+use crate::notice::{self, Target};
 use crate::theme;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Modifier, Style};
@@ -60,7 +61,7 @@ pub fn render(s: &State, f: &mut Frame, area: Rect) {
         None => {
             // trop étroit pour deux colonnes : une ligne dit l'essentiel, le cadre prend le reste
             let [line, rest] = Layout::vertical([Constraint::Length(1), Constraint::Min(3)]).areas(area);
-            f.render_widget(Paragraph::new(compact_line(set)), line);
+            f.render_widget(Paragraph::new(compact_line(s, set)), line);
             render_song(s, set, f, rest);
         }
         Some(list_w) => {
@@ -88,7 +89,7 @@ fn list_width(s: &State, set: &ActiveSet, area: Rect) -> Option<u16> {
 }
 
 /// `2/6 Le Phare ● Fuzz Face → 3 Néon` : ce que montre un terminal trop étroit pour la set list.
-fn compact_line(set: &ActiveSet) -> Line<'static> {
+fn compact_line(s: &State, set: &ActiveSet) -> Line<'static> {
     let Some(at) = set.at else {
         return Line::styled(" aucun son joué — Entrée joue le morceau visé", Style::new().fg(theme::text()));
     };
@@ -105,16 +106,34 @@ fn compact_line(set: &ActiveSet) -> Line<'static> {
             }
         })
         .unwrap_or_else(|| " → fin du set".into());
+    // sans set list, c'est cette ligne qui porte le morceau, le curseur et le son joué
+    let mut on_song = vec![Target::Song(at.0)];
+    if set.cursor == at.0 {
+        on_song.push(Target::Cursor);
+    }
+    let on_sound = Target::Sound(at.0, at.1);
     Line::from(vec![
-        Span::styled(format!(" {}/{songs} {title} ", at.0 + 1,), Style::new().add_modifier(Modifier::BOLD)),
-        Span::styled(format!("● {sound}"), Style::new().fg(theme::set())),
+        Span::styled(
+            format!(" {}/{songs} {title} ", at.0 + 1,),
+            said(s, &on_song, Style::new().add_modifier(Modifier::BOLD)),
+        ),
+        Span::styled(
+            format!("{} {sound}", notice::ui::mark(&s.message, on_sound).unwrap_or("●")),
+            said(s, &[on_sound], Style::new().fg(theme::set())),
+        ),
         Span::styled(next, Style::new().fg(theme::dim())),
     ])
 }
 
+/// Le style d'un élément de la set list que des messages peuvent viser : l'éclat allumé sur lui,
+/// le signe qu'il garde, sinon `rest` — tout vient de `notice::ui`.
+fn said(s: &State, targets: &[Target], rest: Style) -> Style {
+    notice::ui::style(&s.message, s.now(), targets, rest)
+}
+
 /// Le nom du preset d'un son, tel que la bibliothèque le connaît.
 fn sound_name(set: &ActiveSet, at: (usize, usize)) -> String {
-    set.spec.songs.get(at.0).and_then(|s| s.sounds.get(at.1)).map(|s| s.preset.clone()).unwrap_or_default()
+    set.sound_name(at)
 }
 
 fn frame_block(title: &str) -> Block<'_> {
@@ -144,7 +163,10 @@ fn render_list(s: &State, set: &ActiveSet, f: &mut Frame, area: Rect) {
             for (k, sound) in song.sounds.iter().enumerate() {
                 let here = set.at == Some((i, k));
                 let missing = set.slot((i, k)).is_none();
-                let mark = if here { "●" } else { "○" };
+                // un son refusé ou qui n'a pas chargé garde son signe à la place du rond
+                let on_sound = Target::Sound(i, k);
+                let kept = notice::ui::mark(&s.message, on_sound);
+                let mark = kept.unwrap_or(if here { "●" } else { "○" });
                 let detail = if set.is_expanded(i) {
                     let vol = if sound.volume_db != 0.0 {
                         format!(" {}", crate::num::db_signed(sound.volume_db, 1))
@@ -157,25 +179,21 @@ fn render_list(s: &State, set: &ActiveSet, f: &mut Frame, area: Rect) {
                 };
                 // le morceau visé : ses sons sous le switch qui les jouerait (① ② ③)
                 if aimed && !here {
-                    let n = ["①", "②", "③"].get(k).copied().unwrap_or("·");
+                    let n = kept.unwrap_or(["①", "②", "③"].get(k).copied().unwrap_or("·"));
                     let text = format!("      {n} {}", clip(&sound.preset, w));
-                    lines.push(Line::styled(
-                        text,
-                        if missing { Style::new().fg(theme::warn()) } else { theme::aimed() },
-                    ));
+                    let rest = if missing { Style::new().fg(theme::warn()) } else { theme::aimed() };
+                    lines.push(Line::styled(text, said(s, &[on_sound], rest)));
                     continue;
                 }
                 let text = format!("      {mark} {}{detail}", clip(&sound.preset, w));
-                lines.push(Line::styled(
-                    text,
-                    match (here, missing) {
-                        (_, true) => Style::new().fg(theme::warn()),
-                        (true, _) => {
-                            Style::new().fg(theme::on_accent()).bg(theme::set()).add_modifier(Modifier::BOLD)
-                        }
-                        _ => Style::new().fg(theme::text()),
-                    },
-                ));
+                let rest = match (here, missing) {
+                    (_, true) => Style::new().fg(theme::warn()),
+                    (true, _) => {
+                        Style::new().fg(theme::on_accent()).bg(theme::set()).add_modifier(Modifier::BOLD)
+                    }
+                    _ => Style::new().fg(theme::text()),
+                };
+                lines.push(Line::styled(text, said(s, &[on_sound], rest)));
             }
             if set.is_expanded(i) {
                 let pc = song.pc.map(|p| format!("PC {p}")).unwrap_or_else(|| "sans PC".into());
@@ -245,15 +263,18 @@ fn song_line(
         title_w = title_w
     );
     let aimed = s.space == super::super::state::space::Space::Set && set.cursor == i;
-    Line::styled(
-        text,
-        match (playing, aimed) {
-            (true, _) => Style::new().fg(theme::set()).add_modifier(Modifier::BOLD),
-            _ if aimed_foot => theme::aimed(),
-            (_, true) => Style::new().fg(theme::on_accent()).bg(theme::dim()),
-            _ => Style::new().fg(theme::text()),
-        },
-    )
+    let rest = match (playing, aimed) {
+        (true, _) => Style::new().fg(theme::set()).add_modifier(Modifier::BOLD),
+        _ if aimed_foot => theme::aimed(),
+        (_, true) => Style::new().fg(theme::on_accent()).bg(theme::dim()),
+        _ => Style::new().fg(theme::text()),
+    };
+    // la ligne est un morceau, et le curseur quand il y est
+    let mut targets = vec![Target::Song(i)];
+    if set.cursor == i {
+        targets.push(Target::Cursor);
+    }
+    Line::styled(text, said(s, &targets, rest))
 }
 
 /// Le **cadre du morceau** : ce qu'on joue, ce que fera le prochain appui, la place du prompteur,

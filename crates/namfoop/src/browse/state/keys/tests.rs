@@ -41,9 +41,9 @@ mod locked_tests {
     }
 
     /// **Rien ne s'édite sur scène.** Toute touche que `browse` lie **ailleurs** et que la scène
-    /// ne déclare pas doit être refusée *avec* la liste de celles qui marchent. C'est la garantie
-    /// du mode verrouillé : en concert, une touche de trop ne doit pas pouvoir enregistrer,
-    /// charger ou vider.
+    /// ne déclare pas est refusée : le bandeau `SCÈNE` s'allume, sans texte (ADR 0015). C'est la
+    /// garantie du mode verrouillé : en concert, une touche de trop ne doit pas pouvoir
+    /// enregistrer, charger ou vider.
     ///
     /// La liste des touches à essayer vient de la **table** : écrite à la main ici, elle ne verrait
     /// pas une touche ajoutée ailleurs dans `browse`, et ce test passerait pour rien.
@@ -80,11 +80,12 @@ mod locked_tests {
                     s.message.clear();
                     let action = s.on_key(key);
                     assert!(matches!(action, Action::None), "{key:?} ({ctx:?}) : {action:?}");
-                    assert!(
-                        s.message.text().is_some_and(|m| m.contains("rien ne s'édite ici")),
-                        "{key:?} ({ctx:?}) : {:?}",
-                        s.message
+                    assert_eq!(
+                        s.message.answer(),
+                        Some((crate::notice::Tone::Bump, crate::notice::Target::Mode)),
+                        "{key:?} ({ctx:?})"
                     );
+                    assert_eq!(s.message.text(), None, "{key:?} ({ctx:?}) : sans texte");
                 }
             }
         }

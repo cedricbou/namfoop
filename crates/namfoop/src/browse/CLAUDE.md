@@ -93,9 +93,16 @@ Quatre règles à ne pas casser :
 ### L'oracle — `state/keyboard/` (la mesure ; `contexts.rs` : les contextes mesurés)
 
 Un test qui mesure, pour **chaque** contexte et **chaque** touche (`all_keys()`), ce qui se passe
-vraiment — couche qui consomme, action, message, champs d'état changés — et le fige dans
-`keyboard.ref.txt`. **C'est lui qu'on lit pour savoir ce que fait une touche** : `on_key` est une
-cascade de fonctions réparties sur plusieurs fichiers, la lire ne suffit pas.
+vraiment — couche qui consomme, action, ce que l'écran répond, champs d'état changés — et le fige
+dans `keyboard.ref.txt`. **C'est lui qu'on lit pour savoir ce que fait une touche** : `on_key` est
+une cascade de fonctions réparties sur plusieurs fichiers, la lire ne suffit pas.
+
+**Ce que l'écran répond** s'y écrit `« le texte de la ligne »`, puis `[ton → cible]` quand la
+réponse en porte (ADR 0015) ; `[ton → cible]` seul est un éclat sans texte, et c'est une réponse :
+la touche n'est pas « inerte ». `keyboard/signals.rs` en tire deux règles, mesurées sur la scène et
+vérifiées chacune sur un cas fautif : ne rien changer et répondre « sans effet » vont ensemble ; un
+refus ou une erreur a un ton et une cible. Sa liste `STILL_LEGACY` nomme les gestes de la scène qui
+disent encore une phrase sans ton : elle ne fait que raccourcir.
 
 Régénérer **après avoir voulu le diff** :
 `NAMFOOP_UPDATE_KEYBOARD=1 cargo test -p namfoop --bin namfoop keyboard`.
@@ -107,8 +114,10 @@ on ne regarde **jamais** l'écran (ratatui n'écrit que les cellules modifiées)
 
 La même idée pour le pied (ADR 0014, `pilotage-au-pied.md` § 15) : chaque surface, chaque geste,
 sa commande, quand elle part, sa touche (`bindings::foot::Kbd` : les touches, ou « au pied seul »
-et pourquoi), et sur les surfaces du jeu les touches sans geste, avec leur chemin par les outils
-(`tools::Entry::keys`) ou « clavier seul ». Les règles du § 15 sont des tests, chacun vérifié aussi
+et pourquoi), ce que l'écran **répond** au geste (mesuré en le jouant sur le dernier contexte de
+l'oracle du clavier qui porte la surface, dans la notation de cet oracle), et sur les surfaces du
+jeu les touches sans geste, avec leur chemin par les outils (`tools::Entry::keys`) ou « clavier
+seul ». Les règles du § 15 sont des tests, chacun vérifié aussi
 sur une déclaration fautive ; la **jointure** (règle 5) joue chaque geste non déclaré sur chaque
 contexte de l'oracle du clavier et exige qu'il ne change rien. Régénérer après avoir voulu le
 diff : `NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands`.
@@ -290,17 +299,44 @@ casser :
 
 ## Ce que l'écran dit — `State::message`
 
-Le message de la ligne d'état est un `crate::notice::Notice` : ses champs sont privés, il ne
-s'écrit que par `message.legacy(texte)`, ne s'efface que par `message.clear()` et ne se lit que par
-`message.text()` — le dessin (`ui/mod.rs`), l'oracle du clavier et les tests. Il reste à l'écran
-jusqu'au suivant ou jusqu'à un `clear()`.
+Ce que l'écran répond est un `crate::notice::Notice` (ADR 0015) : ses champs sont privés, et il ne
+s'écrit que par ses entrées. **Un message a un ton et une cible** :
 
-`legacy` dit un message sans ton, sans cible et sans durée. Ses appels sont comptés par zone dans
+- `message.say(ton, cible, &entrée, self.now)` : l'éclat sur la cible, puis la ligne du bas.
+  L'entrée vient du **catalogue** de l'écran — pour la scène, `state/set/says.rs` — jamais d'un
+  `format!` sur place ;
+- `message.flash(ton, cible, self.now)` : l'éclat seul. C'est la réponse d'un geste **sans effet**
+  (`Tone::Bump` : bout de liste, touche refusée par un mode) et d'un changement qu'un signal montre
+  déjà (`Tone::Info` : le son ou le morceau qui change).
+
+L'instant est toujours `State::now`, l'horloge fournie. `tick` appelle `message.expire`, qui retire
+l'éclat et efface la ligne selon son ton ; `on_key` et le geste au pied (`midi/foot.rs`) appellent
+`message.gesture`, « le geste suivant » des durées. **Le dessin ne calcule aucune couleur** :
+`notice::ui::style(&s.message, s.now(), cibles, style au repos)` rend le style d'un élément, et
+`ui/tests/said.rs` exige que chaque `Target` soit allumée par au moins un écran.
+
+**La scène est reprise, le reste garde ses phrases** (`regles-interface.md` § 8 et § 10). Une
+fonction que la scène partage avec l'espace Set (`step_set`, `step_set_song`, `play_set`, `↑↓`,
+`aim_step`, `sound_not_loaded`) choisit entre la réponse des règles et la phrase d'avant par
+**deux entrées provisoires**, et par elles seules : `State::answers_by_rules` (l'écran répond-il
+selon les règles ?) et `State::stage_bump` (l'éclat « sans effet », faux hors de la scène).
+**Jamais un `self.locked` nu pour ce choix** : les appels à ces deux entrées sont comptés dans
+`crates/namfoop/src/notice/legacy.txt` (la ligne `scene-ou-phrase`), `scripts/check-arch.sh`
+refuse un appel de plus, et le compte tombe à zéro quand l'espace Set répond comme la scène —
+elles se suppriment alors, avec la branche « phrase » de chaque appelant. Les autres lectures de
+`locked` (la liste blanche, l'en-tête, ce qui ne s'édite pas sur scène) sont des faits de la
+scène : elles n'y passent pas. Un son qui ne se charge pas arrive par la boucle (`mod.rs`,
+`Built::Err`) et par un preset illisible (`play_set`) : `State::sound_not_loaded` le dit sur le
+son, avec celui qui sonne encore (`ActiveSet::heard`, mis à jour par `sound_installed` quand une
+chaîne s'installe).
+
+`legacy` dit un message sans ton, sans cible et sans durée : il reste à l'écran jusqu'au suivant
+ou jusqu'à un `clear()`. Ses appels sont comptés par zone dans
 `crates/namfoop/src/notice/legacy.txt`, qui dit quels fichiers font une zone, et
 `scripts/check-arch.sh` exige ces comptes : **un message nouveau ne passe pas par `legacy`**, et
-retirer un appel baisse le compte de sa zone dans le même commit. Un argument qui emprunte tout
-l'état (`self.add_branch()`) se calcule dans un `let` avant l'appel : `message` est déjà emprunté
-quand l'argument s'évalue.
+retirer un appel baisse le compte de sa zone dans le même commit — les tests comptent aussi. Un
+argument qui emprunte tout l'état (`self.add_branch()`) se calcule dans un `let` avant l'appel :
+`message` est déjà emprunté quand l'argument s'évalue.
 
 ## L'exécution des actions — `actions/`
 
@@ -490,6 +526,9 @@ pas en les lisant :
 - **aucune couleur en dur** : toute teinte vient d'une fonction de `crate::theme`, nommée par ce
   qu'elle signifie (l'espace, l'état, le vumètre). La règle et sa vérification sont dans
   [`crates/namfoop/CLAUDE.md`](../../CLAUDE.md) ;
+- **l'éclat et le signe gardé** (ADR 0015) viennent de `crate::notice::ui` : `ui/set.rs` dit ce
+  qu'est chaque ligne (un morceau, le curseur, un son), `mod.rs` le bandeau `SCÈNE`, la ligne de
+  message et le tour de l'écran — aucun des deux ne choisit une teinte ;
 - `footer.rs` ne décide rien : il montre les touches de l'écran où l'on est, la première couche qui
   a la main gagne. `windows.rs` dessine l'**overlay d'aide** `h`, contextuel, par-dessus tout.
 

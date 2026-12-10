@@ -24,6 +24,8 @@ use super::{Action, State};
 use crate::tui::Key;
 
 pub(in crate::browse::state) mod contexts;
+/// Les règles de ce que l'écran répond, mesurées sur la scène.
+mod signals;
 use super::tests::sample;
 use contexts::{contexts, Ctx};
 
@@ -141,9 +143,11 @@ pub(in crate::browse::state) fn fingerprint(s: &State) -> Vec<(&'static str, Str
     ]
 }
 
-/// Joue **une** touche sur un contexte neuf, et rend ce qu'il faut en dire : l'action, le message,
-/// et les champs qui ont changé. `None` quand rien n'a bougé du tout — la touche est **inerte**
-/// dans ce contexte, ce que la table résume en une ligne plutôt que d'en lister des dizaines.
+/// Joue **une** touche sur un contexte neuf, et rend ce qu'il faut en dire : l'action, ce que
+/// l'écran répond — le texte de la ligne, puis `[ton → cible]` quand la réponse en porte
+/// (ADR 0015) —, et les champs qui ont changé. `None` quand rien n'a bougé du tout — la touche est
+/// **inerte** dans ce contexte, ce que la table résume en une ligne plutôt que d'en lister des
+/// dizaines. Un éclat seul est une réponse : la touche n'est pas inerte.
 fn probe(ctx: &Ctx, key: Key) -> Option<String> {
     let mut s = (ctx.build)();
     assert!((ctx.check)(&s), "contexte « {} » pas dans l'état attendu", ctx.name);
@@ -156,10 +160,7 @@ fn probe(ctx: &Ctx, key: Key) -> Option<String> {
         bits.push(format!("→ {}", short_action(&action)));
     }
     if s.message != had {
-        match s.message.text() {
-            Some(m) => bits.push(format!("« {m} »")),
-            None => bits.push("(message effacé)".into()),
-        }
+        bits.push(s.message.told().unwrap_or_else(|| "(message effacé)".into()));
     }
     for ((name, a), (_, b)) in before.iter().zip(after.iter()) {
         if a != b {
@@ -169,9 +170,9 @@ fn probe(ctx: &Ctx, key: Key) -> Option<String> {
     (!bits.is_empty()).then(|| bits.join("   "))
 }
 
-/// **La touche fait-elle autre chose que parler ?** Un message seul est un **refus** : l'ADR 0009
-/// demande qu'une touche possédée mais inerte dise pourquoi, et la table n'a pas à déclarer un
-/// refus. Une **action** ou un **champ d'état changé**, en revanche, c'est un geste : il doit être
+/// **La touche fait-elle autre chose que répondre ?** Un message ou un éclat seul est un
+/// **refus** : une touche possédée qui ne change rien répond (ADR 0015), et la table n'a pas à
+/// déclarer un refus. Une **action** ou un **champ d'état changé**, en revanche, c'est un geste : il doit être
 /// annoncé, sinon on agit sur un écran qu'on ne regarde pas.
 fn acts(ctx: &Ctx, key: Key) -> bool {
     let mut s = (ctx.build)();
@@ -221,7 +222,10 @@ fn table() -> String {
          #\n\
          # « inertes » = les touches qui ne changent RIEN dans ce contexte : ni action, ni message,\n\
          # ni le moindre champ d'état. Une touche annoncée par la barre du bas qui apparaît là est\n\
-         # un mensonge : la jointure avec la table la refuse.\n",
+         # un mensonge : la jointure avec la table la refuse.\n\
+         #\n\
+         # Ce que l'écran répond : « le texte de la ligne », puis [ton → cible] quand la réponse\n\
+         # en porte (ADR 0015). [ton → cible] seul : un éclat sur la cible, sans texte.\n",
     );
     for ctx in contexts() {
         out.push_str(&format!("\n## {}\n", ctx.name));
