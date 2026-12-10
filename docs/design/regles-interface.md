@@ -28,6 +28,10 @@ les règles » est la décision ; « Aujourd'hui » sert à comparer. Le set, le
 les valeurs y sont fictifs, et son JavaScript n'est pas à reprendre. Elle rend l'éclat par un
 fondu ; le terminal le rend par un aplat tenu puis retiré (§ 4).
 
+La maquette [`regles-interface-set.html`](regles-interface-set.html), validée de la même façon,
+montre ce que l'espace Set a de plus que la scène : l'édition, ses fenêtres, le choix d'un set, les
+écrans vides (§ 13).
+
 **Couleurs** : « vert », « ambre », « rouge », « violet », « gris » et « blanc » désignent le vert
 signal, le jaune ambre, le rouge clip, le violet UV, le gris acier et le blanc pur de la charte.
 Une couleur dit un espace ou un état, jamais une famille d'effet.
@@ -311,6 +315,7 @@ Un écran se reprend en trois temps, et le code vient en dernier.
    à l'usage et qu'une règle générale ne voit pas ; la décision s'écrit ici, comme au § 7 pour les
    décibels des niveaux.
 
+Chaque écran validé ajoute sa section à la fin de ce fichier, avec ses décisions et son tableau.
 La story de l'écran reprend le tableau « ce que l'écran dit » de sa maquette, avec le ton et la
 cible de chaque message ([`style-issues.md`](../style-issues.md)). Un écran dont la maquette n'est
 pas validée ne se code pas.
@@ -372,3 +377,71 @@ Le reste se tient à la relecture et sur maquette. Reste à mécaniser :
 
 Restent à la relecture, sans mécanisme : le choix du ton, la justesse d'un mot, et le respect d'une
 place fixe d'un écran à l'autre.
+
+## 13. Le Set et son édition
+
+La scène est la vue de jeu du Set, verrouillée (§ 8) : dans l'espace Set, cette vue est la même,
+avec l'en-tête à trois espaces et trois touches de plus (`e éditer`, `L sets`, `t prompteur`). Cette
+section dit ce qui n'existe que dans l'espace Set, tel que la maquette le montre.
+
+- **En-tête** : pendant l'édition, le bandeau `ÉDITION` en aplat ambre suit l'espace `3 Set`, puis
+  le nom du set. Un set modifié porte `●` après son nom, sans rappel de touche ; `●` disparaît à
+  l'enregistrement. Un enregistrement qui échoue y pose `✕`.
+- **La table d'édition** : pleine largeur, filet ambre, titrée du nom du set et de ses comptes. Une
+  ligne par morceau : numéro, titre, Program Change, tempo, `≡` s'il a un prompteur, puis ses sons
+  séparés par `·`. `▶` marque la ligne visée, et la case visée (le morceau ou un son) est en aplat
+  ambre. `♪` marque le morceau joué et le son qui sonne. Un Program Change manquant s'écrit `! PC`,
+  un preset introuvable `! nom`. Un volume propre au son suit son nom (`+1,5 dB`).
+- **Un morceau sans tempo à lui** s'écrit `♩ du son`, en gris : il n'impose aucun tempo, chaque son
+  garde celui de son preset.
+- **La barre de l'édition a deux lignes fixes** : celle des morceaux (`a ajouter`, `r renommer`,
+  `T tempo`, `p PC`, `[ ] déplacer`, `X retirer`, et à droite `S enregistrer`, `h aide`,
+  `Échap sortir`), celle des sons (`←→ son`, `+ ajouter`, `Entrée remplacer`, `, . volume`,
+  `{ } déplacer`, `x retirer`). La ligne du niveau visé est en clair, l'autre en gris. La table ne
+  porte aucun rappel de touches.
+- **La saisie** : une fenêtre titrée du nom du champ (`Titre`, `Tempo`, `Program Change`,
+  `Nom du set`), la valeur et son curseur. Un refus s'écrit sous le champ, en ambre. Valider et
+  annuler se lisent dans la barre.
+- **La liste des presets** (ajouter ou remplacer un son) : titrée du geste et du morceau
+  (`Ajouter un son · 4 Néon`), `▶` et aplat sur le preset essayé, `! modèle introuvable` après un
+  preset qui ne peut pas jouer, `… 7 de plus` quand la liste déborde.
+- **« Retirer « Néon » du set ? »** : `Garder`, `Retirer « Néon »`, sans ligne de contexte.
+- **Le choix d'un set** : fenêtre `Sets`, une ligne par set avec ses comptes, puis `Aucun set` et
+  `Nouveau set`.
+- **Écrans vides** : `Aucun set · L choisir un set` ; un set sans morceau,
+  `Set vide · a ajouter un morceau` ; un morceau sans son, `Aucun son · + ajouter`.
+
+Ce que le Set dit. « — » : aucun texte.
+
+| Ce qui se passe | Ligne de message | Ton | Cible de l'éclat |
+|---|---|---|---|
+| entrer dans l'édition, en sortir | — | silence | — : le bandeau `ÉDITION` apparaît ou disparaît |
+| touche en sommeil pendant l'édition | — | sans effet | le bandeau `ÉDITION` |
+| geste qui demande un set, sans set ouvert | — | sans effet | la ligne `Aucun set · L choisir un set` |
+| set vide, set ouvert | — | silence | — : l'écran le montre |
+| set illisible | `✕ Samedi illisible · détail dans le journal` | erreur | sa ligne dans la liste des sets |
+| ajouter, renommer, tempo, Program Change | — | info | la case qui vient de changer |
+| déplacer un morceau | — | info | la ligne du morceau |
+| bout de la liste (morceaux ou sons) | — | sans effet | le curseur |
+| retirer un morceau | `Néon retiré` | info | la ligne du bas |
+| renoncer : saisie, ajout, retrait | — | silence | — : la fenêtre se ferme |
+| titre vide | `! Titre vide` | attention | le champ de saisie |
+| tempo refusé | `! Entre 30 et 300, ou vide` | attention | le champ de saisie |
+| Program Change hors bornes | `! Entre 1 et 128` | attention | le champ de saisie |
+| Program Change déjà pris | `! PC 2 déjà pris par Le Phare` | attention | le champ de saisie |
+| touche de son alors qu'un morceau est visé | — | sans effet | `←→ son` dans la barre |
+| ajouter, remplacer, déplacer un son | — | info | le son |
+| volume du son | — | info | la valeur, après le son |
+| retirer un son | `Disto retiré` | info | la ligne du bas |
+| aucun preset à proposer | `! Aucun preset enregistré` | attention | la ligne du bas |
+| set enregistré | `✓ Set enregistré` | fait | le nom du set, qui perd `●` |
+| enregistrement impossible | `✕ Set non enregistré · détail dans le journal` | erreur | le nom du set, qui garde `●` |
+| rien à enregistrer | — | sans effet | le curseur |
+| nom de set vide | `! Nom vide` | attention | le champ de saisie |
+| set sans nom à l'enregistrement | `! Set sans nom` | attention | le nom du set |
+| prompteur relu au retour de l'éditeur | `✓ Prompteur relu · 12 lignes` | fait | le cadre du morceau |
+| prompteur illisible | `✕ Prompteur illisible · ligne 4` | erreur | le cadre du morceau |
+
+Un retrait est le seul geste d'édition qui garde un texte : ce qui est retiré ne peut pas s'allumer.
+Une touche de son tapée alors qu'un morceau est visé ne s'explique pas par une phrase : la barre
+allume l'entrée qui débloque.

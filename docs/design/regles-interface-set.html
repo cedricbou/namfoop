@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>namfoop — maquette : le Set et son édition selon les règles d'interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Charte namfoop, page nocturne à thème unique.
+     Mise en page : les réglages au-dessus, le faux terminal en pleine largeur, sa légende,
+     puis l'inventaire en tableau et les points à trancher. */
+  color-scheme: dark;
+  --ink: #0F0F14; --graphite: #1E1E28; --line: #2E2E3C; --steel: #8A8A9C; --track: #4C4C58;
+  --text: #D8D8E2; --white: #FFFFFF;
+  --magenta: #FF007F; --cyan: #00F0FF; --green: #00E676; --amber: #FFD600; --red: #FF3B30; --uv: #BF40FF; --blue: #4D9FFF;
+  --display: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body { margin: 0; background: var(--ink); color: var(--text); font: 400 15px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+main { max-width: 1180px; margin: 0 auto; padding: 36px 20px 72px; display: flex; flex-direction: column; gap: 24px; }
+h1 { font: 700 30px/1.1 var(--display); color: var(--white); margin: 0; }
+h2 { font: 600 19px/1.2 var(--display); color: var(--white); margin: 0; }
+h3 { font: 600 15px/1.2 var(--display); color: var(--white); margin: 0; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font: 400 12.5px/1 var(--mono); color: var(--steel); letter-spacing: 0.04em; }
+header, section { display: flex; flex-direction: column; gap: 10px; }
+strong { color: var(--white); }
+code, .m { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--graphite); padding: 1px 6px; border-radius: 4px; color: var(--white); }
+
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 20px; padding: 16px 18px; background: var(--graphite); border: 1px solid var(--line); border-radius: 10px; }
+.ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctl.wide { grid-column: 1 / -1; }
+.ctl > span { font: 400 11.5px/1 var(--mono); color: var(--steel); letter-spacing: 0.06em; text-transform: uppercase; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+button { font: 500 13px/1 var(--body); color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+button:hover { border-color: var(--steel); }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--white); color: var(--ink); border-color: var(--white); font-weight: 700; }
+.ctl.fire button { border-style: dashed; }
+
+.stage { background: #07070A; border: 1px solid var(--line); border-radius: 10px; padding: 22px 18px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.screen { margin: 0 auto; font: 400 12.4px/1.3 var(--mono); color: #E6E6EE; white-space: pre; width: max-content; }
+.caption { min-height: 3.1em; font-size: 14.5px; border-left: 3px solid var(--line); padding: 2px 0 2px 14px; max-width: 100ch; }
+.caption .m { color: var(--amber); }
+
+/* Les styles du faux terminal. .pb (fond de fenêtre) précède les aplats pour qu'ils l'emportent. */
+.pb { background: var(--graphite); }
+.w { color: var(--white); font-weight: 700; } .d { color: var(--steel); } .g { color: var(--green); } .gb { color: var(--green); font-weight: 700; }
+.gn { color: #7FD9A8; font-weight: 700; }
+.y { color: var(--amber); } .yb { color: var(--amber); font-weight: 700; } .r { color: var(--red); } .c { color: var(--cyan); font-weight: 700; }
+.b { color: var(--blue); } .tr { color: var(--track); } .v { color: var(--uv); } .vb { color: var(--uv); font-weight: 700; }
+.st { color: var(--steel); text-decoration: line-through; }
+.ig { background: var(--green); color: var(--ink); font-weight: 700; } .iy { background: var(--amber); color: var(--ink); font-weight: 700; }
+.ir { background: var(--red); color: var(--white); font-weight: 700; } .iv { background: var(--uv); color: var(--ink); font-weight: 700; }
+.id { background: var(--steel); color: var(--ink); }
+.fw { display: inline-block; width: 1ch; text-align: center; overflow: hidden; vertical-align: bottom; line-height: 1.3; height: 1.3em; }
+.fw2 { width: 2ch; }
+.fwc { overflow: visible; font-size: 0.8em; width: 1.25ch; height: 1.625em; line-height: 1.625; }
+.bl { animation: blink 1.1s steps(2, jump-none) infinite; }
+/* L'éclat : un aplat bref, dans la couleur du ton, qui retombe sur le rendu normal. */
+.fx-w { animation: fxw 0.45s ease-out 1; }
+.fx-y { animation: fxy 0.6s ease-out 1; }
+.fx-r { animation: fxr 0.6s ease-out 1; }
+.fx-ig { animation: fxig 0.45s ease-out 1; }
+@keyframes fxw { from { background: var(--white); color: var(--ink); } to { background: transparent; } }
+@keyframes fxy { from { background: var(--amber); color: var(--ink); } to { background: transparent; } }
+@keyframes fxr { from { background: var(--red); color: var(--white); } to { background: transparent; } }
+@keyframes fxig { from { background: var(--white); } to { background: var(--green); } }
+@keyframes blink { from { opacity: 1; } to { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .fx-w, .fx-y, .fx-r, .fx-ig, .bl { animation: none; } }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+table { border-collapse: collapse; width: 100%; min-width: 920px; font-size: 13.5px; }
+th { text-align: left; font: 400 11.5px/1.2 var(--mono); color: var(--steel); letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--graphite); white-space: nowrap; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.grp td { font: 600 13px/1.2 var(--display); color: var(--white); background: #15151C; padding: 7px 12px; }
+td.m { font-size: 12px; color: var(--text); }
+td.old { color: var(--steel); }
+.tone { font: 700 11.5px/1 var(--mono); padding: 3px 6px; border-radius: 4px; white-space: nowrap; display: inline-block; }
+.t-none { color: var(--steel); border: 1px solid var(--line); } .t-bump { color: var(--ink); background: var(--white); }
+.t-info { color: var(--white); border: 1px solid var(--white); } .t-warn { color: var(--ink); background: var(--amber); }
+.t-err { color: var(--white); background: var(--red); } .t-cut { color: var(--ink); background: var(--uv); } .t-ok { color: var(--ink); background: var(--green); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.note { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; }
+.note .n { font: 700 12px/1 var(--mono); color: var(--amber); }
+footer { font-size: 13px; color: var(--steel); border-top: 1px solid var(--line); padding-top: 16px; max-width: 80ch; }
+.fx-g { animation: fxg 0.6s ease-out 1; }
+.fx-iy { animation: fxiy 0.45s ease-out 1; }
+@keyframes fxg { from { background: var(--green); color: var(--ink); } to { background: transparent; } }
+@keyframes fxiy { from { background: var(--white); } to { background: var(--amber); } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="eyebrow">namfoop · règles d'interface · écran 2, le Set et son édition · validée le 10 décembre 2026</span>
+  <h1>Le Set, ce qui lui est propre</h1>
+  <p>La scène est la vue de jeu du Set, verrouillée : elle est déjà validée. Cette maquette montre ce que l'espace Set a en plus : l'édition, ses fenêtres, le choix d'un set et les écrans vides. Validée : c'est la référence de la story du Set.</p>
+</header>
+
+<div class="controls" role="group" aria-label="Réglages de la maquette">
+  <div class="ctl"><span>Écran</span><div class="seg" data-key="mode">
+    <button data-v="today">Aujourd'hui</button><button data-v="rule">Avec les règles</button></div></div>
+  <div class="ctl"><span>Enregistrement</span><div class="seg" data-key="dirty">
+    <button data-v="no">Enregistré</button><button data-v="yes">Non enregistré</button></div></div>
+  <div class="ctl wide"><span>Vue</span><div class="seg" data-key="view">
+    <button data-v="play">Vue de jeu</button><button data-v="none">Aucun set</button><button data-v="song">Édition · morceau visé</button><button data-v="sound">Édition · son visé</button><button data-v="typing">Saisie</button><button data-v="pick">Liste des presets</button><button data-v="remove">Retirer un morceau ?</button><button data-v="sets">Choisir le set</button></div></div>
+  <div class="ctl wide fire"><span>Déclencher un geste (dans l'édition)</span><div class="seg">
+    <button data-fire="move">Déplacer le morceau</button><button data-fire="bump">Buter en haut de liste</button><button data-fire="needsound">Touche de son sans son visé</button><button data-fire="vol">Volume du son</button><button data-fire="pc">PC déjà pris</button><button data-fire="gone">Retirer un son</button><button data-fire="save">Enregistrer</button><button data-fire="savefail">Enregistrement impossible</button><button data-fire="asleep">Touche en sommeil</button></div></div>
+</div>
+
+<div class="stage"><pre class="screen" id="screen" aria-label="Écran du Set simulé"></pre></div>
+<p class="caption" id="caption" aria-live="polite"></p>
+
+<section>
+  <h2>En quoi le Set diffère de la scène</h2>
+  <div class="notes">
+    <div class="note"><h3>Ce qui est commun, et déjà validé</h3>
+      <p>La set list, le cadre du morceau, la battue, le prompteur, le morceau visé, les niveaux. Dans l'espace Set, cette vue garde l'en-tête à trois espaces et gagne trois touches : éditer, choisir un set, écrire le prompteur.</p></div>
+    <div class="note"><h3>Ce qui n'existe que dans l'espace Set</h3>
+      <p>L'édition du set (une table pleine largeur), ses deux fenêtres (saisie, liste des presets), la question « Retirer ? », le choix d'un set, l'enregistrement, et les écrans vides. C'est l'objet de cette maquette.</p></div>
+    <div class="note"><h3>Ce que pèse cet écran</h3>
+      <p>76 des 246 messages restants. L'édition en porte une cinquantaine, dont beaucoup annoncent ce qu'on voit déjà (« morceau déplacé en 3 ») ou citent des touches (« → pour viser un son, puis x pour le retirer »).</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Ce que le Set dit, avant et après</h2>
+  <p>Relevé dans le code de la branche principale. « — » : aucun texte.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Ce qui se passe</th><th>Aujourd'hui, sur la ligne du bas</th><th>Avec les règles</th><th>Ton</th><th>Cible de l'éclat</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="5">Entrer, sortir, écrans vides</td></tr>
+      <tr><td>Entrer dans l'édition</td><td class="m old">✎ édition du set : a morceau · + son · S enregistrer · Échap sortir</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : le bandeau ÉDITION apparaît</td></tr>
+      <tr><td>Sortir de l'édition</td><td class="m old">édition du set fermée</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : le bandeau disparaît</td></tr>
+      <tr><td>Touche en sommeil pendant l'édition</td><td class="m old">en édition du set : Échap ou e pour en sortir</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le bandeau ÉDITION</td></tr>
+      <tr><td>Aucun set, et un geste qui en demande un</td><td class="m old">aucun set : L pour en choisir un · aucun set à éditer : L pour en choisir un</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>la ligne « Aucun set · L choisir un set »</td></tr>
+      <tr><td>Set vide</td><td class="m old">set vide : e puis a pour ajouter un morceau · set vide : a ajoute un morceau</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : l'écran vide le dit</td></tr>
+      <tr><td>Set ouvert</td><td class="m old">set « samedi » : 5 morceaux</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : l'en-tête le montre</td></tr>
+      <tr><td>Set illisible</td><td class="m old">set « samedi » : missing field `songs` at line 3 column 1</td><td class="m">✕ Samedi illisible · détail dans le journal</td><td><span class="tone t-err">erreur</span></td><td>sa ligne dans la liste des sets</td></tr>
+      <tr class="grp"><td colspan="5">Morceaux</td></tr>
+      <tr><td>Ajouter, renommer, tempo, Program Change</td><td class="m old">morceau 4 (PC 4) : tape son titre · morceau « Néon » · tempo du morceau : 112 BPM · PC 4</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>la case qui vient de changer</td></tr>
+      <tr><td>Déplacer un morceau</td><td class="m old">morceau déplacé en 3</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>la ligne du morceau</td></tr>
+      <tr><td>Bout de la liste</td><td class="m old">déjà le premier · déjà le dernier morceau · déjà le dernier son</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le curseur</td></tr>
+      <tr><td>Retirer un morceau</td><td class="m old">retirer ce morceau ? X confirmer · Échap annuler, puis morceau « Néon » retiré</td><td class="m">Néon retiré</td><td><span class="tone t-info">info</span></td><td>la ligne du bas : il n'y a plus rien à allumer</td></tr>
+      <tr><td>Renoncer (saisie, ajout, retrait)</td><td class="m old">saisie annulée · morceau abandonné · morceau gardé · aucun son ajouté · preset inchangé</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : la fenêtre se ferme</td></tr>
+      <tr><td>Titre vide</td><td class="m old">un morceau a besoin d'un titre</td><td class="m">! Titre vide</td><td><span class="tone t-warn">attention</span></td><td>le champ de saisie</td></tr>
+      <tr><td>Tempo refusé</td><td class="m old">tempo « abc » refusé : un nombre entre 30 et 300, ou vide pour suivre les presets</td><td class="m">! Entre 30 et 300, ou vide</td><td><span class="tone t-warn">attention</span></td><td>le champ de saisie</td></tr>
+      <tr><td>Program Change refusé</td><td class="m old">PC « 200 » refusé : un numéro entre 1 et 128 · PC 2 déjà pris par « Le Phare » : choisis-en un autre</td><td class="m">! Entre 1 et 128 · ! PC 2 déjà pris par Le Phare</td><td><span class="tone t-warn">attention</span></td><td>le champ de saisie</td></tr>
+      <tr class="grp"><td colspan="5">Sons</td></tr>
+      <tr><td>Touche de son alors qu'un morceau est visé</td><td class="m old">→ pour viser un son, puis x pour le retirer (X retire le morceau) · … puis Entrée pour changer son preset · … puis , et . pour son volume · … puis { } pour le déplacer</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'entrée « ←→ son » de la barre</td></tr>
+      <tr><td>Ajouter ou remplacer un son</td><td class="m old">son 2 : « Disto »</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le son</td></tr>
+      <tr><td>Volume du son</td><td class="m old">volume du son : +0.5 dB</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>la valeur, à côté du son</td></tr>
+      <tr><td>Déplacer un son</td><td class="m old">son déplacé en 2 (CC 69 = 1)</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le son</td></tr>
+      <tr><td>Retirer un son</td><td class="m old">son « Disto » retiré</td><td class="m">Disto retiré</td><td><span class="tone t-info">info</span></td><td>la ligne du bas</td></tr>
+      <tr><td>Morceau sans son</td><td class="m old">ce morceau n'a aucun son : + en ajoute un</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : la table affiche « Aucun son · + ajouter »</td></tr>
+      <tr><td>Aucun preset à proposer</td><td class="m old">aucun preset enregistré : S dans la Chaîne en enregistre un</td><td class="m">! Aucun preset enregistré</td><td><span class="tone t-warn">attention</span></td><td>la ligne du bas</td></tr>
+      <tr class="grp"><td colspan="5">Enregistrer</td></tr>
+      <tr><td>Set enregistré</td><td class="m old">set « samedi » enregistré (library/sets/samedi.set.toml)</td><td class="m">✓ Set enregistré</td><td><span class="tone t-ok">fait</span></td><td>le nom du set, qui perd son « ● »</td></tr>
+      <tr><td>Enregistrement impossible</td><td class="m old">set « samedi » non enregistré : Permission denied (os error 13)</td><td class="m">✕ Set non enregistré · détail dans le journal</td><td><span class="tone t-err">erreur</span></td><td>le nom du set, qui garde son « ● »</td></tr>
+      <tr><td>Rien à enregistrer</td><td class="m old">set vide : rien à enregistrer</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le curseur</td></tr>
+      <tr><td>Set sans nom</td><td class="m old">un set a besoin d'un nom : c'est aussi celui du fichier · ce set n'a pas de nom : impossible de le nommer en fichier</td><td class="m">! Nom vide · ! Set sans nom</td><td><span class="tone t-warn">attention</span></td><td>le champ de saisie, ou le nom du set</td></tr>
+      <tr class="grp"><td colspan="5">Prompteur écrit dans l'éditeur</td></tr>
+      <tr><td>Texte relu au retour de l'éditeur</td><td class="m old">prompteur « Le Phare » : 12 ligne(s) — 3 sections</td><td class="m">✓ Prompteur relu · 12 lignes</td><td><span class="tone t-ok">fait</span></td><td>le cadre du morceau</td></tr>
+      <tr><td>Texte illisible</td><td class="m old">prompteur « Le Phare » : ligne 4 : directive inconnue</td><td class="m">✕ Prompteur illisible · ligne 4</td><td><span class="tone t-err">erreur</span></td><td>le cadre du morceau</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Tranché sur cette maquette</h2>
+  <p>Les huit points sont retenus tels que la maquette les montre.</p>
+  <div class="notes">
+    <div class="note"><span class="n">1</span><h3>La barre remplace les deux lignes de rappel</h3>
+      <p>Aujourd'hui la table se termine par deux lignes de touches, et la barre du bas en redonne dix-sept. Avec les règles, la barre a deux lignes fixes : celle des morceaux, celle des sons. La ligne du niveau visé est en clair, l'autre en gris. Vues « morceau visé » et « son visé ».</p></div>
+    <div class="note"><span class="n">2</span><h3>Une touche de son sans son visé allume « ←→ son »</h3>
+      <p>Les quatre phrases « → pour viser un son, puis… » disparaissent. La barre allume l'entrée qui débloque. Geste « Touche de son sans son visé ».</p></div>
+    <div class="note"><span class="n">3</span><h3>Le bandeau ÉDITION, et « ● » près du nom</h3>
+      <p>Le mode se lit dans un bandeau ambre de l'en-tête, comme SCÈNE. « Non enregistré » devient un « ● » après le nom du set, sans « (S) » ; il disparaît à l'enregistrement. Réglage « Enregistrement ».</p></div>
+    <div class="note"><span class="n">4</span><h3>Dans la table : « ▶ » pour le curseur, « ♪ » pour ce qui sonne</h3>
+      <p>Aujourd'hui « ▶ » marque le morceau joué et des crochets le son joué. Avec les règles, « ♪ » marque les deux, et « ▶ » la ligne visée. Un Program Change manquant et un preset introuvable portent « ! ».</p></div>
+    <div class="note"><span class="n">5</span><h3>Un refus de saisie se lit dans la fenêtre</h3>
+      <p>« ! PC 2 déjà pris par Le Phare » s'affiche sous le champ, pas en bas de l'écran. La fenêtre prend le nom du champ pour titre ; valider et annuler se lisent dans la barre. Vue « Saisie », geste « PC déjà pris ».</p></div>
+    <div class="note"><span class="n">6</span><h3>Un retrait se dit, deux secondes</h3>
+      <p>C'est le seul geste d'édition qui garde un texte : ce qui est retiré ne peut plus s'allumer. « Disto retiré », puis la ligne s'efface. Geste « Retirer un son ».</p></div>
+    <div class="note"><span class="n">7</span><h3>Un morceau sans tempo à lui</h3>
+      <p>Un morceau peut avoir son tempo, ou n'en imposer aucun : chaque son garde alors le tempo de son preset. Ce second cas s'écrit « ♩ du son », en gris, à la place de « ♩--- », qui ressemble à un trou.</p></div>
+    <div class="note"><span class="n">8</span><h3>Les écrans vides</h3>
+      <p>Trois lignes d'explication deviennent une : ce qui manque, et la touche qui le remplit. « Aucun set · L choisir un set ». Vue « Aucun set ».</p></div>
+  </div>
+</section>
+
+<footer>Maquette d'illustration : le set, les sons et les valeurs sont fictifs, et son code n'est pas à reprendre. L'écran « Aujourd'hui » suit le code de la branche principale ; la liste des sets et la barre y sont approchées. La vue de jeu est celle de la scène, validée le 9 décembre 2026.</footer>
+</main>
+
+<script>
+(function () {
+  var W = 111, LW = 36, RW = 71, ROWS = 13, IN = 109;
+  var SONGS = [
+    { n: 1, t: 'Ouverture', pc: 1, tempo: '♩96', sounds: [['Jazz rond', 0]] },
+    { n: 2, t: 'Le Phare', pc: 2, tempo: '♩124', prompt: true, sounds: [['SVT clair', 1.5], ['Muff fuzz', 0]] },
+    { n: 3, t: 'Marée basse', pc: null, tempo: '♩88', prompt: true, sounds: [['Reggae rond', 0], ['Dub', 0]] },
+    { n: 4, t: 'Néon', pc: 4, tempo: '♩112', sounds: [['Chorus clair', 0], ['Disto', 0, true]] },
+    { n: 5, t: 'Dernier métro', pc: 5, tempo: null, sounds: [['Muff fuzz', 0]] }
+  ];
+  var PLAY = 1, AIM = 3;   // le morceau joué (son 2), le morceau visé
+  var state = { mode: 'rule', view: 'song', dirty: 'no', ev: null, vol: false, gone: false };
+  var FX = null, timer = null;
+
+  // ------------------------------------------------------------ segments et lignes
+  function wide(ch) { var c = ch.codePointAt(0); return c >= 0x1F300 && c <= 0x1FAFF; }
+  function len(t) { var n = 0; Array.from(t).forEach(function (ch) { n += wide(ch) ? 2 : 1; }); return n; }
+  function S(t, c) { return { t: t, c: c || '' }; }
+  function L() { return Array.prototype.slice.call(arguments); }
+  function llen(line) { return line.reduce(function (n, s) { return n + len(s.t); }, 0); }
+  function rep(ch, n) { return new Array(Math.max(0, n) + 1).join(ch); }
+  function sp(n) { return S(rep(' ', n)); }
+  function pad(line, n) { return line.concat([sp(n - llen(line))]); }
+  function between(a, b, n) { return a.concat([sp(n - llen(a) - llen(b))], b); }
+  function restyle(line, c) { return line.map(function (s) { return S(s.t, c); }); }
+  function lit(line, fx) { return line.map(function (s) { return S(s.t, (s.c ? s.c + ' ' : '') + fx); }); }
+  function grey(line) { return restyle(line, 'd'); }
+  function clipTo(t, n) { var a = Array.from(t); return a.length <= n ? t : a.slice(0, Math.max(0, n - 1)).join('') + '…'; }
+  function fr(x, d) { return x.toFixed(d).replace('.', ','); }
+  // ce qui dépasse la largeur est coupé net, comme dans le terminal
+  function cut(line, n) {
+    var out = [], room = n;
+    line.forEach(function (s) {
+      if (room <= 0) return;
+      var t = '';
+      Array.from(s.t).forEach(function (ch) { var w = wide(ch) ? 2 : 1; if (w <= room) { t += ch; room -= w; } else { room = 0; } });
+      if (t) out.push(S(t, s.c));
+    });
+    return out;
+  }
+
+  function boxTop(title, right, inner, bc) {
+    var l = [S('┌ ', bc)].concat(title, [S(' ', bc)]);
+    var r = right ? [S(' ', bc)].concat(right, [S(' ┐', bc)]) : [S('┐', bc)];
+    return l.concat([S(rep('─', inner + 2 - llen(l) - llen(r)), bc)], r);
+  }
+  function boxRow(content, inner, bc) { return [S('│', bc)].concat(pad(content, inner), [S('│', bc)]); }
+  function boxBottom(inner, bc) { return [S('└' + rep('─', inner) + '┘', bc)]; }
+
+  // poser une fenêtre par-dessus une ligne déjà dessinée
+  function cells(line) {
+    var out = [];
+    line.forEach(function (s) { Array.from(s.t).forEach(function (ch) { out.push({ ch: ch, c: s.c }); if (wide(ch)) out.push({ ch: '', c: s.c }); }); });
+    return out;
+  }
+  function overlay(line, col, segs) {
+    var a = cells(pad(line, W)), b = cells(segs), out = [], cur = null;
+    for (var i = 0; i < b.length; i++) a[col + i] = b[i];
+    a.forEach(function (x) { if (!cur || cur.c !== x.c) { cur = { t: '', c: x.c }; out.push(cur); } cur.t += x.ch; });
+    return out;
+  }
+
+
+  function rule() { return state.mode === 'rule'; }
+  function fx(key, cls) { return rule() && FX === key ? ' ' + cls : ''; }
+  function edit() { return ['song', 'sound', 'typing', 'pick', 'remove'].indexOf(state.view) >= 0; }
+  function dirty() { return state.dirty === 'yes'; }
+
+  // ------------------------------------------------------------ l'en-tête
+  function header() {
+    var R = rule(), named = state.view !== 'none', l, r;
+    if (R) {
+      l = L(S(' 1 Bibliothèque '), S(' 2 Chaîne '), S(' 3 Set ', 'ig'));
+      if (edit()) l.push(S(' '), S(' ÉDITION ', 'iy' + fx('asleep', 'fx-iy')));
+      if (named) {
+        l.push(S(' Samedi · La Péniche', 'w' + fx('save', 'fx-g') + fx('savefail', 'fx-r')));
+        if (state.ev === 'savefail') l.push(S(' ✕', 'r'));
+        else if (dirty()) l.push(S(' ●', 'y'));
+      }
+      r = L(S('Jazz Bass', 'd'), S('   ♩ 124'));
+    } else {
+      l = L(S(' namfoop browse  ', 'w'), S(' 1 Bibliothèque '), S(' '), S(' 2 Chaîne ● 3 blocs '), S(' '),
+            S(named ? ' 3 Set Samedi · La Péniche ' : ' 3 Set ', 'ig'), S('  ♩ 124', 'd'));
+      r = L(S(named ? 'set : samedi.set.toml ✓' : '', 'g'), S('  '), S('Jazz Bass', 'd'));
+      // l'instrument cède sa place quand l'en-tête ne tient pas, comme dans le terminal
+      if (llen(l) + llen(r) + 1 > W) r = L(S(named ? 'set : samedi.set.toml ✓' : '', 'g'));
+    }
+    return between(l, r, W);
+  }
+
+  // ------------------------------------------------------------ la table de l'édition
+  function sounds(song, i) {
+    var R = rule(), out = [], list = song.sounds.slice();
+    if (i === AIM && state.gone) list = list.slice(0, 1);
+    list.forEach(function (snd, k) {
+      if (k > 0) out.push(S(' · ', 'd'));
+      var name = snd[0], vol = snd[1], missing = snd[2];
+      if (i === AIM && k === 0 && state.vol) vol = 0.5;
+      var here = i === PLAY && k === 1;
+      var aimed = i === AIM && k === 0 && state.view === 'sound';
+      if (R) {
+        if (aimed) out.push(S(' ' + name + ' ', 'iy'));
+        else if (missing) out.push(S('! ' + name, 'y'));
+        else if (here) out.push(S('♪ ' + name, 'gb'));
+        else out.push(S(name));
+        if (vol) out.push(S(' +' + fr(vol, 1) + ' dB', 'd' + (i === AIM ? fx('vol', 'fx-w') : '')));
+      } else {
+        var text = here ? '[' + name + ']' : name;
+        out.push(S(text, aimed ? 'iy' : missing ? 'r' : here ? 'gb' : ''));
+        if (vol) out.push(S(' +' + vol.toFixed(1) + ' dB', 'd'));
+      }
+    });
+    return out;
+  }
+  function tableRows() {
+    var R = rule(), rows = [];
+    SONGS.forEach(function (s, i) {
+      var playing = i === PLAY, aimedRow = i === AIM, aimedHead = aimedRow && state.view !== 'sound';
+      var head = ('  ' + s.n).slice(-2) + '  ' + (s.t + rep(' ', 21)).slice(0, 21) + ' ';
+      var row;
+      if (R) {
+        row = L(S(' '), S(aimedRow ? '▶' : ' ', 'yb'), S(' '), S(playing ? '♪' : ' ', 'gb'), S(' '));
+        row.push(S(head, aimedHead ? 'iy' : playing ? 'w' : ''));
+        row.push(s.pc ? S(('PC ' + s.pc + '    ').slice(0, 7)) : S('! PC   ', 'y'));
+        row.push(s.tempo ? S((s.tempo + '          ').slice(0, 10)) : S('♩ du son  ', 'd'));
+        row.push(S(s.prompt ? '≡ ' : '  ', 'd'));
+      } else {
+        row = L(S(playing ? ' ▶ ' : '   ', 'gb'));
+        row.push(S(head, aimedHead ? 'iy' : playing ? 'w' : ''));
+        row.push(s.pc ? S(('PC ' + s.pc + '    ').slice(0, 7)) : S('PC —   ', 'y'));
+        row.push(s.tempo ? S((s.tempo + '    ').slice(0, 5)) : S('♩--- ', 'd'));
+        row.push(S(s.prompt ? '≡ ' : '  ', 'd'));
+      }
+      row = row.concat(sounds(s, i));
+      if (R && aimedRow && (FX === 'move' || FX === 'bump')) row = lit(row, 'fx-w');
+      rows.push(row);
+    });
+    if (!R) {
+      rows.push(L());
+      rows.push(L(S('   a ajouter   r renommer   T tempo   p PC   X retirer   [ ] déplacer', 'd')));
+      rows.push(L(S('   ←→ son   + ajouter   Entrée remplacer   x retirer   { } déplacer   , . volume', 'd')));
+    }
+    return rows;
+  }
+  function editBody() {
+    var R = rule(), title;
+    var n = state.gone ? '8 sons' : '9 sons';
+    if (R) title = L(S('Samedi · La Péniche', 'w'), S(' · 5 morceaux · ' + n, 'd'));
+    else title = L(S('✎ ÉDITION — Samedi · La Péniche · 5 morceaux · ' + n + (dirty() ? '  ● non enregistré (S)' : ''), 'yb'));
+    var rows = tableRows(), out = [boxTop(title, null, IN, 'y')];
+    for (var i = 0; i < ROWS; i++) out.push(boxRow(rows[i] || L(), IN, 'y'));
+    out.push(boxBottom(IN, 'y'));
+    return out;
+  }
+
+  // ------------------------------------------------------------ la vue de jeu et l'écran vide
+  function twoBoxes(lt, left, rtitle, rt, right) {
+    var out = [boxTop(lt, null, LW, 'd').concat(boxTop(rtitle, rt, RW, 'd'))];
+    for (var i = 0; i < ROWS; i++) out.push(boxRow(left[i] || L(), LW, 'd').concat(boxRow(right[i] || L(), RW, 'd')));
+    out.push(boxBottom(LW, 'd').concat(boxBottom(RW, 'd')));
+    return out;
+  }
+  function playBody() {
+    var R = rule(), left = [];
+    SONGS.forEach(function (s, i) {
+      var playing = i === PLAY, tempo = (s.tempo || '♩---') + (!R && s.prompt ? ' ≡' : '');
+      left.push(between(L(S((playing ? ' ▶ ' : '   ') + s.n + ' ' + s.t, playing ? 'gb' : '')), L(S(tempo + ' ', playing ? 'gb' : '')), LW));
+      if (playing) {
+        if (R) { left.push(L(S('       SVT clair'))); left.push(L(S('     '), S('♪ Muff fuzz ', 'ig'))); }
+        else { left.push(L(S('      ○ SVT clair'))); left.push(L(S('      ● Muff fuzz', 'ig'))); }
+      }
+    });
+    var right = [
+      L(S(' '), S(' 1     ', 'iy'), S(' 2     ', 'g'), S(' 3     ', 'g'), S(' 4     ', 'g'), S('  ♩124 4/4', 'w'), S('   mes. 3/8 REFRAIN  '), S('⏵', 'g')),
+      L(S(' → SVT clair dans 6 mes.  ', 'yb'), S(' COUPLET 2 dans 6 mes.')),
+      L(),
+      L(S(' ' + (R ? '▶' : '▸') + ' REFRAIN       8 mes.  ', 'gb'), S('  → Muff fuzz', 'g')),
+      L(S('     F           G', 'c')),
+      R ? L(S('     '), S('Tout casse, tout revient', 'ig')) : L(S('   › Tout casse, tout revient', 'ig')),
+      L(S('     Am          Em', 'c')),
+      L(S('     La lumière nous tient'))
+    ];
+    if (!R) right = right.concat([L(), L(S(' ── ensuite (→) : 3 · Marée basse  ♩88', 'd')), L(S('     Reggae rond', 'd'))]);
+    if (R) return twoBoxes(L(S('Set', 'd')), left, L(S('2 Le Phare', 'w'), S(' · Muff fuzz 2/2', 'd')), L(S('→ ', 'd'), S('3 Marée basse · Reggae rond')), right);
+    return twoBoxes(L(S('♪ Samedi · La Péniche · 2/5', 'd')), left, L(S('2 · Le Phare · son 2/2 Muff fuzz · PgDn : 3 · Marée basse ● Reggae r…', 'd')), null, right);
+  }
+  function noneBody() {
+    var R = rule(), rows;
+    if (R) rows = [L(), L(S('   Aucun set · ', ''), S('L choisir un set', 'd'))];
+    else rows = [L(), L(S('   Aucun set actif.')), L(), L(S('   L : choisir un set de concert.', 'd')),
+                 L(S("   Un set liste les morceaux d'un concert et leurs sons (guide, § 11).", 'd'))];
+    var out = [boxTop(L(S(R ? 'Set' : '♪ Set', 'd')), null, IN, 'd')];
+    for (var i = 0; i < ROWS; i++) out.push(boxRow(rows[i] || L(), IN, 'd'));
+    out.push(boxBottom(IN, 'd'));
+    return out;
+  }
+
+  // ------------------------------------------------------------ les fenêtres
+  function win(title, tcls, rows, inner, bc) {
+    var out = [boxTop(L(S(title, tcls + ' pb')), null, inner, bc + ' pb')];
+    rows.forEach(function (r) {
+      r = pad(r, inner).map(function (x) { return /pb|iy|ig/.test(x.c) ? x : S(x.t, (x.c ? x.c + ' ' : '') + 'pb'); });
+      out.push([S('│', bc + ' pb')].concat(r, [S('│', bc + ' pb')]));
+    });
+    out.push([S('└' + rep('─', inner) + '┘', bc + ' pb')]);
+    return out;
+  }
+  function over(out, rows, w) {
+    var top = 1 + Math.floor((ROWS + 2 - rows.length) / 2), col = Math.floor((W - w) / 2);
+    rows.forEach(function (r, i) { out[top + i] = overlay(out[top + i], col, r); });
+  }
+  function windows(out) {
+    var R = rule(), v = state.view, pc = state.ev === 'pc';
+    if (v === 'typing') {
+      if (R) {
+        var rows = [L(S(pc ? ' 2' : ' Néon'), S('▏', 'g'))];
+        if (pc) rows.push(L(S(' ! PC 2 déjà pris par Le Phare', 'y' + fx('pc', 'fx-y'))));
+        over(out, win(pc ? 'Program Change' : 'Titre', 'yb', rows, 36, 'y'), 38);
+      } else {
+        over(out, win('✎ saisie', 'yb', [
+          L(S(pc ? ' n° de Program Change : ' : ' titre : '), S(pc ? '2' : 'Néon', 'w'), S('▏', 'g')), L(),
+          L(S(' Entrée valider · Échap annuler', 'd'))], 52, 'y'), 54);
+      }
+    }
+    if (v === 'pick') {
+      if (R) {
+        over(out, win('Ajouter un son · 4 Néon', 'yb', [
+          L(S(' ▶ Chorus clair ', 'iy')), L(S('   Disto'), S('  ! modèle introuvable', 'y')),
+          L(S('   Jazz rond')), L(S('   Muff fuzz')), L(S('   Reggae rond')), L(S('   … 7 de plus', 'd'))], 40, 'y'), 42);
+      } else {
+        over(out, win('ajouter un son — morceau 4', 'yb', [
+          L(S(' ▶ Chorus clair            ', 'iy')), L(S('   Disto                   '), S('  modèle introuvable : Big Muff.nam', 'r')),
+          L(S('   Jazz rond')), L(S('   Muff fuzz')), L(S('   Reggae rond')), L(S('   … 7 presets de plus', 'd')), L(),
+          L(S(" ↑↓ essayer (on l'entend) · Entrée garder · Échap annuler", 'd'))], 64, 'y'), 66);
+      }
+    }
+    if (v === 'remove') {
+      if (R) {
+        over(out, win('Retirer « Néon » du set ?', 'yb', [
+          between(L(S(' ▶ Garder ', 'iy')), L(S('Échap ', 'd')), 34),
+          between(L(S('   Retirer « Néon »')), L(S('X ', 'd')), 34)], 34, 'y'), 36);
+      } else {
+        over(out, win('Retirer « Néon » du set ?', 'yb', [
+          L(S(' ▶ Garder           ', 'iy'), S('  Entrée · Échap  ', 'w'), S(' ③ · ④', 'd')),
+          L(S('   Retirer « Néon » '), S('  X', 'w'))], 46, ''), 48);
+      }
+    }
+    if (v === 'sets') {
+      if (R) {
+        over(out, win('Sets', 'gb', [
+          L(S(' ▶ Samedi · La Péniche  ', 'ig'), S('  5 morceaux · 9 sons', 'd')),
+          L(S('   Répétition            '), S('  3 morceaux · 4 sons', 'd')),
+          L(S('   Aucun set             '), S('  tous les presets', 'd')),
+          L(S('   Nouveau set'))], 50, 'g'), 52);
+      } else {
+        over(out, win('Choisir le set', '', [
+          L(S(' ▶ Samedi · La Péniche  ', 'ig'), S('  5 morceaux · 9 sons', 'd')),
+          L(S('   Répétition            '), S('  3 morceaux · 4 sons', 'd')),
+          L(S('   (aucun set)           '), S('  la banque entière, en boucle', 'd')),
+          L(S('   (nouveau set)')), L(),
+          L(S('  ↑↓ choisir · Entrée activer · Échap fermer', 'd'))], 60, 'g'), 62);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ le bas de l'écran
+  function todayMessage() {
+    var t = {
+      move: 'morceau déplacé en 3', bump: 'déjà le premier',
+      needsound: '→ pour viser un son, puis x pour le retirer (X retire le morceau)',
+      vol: 'volume du son : +0.5 dB', pc: 'PC 2 déjà pris par « Le Phare » : choisis-en un autre',
+      gone: 'son « Disto » retiré', save: 'set « samedi » enregistré (library/sets/samedi.set.toml)',
+      savefail: 'set « samedi » non enregistré : Permission denied (os error 13)',
+      asleep: 'en édition du set : Échap ou e pour en sortir'
+    };
+    if (state.ev) return t[state.ev];
+    return { play: 'set « samedi » : 5 morceaux', none: 'aucun set : L pour en choisir un',
+             song: '✎ édition du set : a morceau · + son · S enregistrer · Échap sortir',
+             sound: '✎ édition du set : a morceau · + son · S enregistrer · Échap sortir',
+             typing: 'titre : tape puis Entrée (Échap annule)', pick: '',
+             remove: 'retirer ce morceau ? X confirmer · Échap annuler', sets: '' }[state.view];
+  }
+  function ruleMessage() {
+    var arr = FX === state.ev;
+    switch (state.ev) {
+      case 'gone': return L(S('Disto retiré', arr ? 'fx-w' : ''));
+      case 'save': return L(S('✓ Set enregistré', 'g' + (arr ? ' fx-g' : '')));
+      case 'savefail': return L(S('✕ Set non enregistré · détail dans le journal', 'r' + (arr ? ' fx-r' : '')));
+    }
+    return L();
+  }
+  function bar() {
+    var R = rule(), v = state.view, exits = L(S('h aide   q quitter', 'd'));
+    function two(a, right, b) { return [between(L(S(a, 'd')), right || L(), W), L(S(b || '', 'd'))]; }
+    if (R) {
+      if (v === 'song' || v === 'sound') {
+        var onSong = v === 'song';
+        return [
+          between(L(S('a ajouter   r renommer   T tempo   p PC   [ ] déplacer   X retirer', onSong ? 'd' : 'tr')),
+                  L(S('S enregistrer   h aide   Échap sortir', 'd')), W),
+          L(S('←→ son', 'd' + fx('needsound', 'fx-w')), S('   + ajouter   Entrée remplacer   , . volume   { } déplacer   x retirer', onSong ? 'tr' : 'd'))
+        ];
+      }
+      if (v === 'typing') return two('Entrée valider', L(S('Échap annuler', 'd')));
+      if (v === 'pick') return two('↑↓ essayer   Entrée garder', L(S('Échap annuler', 'd')));
+      if (v === 'remove') return two('↑↓ choisir   Entrée valider', L(S('Échap garder   X retirer', 'd')));
+      if (v === 'sets') return two('↑↓ choisir   Entrée ouvrir', L(S('Échap fermer', 'd')));
+      if (v === 'none') return two('L sets', exits);
+      return two('PgDn/PgUp son   ↑↓ morceau   Espace battue   * tap   k clic   u accordeur', exits, 'e éditer   L sets   t prompteur');
+    }
+    if (v === 'song' || v === 'sound')
+      return two('PgDn/PgUp jouer   ↑↓ morceau   a ajouter   r renommer   T tempo   p PC   X retirer', L(S('h aide   Échap sortir', 'd')),
+                 '[ ] déplacer   ←→ son   + ajouter   Entrée remplacer   x retirer   { } déplacer   , . volume   S enregistrer');
+    if (v === 'typing') return two('tape la valeur   Entrée valider   Échap annuler');
+    if (v === 'pick') return two('↑↓ essayer   Entrée garder   Échap annuler');
+    if (v === 'remove') return two('↑↓ choisir   X retirer   Échap garder');
+    if (v === 'sets') return two('↑↓ choisir   Entrée activer   Échap fermer');
+    if (v === 'none') return two('L sets', exits);
+    return two('PgDn/PgUp son   ↑↓ Entrée jouer un morceau   i détail   Espace battue   Fin/Début section', exits, 't prompteur   e éditer   L sets   * tap   k clic   u accordeur');
+  }
+
+  function screen() {
+    var R = rule(), v = state.view, out = [header()];
+    out = out.concat(v === 'none' ? noneBody() : (v === 'play' || v === 'sets') ? playBody() : editBody());
+    var chain = R ? 'basse › gate › nam·Deluxe Bass Big › ir·410 › delay' : 'basse › gate -60 › nam·Deluxe Bass Big › ir·410 (SM57 + MD42 › delay';
+    if (R) out.push(L(S(v === 'none' ? '♪ Muff fuzz' : '♪ Le Phare · Muff fuzz', 'gb'), S('   ' + chain, 'd')));
+    else {
+      out.push(L(S('♪ set :', 'gb'), S(v === 'none' ? ' ' + chain : ' 2/5 · Le Phare · son 2/2 › ' + chain)));
+      out.push(L(S('   ♩ 124 (preset)  4/4', 'd')));
+    }
+    out.push(between(L(S(' in '), S(rep('█', 8), 'g'), S(rep('░', 4), 'tr'), S('  −17,3 dB   out '), S(rep('█', 7), 'g'), S(rep('░', 5), 'tr'), S('  −18,5 dB')),
+                     L(S('limiteur ', 'd'), S('0 dB'), S('   charge ', 'd'), S('15 %'), S('   craquements ', 'd'), S('0')), W));
+    out.push(R ? ruleMessage() : L(S(todayMessage(), 'y')));
+    var b = bar(); out.push(b[0], b[1]);
+    windows(out);
+    return out.map(function (l) { return cut(l, W); });
+  }
+
+  // ------------------------------------------------------------ la légende sous l'écran
+  var EVENTS = {
+    move: ['Déplacer le morceau', "la ligne du morceau s'allume un instant, et « ● » apparaît près du nom du set. Aucun texte."],
+    bump: ['Buter en haut de liste', "le curseur s'allume un instant. Aucun texte."],
+    needsound: ['Touche de son sans son visé', "l'entrée « ←→ son » de la barre s'allume : c'est elle qui débloque. Aucun texte."],
+    vol: ['Volume du son', "la valeur s'allume à côté du son. Aucun texte."],
+    pc: ['PC déjà pris', "le refus se lit dans la fenêtre de saisie, sous le champ, en ambre."],
+    gone: ['Retirer un son', "le son disparaît de la table ; la ligne du bas dit « Disto retiré » deux secondes."],
+    save: ['Enregistrer', "le nom du set s'allume en vert, « ● » disparaît, et la ligne dit « ✓ Set enregistré » deux secondes."],
+    savefail: ['Enregistrement impossible', "le nom du set s'allume en rouge et porte « ✕ » ; la ligne dit ce qui a échoué. L'erreur brute va dans le journal."],
+    asleep: ['Touche en sommeil', "le bandeau ÉDITION s'allume un instant : c'est lui la raison du refus. Aucun texte."]
+  };
+  var VIEWS = {
+    play: "La vue de jeu de l'espace Set : la même que la scène, avec l'en-tête à trois espaces et trois touches de plus (éditer, sets, prompteur).",
+    none: "Aucun set n'est ouvert : l'écran dit ce qui manque et la touche qui le remplit.",
+    song: "L'édition, un morceau visé : la première ligne de la barre est en clair, celle des sons en gris.",
+    sound: "L'édition, un son visé : c'est la ligne des sons qui est en clair.",
+    typing: "Une saisie : la fenêtre porte le nom du champ, la barre dit valider et annuler.",
+    pick: "La liste des presets pour ajouter ou remplacer un son : se déplacer fait entendre le preset.",
+    remove: "La question avant de retirer un morceau : la réponse sûre est surlignée.",
+    sets: "Le choix d'un set, par-dessus la vue de jeu."
+  };
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function cell(t) {
+    return esc(t).replace(/[⏵⏸]/g, function (ch) { return '<span class="fw">' + ch + '︎</span>'; })
+      .replace(/[①②③④]/g, function (ch) { return '<span class="fw fwc">' + ch + '</span>'; })
+      .replace(/[●○≡◀✕✓]/g, function (ch) { return '<span class="fw">' + ch + '</span>'; });
+  }
+  function caption() {
+    if (state.ev) {
+      var e = EVENTS[state.ev];
+      return '<strong>' + esc(e[0]) + '.</strong> Aujourd\'hui : <span class="m">' + esc(todayMessage()) + '</span><br>Avec les règles : ' + esc(e[1]);
+    }
+    return esc(VIEWS[state.view]);
+  }
+  function render() {
+    document.getElementById('screen').innerHTML = screen().map(function (line) {
+      return line.map(function (s) { return s.c ? '<span class="' + s.c + '">' + cell(s.t) + '</span>' : cell(s.t); }).join('');
+    }).join('\n');
+    document.getElementById('caption').innerHTML = caption();
+    Array.prototype.forEach.call(document.querySelectorAll('.seg[data-key]'), function (seg) {
+      var key = seg.getAttribute('data-key');
+      Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+        b.setAttribute('aria-pressed', String(state[key] === b.getAttribute('data-v')));
+      });
+    });
+    FX = null;
+  }
+
+  document.querySelector('.controls').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    clearTimeout(timer);
+    var seg = b.closest('.seg[data-key]');
+    if (seg) { state[seg.getAttribute('data-key')] = b.getAttribute('data-v'); state.ev = null; }
+    var f = b.getAttribute('data-fire');
+    if (f) {
+      FX = f; state.ev = f;
+      if (f === 'pc') state.view = 'typing';
+      else if (f === 'vol' || f === 'gone') state.view = 'sound';
+      else if (f === 'needsound' || (state.view !== 'song' && state.view !== 'sound')) state.view = 'song';
+      if (f === 'move' || f === 'vol' || f === 'gone') state.dirty = 'yes';
+      if (f === 'vol') state.vol = true;
+      if (f === 'gone') state.gone = true;
+      if (f === 'save') state.dirty = 'no';
+      if (f === 'savefail') state.dirty = 'yes';
+      // avec les règles, une information et un « fait » s'effacent en deux secondes
+      if (rule() && (f === 'gone' || f === 'save')) timer = setTimeout(function () { state.ev = null; render(); }, 2000);
+    }
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
