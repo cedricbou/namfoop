@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>namfoop — maquette : la Chaîne selon les règles d'interface</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Charte namfoop, page nocturne à thème unique.
+     Mise en page : les réglages au-dessus, le faux terminal en pleine largeur, sa légende,
+     puis l'inventaire en tableau et les points à trancher. */
+  color-scheme: dark;
+  --ink: #0F0F14; --graphite: #1E1E28; --line: #2E2E3C; --steel: #8A8A9C; --track: #4C4C58;
+  --text: #D8D8E2; --white: #FFFFFF;
+  --magenta: #FF007F; --cyan: #00F0FF; --green: #00E676; --amber: #FFD600; --red: #FF3B30; --uv: #BF40FF; --blue: #4D9FFF;
+  --display: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "DejaVu Sans Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--ink); }
+body { margin: 0; background: var(--ink); color: var(--text); font: 400 15px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+main { max-width: 1180px; margin: 0 auto; padding: 36px 20px 72px; display: flex; flex-direction: column; gap: 24px; }
+h1 { font: 700 30px/1.1 var(--display); color: var(--white); margin: 0; }
+h2 { font: 600 19px/1.2 var(--display); color: var(--white); margin: 0; }
+h3 { font: 600 15px/1.2 var(--display); color: var(--white); margin: 0; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font: 400 12.5px/1 var(--mono); color: var(--steel); letter-spacing: 0.04em; }
+header, section { display: flex; flex-direction: column; gap: 10px; }
+strong { color: var(--white); }
+code, .m { font-family: var(--mono); font-size: 0.88em; }
+code { background: var(--graphite); padding: 1px 6px; border-radius: 4px; color: var(--white); }
+
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px 20px; padding: 16px 18px; background: var(--graphite); border: 1px solid var(--line); border-radius: 10px; }
+.ctl { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctl.wide { grid-column: 1 / -1; }
+.ctl > span { font: 400 11.5px/1 var(--mono); color: var(--steel); letter-spacing: 0.06em; text-transform: uppercase; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+button { font: 500 13px/1 var(--body); color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; cursor: pointer; }
+button:hover { border-color: var(--steel); }
+button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--white); color: var(--ink); border-color: var(--white); font-weight: 700; }
+.ctl.fire button { border-style: dashed; }
+
+.stage { background: #07070A; border: 1px solid var(--line); border-radius: 10px; padding: 22px 18px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.screen { margin: 0 auto; font: 400 12.4px/1.3 var(--mono); color: #E6E6EE; white-space: pre; width: max-content; }
+.caption { min-height: 3.1em; font-size: 14.5px; border-left: 3px solid var(--line); padding: 2px 0 2px 14px; max-width: 100ch; }
+.caption .m { color: var(--amber); }
+
+/* Les styles du faux terminal. .pb (fond de fenêtre) précède les aplats pour qu'ils l'emportent. */
+.pb { background: var(--graphite); }
+.w { color: var(--white); font-weight: 700; } .d { color: var(--steel); } .g { color: var(--green); } .gb { color: var(--green); font-weight: 700; }
+.y { color: var(--amber); } .yb { color: var(--amber); font-weight: 700; } .r { color: var(--red); } .c { color: var(--cyan); } .cb { color: var(--cyan); font-weight: 700; }
+.b { color: var(--blue); } .tr { color: var(--track); } .it { font-style: italic; }
+.st { color: var(--steel); text-decoration: line-through; }
+.ig { background: var(--green); color: var(--ink); font-weight: 700; } .iy { background: var(--amber); color: var(--ink); font-weight: 700; }
+.ir { background: var(--red); color: var(--white); font-weight: 700; } .ic { background: var(--cyan); color: var(--ink); font-weight: 700; }
+.iw { background: var(--white); color: var(--ink); font-weight: 700; }
+.fw { display: inline-block; width: 1ch; text-align: center; overflow: hidden; vertical-align: bottom; line-height: 1.3; height: 1.3em; }
+.fwc { overflow: visible; font-size: 0.8em; width: 1.25ch; height: 1.625em; line-height: 1.625; }
+/* L'éclat : un aplat bref, dans la couleur du ton, qui retombe sur le rendu normal. */
+.fx-w { animation: fxw 0.45s ease-out 1; }
+.fx-y { animation: fxy 0.6s ease-out 1; }
+.fx-r { animation: fxr 0.6s ease-out 1; }
+.fx-g { animation: fxg 0.6s ease-out 1; }
+.fx-ic { animation: fxic 0.45s ease-out 1; }
+.fx-iy { animation: fxiy 0.45s ease-out 1; }
+@keyframes fxw { from { background: var(--white); color: var(--ink); } to { background: transparent; } }
+@keyframes fxy { from { background: var(--amber); color: var(--ink); } to { background: transparent; } }
+@keyframes fxr { from { background: var(--red); color: var(--white); } to { background: transparent; } }
+@keyframes fxg { from { background: var(--green); color: var(--ink); } to { background: transparent; } }
+@keyframes fxic { from { background: var(--white); } to { background: var(--cyan); } }
+@keyframes fxiy { from { background: var(--white); } to { background: var(--amber); } }
+@media (prefers-reduced-motion: reduce) { .fx-w, .fx-y, .fx-r, .fx-g, .fx-ic, .fx-iy { animation: none; } }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+table { border-collapse: collapse; width: 100%; min-width: 920px; font-size: 13.5px; }
+th { text-align: left; font: 400 11.5px/1.2 var(--mono); color: var(--steel); letter-spacing: 0.06em; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--graphite); white-space: nowrap; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.grp td { font: 600 13px/1.2 var(--display); color: var(--white); background: #15151C; padding: 7px 12px; }
+td.m { font-size: 12px; color: var(--text); }
+td.old { color: var(--steel); }
+.tone { font: 700 11.5px/1 var(--mono); padding: 3px 6px; border-radius: 4px; white-space: nowrap; display: inline-block; }
+.t-none { color: var(--steel); border: 1px solid var(--line); } .t-bump { color: var(--ink); background: var(--white); }
+.t-info { color: var(--white); border: 1px solid var(--white); } .t-warn { color: var(--ink); background: var(--amber); }
+.t-err { color: var(--white); background: var(--red); } .t-ok { color: var(--ink); background: var(--green); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.note { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; }
+.note .n { font: 700 12px/1 var(--mono); color: var(--amber); }
+.note .reco { color: var(--white); }
+.note .see { font-size: 13px; color: var(--steel); }
+footer { font-size: 13px; color: var(--steel); border-top: 1px solid var(--line); padding-top: 16px; max-width: 80ch; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="eyebrow">namfoop · règles d'interface · écran 3, la Chaîne · validée le 11 décembre 2026</span>
+  <h1>La Chaîne, l'écran où l'on règle le son</h1>
+  <p>Le synoptique des blocs, les réglages d'un effet, le catalogue, le sélecteur d'un modèle ou d'une IR, la banque de presets et leurs fenêtres. « Aujourd'hui » suit le code de la branche principale, rendu à 111 colonnes ; « Avec les règles » applique <code>regles-interface.md</code>. Les décisions sont en bas, chacune avec la vue ou le geste qui la montre. Validée : c'est la référence de la story de la Chaîne.</p>
+</header>
+
+<div class="controls" role="group" aria-label="Réglages de la maquette">
+  <div class="ctl"><span>Écran</span><div class="seg" data-key="mode">
+    <button data-v="today">Aujourd'hui</button><button data-v="rule">Avec les règles</button></div></div>
+  <div class="ctl"><span>Enregistrement</span><div class="seg" data-key="dirty">
+    <button data-v="no">Enregistré</button><button data-v="yes">Non enregistré</button></div></div>
+  <div class="ctl"><span>Modèles NAM dans la chaîne</span><div class="seg" data-key="nam">
+    <button data-v="1">Un</button><button data-v="2">Deux</button></div></div>
+  <div class="ctl"><span>Charge</span><div class="seg" data-key="load">
+    <button data-v="low">Habituelle</button><button data-v="high">Une pointe</button></div></div>
+  <div class="ctl wide"><span>Vue</span><div class="seg" data-key="view">
+    <button data-v="bloc">Curseur sur un bloc</button><button data-v="split">Sur « ◆ »</button><button data-v="header">Sur une branche</button><button data-v="branchblock">Sur un bloc de branche</button><button data-v="merge">Sur la sortie « ◇ »</button><button data-v="empty">Chaîne vide</button><button data-v="params">Réglages d'un effet</button><button data-v="catalog">Catalogue</button><button data-v="picker">Sélecteur · essai</button><button data-v="pickerab">Sélecteur · comparaison</button><button data-v="bank">Banque de presets</button><button data-v="naming">Saisie du nom</button><button data-v="toml">TOML déplié</button><button data-v="confirm">Chaîne sans nom ?</button><button data-v="revert">Revenir à l'enregistré ?</button></div></div>
+  <div class="ctl wide fire"><span>Déclencher un geste</span><div class="seg">
+    <button data-fire="gain">Ajouter un gain</button><button data-fire="remove">Retirer un bloc</button><button data-fire="cut">Couper un bloc</button><button data-fire="mop">Touche de branche hors parallèle</button><button data-fire="mute">Rendre une branche muette</button><button data-fire="mergex">Retirer depuis « ◇ »</button><button data-fire="nest">Parallèle dans un parallèle</button><button data-fire="nothing">Rien à régler</button><button data-fire="param">Régler une valeur</button><button data-fire="locked">Touche refusée dans les réglages</button><button data-fire="vol">Volume du preset</button><button data-fire="volmax">Volume en butée</button><button data-fire="ab">Sans effets</button><button data-fire="next">Preset suivant</button><button data-fire="save">Enregistrer</button><button data-fire="savefail">Enregistrement impossible</button><button data-fire="cnotrial">Comparer sans essai</button><button data-fire="keep">Garder l'essai</button><button data-fire="calib">Calibrer depuis le sélecteur</button><button data-fire="broken">Preset illisible</button></div></div>
+</div>
+
+<div class="stage"><pre class="screen" id="screen" aria-label="Écran de la Chaîne simulé"></pre></div>
+<p class="caption" id="caption" aria-live="polite"></p>
+
+<section>
+  <h2>Ce que pèse cet écran</h2>
+  <div class="notes">
+    <div class="note"><h3>51 messages, quatre familles</h3>
+      <p>Une moitié annonce ce qui se voit déjà (« chorus retiré », « muet : oui », « reverb : decay = 1.6 s »). Une quinzaine répondent à un geste sans effet en citant des touches (« m / o / p agissent sur une branche »). Six sont de vrais refus, une est une erreur.</p></div>
+    <div class="note"><h3>Huit barres différentes</h3>
+      <p>La tête de la barre change selon ce que vise le curseur : bloc, modèle, IR, « ◆ », branche, bloc de branche, « ◇ », chaîne vide. Les touches qu'on cherche ne restent jamais à la même place.</p></div>
+    <div class="note"><h3>Ce qui ne se voit pas à 111 colonnes</h3>
+      <p>Le niveau DI, le volume du preset et OUT, en bout de synoptique, sortent du cadre dès que la chaîne a un parallèle. Une fois la phrase « volume du preset +4 dB » retirée, plus rien ne montrerait le volume : il faut lui trouver une place fixe.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Ce que la Chaîne dit, avant et après</h2>
+  <p>Relevé dans le code de la branche principale (les 51 appels de la zone, et les textes qu'ils reçoivent de l'édition). « — » : aucun texte. Les noms et les valeurs sont ceux de la maquette.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Ce qui se passe</th><th>Aujourd'hui, sur la ligne du bas</th><th>Avec les règles</th><th>Ton</th><th>Cible de l'éclat</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="5">Bâtir la chaîne</td></tr>
+      <tr><td>Ajouter un bloc</td><td class="m old">chorus ajouté · comp ajouté à la fin de la branche > 150 Hz · comp ajouté après le parallèle</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le bloc ajouté</td></tr>
+      <tr><td>Ajouter un gain dans une chaîne alignée sur le DI</td><td class="m old">gain ajouté — mais le volume est aligné sur le DI : il ne changera pas la sortie, seulement la saturation de ce qui suit</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le bloc ajouté, qui porte « ! aligné sur le DI » dans ses réglages</td></tr>
+      <tr><td>Renoncer au catalogue</td><td class="m old">ajout annulé</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : la fenêtre se ferme</td></tr>
+      <tr><td>Catalogue filtré jusqu'au vide</td><td class="m old">aucun bloc ne correspond au filtre</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le filtre</td></tr>
+      <tr><td>Retirer un bloc</td><td class="m old">chorus retiré · comp retiré de la branche</td><td class="m">Chorus retiré</td><td><span class="tone t-info">info</span></td><td>la ligne du bas : il n'y a plus rien à allumer</td></tr>
+      <tr><td>Couper ou remettre un bloc</td><td class="m old">gate -50 coupé · gate -50 remis</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le bloc, barré et gris quand il est coupé</td></tr>
+      <tr><td>Déplacer un bloc</td><td class="m old">— · chorus entre dans la branche 1 ({ } pour changer de branche) · chorus sort du parallèle · passé dans la branche 2</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le bloc</td></tr>
+      <tr><td>Ajouter, retirer, couper sur une chaîne vide</td><td class="m old">chaîne vide : a pour ajouter un bloc · chaîne vide · b coupe un bloc</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>la ligne « Chaîne vide · a ajouter un bloc »</td></tr>
+      <tr><td>Couper sur « ◆ »</td><td class="m old">b coupe un bloc</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'entrée « b couper » de la barre, en gris</td></tr>
+      <tr class="grp"><td colspan="5">Parallèle et branches</td></tr>
+      <tr><td>Créer un parallèle</td><td class="m old">parallèle créé : crossover 150 Hz, grave = son direct, aigu = nam·800D Modern › ir·Powerhouse 410 · parallèle créé (copie) : B1 = son direct, B2 = …</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>« ◆ » et ses branches</td></tr>
+      <tr><td>Parallèle dans un parallèle</td><td class="m old">un seul niveau de parallèle : sors le bloc avec [ ou ], ou ajoute une branche avec +</td><td class="m">! Un seul niveau de parallèle</td><td><span class="tone t-warn">attention</span></td><td>le curseur, qui garde « ! »</td></tr>
+      <tr><td>Ajouter une branche</td><td class="m old">branche 3 ajoutée (son direct) : a pour y mettre un bloc</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>l'en-tête de la nouvelle branche</td></tr>
+      <tr><td>Une branche de trop</td><td class="m old">4 branches au maximum</td><td class="m">! 4 branches au maximum</td><td><span class="tone t-warn">attention</span></td><td>« ◆ », qui garde « ! »</td></tr>
+      <tr><td>Retirer une branche, défaire le parallèle</td><td class="m old">branche retirée : il en reste 2 · branche retirée : plus de parallèle, nam·800D Modern remis en série · parallèle défait : branche 2 gardée (…)</td><td class="m">Branche 2 retirée · Parallèle défait</td><td><span class="tone t-info">info</span></td><td>la ligne du bas</td></tr>
+      <tr><td>Touche de branche hors d'un parallèle (+, { }, m, o, p)</td><td class="m old">+ s'utilise dans un parallèle (s pour en créer un) · { } déplace un bloc d'une branche à l'autre · m / o / p agissent sur une branche</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>« + branche » ou « m muet », en gris dans la barre ; le curseur pour « { } », « o » et « p », qui sont dans l'aide</td></tr>
+      <tr><td>Muet, solo, phase d'une branche</td><td class="m old">muet : oui · solo : non · phase inversée : oui</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>l'en-tête de la branche, qui porte « muet », « solo » ou « phase »</td></tr>
+      <tr><td>Une touche d'édition sur la sortie « ◇ »</td><td class="m old">sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆)</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>« ◆ » : c'est là que ça se fait</td></tr>
+      <tr><td>Régler la sortie « ◇ »</td><td class="m old">la sortie somme les branches ; ses réglages propres (niveau, mix) viendront</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le curseur</td></tr>
+      <tr class="grp"><td colspan="5">Régler</td></tr>
+      <tr><td>Rien à régler sous le curseur</td><td class="m old">rien à régler ici</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le curseur</td></tr>
+      <tr><td>Réglages demandés sur un modèle ou une IR</td><td class="m old">Entrée pour choisir le modèle de ce bloc · Entrée pour choisir l'IR de ce bloc</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'entrée « Entrée choisir » de la barre</td></tr>
+      <tr><td>Changer une valeur</td><td class="m old">reverb : decay = 1.6 s</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>la valeur</td></tr>
+      <tr><td>Une touche d'édition dans les réglages</td><td class="m old">rien ne s'édite depuis les réglages : Échap revient à la chaîne</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'entrée « Échap chaîne » de la barre</td></tr>
+      <tr><td>Montrer ou masquer les vumètres</td><td class="m old">vumètres affichés · vumètres masqués</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : ils apparaissent ou disparaissent</td></tr>
+      <tr><td>Sans effets, avec effets</td><td class="m old">A/B : sans effets (r pour les remettre) · A/B : avec effets</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : le bandeau SANS EFFETS apparaît ou disparaît</td></tr>
+      <tr><td>Volume du preset</td><td class="m old">volume du preset +4 dB — après l'alignement sur le DI, S pour l'enregistrer · volume du preset : 0 dB (le niveau aligné sur le DI)</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>la valeur, dans le coin du synoptique</td></tr>
+      <tr><td>Volume en butée</td><td class="m old">volume du preset : +12 dB, c'est la borne</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>la valeur, dans le coin du synoptique</td></tr>
+      <tr class="grp"><td colspan="5">Le sélecteur sur place (modèle ou IR)</td></tr>
+      <tr><td>Essayer un autre modèle</td><td class="m old">— (une ligne d'aide : « à l'essai : rien n'est gardé tant que tu ne valides pas (Entrée) · c pour réentendre l'actuel »)</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : « ♪ » suit ce qu'on entend</td></tr>
+      <tr><td>Comparer avec l'actuel, revenir à l'essai</td><td class="m old">tu réentends l'actuel : « 800D Modern » (c pour revenir à l'essai) · retour à l'essai</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : « ♪ » passe sur l'actuel, qui porte « B »</td></tr>
+      <tr><td>Comparer avant d'avoir essayé</td><td class="m old">c compare l'actuel et l'essai : choisis d'abord un autre modèle avec ↑↓</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'entrée « ↑↓ essayer » de la barre</td></tr>
+      <tr><td>Écouter le bloc seul, revenir à la chaîne</td><td class="m old">écoute isolée : ce bloc et son voisin, sans les effets (o pour revenir) · retour à l'écoute de la chaîne entière</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : le titre porte BLOC SEUL</td></tr>
+      <tr><td>Garder l'essai</td><td class="m old">nam·Angel_v2 (branche > 150 Hz) : « Angel_v2 » gardé · « 800D Modern » conservé (tu écoutais l'actuel)</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le bloc</td></tr>
+      <tr><td>Renoncer</td><td class="m old">retour à « 800D Modern » · retour à l'actuel · rien n'est ajouté</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : le sélecteur se ferme</td></tr>
+      <tr><td>Filtre sans résultat, puis Entrée</td><td class="m old">rien ne correspond au filtre</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le filtre</td></tr>
+      <tr><td>Calibrer depuis le sélecteur</td><td class="m old">calibrer (e) se fait dans la Bibliothèque (1), sur le modèle</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'espace « 1 Bibliothèque » de l'en-tête</td></tr>
+      <tr><td>Une autre touche dans le sélecteur</td><td class="m old">valide (Entrée) ou annule (Échap) le choix d'abord</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le titre du sélecteur</td></tr>
+      <tr class="grp"><td colspan="5">Presets</td></tr>
+      <tr><td>Preset suivant, précédent, ou choisi dans la banque</td><td class="m old">preset « Chill verse » chargé (3/7) · preset « Chill verse » chargé (3/7) ● (tes réglages)</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le nom du preset dans l'en-tête ; « ● » s'il a des réglages non enregistrés</td></tr>
+      <tr><td>Un seul preset dans la banque</td><td class="m old">un seul preset : « Muff fuzz »</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le nom du preset dans l'en-tête</td></tr>
+      <tr><td>Banque vide</td><td class="m old">aucun preset enregistré : S enregistre la chaîne</td><td class="m">! Aucun preset enregistré</td><td><span class="tone t-warn">attention</span></td><td>la ligne du bas</td></tr>
+      <tr><td>Banque filtrée jusqu'au vide, puis Entrée</td><td class="m old">aucun preset ne correspond</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le filtre</td></tr>
+      <tr><td>Preset illisible</td><td class="m old">preset « Chill verse » : illisible</td><td class="m">✕ Chill verse illisible · détail dans le journal</td><td><span class="tone t-err">erreur</span></td><td>sa ligne dans la banque, qui garde « ✕ »</td></tr>
+      <tr><td>Nouvelle chaîne vierge</td><td class="m old">nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant)</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : l'écran vide le dit</td></tr>
+      <tr><td>Chaîne déjà vierge</td><td class="m old">la chaîne est déjà vierge : a ajoute un bloc</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>la ligne « Chaîne vide · a ajouter un bloc »</td></tr>
+      <tr><td>Enregistrer</td><td class="m old">preset « Muff fuzz » enregistré (library/presets/muff-fuzz.preset.toml)</td><td class="m">✓ Preset enregistré</td><td><span class="tone t-ok">fait</span></td><td>le nom du preset, qui perd « ● »</td></tr>
+      <tr><td>Enregistrement impossible</td><td class="m old">preset « Muff fuzz » non enregistré : Permission denied (os error 13)</td><td class="m">✕ Preset non enregistré · détail dans le journal</td><td><span class="tone t-err">erreur</span></td><td>le nom du preset, qui garde « ● »</td></tr>
+      <tr><td>Rien à enregistrer</td><td class="m old">chaîne vide : rien à enregistrer</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>la ligne « Chaîne vide · a ajouter un bloc »</td></tr>
+      <tr><td>Mélange d'IR pas encore enregistré</td><td class="m old">enregistre d'abord le mélange d'IR (s dans l'onglet Mélange)</td><td class="m">! Mélange d'IR non enregistré</td><td><span class="tone t-warn">attention</span></td><td>le bloc « ir·mélange », qui garde « ! »</td></tr>
+      <tr><td>Revenir à l'enregistré, sans rien à défaire</td><td class="m old">pas de preset : rien à quoi revenir · « Muff fuzz » est tel qu'enregistré : rien à défaire</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le nom du preset, ou « Sans nom »</td></tr>
+      <tr><td>Revenir à l'enregistré</td><td class="m old">« Muff fuzz » revenu tel qu'enregistré</td><td class="m">—</td><td><span class="tone t-info">info</span></td><td>le nom du preset, qui perd « ● »</td></tr>
+      <tr><td>Garder ses réglages, rester sur la chaîne</td><td class="m old">réglages de « Muff fuzz » gardés · on reste sur cette chaîne</td><td class="m">—</td><td><span class="tone t-none">silence</span></td><td>aucune : la question se ferme</td></tr>
+      <tr class="grp"><td colspan="5">Communs aux trois espaces, repris avec la Chaîne</td></tr>
+      <tr><td>Échap quand il n'y a plus rien à fermer</td><td class="m old">Échap ne quitte pas : q pour quitter</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'entrée « q quitter » de la barre</td></tr>
+      <tr><td>L'espace où l'on est déjà</td><td class="m old">tu es déjà dans la Chaîne</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>l'espace « 2 Chaîne » de l'en-tête</td></tr>
+      <tr><td>Retour au jeu alors qu'on y est</td><td class="m old">tu joues la chaîne · tu joues 1 A · Punk chorus</td><td class="m">—</td><td><span class="tone t-bump">sans effet</span></td><td>le curseur</td></tr>
+      <tr><td>Tap, clic</td><td class="m old">tempo 120.0 BPM — tape encore pour le donner · aucune sortie ne reçoit le clic : …</td><td class="m" colspan="3">Pris par la story de la scène et de l'espace Set (#542), qui reprend le tempo et le clic partout.</td></tr>
+      <tr><td>Accordeur</td><td class="m old">u → basse coupée, accordeur</td><td class="m" colspan="3">Avec les outils, la Question et l'accordeur.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>Tranché sur cette maquette</h2>
+  <p>Les quatorze points sont retenus tels que la maquette les montre.</p>
+  <div class="notes">
+    <div class="note"><span class="n">1</span><h3>La barre : deux lignes fixes</h3>
+      <p>La première pour le bloc (aller, régler, ajouter, déplacer, retirer, couper), la seconde pour le parallèle (créer, une branche, muet) puis le preset (volume, sans effets, preset suivant, banque, enregistrer). Ce qui ne s'applique pas à l'élément visé passe en gris, à sa place. « PgDn/PgUp preset » reste : changer de preset est le geste principal de cet espace, celui de ① ② au pédalier. « i avant », « { } branche », « o solo », « p phase », « t TOML », « v vumètres » et « n vierge » se lisent dans l'aide. Vues « Curseur sur un bloc », « Sur ◆ », « Sur une branche », « Sur la sortie ◇ ».</p></div>
+    <div class="note"><span class="n">2</span><h3>Le niveau DI et le volume dans le coin du synoptique</h3>
+      <p>En bout de chaîne, ils sortaient du cadre dès qu'il y a un parallèle. « DI +5,6 dB · volume +3 dB » se lit dans le coin droit du cadre, toujours à la même place, et la valeur s'allume quand on règle le volume. C'est l'équivalent des décibels de la scène. Gestes « Volume du preset » et « Volume en butée ».</p></div>
+    <div class="note"><span class="n">3</span><h3>Plus d'alerte « ⚠ CPU ≈ ×2 »</h3>
+      <p>« CHARGE » en aplat mesure la machine qui joue, donc le Pi quand on est sur le Pi. Prévenir au bureau qu'une chaîne est trop lourde pour le Pi demande un vrai chiffre, mesuré : c'est l'objet de l'issue #111. Le titre garde le nombre de modèles. Réglages « Modèles NAM » et « Charge ».</p></div>
+    <div class="note"><span class="n">4</span><h3>Le bandeau SANS EFFETS</h3>
+      <p>Un bandeau ambre dans l'en-tête, et les effets barrés et gris dans le synoptique, comme des blocs coupés. Plus de ligne de rappel sous l'en-tête, plus de phrase. Geste « Sans effets ».</p></div>
+    <div class="note"><span class="n">5</span><h3>Le sélecteur : « ♪ » et « B »</h3>
+      <p>« ♪ » sur ce qu'on entend, « B » en aplat sur l'actuel, BLOC SEUL dans le titre pour l'écoute isolée. « ● actuel », « ◀ à l'essai » et la ligne d'aide sous l'écoute disparaissent. Vues « Sélecteur ».</p></div>
+    <div class="note"><span class="n">6</span><h3>Plus de panneau « à copier dans namfoop run »</h3>
+      <p>La commande reste affichée en quittant, quand la chaîne tient en ligne de commande ; une chaîne avec un parallèle se rejoue par son preset. « t » montre le TOML à la place du panneau. Vue « TOML déplié ».</p></div>
+    <div class="note"><span class="n">7</span><h3>Les titres de panneau : un nom et des comptes</h3>
+      <p>« chorus », « parallèle · 2 branches sur 4 », « nam · branche > 150 Hz ». La description d'un effet va dans l'aide et le catalogue, les consignes du corps partent. La ligne grise qui explique le réglage visé reste. Vue « Réglages d'un effet ».</p></div>
+    <div class="note"><span class="n">8</span><h3>Les nombres des réglages à la française</h3>
+      <p>« 1,5 s », « −50 dB », sur les réglages comme sur les étiquettes du synoptique. La bibliothèque des effets fournit la valeur et son unité, et c'est l'écran qui les écrit : les bibliothèques ne parlent pas (§ 9). Geste « Régler une valeur ».</p></div>
+    <div class="note"><span class="n">9</span><h3>Un retrait se dit, deux secondes</h3>
+      <p>« Chorus retiré », « Branche 2 retirée », « Parallèle défait », comme dans le Set. Les autres gestes d'édition se taisent et allument ce qui a changé. Geste « Retirer un bloc ».</p></div>
+    <div class="note"><span class="n">10</span><h3>Muet, solo, phase : un mot sur la branche</h3>
+      <p>Une branche muette est barrée et grise ; son en-tête porte « muet », « solo » ou « phase ». Geste « Rendre une branche muette ».</p></div>
+    <div class="note"><span class="n">11</span><h3>Le gain annulé par l'alignement sur le DI</h3>
+      <p>Un état : « ! aligné sur le DI » à côté de sa valeur, tant que le gain est dans la chaîne. Le pourquoi va dans l'aide. Geste « Ajouter un gain ».</p></div>
+    <div class="note"><span class="n">12</span><h3>L'en-tête : l'espace, le nom, « ● »</h3>
+      <p>« 2 Chaîne », puis « Muff fuzz 2/7 ● » ; une chaîne sans preset s'écrit « Sans nom ». Le compte des blocs passe dans le titre du synoptique. Réglage « Enregistrement », geste « Preset suivant ».</p></div>
+    <div class="note"><span class="n">13</span><h3>Les deux questions</h3>
+      <p>« Remplacer la chaîne sans nom ? » : Garder ma chaîne, Enregistrer d'abord, Charger « Chill verse ». « Revenir à Muff fuzz enregistré ? » : Garder mes réglages, Revenir à l'enregistré. Sans ligne de contexte. Vues « Chaîne sans nom ? » et « Revenir à l'enregistré ? ».</p></div>
+    <div class="note"><span class="n">14</span><h3>Les vumètres des blocs ne changent pas</h3>
+      <p>Une barre au-dessus de chaque bloc, sans chiffre, rouge quand elle sature ; les dB de l'entrée et de la sortie restent dans la ligne de mesures.</p></div>
+  </div>
+</section>
+
+<footer>Maquette d'illustration : la chaîne, les presets et les valeurs sont fictifs, et son code n'est pas à reprendre. L'écran « Aujourd'hui » suit le code de la branche principale, rendu à 111 colonnes par le terminal de test ; les vumètres des blocs y sont approchés. Avec les règles, l'écran gagne six lignes (le rappel sous l'en-tête, l'aide du sélecteur, le panneau de la commande) : dans le terminal elles reviennent au synoptique et aux réglages ; la maquette les laisse vides.</footer>
+</main>
+
+<script>
+(function () {
+  var W = 111, IN = 109, SYN = 7, PAN = 7;
+  var state = { mode: 'rule', view: 'bloc', dirty: 'no', nam: '1', load: 'low', ev: null };
+  var FX = null, timer = null;
+  // ce que les gestes ont changé
+  var F = {};
+  function resetFlags() { F = { gain: false, removed: false, cut: false, muted: false, vol: 3, ab: false, next: false, decay: '1.5', model: '800D Modern', trial: true }; }
+  resetFlags();
+
+  // ------------------------------------------------------------ segments et lignes
+  function len(t) { return Array.from(t).length; }
+  function S(t, c) { return { t: t, c: c || '' }; }
+  function L() { return Array.prototype.slice.call(arguments); }
+  function llen(line) { return line.reduce(function (n, s) { return n + len(s.t); }, 0); }
+  function rep(ch, n) { return new Array(Math.max(0, n) + 1).join(ch); }
+  function sp(n) { return S(rep(' ', n)); }
+  function pad(line, n) { return line.concat([sp(n - llen(line))]); }
+  function between(a, b, n) { var gap = n - llen(a) - llen(b); return gap >= 1 ? a.concat([sp(gap)], b) : a.concat([sp(2)], b); }
+  function lit(line, fx) { return line.map(function (s) { return S(s.t, (s.c ? s.c + ' ' : '') + fx); }); }
+  function cut(line, n) {
+    var out = [], room = n;
+    line.forEach(function (s) {
+      if (room <= 0) return;
+      var a = Array.from(s.t), t = a.slice(0, room).join('');
+      room -= Math.min(room, a.length);
+      if (t) out.push(S(t, s.c));
+    });
+    return out;
+  }
+  function boxTop(title, right, inner, bc) {
+    var l = [S('┌ ', bc)].concat(title, [S(' ', bc)]);
+    var r = right ? [S(' ', bc)].concat(right, [S(' ┐', bc)]) : [S('┐', bc)];
+    return l.concat([S(rep('─', inner + 2 - llen(l) - llen(r)), bc)], r);
+  }
+  function boxRow(content, inner, bc) { return [S('│', bc)].concat(pad(cut(content, inner), inner), [S('│', bc)]); }
+  function boxBottom(inner, bc) { return [S('└' + rep('─', inner) + '┘', bc)]; }
+  function box(title, right, rows, n, bc) {
+    var out = [boxTop(title, right, IN, bc)];
+    for (var i = 0; i < n; i++) out.push(boxRow(rows[i] || L(), IN, bc));
+    out.push(boxBottom(IN, bc));
+    return out;
+  }
+  function cells(line) {
+    var out = [];
+    line.forEach(function (s) { Array.from(s.t).forEach(function (ch) { out.push({ ch: ch, c: s.c }); }); });
+    return out;
+  }
+  function overlay(line, col, segs) {
+    var a = cells(pad(line, W)), b = cells(segs), out = [], cur = null;
+    for (var i = 0; i < b.length; i++) a[col + i] = b[i];
+    a.forEach(function (x) { if (!cur || cur.c !== x.c) { cur = { t: '', c: x.c }; out.push(cur); } cur.t += x.ch; });
+    return out;
+  }
+
+  function rule() { return state.mode === 'rule'; }
+  function fx(key, cls) { return rule() && FX === key ? ' ' + cls : ''; }
+  function ev(k) { return state.ev === k; }
+  function dirty() { return state.dirty === 'yes'; }
+  function v() { return state.view; }
+  function fr(x) { return String(x).replace('.', ','); }
+  function presetName() { return F.next ? 'Chill verse' : 'Muff fuzz'; }
+  function place() { return F.next ? '3/7' : '2/7'; }
+  function unnamed() { return v() === 'naming' || v() === 'confirm' || v() === 'empty'; }
+  function nBlocks() { return 5 + (state.nam === '2' ? 1 : 0) + (F.gain ? 1 : 0) - (F.removed ? 1 : 0); }
+  function nNam() { return state.nam === '2' ? 2 : 1; }
+  // l'élément que vise le curseur
+  function cursor() {
+    var x = v();
+    if (ev('cut')) return 'gate';
+    if (F.gain && (x === 'bloc' || x === 'catalog')) return 'gain';
+    if (x === 'split') return 'split';
+    if (x === 'header') return 'header';
+    if (x === 'branchblock' || x === 'picker' || x === 'pickerab') return 'nam';
+    if (x === 'merge') return 'merge';
+    if (x === 'params') return 'reverb';
+    if (x === 'empty') return 'none';
+    return F.removed ? 'reverb' : 'chorus';
+  }
+
+  // ------------------------------------------------------------ l'en-tête
+  function header() {
+    var R = rule(), l, r, name = presetName();
+    if (R) {
+      l = L(S(' 1 Bibliothèque ', fx('calib', 'fx-w')), S(' 2 Chaîne ', 'ic'), S(' 3 Set '));
+      if (F.ab) l.push(S(' '), S(' SANS EFFETS ', 'iy'));
+      if (unnamed()) l.push(S('  Sans nom', 'd'), S(dirty() || v() === 'confirm' ? ' ●' : '', 'y'));
+      else {
+        l.push(S('  ' + name, 'w' + fx('next', 'fx-w') + fx('save', 'fx-g') + fx('savefail', 'fx-r')), S(' ' + place(), 'd'));
+        if (ev('savefail')) l.push(S(' ✕', 'r'));
+        else if (dirty()) l.push(S(' ●', 'y'));
+      }
+      r = L(S('Jazz Bass', 'd'), S('   ♩ 120'));
+      return between(l, r, W);
+    }
+    var n = v() === 'empty' ? 0 : nBlocks();
+    l = L(S(' namfoop browse  ', 'w'), S(' 1 Bibliothèque '), S(' '), S(' 2 Chaîne ● ' + n + (n > 1 ? ' blocs ' : ' bloc '), 'ic'), S(' '), S(' 3 Set '), S('  ♩ 120', 'd'));
+    var what;
+    if (v() === 'empty') what = '';
+    else if (unnamed()) what = (dirty() || v() === 'confirm') ? 'chaîne non enregistrée · volume +' + F.vol + ' dB' : 'chaîne · volume +' + F.vol + ' dB';
+    else what = 'preset ' + place() + ' : ' + name + ' · volume +' + F.vol + ' dB';
+    var saved = !(dirty() || v() === 'confirm');
+    r = what ? L(S(what + (saved ? ' ✓' : ' ● non enregistré (S)'), saved ? 'g' : 'y')) : L();
+    return between(l, r, W);
+  }
+  function tabsLine() {
+    if (F.ab) return L(S(' SANS EFFETS — r ', 'iy'));
+    return L(S('  r : avec / sans effets', 'd'));
+  }
+
+  // ------------------------------------------------------------ le synoptique
+  // Une grille : la rangée principale (branche 1), la rangée de la branche 2, et leurs vumètres.
+  function synoptic() {
+    var R = rule(), cur = cursor(), empty = v() === 'empty';
+    var rows = [[], [], [], []];   // vumètre 1, rangée 1, vumètre 2, rangée 2
+    var col = 0, tees = [];
+    function put(r, t, c) { rows[r].push(S(t, c || '')); if (r === 1) col += len(t); }
+    function meter(r, at, w, frac, dim) {
+      var line = rows[r], have = llen(line);
+      if (at > have) line.push(sp(at - have));
+      var n = Math.max(1, Math.round(w * frac));
+      line.push(S(rep('█', n), dim ? 'tr' : 'g'));
+    }
+    function block(r, name, label, frac) {
+      var on = cur === name, off = (name === 'gate' && F.cut) || (F.ab && R && ['gate', 'gain', 'chorus', 'reverb'].indexOf(name) >= 0);
+      var cls = on ? 'ic' : off ? 'st' : (/^(nam|ir)·/.test(label) ? 'g' : '');
+      if (on && (ev('nest') || ev('nothing') || ev('mop'))) cls += fx('nest', 'fx-ic') + fx('nothing', 'fx-ic');
+      if (on && (ev('gain') || ev('cut') || ev('keep'))) cls += fx('gain', 'fx-ic') + fx('cut', 'fx-ic') + fx('keep', 'fx-ic');
+      if (frac) meter(r - 1, col, len(label), frac, off);
+      var t = (on && R && ev('nest')) ? '! ' + label : label;
+      if (r === 1) put(1, t, cls); else rows[3].push(S(t, cls));
+      return len(t);
+    }
+    put(1, 'IN', 'gb'); meter(0, 0, 2, 0.5);
+    if (empty) {
+      put(1, ' ─ ', 'd');
+      if (R) put(1, 'OUT', 'gb');
+      else { put(1, '(chaîne vide : a pour ajouter)', 'd'); put(1, ' ─ ', 'd'); put(1, 'OUT', 'gb'); }
+      var out = [rows[0], rows[1]];
+      if (R) out = [L(), L(S('   Chaîne vide · ', ''), S('a ajouter un bloc', 'd' + fx('emptyb', 'fx-w'))), L(), rows[1]];
+      return out;
+    }
+    put(1, ' ─ ', 'd'); block(1, 'gate', R ? 'gate −50' : 'gate -50', 0.45);
+    if (F.gain) { put(1, ' ─ ', 'd'); block(1, 'gain', 'gain', 0.5); }
+    put(1, ' ─ ', 'd');
+    put(1, '◆', cur === 'split' ? 'ic' : 'y' + fx('mergex', 'fx-w'));
+    put(1, '─┬─ ', 'd'); tees.push(col - 3);
+    // les deux branches, de même longueur
+    var b1 = nNam() === 2 ? ['nam·B7K Ultra'] : [];
+    var b2 = ['nam·' + (ev('keep') ? 'Angel_v2' : (v() === 'picker' && F.trial ? 'Angel_v2' : F.model)), 'ir·Powerhouse 410'];
+    var w1 = b1.length ? llen([S(b1.join(' ─ '))]) : len('son direct'), w2 = len(b2.join(' ─ '));
+    var wide = Math.max(w1, w2);
+    // branche 1
+    var muteCls = function (c) { return c; };
+    put(1, '< 150 Hz', 'b');
+    put(1, ' ─ ', 'd');
+    if (b1.length) block(1, 'b7k', b1[0], 0.55); else put(1, 'son direct', 'd it');
+    put(1, ' ' + rep('─', wide - w1 + 1) + ' ', 'd'); put(1, '−2 dB', 'b'); put(1, ' ─┬─ ', 'd'); tees.push(col - 3);
+    put(1, '◇', cur === 'merge' ? 'ic' : 'y');
+    // la suite de la série
+    if (!F.removed) { put(1, ' ─ ', 'd'); block(1, 'chorus', 'chorus', 0.5); }
+    put(1, ' ─ ', 'd'); block(1, 'reverb', 'reverb', 0.5);
+    if (R) { put(1, ' ─ ', 'd'); put(1, 'OUT', 'gb'); meter(0, col - 3, 3, 0.6); }
+    else { put(1, ' ─ ', 'd'); put(1, 'niveau DI +5,6 dB', 'd'); put(1, ' ─ ', 'd'); put(1, 'volume +' + F.vol + ' dB', 'd'); put(1, ' ─ ', 'd'); put(1, 'OUT', 'gb'); }
+    // branche 2
+    var r3 = rows[3], start = tees[0];
+    r3.push(sp(start)); r3.push(S('└─ ', 'd'));
+    var hdrOn = cur === 'header', muted = F.muted;
+    var hcls = hdrOn ? 'ic' + fx('mute', 'fx-ic') : (muted && R ? 'st' : 'b');
+    r3.push(S('> 150 Hz', hcls));
+    r3.push(S(' ─ ', 'd'));
+    var c2 = start + 3 + 8 + 3;
+    var bcol = c2;
+    b2.forEach(function (lab, i) {
+      if (i) { r3.push(S(' ─ ', 'd')); bcol += 3; }
+      var on = cur === 'nam' && i === 0;
+      var cls = on ? 'ic' + fx('nest', 'fx-ic') + fx('keep', 'fx-ic') : (muted && R ? 'st' : (muted ? 'd' : 'g'));
+      var t = (on && R && ev('nest')) ? '! ' + lab : lab;
+      meter(2, bcol, len(lab), 0.6, muted);
+      r3.push(S(t, cls)); bcol += len(t);
+    });
+    r3.push(S(' ' + rep('─', wide - w2 + 1) + ' ', 'd')); r3.push(S(' 0 dB', muted && R ? 'st' : 'b')); r3.push(S(' ─┘', 'd'));
+    if (muted && R) r3.push(S('  muet', 'd'));
+    // les connecteurs verticaux, dans la rangée du vumètre 2
+    var m2 = cells(rows[2]);
+    tees.forEach(function (t) { while (m2.length <= t) m2.push({ ch: ' ', c: '' }); m2[t] = { ch: '│', c: 'd' }; });
+    rows[2] = m2.map(function (x) { return S(x.ch, x.c); });
+    return [rows[0], rows[1], rows[2], rows[3]];
+  }
+  function synTitle() {
+    if (rule()) return L(S('Chaîne', 'w'), S(' · ' + (v() === 'empty' ? 0 : nBlocks()) + ' blocs · ' + (v() === 'empty' ? 0 : nNam()) + ' NAM', 'd'));
+    if (F.ab) return L(S('♪ CHAÎNE — SANS EFFETS (r)', 'cb'));
+    var n = v() === 'empty' ? 0 : nNam();
+    return L(S('♪ CHAÎNE — NAM actifs : ' + n + ' · parallèles : ' + (v() === 'empty' ? 0 : 1), 'cb'));
+  }
+  function synRight() {
+    if (rule()) {
+      if (v() === 'empty') return L(S('volume +' + F.vol + ' dB', 'd'));
+      return L(S('DI +5,6 dB · ', 'd'), S('volume +' + F.vol + ' dB', 'w' + fx('vol', 'fx-w') + fx('volmax', 'fx-w')));
+    }
+    if (nNam() >= 2 && !F.ab && v() !== 'empty') return L(S('⚠ CPU ≈ ×2 (à mesurer sur Pi 5)', 'y'));
+    return null;
+  }
+  function synBox(n) {
+    var rows = synoptic();
+    if (!rule()) {
+      // l'alerte s'écrit à la suite du titre
+      var t = synTitle(), w = synRight();
+      if (w) t = t.concat([S(' ')], w);
+      return box(t, null, rows, n, 'd');
+    }
+    return box(synTitle(), synRight(), rows, n, 'd');
+  }
+
+  // ------------------------------------------------------------ le panneau du bas
+  function gaugeRow(on, name, frac, value, extra) {
+    var n = Math.round(frac * 20);
+    var row = L(S(on ? ' ▶ ' : '   ', 'cb'), S((name + '          ').slice(0, 10)), S(rep('█', n), on ? 'c' : 'd'), S(rep('·', 20 - n), 'tr'), S(('          ' + value).slice(-10)));
+    if (extra) row = row.concat(extra);
+    return row;
+  }
+  function panel() {
+    var R = rule(), x = v(), cur = cursor(), rows = [], title, right = null;
+    if (cur === 'gain') {
+      title = R ? L(S('gain', 'w')) : L(S('gain : volume fixe : remonter un modèle trop discret, baisser avant un effet', 'w'));
+      rows.push(gaugeRow(false, 'db', 0.5, R ? '0 dB' : '0 dB', R ? L(S('  ! aligné sur le DI', 'y')) : null));
+      rows.push(L(S('   gain en dB', 'd')));
+      if (!R) rows.push(L(S('   ⚠ volume aligné sur le DI : ce gain ne change pas la sortie, seulement la saturation', 'y')));
+      return { title: title, rows: rows };
+    }
+    if (x === 'params' || cur === 'reverb') {
+      var on = x === 'params';
+      title = R ? L(S('reverb', 'w')) : L(S("reverb : réverbe : un peu d'espace (in-ears), grave sec sous lowcut", 'w'));
+      var d = R ? fr(F.decay) + ' s' : F.decay + ' s';
+      rows.push(gaugeRow(on, 'decay', 0.15, d).map(function (s, i) { return i === 4 ? S(s.t, fx('param', 'fx-w')) : s; }));
+      rows.push(gaugeRow(false, 'predelay', 0.05, '10 ms'));
+      rows.push(gaugeRow(false, 'damping', 0.5, '50 %'));
+      rows.push(gaugeRow(false, 'lowcut', 0.2, '200 Hz'));
+      rows.push(gaugeRow(false, 'mix', 0.15, '15 %'));
+      rows.push(L(S('   durée de la queue (RT60 : temps pour perdre 60 dB)', 'd')));
+      return { title: title, rows: rows, focus: on };
+    }
+    if (cur === 'gate') {
+      title = R ? L(S('gate', 'w')) : L(S("gate : noise gate : silence entre les notes (souffle d'un modèle saturé)", 'w'));
+      rows.push(gaugeRow(false, 'threshold', 0.45, R ? '−50 dB' : '-50 dB'));
+      rows.push(gaugeRow(false, 'hysteresis', 0.3, '6 dB'));
+      rows.push(gaugeRow(false, 'attack', 0, '1 ms'));
+      rows.push(gaugeRow(false, 'hold', 0.1, '50 ms'));
+      rows.push(gaugeRow(false, 'release', 0.05, '100 ms'));
+      rows.push(gaugeRow(false, 'range', 0.1, R ? '−80 dB' : '-80 dB'));
+      rows.push(L(S("   seuil d'ouverture (crête du signal)", 'd')));
+      return { title: title, rows: rows };
+    }
+    if (cur === 'chorus') {
+      title = R ? L(S('chorus', 'w')) : L(S('chorus : chorus : ondulation et largeur dans le médium, grave sec', 'w'));
+      rows.push(gaugeRow(false, 'rate', 0.15, R ? '0,8 Hz' : '0.8 Hz'));
+      rows.push(gaugeRow(false, 'depth', 0.2, '2 ms'));
+      rows.push(gaugeRow(false, 'delay', 0.2, '7 ms'));
+      rows.push(gaugeRow(false, 'lowcut', 0.2, '200 Hz'));
+      rows.push(gaugeRow(false, 'mix', 0.5, '50 %'));
+      rows.push(L(S("   vitesse de l'ondulation", 'd')));
+      return { title: title, rows: rows };
+    }
+    if (cur === 'split') {
+      title = R ? L(S('parallèle', 'w'), S(' · 2 branches sur 4', 'd')) : L(S('parallèle : 2 / 4 branches, retards alignés automatiquement', 'w'));
+      rows.push(gaugeRow(false, 'mode', 1, 'bandes'));
+      rows.push(gaugeRow(false, 'coupure 1', 0.3, '150 Hz'));
+      rows.push(L(S('   copie : chaque branche reçoit tout · bandes : crossover LR4, une bande par branche', 'd')));
+      if (!R) rows.push(L(S("   Entrée pour régler · + ajoute une branche · x défait le parallèle (garde la branche de l'ampli)", 'd')));
+      return { title: title, rows: rows };
+    }
+    if (cur === 'header') {
+      title = R ? L(S('branche 2', 'w'), S(' · > 150 Hz', 'd')) : L(S('branche 2 (> 150 Hz)', 'w'));
+      rows.push(gaugeRow(false, 'gain', 0.85, '0 dB'));
+      rows.push(gaugeRow(false, 'phase', 0, '0°'));
+      rows.push(gaugeRow(false, R ? 'muet' : 'mute', 0, F.muted ? 'oui' : 'non').map(function (s, i) { return i === 4 ? S(s.t, fx('mute', 'fx-w')) : s; }));
+      rows.push(gaugeRow(false, 'solo', 0, 'non'));
+      rows.push(L(S('   gain de la branche avant la somme', 'd')));
+      return { title: title, rows: rows };
+    }
+    if (cur === 'nam') {
+      var m = ev('keep') ? 'Angel_v2' : F.model, brand = ev('keep') ? 'Trace' : 'MESA 800D', id = ev('keep') ? 'm003' : 'm002';
+      title = R ? L(S('nam', 'w'), S(' · branche > 150 Hz', 'd')) : L(S('nam (branche > 150 Hz) · modèle', 'w'));
+      rows.push(L(S(' ' + m, 'gb'), S('   [' + brand + ']', 'd')));
+      rows.push(L(S(' ' + id, 'd'), S('   IR requise', 'y')));
+      if (!R) rows.push(L(S(' Entrée : changer de modèle, essayé dans la chaîne', 'd')));
+      return { title: title, rows: rows };
+    }
+    if (cur === 'merge') {
+      title = R ? L(S('sortie du parallèle', 'w'), S(' · 2 branches', 'd')) : L(S('sortie du parallèle · 2 branches sommées', 'w'));
+      if (R) {
+        rows.push(L(S(' ◇ ', 'y'), S('somme · bandes', 'd')));
+        rows.push(L(S(' < 150 Hz −2 dB  ·  > 150 Hz 0 dB', 'b')));
+      } else {
+        rows.push(L(S(' ◇ somme de 2 branches', 'y'), S('   bandes', 'd')));
+        rows.push(L(S(' < 150 Hz −2 dB  ·  > 150 Hz 0 dB', 'b')));
+        rows.push(L(S(' a : ajouter après le parallèle · i : à la fin de la 1re branche · ↑ : le parallèle (◆)', 'd')));
+        rows.push(L(S(' (niveau et mix propres à la sortie : à venir)', 'd')));
+      }
+      return { title: title, rows: rows };
+    }
+    if (x === 'empty') {
+      if (R) return { title: L(), rows: [] };
+      return { title: L(S('réglages', 'w')), rows: [L(S('   Chaîne vide : a ouvre le catalogue (nam, ir, effets).', 'd'))] };
+    }
+    return { title: L(), rows: [] };
+  }
+
+  // ------------------------------------------------------------ le sélecteur sur place
+  function pickerBox() {
+    var R = rule(), ab = v() === 'pickerab', fresh = ev('cnotrial') || ev('calib') && false;
+    var trialOn = !fresh, rows = [], title, right = null;
+    var list = [['m001', 'IR incluse', 'B7K Ultra', 'Darkglass'], ['m002', 'IR requise', '800D Modern', 'MESA 800D'], ['m003', 'IR requise', 'Angel_v2', 'Trace']];
+    var curRow = fresh ? 1 : 2;
+    if (R) {
+      title = L(S('Modèle', 'yb' + fx('other', 'fx-w')), S(' · branche > 150 Hz', 'y'));
+      list.forEach(function (it, i) {
+        var here = i === curRow, isActual = i === 1, heard = ab ? isActual : (fresh ? isActual : i === curRow);
+        var row = L(S(here ? ' ▶ ' : '   ', 'yb'), S(heard ? '♪' : ' ', 'gb'), S(' '), S(isActual ? 'B' : ' ', isActual ? 'iw' : ''), S(' '));
+        row.push(S((it[2] + '              ').slice(0, 14), here ? 'w' : ''));
+        row.push(S(' ' + it[0] + '   ', 'd'), S(it[1], it[1] === 'IR requise' ? 'y' : 'd'), S('   [' + it[3] + ']', 'd'));
+        rows.push(row);
+      });
+      return box(title, null, rows, 15, 'y');
+    }
+    title = L(S('nam (branche > 150 Hz) · choisir le modèle', 'yb'));
+    rows.push(L(S(' / pour filtrer', 'd')));
+    list.forEach(function (it, i) {
+      var here = i === curRow, isActual = i === 1;
+      var row = L(S(here ? ' ▶ ' : '   ', 'yb'), S(it[0] + '   ', 'd'), S(it[1], it[1] === 'IR requise' ? 'y' : 'd'), S('  '), S((it[2] + '             ').slice(0, 13), here ? 'w' : ''));
+      if (isActual) row.push(S('● actuel' + (ab ? ' ◀ écouté (c)' : ''), 'g'));
+      else if (here && trialOn) row.push(S('◀ à l\'essai', 'y'));
+      row.push(S('    [' + it[3] + ']', 'd'));
+      rows.push(row);
+    });
+    return box(title, null, rows, 15, 'y');
+  }
+
+  // ------------------------------------------------------------ les fenêtres
+  function win(title, tcls, rows, inner, bc) {
+    var out = [boxTop(title, null, inner, bc + ' pb')];
+    rows.forEach(function (r) {
+      r = pad(cut(r, inner), inner).map(function (x) { return /pb|iy|ig|ic|iw|ir/.test(x.c) ? x : S(x.t, (x.c ? x.c + ' ' : '') + 'pb'); });
+      out.push([S('│', bc + ' pb')].concat(r, [S('│', bc + ' pb')]));
+    });
+    out.push([S('└' + rep('─', inner) + '┘', bc + ' pb')]);
+    return out;
+  }
+  function over(out, top, col, rows) { rows.forEach(function (r, i) { out[top + i] = overlay(out[top + i], col, r); }); }
+  var BANK = [['p1', 'Jazz rond', 'comp 4:1 › nam·SVT Classic › ir·8x10'], ['p2', 'Muff fuzz', 'gate -50 › ◆[ direct | nam·800D Modern › ir·Powerhouse 410 ] › chorus › reverb'],
+              ['p3', 'Chill verse', 'nam·B7K Ultra › chorus'], ['p4', 'SVT clair', 'nam·SVT Classic › ir·8x10'], ['p5', 'Reggae rond', 'lpf 800 › nam·Angel_v2 › ir·Powerhouse 410'],
+              ['p6', 'Dub', 'nam·Angel_v2 › delay › reverb'], ['p7', 'Punk chorus', 'nam·B7K Ultra › chorus']];
+  function windows(out) {
+    var R = rule(), x = v();
+    if (x === 'catalog') {
+      var CAT = [['nam', "modèle NAM : l'ampli ou la pédale capturée"], ['ir', "IR de baffle (ou un mélange de la bibliothèque)"], ['gain', 'volume fixe : remonter un modèle trop discret, baisser avant un effet'],
+                 ['gate', "noise gate : silence entre les notes (souffle d'un modèle saturé)"], ['comp', 'compresseur : tenir le niveau (slap, attaques), compression parallèle avec mix'],
+                 ['hpf', 'passe-haut : nettoie le très grave (infra, souffle des HP)'], ['lpf', "passe-bas : adoucit l'aigu (cordes, souffle, fizz d'un modèle saturé)"],
+                 ['peak', "bande d'EQ en cloche : creuser ou bomber une zone"], ['lowshelf', 'plateau grave : plus ou moins de bas sous la fréquence'],
+                 ['highshelf', "plateau aigu : plus ou moins de présence et d'air"], ['delay', 'écho : répétitions de plus en plus sombres (réinjection filtrée)'],
+                 ['chorus', 'chorus : ondulation et largeur dans le médium, grave sec'], ['reverb', "réverbe : un peu d'espace (in-ears), grave sec sous lowcut"]];
+      var rows = [];
+      if (R) rows.push(L(S(' filtre ', 'd'), S('▏', 'g')));
+      else { rows.push(L(S('ajouter après le curseur', 'cb'), S('   filtre : '), S('▏', 'y'))); rows.push(L()); }
+      CAT.forEach(function (c, i) { rows.push(L(S(i === 0 ? ' ▶ ' : '   ', 'cb'), S((c[0] + '          ').slice(0, 10), i === 0 && R ? 'ic' : (i === 0 ? 'w' : '')), S((R ? ' ' : '') + c[1], 'd'))); });
+      if (!R) { rows.push(L()); rows.push(L(S('tape pour filtrer · ↑↓ · Entrée ajoute · Échap annule', 'd'))); }
+      over(out, R ? 3 : 5, 7, win(R ? L(S('Ajouter après chorus', 'cb pb')) : L(S('catalogue', 'w pb')), '', rows, 93, 'c'));
+    }
+    if (x === 'bank' || ev('broken')) {
+      var rows2 = [], cur = ev('broken') ? 2 : 2;
+      if (!R) rows2.push(L(S(' / pour filtrer', 'd')));
+      BANK.forEach(function (p, i) {
+        var here = i === cur, playing = i === 1;
+        if (R) {
+          var bad = ev('broken') && i === 2;
+          var name = (p[1] + '             ').slice(0, 13);
+          rows2.push(L(S(here ? ' ▶ ' : '   ', 'cb'), S(playing ? '♪ ' : '  ', 'gb'), S(name, (here ? 'ic' : (playing ? 'gb' : '')) + (bad ? fx('broken', 'fx-r') : '')), S(bad ? ' ✕ ' : '   ', 'r'), S(p[2].replace('-50', '−50'), 'd')));
+        } else {
+          rows2.push(L(S(here ? ' ▶ ' : '   ', 'cb'), S((p[0] + '      ').slice(0, 8), 'd'), S((p[1] + '             ').slice(0, 13), here ? 'w' : ''), S(p[2], 'd')));
+        }
+      });
+      if (!R) { rows2.push(L()); rows2.push(L(S('  ↑↓ choisir · Entrée charger · / filtrer · Échap fermer · S enregistrer la chaîne', 'd'))); }
+      over(out, R ? 3 : 4, 10, win(R ? L(S('Presets', 'cb pb'), S(' · 7', 'd pb')) : L(S('Banque de presets', 'w pb')), '', rows2, 88, 'c'));
+    }
+    if (x === 'naming' && R) {
+      over(out, 5, 30, win(L(S('Nom du preset', 'yb pb')), '', [L(S(' Muff fuzz'), S('▏', 'g'))], 48, 'y'));
+    }
+    if (x === 'confirm') {
+      if (R) {
+        over(out, 6, 24, win(L(S('Remplacer la chaîne sans nom ?', 'w pb')), '', [
+          between(L(S(' ▶ Garder ma chaîne ', 'iw')), L(S('Échap  ④ ', 'd')), 60),
+          between(L(S('   Enregistrer d\'abord')), L(S('S     ', 'd')), 60),
+          between(L(S('   Charger « Chill verse »')), L(S('Entrée  ③ ', 'd')), 60)], 60, ''));
+      } else {
+        over(out, 8, 14, win(L(S("La chaîne sans nom n'est pas enregistrée", 'w pb')), '', [
+          L(S(' Charger « Chill verse » la remplacerait : elle n\'a pas de preset où rester.')), L(),
+          L(S('   Rester sur cette chaîne              '), S('Échap            ', 'w'), S('④', 'd')),
+          L(S('   L\'enregistrer d\'abord                '), S('S', 'w')),
+          L(S(' ▶ Charger « Chill verse » quand même   ', 'iw'), S('Entrée           ', 'w'), S('③', 'd'))], 78, ''));
+      }
+    }
+    if (x === 'revert') {
+      if (R) {
+        over(out, 6, 24, win(L(S('Revenir à Muff fuzz enregistré ?', 'w pb')), '', [
+          between(L(S(' ▶ Garder mes réglages ', 'iw')), L(S('Échap  ③ · ④ ', 'd')), 60),
+          between(L(S("   Revenir à l'enregistré")), L(S('R     ', 'd')), 60)], 60, ''));
+      } else {
+        over(out, 10, 22, win(L(S("Revenir à « Muff fuzz » tel qu'enregistré ?", 'w pb')), '', [
+          L(S(' Tes réglages de ce preset seraient perdus.')), L(),
+          L(S(' ▶ Garder mes réglages                ', 'iw'), S('Entrée · Échap   ', 'w'), S('③ · ④', 'd')),
+          L(S('   Revenir à la version enregistrée   '), S('R', 'w'))], 62, ''));
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ le bas de l'écran
+  function ecoute() {
+    var R = rule(), path;
+    var model = v() === 'picker' ? 'Angel_v2' : (ev('keep') ? 'Angel_v2' : '800D Modern');
+    if (v() === 'empty') return R ? L(S('♪ Sans nom', 'gb'), S('   basse', 'd')) : L(S(' ♪ chaîne :', 'gb'), S(' basse › (vide)'));
+    var b1 = nNam() === 2 ? 'nam·B7K Ultra' : 'direct';
+    if (F.ab) path = 'basse › nam·' + model + ' › ir·Powerhouse 410';
+    else path = 'basse › ' + (R ? 'gate' : 'gate -50') + (F.gain ? ' › gain' : '') + ' › ◆[ ' + b1 + ' | nam·' + model + ' › ir·Powerhouse 410 ]' + (F.removed ? '' : ' › chorus') + ' › reverb';
+    if (R) return L(S('♪ ' + (unnamed() ? 'Sans nom' : presetName()), 'gb'), S('   ' + path, 'd'));
+    return L(S(' ♪ chaîne :', 'gb'), S(' ' + path));
+  }
+  function measures() {
+    var load = state.load === 'high' ? null : (nNam() === 2 ? '31 %' : '15 %');
+    var right = load ? L(S('limiteur ', 'd'), S('0 dB'), S('   charge ', 'd'), S(load), S('   craquements ', 'd'), S('0'))
+                     : L(S('limiteur ', 'd'), S('0 dB'), S('   '), S(' CHARGE 86 % ', 'iy'), S('   craquements ', 'd'), S('0'));
+    return between(L(S(' in '), S(rep('█', 9), 'g'), S(rep('░', 3), 'tr'), S('  −17,1 dB   out '), S(rep('█', 8), 'g'), S(rep('░', 4), 'tr'), S('  −18,4 dB')), right.concat([S(' ')]), W);
+  }
+  var TODAY = {
+    gain: 'gain ajouté — mais le volume est aligné sur le DI : il ne changera pas la sortie, seulement la saturation de ce qui suit',
+    remove: 'chorus retiré', cut: 'gate -50 coupé', mop: 'm / o / p agissent sur une branche', mute: 'muet : oui',
+    mergex: 'sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆)',
+    nest: 'un seul niveau de parallèle : sors le bloc avec [ ou ], ou ajoute une branche avec +',
+    nothing: 'la sortie somme les branches ; ses réglages propres (niveau, mix) viendront',
+    param: 'reverb : decay = 1.6 s', locked: "rien ne s'édite depuis les réglages : Échap revient à la chaîne",
+    vol: "volume du preset +4 dB — après l'alignement sur le DI, S pour l'enregistrer", volmax: "volume du preset : +12 dB, c'est la borne",
+    ab: 'A/B : sans effets (r pour les remettre)', next: 'preset « Chill verse » chargé (3/7)',
+    save: 'preset « Muff fuzz » enregistré (library/presets/muff-fuzz.preset.toml)',
+    savefail: 'preset « Muff fuzz » non enregistré : Permission denied (os error 13)',
+    cnotrial: "c compare l'actuel et l'essai : choisis d'abord un autre modèle avec ↑↓",
+    keep: 'nam·Angel_v2 (branche > 150 Hz) : « Angel_v2 » gardé',
+    calib: 'calibrer (e) se fait dans la Bibliothèque (1), sur le modèle', broken: 'preset « Chill verse » : illisible'
+  };
+  function todayMessage() {
+    if (state.ev) return TODAY[state.ev];
+    if (v() === 'pickerab') return "tu réentends l'actuel : « 800D Modern » (c pour revenir à l'essai)";
+    return '';
+  }
+  function ruleMessage() {
+    var a = FX === state.ev;
+    switch (state.ev) {
+      case 'remove': return L(S('Chorus retiré', a ? 'fx-w' : ''));
+      case 'nest': return L(S('! Un seul niveau de parallèle', 'y' + (a ? ' fx-y' : '')));
+      case 'save': return L(S('✓ Preset enregistré', 'g' + (a ? ' fx-g' : '')));
+      case 'savefail': return L(S('✕ Preset non enregistré · détail dans le journal', 'r' + (a ? ' fx-r' : '')));
+      case 'broken': return L(S('✕ Chill verse illisible · détail dans le journal', 'r' + (a ? ' fx-r' : '')));
+    }
+    return L();
+  }
+  // la barre avec les règles : deux lignes fixes ; ce qui ne s'applique pas ici passe en gris
+  function ruleBar() {
+    var x = v(), cur = cursor(), exits = L(S('h aide   q quitter', 'd'));
+    function two(a, right, b) { return [between(L(S(' ' + a, 'd')), (right || L()).concat([S(' ')]), W), L(S(b ? ' ' + b : '', 'd'))]; }
+    if (x === 'params') return two('↑↓ réglage   ←→ valeur   Maj+←→ fin   , . volume   r sans effets', L(S('Échap chaîne', 'd' + fx('locked', 'fx-w'))));
+    if (x === 'picker' || x === 'pickerab') return [between(L(S(' '), S('↑↓ essayer', 'd' + fx('cnotrial', 'fx-w')), S('   Entrée garder   c comparer   o bloc seul   r sans effets   / filtrer', 'd')), L(S('Échap annuler ', 'd')), W), L()];
+    if (x === 'catalog') return two('↑↓ choisir   Entrée ajouter', L(S('Échap annuler', 'd')));
+    if (x === 'bank') return two('↑↓ choisir   Entrée charger   / filtrer   n vierge', L(S('Échap fermer', 'd')));
+    if (x === 'naming') return two('Entrée enregistrer', L(S('Échap annuler', 'd')));
+    if (x === 'confirm') return two('↑↓ choisir   Entrée valider', L(S('Échap garder   S enregistrer', 'd')));
+    if (x === 'revert') return two('↑↓ choisir   Entrée valider', L(S('Échap garder   R revenir', 'd')));
+    // la chaîne
+    var amp = cur === 'nam', inSplit = cur === 'split' || cur === 'header' || cur === 'nam', none = cur === 'none', merge = cur === 'merge';
+    function e(text, onHere, key) { return S(text, (onHere ? 'd' : 'tr') + (key ? fx(key, 'fx-w') : '')); }
+    var g = '   ';
+    var l1 = L(S(' '), e('←→↑↓ aller', !none), S(g), e(amp ? 'Entrée choisir' : 'Entrée régler', !none && !merge), S(g), e('a ajouter', true),
+               S(g), e('[ ] déplacer', !none && !merge && cur !== 'header'),
+               S(g), e('x retirer', !none && !merge), S(g), e('b couper', !none && !merge && cur !== 'split'));
+    var l2 = L(S(' '), e('s parallèle', !none && !merge && !inSplit), S(g), e('+ branche', inSplit, 'mop'), S(g), e('m muet', cur === 'header', 'mop'),
+               S(g), e(', . volume', true), S(g), e('r sans effets', true), S(g), e('PgDn/PgUp preset', true, 'next'), S(g), e('P banque', true), S(g), e('S enregistrer', !none));
+    return [between(l1, exits.concat([S(' ')]), W), l2];
+  }
+  var TODAY_BAR = {
+    bloc: [' ←→ série   Entrée régler   a/i ajouter   s parallèle                h aide   1 Bibliothèque 3 Set   q quitter ',
+           ' [ ] déplacer   x retirer   b couper   v vumètres   r sans effets   , . volume   PgDn/PgUp preset   t TOML   … '],
+    split: [' ↓ branches   Entrée mode et coupures   + branche   [ ] déplacer     h aide   1 Bibliothèque 3 Set   q quitter ',
+            ' x défaire   a/i ajouter   v vumètres   r sans effets   , . volume   PgDn/PgUp preset   t TOML   …'],
+    header: [' ↑↓ branche   Entrée gain et phase   m muet   o solo   p phase       h aide   1 Bibliothèque 3 Set   q quitter ',
+             ' + branche   x retirer la branche   v vumètres   r sans effets   , . volume   PgDn/PgUp preset   t TOML   …'],
+    nam: [' ←→↑↓ se déplacer   Entrée choisir le modèle   a/i ajouter           h aide   1 Bibliothèque 3 Set   q quitter ',
+          ' s parallèle   [ ] déplacer   x retirer   b couper   v vumètres   r sans effets   , . volume   …'],
+    merge: [' a ajouter après le parallèle   i à la fin de la 1re branche         h aide   1 Bibliothèque 3 Set   q quitter ',
+            ' ←→ se déplacer   ↑ le parallèle (◆)   v vumètres   r sans effets   , . volume   PgDn/PgUp preset   t TOML   … '],
+    empty: [' a ajouter un bloc (nam, ir, effets)   v vumètres   r sans effets    h aide   1 Bibliothèque 3 Set   q quitter ',
+            ' , . volume   PgDn/PgUp preset   t TOML   S enregistrer   P banque   n vierge   * tap   k clic   u accordeur'],
+    params: [' ↑↓ réglage   ←→ valeur   Maj+←→ pas fin   Échap retour à la chaîne   , . volume', ''],
+    catalog: [' tape pour filtrer   ↑↓ choisir   Entrée ajouter   Échap annuler', ''],
+    picker: [" Échap revenir à l'ancien   ↑↓ essayer dans la chaîne   Entrée garder   c actuel / essai   o ce bloc seul", ' r sans effets   / filtrer'],
+    bank: [' ↑↓ choisir   Entrée charger   / filtrer   n vierge   Échap fermer', ''],
+    naming: [' tape le nom   Entrée enregistrer   Échap annuler', ''],
+    confirm: [" ↑↓ choisir   S enregistrer d'abord   Entrée quand même   Échap rester", ''],
+    revert: [' ↑↓ choisir   R revenir   Échap garder', '']
+  };
+  function todayBar() {
+    var x = v(), cur = cursor(), k;
+    if (x === 'pickerab') k = 'picker';
+    else if (TODAY_BAR[x] && ['bloc', 'toml'].indexOf(x) < 0) k = x;
+    else k = cur === 'split' ? 'split' : cur === 'header' ? 'header' : cur === 'nam' ? 'nam' : cur === 'merge' ? 'merge' : 'bloc';
+    return TODAY_BAR[k].map(function (t) { return L(S(t, 'd')); });
+  }
+
+  // ------------------------------------------------------------ l'écran
+  function screen() {
+    var R = rule(), x = v(), out = [header()];
+    if (!R) out.push(tabsLine());
+    if (!R && x === 'naming') out.push(L(S(' nom du preset : ', 'y'), S('Muff fuzz█')));
+    var picking = x === 'picker' || x === 'pickerab';
+    if (picking) {
+      out = out.concat(synBox(4)).concat(pickerBox());
+    } else {
+      out = out.concat(synBox(SYN - (x === 'toml' ? 2 : 0) - (!R && x === 'naming' ? 1 : 0)));
+      var p = panel(), n = x === 'toml' ? PAN - 1 : PAN;
+      out = out.concat(box(p.title.length ? p.title : L(), null, p.rows, n, p.focus ? 'c' : 'd'));
+      if (x === 'toml') {
+        var toml = [L(S('name = "Muff fuzz"')), L(S('volume_db = ' + (R ? '3.0' : '3.0'))), L(), L(S('[[block]]')), L(S('kind = "fx"')), L(S('type = "gate"'))];
+        out = out.concat(box(R ? L(S('Preset', 'w'), S(' · TOML', 'd')) : L(S('▾ preset TOML (t)', 'w')), null, toml, 6, 'd'));
+      } else if (!R) {
+        var cmd = x === 'empty' ? '(aucun effet)' : 'chaîne à enregistrer en preset (S) : les branches ne se décrivent pas en ligne de commande';
+        out = out.concat(box(L(S('à copier dans namfoop run', 'w')), null, [L(S(cmd, x === 'empty' ? '' : 'y')), L(S(' ▸ preset TOML (t)', 'd'))], 2, 'd'));
+      }
+    }
+    out.push(ecoute());
+    if (!R) {
+      if (x === 'picker') out.push(L(S("   à l'essai : rien n'est gardé tant que tu ne valides pas (Entrée) · c pour réentendre l'actuel", 'd')));
+      else if (x === 'pickerab') out.push(L(S("   tu réentends l'actuel : c pour revenir à l'essai", 'd')));
+      else out.push(L());
+    }
+    out.push(measures());
+    out.push(R ? ruleMessage() : L(S(todayMessage(), 'y')));
+    var b = R ? ruleBar() : todayBar(); out.push(b[0], b[1]);
+    windows(out);
+    return out.map(function (l) { return pad(cut(l, W), W); });
+  }
+
+  // ------------------------------------------------------------ la légende sous l'écran
+  var EVENTS = {
+    gain: ['Ajouter un gain', "le bloc apparaît sous le curseur et s'allume ; ses réglages portent « ! aligné sur le DI » tant qu'il est dans la chaîne. Aucun texte."],
+    remove: ['Retirer un bloc', "le chorus disparaît du synoptique ; la ligne dit « Chorus retiré » deux secondes."],
+    cut: ['Couper un bloc', "le gate passe en barré gris et s'allume un instant. Aucun texte."],
+    mop: ['Touche de branche hors parallèle', "l'entrée de la touche s'allume dans la seconde ligne de la barre, où elle est en gris : elle ne vaut que dans un parallèle. Aucun texte."],
+    mute: ['Rendre une branche muette', "la branche passe en barré gris, son en-tête s'allume et porte « muet ». Aucun texte."],
+    mergex: ['Retirer depuis « ◇ »', "« ◆ » s'allume : c'est là qu'on retire, déplace ou défait le parallèle. Aucun texte."],
+    nest: ['Parallèle dans un parallèle', "le bloc visé s'allume en ambre et garde « ! » ; la ligne dit « ! Un seul niveau de parallèle » jusqu'au geste suivant."],
+    nothing: ['Rien à régler', "le curseur s'allume un instant. Aucun texte."],
+    param: ['Régler une valeur', "la valeur s'allume dans les réglages. Aucun texte."],
+    locked: ['Touche refusée dans les réglages', "l'entrée « Échap chaîne » de la barre s'allume : c'est elle qui ramène à la chaîne. Aucun texte."],
+    vol: ['Volume du preset', "la valeur s'allume dans le coin du synoptique, et « ● » apparaît près du nom du preset. Aucun texte."],
+    volmax: ['Volume en butée', "la valeur s'allume dans le coin du synoptique, sans changer. Aucun texte."],
+    ab: ['Sans effets', "le bandeau SANS EFFETS apparaît dans l'en-tête, et les effets passent en barré gris. Aucun texte."],
+    next: ['Preset suivant', "le nom du preset change dans l'en-tête et s'allume. Aucun texte."],
+    save: ['Enregistrer', "le nom du preset s'allume en vert, « ● » disparaît, et la ligne dit « ✓ Preset enregistré » deux secondes."],
+    savefail: ['Enregistrement impossible', "le nom du preset s'allume en rouge et porte « ✕ » ; la ligne dit ce qui a échoué. L'erreur brute va dans le journal."],
+    cnotrial: ['Comparer sans essai', "l'entrée « ↑↓ essayer » de la barre s'allume : il faut d'abord essayer un autre modèle. Aucun texte."],
+    keep: ['Garder l\'essai', "le sélecteur se ferme ; le bloc prend le nouveau modèle et s'allume. Aucun texte."],
+    calib: ['Calibrer depuis le sélecteur', "l'espace « 1 Bibliothèque » de l'en-tête s'allume : c'est là qu'on calibre. Aucun texte."],
+    broken: ['Preset illisible', "sa ligne s'allume en rouge dans la banque et garde « ✕ » ; la ligne du bas dit ce qui a échoué."]
+  };
+  var VIEWS = {
+    bloc: "Le curseur sur un effet de la série. Avec les règles, la barre a deux lignes fixes ; la seconde commence par le parallèle, en gris tant que le curseur n'y est pas.",
+    split: "Le curseur sur « ◆ », l'entrée du parallèle : ses réglages (mode, coupures) sont en dessous. « s parallèle » et « b couper » passent en gris.",
+    header: "Le curseur sur l'en-tête d'une branche : gain, phase, muet, solo. La ligne des branches est en clair.",
+    branchblock: "Le curseur sur un modèle dans une branche : Entrée ouvre le sélecteur, le verbe de la barre devient « choisir ».",
+    merge: "Le curseur sur « ◇ », la sortie du parallèle : seuls se déplacer et ajouter après lui valent ici, le reste est en gris.",
+    empty: "La chaîne vide : ce qui manque, et la touche qui le remplit, comme les écrans vides du Set.",
+    params: "Les réglages d'un effet : la liste a la main, le cadre passe en cyan. Les valeurs sont écrites à la française.",
+    catalog: "Le catalogue pour ajouter un bloc : on tape pour filtrer, la barre dit choisir, ajouter, annuler.",
+    picker: "Le sélecteur sur place, un autre modèle à l'essai : « ♪ » marque ce qu'on entend, « B » l'actuel.",
+    pickerab: "La comparaison : on réentend l'actuel. « ♪ » passe sur lui ; le reste ne bouge pas.",
+    bank: "La banque de presets : « ♪ » marque le preset qui joue.",
+    naming: "La saisie du nom d'une chaîne sans nom, avant de l'enregistrer.",
+    toml: "Le TOML du preset déplié. Avec les règles, il prend la place du panneau de la commande, qui disparaît.",
+    confirm: "Charger un preset alors que la chaîne sans nom n'est pas enregistrée : la Question, et sa réponse sûre, garder la chaîne.",
+    revert: "Revenir au preset tel qu'enregistré : une Question, la réponse sûre surlignée."
+  };
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function cell(t) {
+    return esc(t).replace(/[①②③④]/g, function (ch) { return '<span class="fw fwc">' + ch + '</span>'; })
+      .replace(/[●◀✕✓◆◇♪⚠▶▸▾]/g, function (ch) { return '<span class="fw">' + ch + '</span>'; });
+  }
+  function caption() {
+    if (state.ev) {
+      var e = EVENTS[state.ev];
+      return '<strong>' + esc(e[0]) + '.</strong> Aujourd\'hui : <span class="m">' + esc(TODAY[state.ev]) + '</span><br>Avec les règles : ' + esc(e[1]);
+    }
+    return esc(VIEWS[state.view]);
+  }
+  function render() {
+    document.getElementById('screen').innerHTML = screen().map(function (line) {
+      return line.map(function (s) { return s.c ? '<span class="' + s.c + '">' + cell(s.t) + '</span>' : cell(s.t); }).join('');
+    }).join('\n');
+    document.getElementById('caption').innerHTML = caption();
+    Array.prototype.forEach.call(document.querySelectorAll('.seg[data-key]'), function (seg) {
+      var key = seg.getAttribute('data-key');
+      Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {
+        b.setAttribute('aria-pressed', String(state[key] === b.getAttribute('data-v')));
+      });
+    });
+    FX = null;
+  }
+  // chaque geste : la vue où il se joue, et ce qu'il change
+  var SETUP = {
+    gain: function () { state.view = 'bloc'; F.gain = true; state.dirty = 'yes'; },
+    remove: function () { state.view = 'bloc'; F.removed = true; state.dirty = 'yes'; },
+    cut: function () { state.view = 'bloc'; F.cut = true; state.dirty = 'yes'; },
+    mop: function () { state.view = 'bloc'; },
+    mute: function () { state.view = 'header'; F.muted = true; state.dirty = 'yes'; },
+    mergex: function () { state.view = 'merge'; },
+    nest: function () { state.view = 'branchblock'; },
+    nothing: function () { state.view = 'merge'; },
+    param: function () { state.view = 'params'; F.decay = '1.6'; state.dirty = 'yes'; },
+    locked: function () { state.view = 'params'; },
+    vol: function () { state.view = 'bloc'; F.vol = 4; state.dirty = 'yes'; },
+    volmax: function () { state.view = 'bloc'; F.vol = 12; },
+    ab: function () { state.view = 'bloc'; F.ab = true; },
+    next: function () { state.view = 'bloc'; F.next = true; state.dirty = 'no'; },
+    save: function () { state.view = 'bloc'; state.dirty = 'no'; },
+    savefail: function () { state.view = 'bloc'; state.dirty = 'yes'; },
+    cnotrial: function () { state.view = 'picker'; },
+    keep: function () { state.view = 'branchblock'; state.dirty = 'yes'; },
+    calib: function () { state.view = 'picker'; },
+    broken: function () { state.view = 'bank'; }
+  };
+
+  document.querySelector('.controls').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    clearTimeout(timer);
+    var seg = b.closest('.seg[data-key]');
+    if (seg) {
+      var key = seg.getAttribute('data-key');
+      state[key] = b.getAttribute('data-v');
+      if (key === 'view') resetFlags();
+      state.ev = null;
+    }
+    var f = b.getAttribute('data-fire');
+    if (f) {
+      resetFlags(); FX = f; state.ev = f; SETUP[f]();
+      // avec les règles, une information et un « fait » s'effacent en deux secondes
+      if (rule() && (f === 'remove' || f === 'save')) timer = setTimeout(function () { state.ev = null; render(); }, 2000);
+    }
+    render();
+  });
+
+  // un lien peut ouvrir une vue : #today-picker, #rule-bank
+  var h = (location.hash || '').slice(1).split('-');
+  if (h.length === 2 && (h[0] === 'today' || h[0] === 'rule') && VIEWS[h[1]]) { state.mode = h[0]; state.view = h[1]; }
+  window.__screen = screen;
+  window.__state = state;
+  render();
+})();
+</script>
+</body>
+</html>
