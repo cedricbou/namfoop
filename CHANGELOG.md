@@ -6,6 +6,10 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#538)
+- **`CHARGE` et `LIMITEUR` restent affichés une demi-seconde** à leur valeur la plus haute avant de
+  retomber : une pointe se lit, et des pointes rapprochées ne font plus clignoter l'aplat.
+
 ### Corrigé (#533)
 - **Sur scène, le premier son joue dès le lancement.** Le premier morceau du set s'affichait mais
   son son n'était pas chargé : la basse sortait en direct, sans limiteur, jusqu'au premier

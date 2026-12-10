@@ -468,6 +468,7 @@ pub fn run(
     }
     let mut midi = start_with.midi.take();
     let midi_label = midi.as_ref().map(|m| format!(" · MIDI {}", m.description())).unwrap_or_default();
+    let (mut load, mut limited) = (ui::Held::default(), ui::Held::default());
     let mut status = ui::Status {
         device: format!("{}{midi_label} — q pour quitter", stream_label(cfg)),
         in_mark: cal.input_peak_dbfs(),
@@ -664,8 +665,11 @@ pub fn run(
             let m = engine.meters();
             status.in_peak = m.in_peak.max(status.in_peak * 0.85); // retombée douce
             status.out_peak = m.out_peak.max(status.out_peak * 0.85);
-            status.load = m.load.max(status.load * 0.9);
-            status.limiter = m.limiter_db.max(status.limiter * 0.85);
+            // la charge et le limiteur tiennent leur crête une demi-seconde avant de retomber :
+            // une pointe se lit, et des pointes rapprochées ne font pas clignoter l'aplat
+            let now_ms = start.elapsed().as_millis() as u64;
+            status.load = load.update(m.load, now_ms, 0.9);
+            status.limiter = limited.update(m.limiter_db, now_ms, 0.85);
             status.xruns = engine.xruns();
             // vumètres du synoptique : montée immédiate, descente 28 dB/s
             st.update_meters(start.elapsed().as_millis() as u64, m.in_peak, m.out_peak);

@@ -26,6 +26,33 @@ pub(super) const LOAD_PERCENT: f32 = 80.0;
 /// Le nombre de craquements à partir duquel on le dit : le premier.
 pub(super) const XRUNS: f32 = 1.0;
 
+/// Le temps (ms) qu'une crête reste affichée avant de retomber : assez pour lire un nombre, et
+/// pour que des pointes rapprochées donnent un aplat stable plutôt qu'un clignotement.
+pub const HOLD_MS: u64 = 500;
+
+/// **Le maintien d'une mesure qui retombe** — la charge, la réduction du limiteur : la valeur la
+/// plus haute tient [`HOLD_MS`], puis retombe par paliers. Une mesure plus haute s'affiche tout de
+/// suite et relance le délai. L'instant est fourni par l'appelant : rien ici ne lit l'horloge.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Held {
+    value: f32,
+    peak_at_ms: u64,
+}
+
+impl Held {
+    /// Rend la valeur à afficher pour `measured`, lu à `now_ms`. `decay` est ce qu'il reste de la
+    /// valeur à chaque appel une fois le maintien passé (0,9 : elle perd un dixième par tour).
+    pub fn update(&mut self, measured: f32, now_ms: u64, decay: f32) -> f32 {
+        if measured >= self.value {
+            self.value = measured;
+            self.peak_at_ms = now_ms;
+        } else if now_ms.saturating_sub(self.peak_at_ms) >= HOLD_MS {
+            self.value = measured.max(self.value * decay);
+        }
+        self.value
+    }
+}
+
 /// Où une mesure sort du normal.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Limit {

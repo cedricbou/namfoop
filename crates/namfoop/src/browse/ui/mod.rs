@@ -21,6 +21,7 @@ mod fx;
 mod header;
 /// La ligne de mesures : les niveaux, et les indicateurs qui passent en aplat hors du normal.
 mod measures;
+pub use measures::Held;
 mod picker;
 mod prompt;
 mod rows;
