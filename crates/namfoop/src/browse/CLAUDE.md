@@ -496,9 +496,13 @@ pas en les lisant :
   message, la barre. Un écran n'y apporte que ses données (`docs/design/regles-interface.md` § 3) ;
 - **la ligne de mesures** (`measures.rs`, § 7) : ses indicateurs sont des **données**
   (`INDICATORS` : nom, mesure lue dans `Status`, seuil, couleur de l'aplat) et le dessin est le
-  même pour tous. Elle ne coupe rien, quelque chose cède : `→ modèle`, la largeur des barres, les
-  indicateurs **au repos** (`YIELDS`), puis les niveaux eux-mêmes ; un indicateur hors du normal
-  ne cède jamais. `LOAD_PERCENT`, le seuil de charge, n'est pas mesuré sur le Pi ;
+  même pour tous. La charge en a **deux** : au repos la médiane des buffers de la dernière seconde
+  (`Status::load`, lue par la boucle sur `engine::Engine::load_summary`, remise à zéro chaque
+  `LOAD_WINDOW_MS`), hors du normal la pointe tenue (`Status::load_peak`) — avec `schedutil`, le
+  buffer le plus lent vaut deux à quatre fois la médiane sans qu'aucun craquement ne suive. La
+  ligne ne coupe rien, quelque chose cède : `→ modèle`, la largeur des barres, les indicateurs
+  **au repos** (`YIELDS`), puis les niveaux eux-mêmes ; un indicateur hors du normal ne cède
+  jamais. `LOAD_PERCENT`, le seuil de charge, n'est pas mesuré sur le Pi ;
 - **les états de l'en-tête** (`header.rs`, § 7) : c'est le dessin qui tait la source `Preset`,
   `engine::tempo::TempoSource::label` les nomme toutes pour `run` et la trace. À l'étroit, le nom
   du programme cède sa place avant que le tempo et `HORLOGE PERDUE` ne soient coupés ;
