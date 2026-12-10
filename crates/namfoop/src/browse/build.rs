@@ -343,4 +343,60 @@ mod tests {
         drop(tx);
         assert_eq!(drain(&rx, &mut wanted, &mut banks), Drained { chain: false, closed: true });
     }
+
+    /// Crête (dBFS) d'une seconde de sinus à **pleine échelle** passée dans la chaîne.
+    fn full_scale_peak_db(chain: &mut dsp::Chain) -> f32 {
+        let mut peak = 0.0f32;
+        let mut n = 0usize;
+        while n < 48_000 {
+            let mut buf: Vec<f32> = (n..n + 64).map(|i| (i as f32 * 0.0144).sin()).collect();
+            chain.process(&mut buf);
+            // la première demi-seconde laisse le modèle s'établir
+            if n >= 24_000 {
+                peak = buf.iter().fold(peak, |m, x| m.max(x.abs()));
+            }
+            n += 64;
+        }
+        dsp::gain_to_db(peak)
+    }
+
+    /// **Toute chaîne bâtie pour les écrans finit par le limiteur**, et sa réduction arrive dans
+    /// la case que la ligne de mesures lit ; **la chaîne vide du démarrage, elle, n'en a pas** :
+    /// tant qu'aucune chaîne n'est installée, la sortie est l'entrée, à pleine échelle.
+    #[test]
+    fn a_chain_built_for_the_screens_holds_full_scale_under_the_limiter() {
+        use super::super::plan::PlanBlock;
+        use std::sync::atomic::Ordering;
+        let reduction = |m: &AtomicU32| f32::from_bits(m.swap(0, Ordering::Relaxed));
+
+        // ce que le moteur joue avant la première installation (`browse/mod.rs`)
+        let mut empty = dsp::Chain::new();
+        let direct = full_scale_peak_db(&mut empty);
+        assert!(direct.abs() < 0.01, "chaîne vide : la sortie est l'entrée ({direct:+.2} dBFS)");
+
+        // le cadre des écrans autour d'un modèle et de +48 dB de gain : de quoi passer loin
+        // au-dessus de 0 dBFS sans limiteur
+        let mut conf = LoadedConfig::load(None, true).expect("config ignorée");
+        conf.config.level = crate::config::LevelMode::Raw;
+        assert!(conf.config.limiter, "le limiteur est actif par défaut");
+        let model = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../nam-sys/vendor/NeuralAmpModelerCore/example_models/wavenet.nam");
+        let gain = || PlanBlock::Fx("gain:db=24".parse().expect("effet connu"));
+        let req =
+            Request { blocks: vec![PlanBlock::Nam(model), gain(), gain()], input_db: 0.0, preset: None };
+        let dir = std::env::temp_dir().join(format!("namfoop-build-vide-{}", std::process::id()));
+        let lib = Library::scan(&dir);
+        let meter: Arc<AtomicU32> = Arc::default();
+        let mut spec = amp_args(&dir, 1.0, &req, &Calibration::default())
+            .spec(&conf, Some(meter.clone()))
+            .expect("cadre")
+            .to_chain_spec();
+        spec.blocks = block_specs(&req.blocks, &lib, &req, 1.0);
+        let (mut chain, _) = spec.build_with_meters(48_000, MAX_BLOCK).expect("chaîne");
+        assert_eq!(reduction(&meter), 0.0, "rien n'a encore joué");
+        let out = full_scale_peak_db(&mut chain);
+        let held = reduction(&meter);
+        assert!(out <= -1.0 + 0.01, "le limiteur tient la sortie à -1 dBFS ({out:+.2} dBFS)");
+        assert!(held > 20.0, "et sa réduction est publiée pour l'écran ({held:.1} dB)");
+    }
 }

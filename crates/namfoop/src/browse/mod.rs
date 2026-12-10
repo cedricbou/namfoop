@@ -425,8 +425,13 @@ pub fn run(
         .as_ref()
         .and_then(|r| r.at)
         .filter(|at| st.set.as_ref().is_some_and(|s| s.slot(*at).is_some()));
+    // ce que le premier tour de boucle exécute sans attendre une touche. Le son joué au départ en
+    // est : `play_set_sound` ne fait que **demander** sa chaîne, et jeter sa réponse laisse dans le
+    // fil audio la chaîne vide du démarrage — la basse en direct, sans trim ni limiteur — sous un
+    // écran qui annonce le son
+    let mut first = Action::None;
     if let Some(at) = resumed {
-        st.play_set_sound(at);
+        first = st.play_set_sound(at);
     }
     if let Some(r) = resume.as_ref().filter(|_| !start_with.locked) {
         st.space = r.space;
@@ -438,7 +443,7 @@ pub fn run(
         if let Some(at) =
             st.set.as_ref().and_then(|s| s.flat().first().copied()).filter(|_| resumed.is_none())
         {
-            st.play_set_sound(at);
+            first = st.play_set_sound(at);
         }
         if !st.set.as_ref().is_some_and(|s| s.is_playable()) {
             anyhow::bail!(
@@ -454,7 +459,6 @@ pub fn run(
     // les chaînes des presets sont bâties à l'avance, entre deux demandes
     let mut bank_reqs = bank_requests(&st, &audition);
     let _ = tx_req.send(Job::Bank(bank_reqs.clone()));
-    let mut first = Action::None;
     if start_with.edit {
         // premier modèle (la ligne « son direct » est en tête sans filtre)
         if st.model_list().first() == Some(&state::ModelRow::Direct) {

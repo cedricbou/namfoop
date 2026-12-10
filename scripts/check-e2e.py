@@ -822,6 +822,37 @@ def scenario_midi_set(binaire, lignes, colonnes):
             ec.tuer()
 
 
+def scenario_scene_au_lancement(binaire, lignes, colonnes):
+    """**La scène joue son premier son dès le lancement** (§ 9 de `docs/design/set.md`) : la chaîne
+    du son 1 entre dans le fil audio sans qu'on touche à rien. Sans elle, c'est la chaîne vide du
+    démarrage qui joue — la basse en direct, sans trim, sans niveau et **sans limiteur** — pendant
+    que l'écran annonce le son 1. Seule la trace le dit : l'écran, lui, montre le set."""
+    taille = f"{lignes}×{colonnes}"
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-lancement-") as tmp:
+        bib = set_de_concert(bibliotheque_jetable(os.path.join(tmp, "library")))
+        trace = os.path.join(tmp, "trace.log")
+        ec = Ecran(
+            binaire,
+            ["--no-config", "--backend", "sim", "--device", "4x6",
+             "run", "--set", "concert", "--library", bib],
+            lignes, colonnes, trace,
+        )
+        try:
+            ec.lire(3.0)
+            verifier("son 1/2" in ec.voir(), f"{taille} : la scène s'ouvre sur le son 1 du morceau 1")
+            chaines = [l for l in ec.lignes_de_trace() if "chaîne=" in l]
+            verifier(
+                chaines and "wavenet.nam" in chaines[-1] and "reverb" not in chaines[-1],
+                f"{taille} : au lancement, sans aucune touche, la chaîne du son 1 (« clean ») est "
+                f"dans le fil audio ({chaines[-1:]})",
+            )
+            ec.taper("q")
+            ec.taper("Q")  # la scène demande confirmation
+            verifier(ec.attendre_fin(4.0) == 0, f"{taille} : on quitte proprement")
+        finally:
+            ec.tuer()
+
+
 def scenario_instrument_au_pied(binaire, lignes, colonnes):
     """**Changer d'instrument au pied** (§ 8 de `docs/design/instruments.md`), sur la scène
     verrouillée : un geste propose sans rien changer, le même geste confirme, et la session se
@@ -876,6 +907,15 @@ def scenario_instrument_au_pied(binaire, lignes, colonnes):
             t = ec.voir()
             apres = t[t.rfind("instrument 2 Fretless"):] if "instrument 2 Fretless" in t else ""
             verifier("son 2/2 fuzz" in apres, f"{taille} : le nouvel écran joue le son 2, « fuzz »")
+            # et pas seulement à l'écran : la chaîne du son 2 est dans le fil audio de la nouvelle
+            # session, sans geste de plus (la réverbe la signe)
+            tr = ec.lignes_de_trace()
+            depuis = max(i for i, l in enumerate(tr) if " session " in l)
+            chaines = [l for l in tr[depuis:] if "chaîne=" in l]
+            verifier(
+                chaines and "reverb" in chaines[-1],
+                f"{taille} : la relance installe le son 2 dans le fil audio ({chaines[-1:]})",
+            )
             # le port a survécu à la relance : le pied rejoue le son 1
             os.write(fd, b"cc 34 0\n")
             ec.lire(1.5)
@@ -1466,6 +1506,7 @@ def main():
     scenario_midi(binaire, 25, 80)
     scenario_midi_horloge(binaire, 25, 80)
     scenario_midi_set(binaire, 25, 80)
+    scenario_scene_au_lancement(binaire, 25, 80)
     scenario_pedalier(binaire, 25, 80)
     scenario_pedalier_chaine(binaire)
     scenario_instrument_au_pied(binaire, 25, 80)
