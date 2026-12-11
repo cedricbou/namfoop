@@ -32,6 +32,10 @@ La maquette [`regles-interface-set.html`](regles-interface-set.html), validée d
 montre ce que l'espace Set a de plus que la scène : l'édition, ses fenêtres, le choix d'un set, les
 écrans vides (§ 13).
 
+La maquette [`regles-interface-chaine.html`](regles-interface-chaine.html), validée de la même façon,
+montre l'espace Chaîne : le synoptique, les réglages, le catalogue, le sélecteur, la banque de
+presets et leurs fenêtres (§ 14).
+
 **Couleurs** : « vert », « ambre », « rouge », « violet », « gris » et « blanc » désignent le vert
 signal, le jaune ambre, le rouge clip, le violet UV, le gris acier et le blanc pur de la charte.
 Une couleur dit un espace ou un état, jamais une famille d'effet.
@@ -455,3 +459,88 @@ Ce que le Set dit. « — » : aucun texte.
 Un retrait est le seul geste d'édition qui garde un texte : ce qui est retiré ne peut pas s'allumer.
 Une touche de son tapée alors qu'un morceau est visé ne s'explique pas par une phrase : la barre
 allume l'entrée qui débloque.
+
+## 14. La Chaîne
+
+L'espace où l'on règle le son, tel que la maquette le montre. Les spécifications de l'écran sont
+dans [`browse-chaine.md`](browse-chaine.md) ; cette section dit comment il s'exprime.
+
+- **En-tête** : `2 Chaîne` en aplat cyan, sans compte ; puis le nom du preset et sa place dans la
+  banque (`Muff fuzz 2/7`), `●` s'il a des réglages non enregistrés, `✕` après un enregistrement
+  qui échoue. Une chaîne sans preset s'écrit `Sans nom`. Sans effets, le bandeau `SANS EFFETS` en
+  aplat ambre suit les espaces. Pas de ligne de rappel sous l'en-tête.
+- **Le synoptique** : titre `Chaîne · 5 blocs · 1 NAM`. Dans le coin droit du cadre, toujours à la
+  même place, l'alignement sur le DI et le volume du preset (`DI +5,6 dB · volume +3 dB`) : en bout
+  de chaîne, ils sortaient du cadre dès qu'il y a un parallèle. La chaîne finit par `OUT`. Le
+  curseur est un aplat cyan ; un bloc coupé, une branche muette et, sans effets, les effets sont
+  barrés et gris. L'en-tête d'une branche porte `muet`, `solo` ou `phase` quand ils sont mis. Les
+  vumètres des blocs restent des barres sans chiffre.
+- **Pas d'alerte de charge dans le titre** : `CHARGE` en aplat (§ 7) mesure la machine qui joue.
+  Prévenir au bureau qu'une chaîne pèsera trop sur le Pi demande un chiffre mesuré, pas une
+  estimation.
+- **Le panneau des réglages** : titré d'un nom et de ses comptes (`chorus`, `parallèle · 2 branches
+  sur 4`, `nam · branche > 150 Hz`), sans description ni consigne. La ligne grise qui explique le
+  réglage visé reste. Les valeurs s'écrivent à la française (`1,5 s`, `−50 dB`) : la bibliothèque
+  des effets fournit la valeur et son unité, l'écran les écrit (§ 9). Un gain que l'alignement sur
+  le DI annule porte `! aligné sur le DI` à côté de sa valeur.
+- **Pas de ligne de commande à l'écran** : `namfoop run` et ses options s'affichent en quittant,
+  quand la chaîne tient en ligne de commande. `t` montre le TOML du preset à la place.
+- **La barre a deux lignes fixes** : celle du bloc (`←→↑↓ aller`, `Entrée régler` — `choisir` sur
+  un modèle ou une IR —, `a ajouter`, `[ ] déplacer`, `x retirer`, `b couper`, et à droite
+  `h aide`, `q quitter`), celle du parallèle puis du preset (`s parallèle`, `+ branche`, `m muet`,
+  `, . volume`, `r sans effets`, `PgDn/PgUp preset`, `P banque`, `S enregistrer`). Ce qui ne
+  s'applique pas à l'élément visé passe en gris, à sa place. Le reste se lit dans l'aide.
+- **Le catalogue** : fenêtre titrée du geste et du lieu (`Ajouter après chorus`), le filtre, une
+  ligne par bloc avec sa description.
+- **Le sélecteur sur place** : titré `Modèle` ou `IR` et la branche ; `♪` sur ce qu'on entend, `B`
+  en aplat sur l'actuel, `BLOC SEUL` dans le titre pendant l'écoute isolée.
+- **La banque** : fenêtre `Presets` et leur nombre, `♪` sur le preset qui joue, `✕` sur un preset
+  illisible.
+- **La saisie du nom** : fenêtre `Nom du preset`, comme les saisies du Set (§ 13).
+- **« Remplacer la chaîne sans nom ? »** : `Garder la chaîne`, `Enregistrer d'abord`,
+  `Charger « Chill verse »`. **« Revenir à Muff fuzz enregistré ? »** : `Garder les réglages`,
+  `Revenir à l'enregistré`. Sans ligne de contexte.
+- **Écran vide** : `Chaîne vide · a ajouter un bloc`.
+
+Ce que la Chaîne dit. « — » : aucun texte.
+
+| Ce qui se passe | Ligne de message | Ton | Cible de l'éclat |
+|---|---|---|---|
+| ajouter, déplacer, couper ou remettre un bloc | — | info | le bloc |
+| créer un parallèle | — | info | `◆` et ses branches |
+| ajouter une branche | — | info | l'en-tête de la branche |
+| retirer un bloc, une branche, défaire le parallèle | `Chorus retiré` · `Branche 2 retirée` · `Parallèle défait` | info | la ligne du bas |
+| renoncer : catalogue, sélecteur, question | — | silence | — : la fenêtre se ferme |
+| filtre sans résultat, puis Entrée | — | sans effet | le filtre |
+| geste d'édition sur une chaîne vide, rien à enregistrer, chaîne déjà vierge | — | sans effet | la ligne `Chaîne vide · a ajouter un bloc` |
+| couper sur `◆` | — | sans effet | `b couper` dans la barre |
+| parallèle dans un parallèle | `! Un seul niveau de parallèle` | attention | le curseur |
+| une branche de trop | `! 4 branches au maximum` | attention | `◆` |
+| touche de branche hors d'un parallèle | — | sans effet | `+ branche` ou `m muet` dans la barre ; le curseur pour `{ }`, `o`, `p` |
+| muet, solo, phase | — | info | l'en-tête de la branche |
+| touche d'édition sur `◇` | — | sans effet | `◆` |
+| rien à régler, réglages de `◇` | — | sans effet | le curseur |
+| réglages demandés sur un modèle ou une IR | — | sans effet | `Entrée choisir` dans la barre |
+| changer une valeur | — | info | la valeur |
+| touche d'édition dans les réglages | — | sans effet | `Échap chaîne` dans la barre |
+| vumètres, sans effets, écoute isolée, comparaison | — | silence | — : le signal apparaît ou disparaît |
+| volume du preset | — | info | la valeur, dans le coin du synoptique |
+| volume en butée | — | sans effet | la valeur, dans le coin du synoptique |
+| comparer avant d'avoir essayé | — | sans effet | `↑↓ essayer` dans la barre |
+| garder l'essai | — | info | le bloc |
+| calibrer depuis le sélecteur | — | sans effet | l'espace `1 Bibliothèque` |
+| autre touche dans le sélecteur | — | sans effet | le titre du sélecteur |
+| changer de preset | — | info | le nom du preset |
+| un seul preset, rien à défaire | — | sans effet | le nom du preset, ou `Sans nom` |
+| banque vide | `! Aucun preset enregistré` | attention | la ligne du bas |
+| preset illisible | `✕ Chill verse illisible · détail dans le journal` | erreur | sa ligne dans la banque |
+| preset enregistré | `✓ Preset enregistré` | fait | le nom du preset, qui perd `●` |
+| enregistrement impossible | `✕ Preset non enregistré · détail dans le journal` | erreur | le nom du preset, qui garde `●` |
+| mélange d'IR pas encore enregistré | `! Mélange d'IR non enregistré` | attention | le bloc `ir·mélange` |
+| revenir à l'enregistré | — | info | le nom du preset, qui perd `●` |
+| nouvelle chaîne vierge | — | silence | — : l'écran vide le dit |
+| Échap sans rien à fermer, dans un espace | — | sans effet | `q quitter` dans la barre |
+| l'espace où l'on est déjà | — | sans effet | l'espace dans l'en-tête |
+| retour au jeu alors qu'on y est | — | sans effet | le curseur |
+
+Les trois dernières lignes valent pour les trois espaces : la Chaîne les reprend pour tous.
