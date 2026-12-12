@@ -64,7 +64,7 @@ const PHARE: &str = "{title: Le Phare}\n\
     {start_of_chorus: Refrain}\n{x_namfoop_sound: fuzz-face}\n{x_namfoop_bars: 4}\ntout casse\n{end_of_chorus}\n";
 
 /// La **bande en 4/4**, aux deux tailles : les quatre temps, le tempo, la mesure, où l'on en est,
-/// et `⏸ Espace` tant qu'elle ne tourne pas.
+/// et `⏸` tant qu'elle ne tourne pas — sans la touche qui la lance, que la barre donne.
 #[test]
 fn the_band_shows_four_beats_the_tempo_and_where_we_are() {
     for (w, h) in SIZES {
@@ -74,11 +74,7 @@ fn the_band_shows_four_beats_the_tempo_and_where_we_are() {
         assert!(band.contains("♩124 4/4"), "{w}×{h} : le tempo et la mesure\n{out}");
         assert!(band.contains("mes. 1/8 COUPLET 1"), "{w}×{h} : la mesure et la section\n{band}");
         assert!(band.contains('⏸'), "{w}×{h} : à l'arrêt, la bande le dit\n{band}");
-        // la place de dire la touche, elle, ne vient que si l'écran l'offre : sur 80 colonnes la
-        // barre du bas la donne déjà (`Espace battue`), la bande garde ses temps
-        if w >= 160 {
-            assert!(band.contains("⏸ Espace"), "{w}×{h} : et nomme la touche\n{band}");
-        }
+        assert!(!band.contains("Espace"), "{w}×{h} : la touche est dans la barre\n{band}");
         // les quatre temps, dans l'ordre, avant le tempo
         let cells = &band[..band.find("♩124").expect("le tempo")];
         let digits: String = cells.chars().filter(|c| c.is_ascii_digit()).collect();
@@ -178,12 +174,12 @@ fn the_band_announces_a_change_and_exists_without_a_prompt() {
         assert!(next.contains("passe en 7/8 (2+2+3)"), "{w}×{h} :\n{out}");
         assert!(next.contains("♩92"), "{w}×{h} : le tempo qui vient\n{next}");
 
-        // le morceau 2 n'a pas de prompteur : sa bande existe et le dit
+        // le morceau 2 n'a pas de prompteur : sa bande existe et compte les mesures, sans phrase
         let mut s = staged(cho, Some("4/4"), 124.0);
         s.play_set_sound((1, 0));
         let out = shot(&s, w, h);
         assert!(out.contains("mes. 1"), "{w}×{h} : les mesures sont comptées\n{out}");
-        assert!(out.contains("pas de sections : la battue compte les mesures"), "{w}×{h} :\n{out}");
+        assert!(!out.contains("pas de sections"), "{w}×{h} :\n{out}");
     }
 }
 

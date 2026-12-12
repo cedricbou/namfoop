@@ -4,6 +4,7 @@
 //! Les **faits** viennent de `state::set::beat` ([`State::band`]) : ici il n'y a que la mise en
 //! page et les couleurs — `state` décide, `ui` dessine.
 
+use crate::notice::{self, Target};
 use crate::theme;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
@@ -22,18 +23,19 @@ use super::super::state::State;
 /// comme temps 1 ou comme temps 3.
 pub(super) fn band_lines(s: &State, width: usize) -> Vec<Line<'static>> {
     let Some(band) = s.band() else { return vec![Line::raw(""), Line::raw("")] };
-    vec![band_beats(&band, width), band_next(s, &band, width)]
+    vec![band_beats(s, &band, width), band_next(&band, width)]
 }
 
 /// La 1ʳᵉ ligne : les temps de la mesure, le tempo, la mesure, où l'on en est, et `⏵` / `⏸`.
 ///
 /// **Rien n'est tronqué : quelque chose cède.** Sur 80 colonnes il reste moins de 50 caractères à
-/// cette ligne, et une bande coupée au milieu de `⏸ Espa` ne se lit pas. Ce qui cède, dans cet
-/// ordre : le rappel de la touche après `⏸` (la barre du bas la donne), l'étiquette de la section
-/// (le texte en dessous la marque aussi), puis la mesure courante. Ce qui ne cède **jamais** : les
-/// temps de la mesure — c'est la **largeur des cases** qui se serre, pour qu'un 7/8 montre ses
-/// sept croches même à l'étroit.
-fn band_beats(band: &Band, width: usize) -> Line<'static> {
+/// cette ligne. Ce qui cède, dans cet ordre : l'étiquette de la section (le texte en dessous la
+/// marque aussi), puis la mesure courante. Ce qui ne cède **jamais** : les temps de la mesure —
+/// c'est la **largeur des cases** qui se serre, pour qu'un 7/8 montre ses sept croches même à
+/// l'étroit. La touche qui lance la battue ne se lit que dans la barre et l'aide.
+///
+/// `⏵` / `⏸` est la cible de l'éclat quand la battue part ou s'arrête (`notice::ui`).
+fn band_beats(s: &State, band: &Band, width: usize) -> Line<'static> {
     let starts = band.meter.starts();
     let head = format!("♩{:.0} {}", band.tempo_bpm, meter_label(&band.meter));
     let label = band.label.to_uppercase();
@@ -44,34 +46,20 @@ fn band_beats(band: &Band, width: usize) -> Line<'static> {
     // comptées, c'est tout ce qu'elle a à dire (§ 11)
     let place_full = if label.is_empty() { place_min.clone() } else { format!("{place_min} {label}") };
     let state = if band.running { "⏵" } else { "⏸" };
-    let hint = if band.running { "" } else { " Espace" };
     let ticks = band.meter.ticks().max(1) as usize;
     let len = |s: &str| s.chars().count();
     // le tour de la place : un blanc, les cases, le tempo, la position, l'état
-    let room = |cell: usize, place: &str, hint: &str| {
-        1 + cell * ticks
-            + 2
-            + len(&head)
-            + if place.is_empty() { 0 } else { 3 + len(place) }
-            + 2
-            + len(state)
-            + len(hint)
+    let room = |cell: usize, place: &str| {
+        1 + cell * ticks + 2 + len(&head) + if place.is_empty() { 0 } else { 3 + len(place) } + 2 + len(state)
     };
-    let choices = [
-        (place_full.as_str(), hint),
-        (place_full.as_str(), ""),
-        (place_min.as_str(), hint),
-        (place_min.as_str(), ""),
-        ("", ""),
-    ];
-    let (cell, place, hint) = choices
+    let (cell, place) = [place_full.as_str(), place_min.as_str(), ""]
         .iter()
-        .find_map(|(place, hint)| {
-            let cell = [7usize, 5, 4, 3, 2].into_iter().find(|c| room(*c, place, hint) <= width)?;
-            Some((cell, *place, *hint))
+        .find_map(|place| {
+            let cell = [7usize, 5, 4, 3, 2].into_iter().find(|c| room(*c, place) <= width)?;
+            Some((cell, *place))
         })
         // plus rien ne tient : les temps restent, c'est eux qu'on regarde en jouant
-        .unwrap_or((2, "", ""));
+        .unwrap_or((2, ""));
     let mut spans = vec![Span::raw(" ")];
     for t in 0..band.meter.ticks() {
         let beat = starts.iter().position(|x| *x == t);
@@ -94,10 +82,9 @@ fn band_beats(band: &Band, width: usize) -> Line<'static> {
     if !place.is_empty() {
         spans.push(Span::styled(format!("   {place}"), Style::new().fg(theme::text())));
     }
-    spans.push(Span::styled(
-        format!("  {state}{hint}"),
-        Style::new().fg(if band.running { theme::set() } else { theme::dim() }),
-    ));
+    spans.push(Span::raw("  "));
+    let rest = Style::new().fg(if band.running { theme::set() } else { theme::dim() });
+    spans.push(Span::styled(state, notice::ui::style(&s.message, s.now(), &[Target::Beat], rest)));
     Line::from(spans)
 }
 
@@ -108,11 +95,11 @@ fn band_beats(band: &Band, width: usize) -> Line<'static> {
 /// La section **nommée** est celle qui suit le groupe de sections de même nom (le prompteur n'en
 /// montre qu'une) ; un changement de mesure ou de tempo **à l'intérieur** du groupe se dit à part,
 /// avec son propre compte (« passe en 4/4 dans 2 mes. »).
-fn band_next(s: &State, band: &Band, width: usize) -> Line<'static> {
+fn band_next(band: &Band, width: usize) -> Line<'static> {
     let dim = Style::new().fg(theme::dim());
+    // sans sections, rien ne vient à annoncer : la première ligne compte les mesures
     if !band.sectioned {
-        let how = if s.locked { "" } else { " (t pour écrire le prompteur)" };
-        return Line::styled(format!(" pas de sections : la battue compte les mesures{how}"), dim);
+        return Line::raw("");
     }
     let Some(next) = band.next.as_ref() else {
         let left = band.group_bars.map(|b| b.saturating_sub(band.group_bar));

@@ -6,6 +6,11 @@ use super::super::super::state::State;
 use super::super::render;
 use super::super::Status;
 use super::set::{concert, staged};
+use crate::browse::state::set::prompt::Loaded;
+use library::prompt::Prompt;
+
+/// Un prompteur en grille, à sections.
+const GRID_PHARE: &str = include_str!("../../../../../library/src/fixtures/le-phare-grille.cho");
 use crate::notice::{Target, Tone, ERROR_MIN_MS, FLASH_MS};
 use crate::theme;
 use crate::tui::Key;
@@ -40,7 +45,10 @@ fn bg_of(buf: &Buffer, needle: &str) -> Color {
 
 /// La ligne du son `k` du morceau joué, « Le Phare » : sous la ligne de son morceau.
 fn sound_row(buf: &Buffer, k: u16) -> String {
-    let song = (0..buf.area.height).find(|y| row(buf, *y).contains("2 Le Phare")).expect("le morceau joué");
+    // la ligne de la set list, pas le titre du cadre, qui nomme aussi le morceau joué
+    let song = (0..buf.area.height)
+        .find(|y| row(buf, *y).starts_with('│') && row(buf, *y).contains("2 Le Phare"))
+        .expect("le morceau joué");
     row(buf, song + 1 + k)
 }
 
@@ -79,11 +87,11 @@ fn changing_sound_lights_the_sound_and_says_nothing() {
     let mut s = stage();
     s.on_key(Key::PageDown);
     let buf = draw(&s, 130, 24);
-    assert_eq!(bg_of(&buf, "● clean"), theme::flash_plain(), "le son qui sonne, en aplat blanc");
+    assert_eq!(bg_of(&buf, "♪ clean"), theme::flash_plain(), "le son qui sonne, en aplat blanc");
     assert_eq!(message_line(&buf), "", "aucun texte");
     after_the_flash(&mut s);
     let buf = draw(&s, 130, 24);
-    assert_eq!(bg_of(&buf, "● clean"), theme::set(), "puis son aplat vert de son joué");
+    assert_eq!(bg_of(&buf, "♪ clean"), theme::set(), "puis son aplat vert de son joué");
 }
 
 /// Changer de morceau : c'est la ligne du morceau joué qui s'allume.
@@ -133,13 +141,13 @@ fn a_refused_key_lights_the_stage_banner() {
 #[test]
 fn a_missing_sound_is_amber_and_keeps_its_mark() {
     let mut s = stage_with_a_missing_sound();
-    assert!(sound_row(&draw(&s, 130, 24), 1).contains("○ SVT clair"), "au repos, un son comme un autre");
+    assert!(sound_row(&draw(&s, 130, 24), 1).contains("       SVT clair"), "au repos, un son comme un autre");
     s.play_set_sound((1, 1));
     let buf = draw(&s, 130, 24);
     assert_eq!(bg_of(&buf, "! SVT clair  "), theme::warn(), "le son, en aplat ambre");
     assert_eq!(message_line(&buf), "! SVT clair introuvable");
     assert_eq!(bg_of(&buf, "! SVT clair introuvable"), theme::warn(), "la ligne arrive en aplat");
-    assert!(sound_row(&buf, 0).contains("● fuzz"), "le son joué n'a pas changé");
+    assert!(sound_row(&buf, 0).contains("♪ fuzz"), "le son joué n'a pas changé");
     after_the_flash(&mut s);
     let buf = draw(&s, 130, 24);
     assert_eq!(bg_of(&buf, "! SVT clair  "), theme::inherit(), "l'aplat se retire");
@@ -148,7 +156,7 @@ fn a_missing_sound_is_amber_and_keeps_its_mark() {
     // le geste suivant efface la ligne et le signe
     s.on_key(Key::Char('i'));
     let buf = draw(&s, 130, 24);
-    assert!(sound_row(&buf, 1).contains("○ SVT clair"), "{}", sound_row(&buf, 1));
+    assert!(sound_row(&buf, 1).contains("       SVT clair"), "{}", sound_row(&buf, 1));
     assert_eq!(message_line(&buf), "");
 }
 
@@ -174,7 +182,7 @@ fn a_sound_that_does_not_load_is_red_and_keeps_its_mark() {
     s.on_key(Key::Char('i'));
     let buf = draw(&s, 130, 24);
     assert_eq!(message_line(&buf), "");
-    assert!(sound_row(&buf, 1).contains("● clean"), "{}", sound_row(&buf, 1));
+    assert!(sound_row(&buf, 1).contains("♪ clean"), "{}", sound_row(&buf, 1));
 }
 
 /// Les cibles de la liste fermée, chacune par un exemple que la scène porte. Le `match` est
@@ -187,6 +195,11 @@ fn declared() -> Vec<Target> {
         Target::Mode,
         Target::Sound(1, 0),
         Target::Song(1),
+        Target::Tempo,
+        Target::Click,
+        Target::Beat,
+        Target::Section,
+        Target::Switch(2),
     ];
     for t in &all {
         match t {
@@ -195,21 +208,52 @@ fn declared() -> Vec<Target> {
             | Target::Screen
             | Target::Mode
             | Target::Sound(..)
-            | Target::Song(_) => {}
+            | Target::Song(_)
+            | Target::Tempo
+            | Target::Click
+            | Target::Beat
+            | Target::Section
+            | Target::Switch(_) => {}
         }
     }
     all
 }
 
+/// La scène telle qu'une cible s'y montre : un prompteur pour la section, un pédalier entendu
+/// pour la case d'un switch.
+fn stage_for(target: Target) -> State {
+    match target {
+        Target::Section => {
+            let mut spec = concert();
+            spec.base = std::path::PathBuf::from("/x/sets");
+            spec.songs[1].prompt = Some("prompts/le-phare.cho".into());
+            let mut s = staged(spec, Some((1, 0)));
+            s.adopt_prompts(vec![(
+                std::path::PathBuf::from("/x/sets/prompts/le-phare.cho"),
+                Loaded::Ok(Prompt::parse(GRID_PHARE)),
+            )]);
+            s.locked = true;
+            s.message.clear();
+            s
+        }
+        Target::Switch(_) => {
+            let mut s = stage();
+            s.pedal.seen = true;
+            s
+        }
+        _ => stage(),
+    }
+}
+
 /// Les cibles qu'aucune cellule de l'écran ne montre allumée : un message qui les viserait ne
 /// s'annoncerait nulle part.
-fn unlit(build: fn() -> State, targets: &[Target], w: u16, h: u16) -> Vec<Target> {
+fn unlit(build: fn(Target) -> State, targets: &[Target], w: u16, h: u16) -> Vec<Target> {
     let amber = |buf: &Buffer| buf.content.iter().filter(|c| c.bg == theme::warn()).count();
     targets
         .iter()
         .copied()
         .filter(|target| {
-            let mut s = build();
+            let mut s = build(*target);
             let rest = amber(&draw(&s, w, h));
             match target {
                 // la ligne du bas ne s'allume qu'avec une ligne à faire arriver
@@ -230,10 +274,10 @@ fn unlit(build: fn() -> State, targets: &[Target], w: u16, h: u16) -> Vec<Target
 #[test]
 fn every_declared_target_is_lit_by_the_stage() {
     for (w, h) in [(130, 24), (60, 24)] {
-        assert_eq!(unlit(stage, &declared(), w, h), Vec::<Target>::new(), "{w} colonnes");
+        assert_eq!(unlit(stage_for, &declared(), w, h), Vec::<Target>::new(), "{w} colonnes");
     }
     // fautif : un son que l'écran ne porte pas ne s'allume nulle part
-    assert_eq!(unlit(stage, &[Target::Sound(7, 7), Target::Song(1)], 130, 24), [Target::Sound(7, 7)]);
+    assert_eq!(unlit(stage_for, &[Target::Sound(7, 7), Target::Song(1)], 130, 24), [Target::Sound(7, 7)]);
 }
 
 /// Le tour de l'écran : toutes les cellules du bord, et seulement elles.
@@ -248,14 +292,50 @@ fn the_screen_target_lights_the_edge_of_the_screen() {
     assert_ne!(buf[(40, 12)].bg, theme::error(), "l'intérieur n'est pas touché");
 }
 
-/// Hors de la scène, rien de tout cela : l'espace Set garde ses phrases.
+/// L'espace Set répond comme la scène : la même vue de jeu, les mêmes éclats.
 #[test]
-fn the_set_space_keeps_its_sentences() {
+fn the_set_space_answers_like_the_stage() {
     let mut s = staged(concert(), Some((5, 0)));
+    s.message.clear();
     s.on_key(Key::PageDown);
     let buf = draw(&s, 130, 24);
-    assert_eq!(message_line(&buf), "fin du set");
-    assert_eq!(bg_of(&buf, "▶ 6 Rappel"), theme::inherit(), "aucun éclat");
+    assert_eq!(message_line(&buf), "", "aucune phrase");
+    assert_eq!(bg_of(&buf, "▶ 6 Rappel"), theme::flash_plain(), "le curseur s'allume");
+    after_the_flash(&mut s);
     s.on_key(Key::PageUp);
-    assert_eq!(message_line(&draw(&s, 130, 24)), "5/6 · Sur le fil · son 1/1");
+    let buf = draw(&s, 130, 24);
+    assert_eq!(message_line(&buf), "");
+    assert_eq!(bg_of(&buf, "♪ fuzz"), theme::flash_plain(), "le son qui sonne s'allume");
+}
+
+/// Le tempo, le clic et la battue : l'éclat sur leur signal, sans phrase ; un clic sans sortie
+/// garde `! clic` dans l'en-tête, et la ligne le dit jusqu'au geste suivant.
+#[test]
+fn tap_click_and_beat_light_their_signal() {
+    let mut s = stage();
+    s.on_key(Key::Char('*'));
+    let buf = draw(&s, 130, 24);
+    assert_eq!(bg_of(&buf, "♩ "), theme::flash_plain(), "le tempo s'allume");
+    assert_eq!(message_line(&buf), "");
+    after_the_flash(&mut s);
+    s.metronome_routed = true;
+    s.on_key(Key::Char('k'));
+    let buf = draw(&s, 130, 24);
+    assert_eq!(bg_of(&buf, "clic"), theme::flash_plain(), "clic paraît, allumé");
+    assert_eq!(message_line(&buf), "");
+    after_the_flash(&mut s);
+    s.on_key(Key::Char('k'));
+    assert_eq!(bg_of(&draw(&s, 130, 24), "clic"), theme::flash_plain(), "éteint : le temps de l'éclat");
+    after_the_flash(&mut s);
+    assert!(!row(&draw(&s, 130, 24), 0).contains("clic"), "puis s'efface");
+    s.metronome_routed = false;
+    s.on_key(Key::Char('k'));
+    let buf = draw(&s, 130, 24);
+    assert_eq!(message_line(&buf), "! Aucune sortie pour le clic");
+    assert_eq!(bg_of(&buf, "! clic"), theme::warn(), "le clic, en aplat ambre");
+    after_the_flash(&mut s);
+    s.on_key(Key::Char(' '));
+    let buf = draw(&s, 130, 24);
+    assert_eq!(bg_of(&buf, "⏵"), theme::flash_plain(), "la battue part : ⏵ s'allume");
+    assert_eq!(message_line(&buf), "", "le geste suivant efface le refus du clic");
 }

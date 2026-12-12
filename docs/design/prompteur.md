@@ -159,8 +159,8 @@ La colonne du prompteur de la vue scène (§ 6 de `set.md`), à 160 colonnes :
 │ ────────────────────────────────────────────────────────────────────────────────────────────────────      │
 │     | Em . . . | Em . . . | G . . .  | D . . .  |                                                         │
 │                                                                                                           │
-│ ▸ COUPLET 1    16 mes.  → Clean SVT                                                                       │
-│   › | Em . . . | Em . . . |▌G . . . ▐| D . . .  |  La lampe tourne et rien ne bouge / Sur le quai les…    │
+│ ▶ COUPLET 1    16 mes.  → Clean SVT                                                                       │
+│   ▶ | Em . . . | Em . . . |▌G . . . ▐| D . . .  |  La lampe tourne et rien ne bouge / Sur le quai les…    │
 │     | Em . . . | Em . . . | G . . .  | D . . .  |  On compte les bateaux qui rentrent / Il en manque un…  │
 │     | C . . .  | C . . .  | G . . .  | D . . .  |  Ta veste est restée sur la chaise / Le café refroidit… │
 │     | C . . .  | D . . .  | Em . . . | Em . . . |  Je garde un œil sur la passe / Et l'autre sur le…      │
@@ -182,7 +182,7 @@ La colonne du prompteur de la vue scène (§ 6 de `set.md`), à 160 colonnes :
   sont alignées d'une ligne à l'autre : chaque **colonne** de mesures (la 1ʳᵉ des lignes, la 2ᵉ…)
   prend la largeur de sa plus large case — une seule case `G . D D#dim` n'élargit que la sienne.
 - **La mesure jouée** est en inverse vert (`▌G . . . ▐` ci-dessus) ; les mesures déjà jouées de la
-  ligne courante sont grisées ; la ligne courante porte `›`.
+  ligne courante sont grisées ; la ligne courante porte `▶`.
 - **Le repère** est à droite de la ligne, tronqué par `…` s'il dépasse, et en gras sur la ligne
   courante. Dans une section — et ses voisines de même nom —, **tous les repères commencent à la
   même colonne**, celle de la ligne la plus large : l'œil ne saute pas quand les lignes n'ont pas
@@ -193,7 +193,7 @@ La colonne du prompteur de la vue scène (§ 6 de `set.md`), à 160 colonnes :
   bande de battue compte comme le prompteur montre : `mes. 11/22 REFRAIN` dans le refrain entier,
   la section annoncée est celle d'après (`COUPLET 3 dans 12 mes.`), et un changement de mesure à
   l'intérieur se dit à part, avec son compte (`passe en 4/4 dans 2 mes.`).
-- Les sections passées sont grisées, la courante `▸` en vert, les suivantes en gras : § 6 de
+- Les sections passées sont grisées, la courante `▶` en vert, les suivantes en gras : § 6 de
   `set.md`.
 
 **Terminal étroit.** La grille passe avant le reste, dans cet ordre :
@@ -215,8 +215,8 @@ La colonne du prompteur de la vue scène (§ 6 de `set.md`), à 160 colonnes :
 │  ██1██   2      3      4    ♩124 4/4  mes. 3/16 COUPLET 1 ⏵  │
 │  → Fuzz Face dans 14 mes.   REFRAIN                          │
 │ ──────────────────────────────────────────────────────────── │
-│ ▸ COUPLET 1    16 mes.  → Clean SVT                          │
-│   › | Em . . . | Em . . . |▌G . . . ▐| D . . .  |            │
+│ ▶ COUPLET 1    16 mes.  → Clean SVT                          │
+│   ▶ | Em . . . | Em . . . |▌G . . . ▐| D . . .  |            │
 │       La lampe tourne et rien ne bouge / Sur le quai les…    │
 │     | Em . . . | Em . . . | G . . .  | D . . .  |            │
 │       On compte les bateaux qui rentrent / Il en manque un…  │

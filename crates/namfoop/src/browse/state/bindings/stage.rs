@@ -20,9 +20,9 @@ pub(super) const STAGE: &[Binding] = &[
         "morceau suivant / précédent, sur son premier son ([set] next_song)",
         ""
     ),
-    bind!(UP_DOWN, "↑↓", "viser un morceau — rien ne change à l'oreille", "↑↓ Entrée morceau"),
+    bind!(UP_DOWN, "↑↓", "viser un morceau — rien ne change à l'oreille", "↑↓ morceau"),
     bind!(ENTER, "Entrée", "jouer le morceau visé, sur son premier son", ""),
-    bind!(&[k('i')], "i", "déplier le détail du morceau : PC, CC 69, volumes, prompteur", "i détail"),
+    bind!(&[k('i')], "i", "déplier le détail du morceau : CC de chaque son, volumes, Program Change", ""),
     bind!(
         &[KeySpec::PromptPlay],
         "Espace",
@@ -33,7 +33,7 @@ pub(super) const STAGE: &[Binding] = &[
         &[KeySpec::PromptNext, KeySpec::PromptPrev],
         "Fin / Début",
         "section suivante / précédente du prompteur, recalée sur son 1 — le son ne change pas",
-        "Fin/Début section"
+        ""
     ),
     bind!(&[k('*')], "*", "tap tempo", "* tap"),
     bind!(&[k('k')], "k", "clic du métronome", "k clic"),

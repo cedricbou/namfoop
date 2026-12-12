@@ -100,9 +100,10 @@ une cascade de fonctions réparties sur plusieurs fichiers, la lire ne suffit pa
 **Ce que l'écran répond** s'y écrit `« le texte de la ligne »`, puis `[ton → cible]` quand la
 réponse en porte (ADR 0015) ; `[ton → cible]` seul est un éclat sans texte, et c'est une réponse :
 la touche n'est pas « inerte ». `keyboard/signals.rs` en tire deux règles, mesurées sur la scène et
-vérifiées chacune sur un cas fautif : ne rien changer et répondre « sans effet » vont ensemble ; un
-refus ou une erreur a un ton et une cible. Sa liste `STILL_LEGACY` nomme les gestes de la scène qui
-disent encore une phrase sans ton : elle ne fait que raccourcir.
+vérifiées chacune sur un cas fautif : ne rien changer et répondre « sans effet » vont ensemble (un
+refus, et la frappe de tap que l'arbitre retient sans que l'oracle la mesure, en sont exceptés) ;
+un refus ou une erreur a un ton et une cible. L'empreinte de l'état compte les outils et
+l'accordeur ouverts : sans eux, le retour au jeu, qui se tait, paraîtrait inerte.
 
 Régénérer **après avoir voulu le diff** :
 `NAMFOOP_UPDATE_KEYBOARD=1 cargo test -p namfoop --bin namfoop keyboard`.
@@ -261,7 +262,8 @@ le clic **compte les tops** au lieu de compter des échantillons : sa position d
 insensible à la dérive et aux changements de tempo. La phase est le **numéro du top d'ancrage**, que
 le message a apporté (`midi_io::Message::clock_seq`) : une constante entre deux ancrages, donc
 l'endroit du tour où la boucle l'écrit n'a aucune importance. `State::clock_phase_confirmed` dit
-si l'ancre a été observée ou devinée, et l'en-tête l'annonce (« temps à confirmer : * »).
+si l'ancre a été observée ou devinée, et l'en-tête l'annonce : `TEMPS À CONFIRMER` en aplat ambre,
+à la place de `MIDI` (`regles-interface.md` § 7).
 `State::transport` dit ce que la source a **annoncé** (`Start` / `Stop`) : l'en-tête le montre par
 `⏵` / `⏸`, les signes de la bande de battue (`docs/design/set.md` § 11), juste après le tempo et
 **avant** la source. Sans set à
@@ -315,17 +317,15 @@ l'éclat et efface la ligne selon son ton ; `on_key` et le geste au pied (`midi/
 `notice::ui::style(&s.message, s.now(), cibles, style au repos)` rend le style d'un élément, et
 `ui/tests/said.rs` exige que chaque `Target` soit allumée par au moins un écran.
 
-**La scène est reprise, le reste garde ses phrases** (`regles-interface.md` § 8 et § 10). Une
-fonction que la scène partage avec l'espace Set (`step_set`, `step_set_song`, `play_set`, `↑↓`,
-`aim_step`, `sound_not_loaded`) choisit entre la réponse des règles et la phrase d'avant par
-**deux entrées provisoires**, et par elles seules : `State::answers_by_rules` (l'écran répond-il
-selon les règles ?) et `State::stage_bump` (l'éclat « sans effet », faux hors de la scène).
-**Jamais un `self.locked` nu pour ce choix** : les appels à ces deux entrées sont comptés dans
-`crates/namfoop/src/notice/legacy.txt` (la ligne `scene-ou-phrase`), `scripts/check-arch.sh`
-refuse un appel de plus, et le compte tombe à zéro quand l'espace Set répond comme la scène —
-elles se suppriment alors, avec la branche « phrase » de chaque appelant. Les autres lectures de
-`locked` (la liste blanche, l'en-tête, ce qui ne s'édite pas sur scène) sont des faits de la
-scène : elles n'y passent pas. Un son qui ne se charge pas arrive par la boucle (`mod.rs`,
+**La vue de jeu est reprise une fois, pour la scène et l'espace Set** (`regles-interface.md` § 8
+et § 10) : les fonctions qu'elles partagent (`step_set`, `step_set_song`, `play_set`, `set_key`,
+`aim_step`, `step_prompt`, `toggle_beat`) répondent selon les règles, et le tap, le clic, le retour
+au jeu et les messages MIDI d'un set aussi, dans les trois espaces. Le catalogue de ces messages
+est `state/set/says.rs`. **Aucun choix de message ne lit `locked`** : ses lectures (la liste
+blanche, l'en-tête et la barre de la scène, ce qui ne s'édite pas sur scène) sont des faits de la
+scène. L'édition du set, le choix d'un set, les écrans vides, les gestes d'instrument et les
+Program Change vers la banque gardent leurs phrases tant que leur écran n'est pas repris. Un son
+qui ne se charge pas arrive par la boucle (`mod.rs`,
 `Built::Err`) et par un preset illisible (`play_set`) : `State::sound_not_loaded` le dit sur le
 son, avec celui qui sonne encore (`ActiveSet::heard`, mis à jour par `sound_installed` quand une
 chaîne s'installe).
@@ -522,17 +522,24 @@ pas en les lisant :
   la seule règle) : `ui/prompt.rs` y aligne les colonnes de mesures et les repères (`Columns`), et
   `State::band` y compte la mesure (`group_bar`, `ahead`) ;
 - la **bande de battue** (`band_lines`, § 11) ne tronque jamais : **quelque chose cède**. Ce qui
-  cède, dans l'ordre : le rappel de la touche après `⏸` (la barre du bas la donne), l'étiquette de
-  la section (le texte en dessous la marque), puis la mesure courante ; ce qui ne cède jamais, ce
+  cède, dans l'ordre : l'étiquette de la section (le texte en dessous la marque), puis la mesure
+  courante ; la touche qui la lance n'y est jamais (la barre et l'aide la donnent) ; ce qui ne cède jamais, ce
   sont les **temps** — c'est la largeur des cases qui se serre, pour qu'un 7/8 montre ses sept
   croches sur 80 colonnes. « Allumé » est une **inversion** et non une couleur de plus, pour qu'un
   temps qui sonne reste reconnaissable comme temps 1 (jaune) ou comme autre temps (vert) ;
 - **aucune couleur en dur** : toute teinte vient d'une fonction de `crate::theme`, nommée par ce
   qu'elle signifie (l'espace, l'état, le vumètre). La règle et sa vérification sont dans
   [`crates/namfoop/CLAUDE.md`](../../CLAUDE.md) ;
+- **la vue de jeu** (`ui/set.rs`, scène et espace Set, `regles-interface.md` § 8) : la set list
+  titrée `Set`, `▶` sur le curseur, `♪` sur le son qui sonne, le morceau visé en ambre et ses sons
+  sous ① ② ③ ; le cadre titré du morceau et du son joués, ce qui vient (ou le morceau visé) dans
+  son coin droit, puis la bande et le prompteur du morceau **joué** — viser n'y remplace rien.
+  `i` déplie, à droite de chaque son, la valeur du CC de son et le volume, et le Program Change ;
 - **l'éclat et le signe gardé** (ADR 0015) viennent de `crate::notice::ui` : `ui/set.rs` dit ce
-  qu'est chaque ligne (un morceau, le curseur, un son), `mod.rs` le bandeau `SCÈNE`, la ligne de
-  message et le tour de l'écran — aucun des deux ne choisit une teinte ;
+  qu'est chaque ligne (un morceau, le curseur, un son), `header.rs` le tempo et `clic`,
+  `beat.rs` le signe `⏵` / `⏸`, `prompt.rs` le titre de la section, `footer.rs` la case d'un
+  switch, `mod.rs` le bandeau `SCÈNE`, la ligne de message et le tour de l'écran — aucun ne
+  choisit une teinte ;
 - `footer.rs` ne décide rien : il montre les touches de l'écran où l'on est, la première couche qui
   a la main gagne. `windows.rs` dessine l'**overlay d'aide** `h`, contextuel, par-dessus tout.
 

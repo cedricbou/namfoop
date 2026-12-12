@@ -563,7 +563,7 @@ def scenario_pedalier(binaire, lignes, colonnes):
             # on compare sans eux
             def vu_serre():
                 return ec.voir().replace(" ", "")
-            verifier("①son1" in vu_serre() and "③—" in vu_serre(), f"{taille} : la barre montre les switchs")
+            verifier("④♩tap" in vu_serre() and "③—" in vu_serre(), f"{taille} : la barre montre les switchs")
             # ① : retour au son 1
             avant = len(chaines())
             frappe(105)
@@ -571,11 +571,14 @@ def scenario_pedalier(binaire, lignes, colonnes):
                 len(chaines()) > avant and "reverb" not in chaines()[-1],
                 f"{taille} : ① joue le son 1 ({chaines()[-1:]})",
             )
-            # ③ : le morceau n'a que deux sons, rien ne change et l'écran le dit
+            # ③ : le morceau n'a que deux sons, rien ne change, et sa case s'allume sans phrase —
+            # donc elle est redessinée
             avant = len(chaines())
+            repere = len(ec.tampon)
             frappe(107)
             verifier(len(chaines()) == avant, f"{taille} : ③ sans son 3 ne change rien")
-            verifier("pasdeson3" in vu_serre(), f"{taille} : et le dit")
+            verifier("—" in ec.voir(repere), f"{taille} : et sa case s'allume un instant")
+            verifier("pasdeson3" not in vu_serre(), f"{taille} : sans phrase")
             # 2 tenu : viser le morceau suivant ; le set n'en a qu'un, il ne boucle pas. La scène
             # répond sans phrase : le curseur s'allume un instant, donc sa ligne est redessinée
             avant = len(chaines())
@@ -839,7 +842,8 @@ def scenario_scene_au_lancement(binaire, lignes, colonnes):
         )
         try:
             ec.lire(3.0)
-            verifier("son 1/2" in ec.voir(), f"{taille} : la scène s'ouvre sur le son 1 du morceau 1")
+            vu = ec.voir()
+            verifier("1 Le Phare · " in vu and " 1/2" in vu, f"{taille} : la scène s'ouvre sur le son 1 du morceau 1")
             chaines = [l for l in ec.lignes_de_trace() if "chaîne=" in l]
             verifier(
                 chaines and "wavenet.nam" in chaines[-1] and "reverb" not in chaines[-1],
@@ -906,7 +910,7 @@ def scenario_instrument_au_pied(binaire, lignes, colonnes):
             # ce qui s'écrit après la ligne de démarrage du nouvel instrument : le nouvel écran
             t = ec.voir()
             apres = t[t.rfind("instrument 2 Fretless"):] if "instrument 2 Fretless" in t else ""
-            verifier("son 2/2 fuzz" in apres, f"{taille} : le nouvel écran joue le son 2, « fuzz »")
+            verifier("fuzz 2/2" in apres, f"{taille} : le nouvel écran joue le son 2, « fuzz »")
             # et pas seulement à l'écran : la chaîne du son 2 est dans le fil audio de la nouvelle
             # session, sans geste de plus (la réverbe la signe)
             tr = ec.lignes_de_trace()

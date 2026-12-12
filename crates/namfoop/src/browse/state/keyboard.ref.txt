@@ -21,7 +21,7 @@
   Échap    « Échap ne quitte pas : q pour quitter »
   Fin      « 4/4 »   curseur: 0 → 3
   Début    « 4/4 »   curseur: 0 → 3
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '/'      filtre: false/ → true/
   '1'      « tu es déjà dans la Bibliothèque »
   '2'      → Play   espace: Library → Chain
@@ -33,12 +33,12 @@
   'd'      « pas de preset : rien à quoi revenir »
   'e'      « son direct : pas de modèle à modifier »
   'h'      aide: false → true
-  'j'      « tu écoutes le banc d'essai »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'n'      « la chaîne est déjà vierge : a ajoute un bloc »
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
   inertes : ↑ ← Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
@@ -54,7 +54,7 @@
   Échap    « Échap ne quitte pas : q pour quitter »
   Fin      « 4/4 »   curseur: 0 → 3
   Début    « 4/4 »   curseur: 0 → 3
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '/'      filtre: false/ → true/
   '1'      « tu es déjà dans la Bibliothèque »
   '2'      → Play   espace: Library → Chain
@@ -65,12 +65,12 @@
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
   'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
-  'j'      « tu écoutes le banc d'essai »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'n'      « la chaîne est déjà vierge : a ajoute un bloc »
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
   inertes : ↑ Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'e' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
@@ -85,7 +85,7 @@
   Échap    « Échap ne quitte pas : q pour quitter »
   Fin      « rien ne correspond au filtre : / au clavier pour le changer »
   Début    « rien ne correspond au filtre : / au clavier pour le changer »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '1'      « tu es déjà dans la Bibliothèque »
   '2'      → Play   espace: Library → Chain
   '3'      → Play   espace: Library → Set
@@ -96,13 +96,13 @@
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
   'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
-  'j'      « tu écoutes le banc d'essai »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'n'      « la chaîne est déjà vierge : a ajoute un bloc »
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   's'      « mélange vide : espace sur une IR (onglet IR) pour l'ajouter »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
   inertes : ↑ ↓ Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'i' 'm' 'o' 'p' 't' 'v' 'x' '{' '}' 'é'
 
@@ -170,7 +170,7 @@
   Retour   « chaîne vide »
   Fin      « aucun preset enregistré : S enregistre la chaîne »
   Début    « aucun preset enregistré : S enregistre la chaîne »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '+'      « + s'utilise dans un parallèle (s pour en créer un) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: -1.0, tempo_bpm: 120.0 }
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: 1.0, tempo_bpm: 120.0 }
@@ -186,8 +186,8 @@
   'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'i'      catalogue: false → true
-  'j'      « tu joues la chaîne »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      « m / o / p agissent sur une branche »
   'n'      « la chaîne est déjà vierge : a ajoute un bloc »
   'o'      « m / o / p agissent sur une branche »
@@ -196,7 +196,7 @@
   'r'      « A/B : sans effets (r pour les remettre) »
   's'      « chaîne vide : a pour ajouter un bloc »
   't'      toml: false → true
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'v'      « vumètres masqués »   vumètres: true → false
   'x'      « chaîne vide »
   '{'      « { } déplace un bloc d'une branche à l'autre »
@@ -214,7 +214,7 @@
   Retour   « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
   Fin      « aucun preset enregistré : S enregistre la chaîne »
   Début    « aucun preset enregistré : S enregistre la chaîne »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '+'      « + s'utilise dans un parallèle (s pour en créer un) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
@@ -231,8 +231,8 @@
   'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'i'      catalogue: false → true
-  'j'      « tu joues la chaîne »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      « m / o / p agissent sur une branche »
   'n'      → Play   « nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant) »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   'o'      « m / o / p agissent sur une branche »
@@ -241,7 +241,7 @@
   'r'      « A/B : sans effets (r pour les remettre) »
   's'      « parallèle créé : crossover 150 Hz, grave = son direct, aigu = nam·800D Modern › ir·Powerhouse 410 »   curseur chaîne: Top(0) → Block { top: 0, b: 1, j: 0 }   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   't'      toml: false → true
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'v'      « vumètres masqués »   vumètres: true → false
   'x'      « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
   '{'      « { } déplace un bloc d'une branche à l'autre »
@@ -258,7 +258,7 @@
   Retour   « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   Fin      → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
   Début    → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '+'      « + s'utilise dans un parallèle (s pour en créer un) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
@@ -274,8 +274,8 @@
   'd'      « « Punk chorus » est tel qu'enregistré : rien à défaire »
   'h'      aide: false → true
   'i'      catalogue: false → true
-  'j'      « tu joues 1 A · Punk chorus »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      « m / o / p agissent sur une branche »
   'n'      → Play   « nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant) »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → None
   'o'      « m / o / p agissent sur une branche »
@@ -284,7 +284,7 @@
   'r'      « A/B : sans effets (r pour les remettre) »
   's'      « parallèle créé : crossover 150 Hz, grave = son direct, aigu = nam·B7K Ultra »   curseur chaîne: Top(0) → Block { top: 0, b: 1, j: 0 }   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   't'      toml: false → true
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'v'      « vumètres masqués »   vumètres: true → false
   'x'      « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   '{'      « { } déplace un bloc d'une branche à l'autre »
@@ -306,7 +306,7 @@
   Fin      « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
   Début    « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
   Espace   « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '+'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   '-'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
@@ -333,8 +333,8 @@
   'e'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'h'      aide: false → true
   'i'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'j'      « tu joues la chaîne »   focus chaîne: Params → Chain
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      focus chaîne: Params → Chain
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'n'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'o'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
@@ -343,7 +343,7 @@
   'r'      « A/B : sans effets (r pour les remettre) »
   's'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   't'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'u'      « u → basse coupée, accordeur »   focus chaîne: Params → Chain
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true   focus chaîne: Params → Chain
   'v'      « vumètres masqués »   vumètres: true → false
   'x'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   'z'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
@@ -360,32 +360,32 @@
 ## bibliothèque · fenêtre « mettre dans la chaîne »
   Entrée   « nam·800D Modern remplacé par nam·B7K Ultra  ·  2 pour voir la chaîne »   send: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true }), …
   Échap    « rien n'est changé dans la chaîne »   send: true → false
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »   send: true → false
+  '*'      [info → tempo]   send: true → false
   '1'      « tu es déjà dans la Bibliothèque »   send: true → false
   '2'      → Play   espace: Library → Chain   send: true → false
   '3'      → Play   espace: Library → Set   send: true → false
   '?'      aide: false → true
   'h'      aide: false → true
-  'j'      « tu écoutes le banc d'essai »   send: true → false
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   send: true → false
+  'j'      send: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]   send: true → false
   'q'      → Quit   send: true → false
-  'u'      « u → basse coupée, accordeur »   send: true → false
+  'u'      « u → basse coupée, accordeur »   send: true → false   accordeur: false → true
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · mode pose
   →        curseur chaîne: Top(0) → Top(1)
   Entrée   → Play   « nam·B7K Ultra posé  ·  [ ] pour le déplacer »   pose: true → false   curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   Échap    → Play   « rien n'est changé dans la chaîne »   espace: Chain → Library   pose: true → false
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »   espace: Chain → Library   pose: true → false
+  '*'      [info → tempo]   espace: Chain → Library   pose: true → false
   '1'      « tu es déjà dans la Bibliothèque »   espace: Chain → Library   pose: true → false
   '2'      → Play   pose: true → false
   '3'      → Play   espace: Chain → Set   pose: true → false
   '?'      aide: false → true
   'h'      aide: false → true
-  'j'      « tu écoutes le banc d'essai »   espace: Chain → Library   pose: true → false
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   espace: Chain → Library   pose: true → false
+  'j'      espace: Chain → Library   pose: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]   espace: Chain → Library   pose: true → false
   'q'      → Quit   espace: Chain → Library   pose: true → false
-  'u'      « u → basse coupée, accordeur »   espace: Chain → Library   pose: true → false
+  'u'      « u → basse coupée, accordeur »   espace: Chain → Library   pose: true → false   accordeur: false → true
   inertes : ↑ ↓ ← Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · aucun set actif
@@ -400,7 +400,7 @@
   Fin      « aucun set : L pour en choisir un »
   Début    « aucun set : L pour en choisir un »
   Espace   « aucun set : L pour en choisir un »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '1'      → Play   espace: Set → Library
   '2'      → Play   espace: Set → Chain
   '3'      « tu es déjà dans le Set »
@@ -412,26 +412,27 @@
   'e'      « aucun set à éditer : L pour en choisir un »
   'h'      aide: false → true
   'i'      « aucun set : L pour en choisir un »
-  'j'      « tu joues la chaîne »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'n'      « n bâtit une chaîne : 2 pour la Chaîne »
   'q'      → Quit
   't'      « aucun set : L pour en choisir un »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   inertes : Maj+← Maj+→ Tab Maj+Tab Retour '+' ',' '-' '.' '/' '=' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'b' 'c' 'm' 'o' 'p' 'r' 's' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · un set joué
+  ↑        [sans effet → curseur]
   ↓        set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 1, []))
-  ←        « premier morceau »
-  →        → Play   « 2/2 · B · son 1/1 »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((1, 0)), 1, []))
-  PgUp     « début du set »
-  PgDn     → Play   « 1/2 · A · son 2/2 »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))
-  Entrée   → Play   « 1/2 · A · son 1/2 »
+  ←        [sans effet → curseur]
+  →        → Play   [info → morceau 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((1, 0)), 1, []))
+  PgUp     [sans effet → curseur]
+  PgDn     → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))
+  Entrée   → Play   [info → morceau 1]
   Échap    « Échap ne quitte pas : q pour quitter »
-  Fin      « pas de prompteur pour ce morceau : t l'écrit »
-  Début    « pas de prompteur pour ce morceau : t l'écrit »
-  Espace   « battue : cet appui est le 1 de la mesure 1 (♩120 4/4) »   battue: Some((Beat { running: false, bar: 0, tick: 0, at_ms: 0, a… → Some((Beat { running: true, bar: 0, tick: 0, at_ms: 0, at…
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  Fin      [sans effet → curseur]
+  Début    [sans effet → curseur]
+  Espace   [info → battue]   battue: Some((Beat { running: false, bar: 0, tick: 0, at_ms: 0, a… → Some((Beat { running: true, bar: 0, tick: 0, at_ms: 0, at…
+  '*'      [info → tempo]
   '1'      → Play   espace: Set → Library
   '2'      → Play   espace: Set → Chain
   '3'      « tu es déjà dans le Set »
@@ -443,31 +444,31 @@
   'e'      « ✎ édition du set : a morceau · + son · S enregistrer · Échap sortir »   édition: None → Some((Sound((0, 0)), None, None, false))
   'h'      aide: false → true
   'i'      set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 0, [0]))
-  'j'      « tu joues 1 A · Punk chorus »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'n'      « n bâtit une chaîne : 2 pour la Chaîne »
   'q'      → Quit
   't'      → EditPrompt   « prompteur prompts/a.cho : à enregistrer dans le set (e puis S) »   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
-  'u'      « u → basse coupée, accordeur »
-  inertes : ↑ Maj+← Maj+→ Tab Maj+Tab Retour '+' ',' '-' '.' '/' '=' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'b' 'c' 'm' 'o' 'p' 'r' 's' 'v' 'x' 'z' '{' '}' 'é'
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
+  inertes : Maj+← Maj+→ Tab Maj+Tab Retour '+' ',' '-' '.' '/' '=' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'b' 'c' 'm' 'o' 'p' 'r' 's' 'v' 'x' 'z' '{' '}' 'é'
 
 ## set · en édition (e)
   ↑        édition: Some((Sound((0, 0)), None, None, false)) → Some((Song(0), None, None, false))
   ↓        édition: Some((Sound((0, 0)), None, None, false)) → Some((Song(1), None, None, false))
   ←        édition: Some((Sound((0, 0)), None, None, false)) → Some((Song(0), None, None, false))
   →        édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, None, false))
-  PgUp     « début du set »
-  PgDn     → Play   « 1/2 · A · son 2/2 »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))
-  Entrée   → Play   « 1/2 · A · son 1/2 »   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 0)), None, Some(((0, 0), 1, false)), false))
+  PgUp     [sans effet → curseur]
+  PgDn     → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))
+  Entrée   → Play   [info → morceau 1 · son 1]   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 0)), None, Some(((0, 0), 1, false)), false))
   Échap    « édition du set fermée »   édition: Some((Sound((0, 0)), None, None, false)) → None
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
-  '+'      → Play   « 1/2 · A · son 2/3 »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, Some(((0, 1), 0, true)), false))
+  '*'      [info → tempo]
+  '+'      → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, Some(((0, 1), 0, true)), false))
   ','      → Play   « volume du son : -0.5 dB »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
   '.'      → Play   « volume du son : +0.5 dB »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
   '1'      → Play   espace: Set → Library
   '2'      → Play   espace: Set → Chain
   '3'      « tu es déjà dans le Set »
-  '='      → Play   « 1/2 · A · son 2/3 »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, Some(((0, 1), 0, true)), false))
+  '='      → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, Some(((0, 1), 0, true)), false))
   '?'      aide: false → true
   'L'      « en édition du set : Échap ou e pour en sortir »
   'P'      « en édition du set : Échap ou e pour en sortir »
@@ -480,13 +481,13 @@
   'e'      « édition du set fermée »   édition: Some((Sound((0, 0)), None, None, false)) → None
   'h'      aide: false → true
   'i'      « en édition du set : Échap ou e pour en sortir »
-  'j'      « tu joues 1 A · Punk chorus »   édition: Some((Sound((0, 0)), None, None, false)) → None
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      édition: Some((Sound((0, 0)), None, None, false)) → None
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'n'      « en édition du set : Échap ou e pour en sortir »
   'p'      « n° de Program Change : tape puis Entrée (Échap annule) »   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 0)), Some((Pc, "", true)), None, false))
   'q'      → Quit
   'r'      « titre : tape puis Entrée (Échap annule) »   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 0)), Some((Title, "A", true)), None, false))
-  'u'      « u → basse coupée, accordeur »   édition: Some((Sound((0, 0)), None, None, false)) → None
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true   édition: Some((Sound((0, 0)), None, None, false)) → None
   'x'      « son « Punk chorus » retiré »   set: Some((Some((0, 0)), 0, [])) → Some((None, 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
   '{'      « déjà le premier »
   '}'      « son déplacé en 2 (CC 69 = 1) »   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, None, false))
@@ -544,12 +545,12 @@
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Fin Début
 
 ## set · édition · liste des presets (Entrée)
-  ↑        → Play   « 1/2 · A · son 2/2 »
-  ↓        → Play   « 1/2 · A · son 2/2 »   preset: Some(PresetRef { name: "Chill verse", path: "/x/b.preset.… → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, Some(((0, 1), 1, false)), false))
-  PgUp     → Play   « 1/2 · A · son 2/2 »
-  PgDn     → Play   « 1/2 · A · son 2/2 »   preset: Some(PresetRef { name: "Chill verse", path: "/x/b.preset.… → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, Some(((0, 1), 1, false)), false))
+  ↑        → Play   [info → morceau 1 · son 2]
+  ↓        → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Chill verse", path: "/x/b.preset.… → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, Some(((0, 1), 1, false)), false))
+  PgUp     → Play   [info → morceau 1 · son 2]
+  PgDn     → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Chill verse", path: "/x/b.preset.… → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, Some(((0, 1), 1, false)), false))
   Entrée   « son 2 : « Chill verse » »   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, None, false))
-  Échap    → Play   « 1/2 · A · son 1/2 »   preset: Some(PresetRef { name: "Chill verse", path: "/x/b.preset.… → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((Some((0, 1)), 0, [])) → Some((Some((0, 0)), 0, []))   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, None, false))
+  Échap    → Play   [info → morceau 1 · son 1]   preset: Some(PresetRef { name: "Chill verse", path: "/x/b.preset.… → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((Some((0, 1)), 0, [])) → Some((Some((0, 0)), 0, []))   édition: Some((Sound((0, 1)), None, Some(((0, 1), 0, false)), false)) → Some((Sound((0, 1)), None, None, false))
   '?'      aide: false → true
   'h'      aide: false → true
   inertes : ← → Maj+← Maj+→ Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
@@ -619,34 +620,34 @@
 
 ## set · fenêtre L (choisir le set)
   Échap    fenêtre L: true → false
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »   fenêtre L: true → false
+  '*'      [info → tempo]   fenêtre L: true → false
   '1'      → Play   espace: Set → Library   fenêtre L: true → false
   '2'      → Play   espace: Set → Chain   fenêtre L: true → false
   '3'      « tu es déjà dans le Set »   fenêtre L: true → false
   '?'      aide: false → true
   'L'      fenêtre L: true → false
   'h'      aide: false → true
-  'j'      « tu joues la chaîne »   fenêtre L: true → false
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   fenêtre L: true → false
+  'j'      fenêtre L: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]   fenêtre L: true → false
   'q'      → Quit   fenêtre L: true → false
-  'u'      « u → basse coupée, accordeur »   fenêtre L: true → false
+  'u'      « u → basse coupée, accordeur »   fenêtre L: true → false   accordeur: false → true
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## banque de presets (P)
   Entrée   → Play   « preset « Chill verse » chargé (1/2) »   banque: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
   Échap    banque: true → false
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »   banque: true → false
+  '*'      [info → tempo]   banque: true → false
   '1'      → Play   espace: Chain → Library   banque: true → false
   '2'      « tu es déjà dans la Chaîne »   banque: true → false
   '3'      → Play   espace: Chain → Set   banque: true → false
   '?'      aide: false → true
   'P'      banque: true → false
   'h'      aide: false → true
-  'j'      « tu joues la chaîne »   banque: true → false
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   banque: true → false
+  'j'      banque: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]   banque: true → false
   'n'      → Play   « nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant) »   banque: true → false   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   'q'      → Quit   banque: true → false
-  'u'      « u → basse coupée, accordeur »   banque: true → false
+  'u'      « u → basse coupée, accordeur »   banque: true → false   accordeur: false → true
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · sélecteur sur place (Entrée sur un nam)
@@ -662,7 +663,7 @@
   Fin      « valide (Entrée) ou annule (Échap) le choix d'abord »
   Début    « valide (Entrée) ou annule (Échap) le choix d'abord »
   Espace   « valide (Entrée) ou annule (Échap) le choix d'abord »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »   sélecteur: true → false
+  '*'      [info → tempo]   sélecteur: true → false
   '+'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   ','      « valide (Entrée) ou annule (Échap) le choix d'abord »
   '-'      « valide (Entrée) ou annule (Échap) le choix d'abord »
@@ -688,8 +689,8 @@
   'e'      « calibrer (e) se fait dans la Bibliothèque (1), sur le modèle »
   'h'      aide: false → true
   'i'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'j'      « tu joues la chaîne »   sélecteur: true → false
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »   sélecteur: true → false
+  'j'      sélecteur: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]   sélecteur: true → false
   'm'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'n'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'o'      « écoute isolée : ce bloc et son voisin, sans les effets (o pour revenir) »
@@ -698,7 +699,7 @@
   'r'      « A/B : sans effets (r) »
   's'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   't'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'u'      « u → basse coupée, accordeur »   sélecteur: true → false
+  'u'      « u → basse coupée, accordeur »   sélecteur: true → false   accordeur: false → true
   'v'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'x'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   'z'      « valide (Entrée) ou annule (Échap) le choix d'abord »
@@ -972,10 +973,10 @@
   Maj+Tab  [sans effet → bandeau]
   Échap    [sans effet → bandeau]
   Retour   [sans effet → bandeau]
-  Fin      « pas de prompteur pour ce morceau »
-  Début    « pas de prompteur pour ce morceau »
-  Espace   « battue : cet appui est le 1 de la mesure 1 (♩120 4/4) »   battue: Some((Beat { running: false, bar: 0, tick: 0, at_ms: 0, a… → Some((Beat { running: true, bar: 0, tick: 0, at_ms: 0, at…
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  Fin      [sans effet → curseur]
+  Début    [sans effet → curseur]
+  Espace   [info → battue]   battue: Some((Beat { running: false, bar: 0, tick: 0, at_ms: 0, a… → Some((Beat { running: true, bar: 0, tick: 0, at_ms: 0, at…
+  '*'      [info → tempo]
   '+'      [sans effet → bandeau]
   ','      [sans effet → bandeau]
   '-'      [sans effet → bandeau]
@@ -1002,8 +1003,8 @@
   'e'      [sans effet → bandeau]
   'h'      aide: false → true
   'i'      set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 0, [0]))
-  'j'      « tu joues 1 A · Punk chorus »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      [sans effet → bandeau]
   'n'      [sans effet → bandeau]
   'o'      [sans effet → bandeau]
@@ -1012,7 +1013,7 @@
   'r'      [sans effet → bandeau]
   's'      [sans effet → bandeau]
   't'      [sans effet → bandeau]
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'v'      [sans effet → bandeau]
   'x'      [sans effet → bandeau]
   'z'      [sans effet → bandeau]
@@ -1168,7 +1169,7 @@
   Retour   « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   Fin      « aucun preset enregistré : S enregistre la chaîne »
   Début    « aucun preset enregistré : S enregistre la chaîne »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '+'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
@@ -1186,8 +1187,8 @@
   'd'      « pas de preset : rien à quoi revenir »
   'h'      aide: false → true
   'i'      catalogue: false → true
-  'j'      « tu joues la chaîne »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      [sans effet → curseur]
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   'n'      bascule?: false → true
   'o'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
@@ -1196,7 +1197,7 @@
   'r'      « A/B : sans effets (r pour les remettre) »
   's'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   't'      toml: false → true
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   accordeur: false → true
   'v'      « vumètres masqués »   vumètres: true → false
   'x'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   '{'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
@@ -1215,20 +1216,20 @@
   Entrée   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Tab      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Maj+Tab  « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  Échap    « tu écoutes le banc d'essai »
+  Échap    « tu écoutes le banc d'essai »   outils: true → false
   Retour   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Fin      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Début    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Espace   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]   outils: true → false
   '+'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   ','      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '1'      « tu es déjà dans la Bibliothèque »
-  '2'      → Play   espace: Library → Chain
-  '3'      → Play   espace: Library → Set
+  '1'      « tu es déjà dans la Bibliothèque »   outils: true → false
+  '2'      → Play   espace: Library → Chain   outils: true → false
+  '3'      → Play   espace: Library → Set   outils: true → false
   '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '?'      aide: false → true
   'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1247,17 +1248,17 @@
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'j'      « tu écoutes le banc d'essai »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      outils: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]   outils: true → false
   'm'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'n'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'o'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'p'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'q'      → Quit
+  'q'      → Quit   outils: true → false
   'r'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   's'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   't'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   outils: true → false   accordeur: false → true
   'v'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'x'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'z'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1280,15 +1281,15 @@
   Fin      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Début    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Espace   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]   outils: true → false
   '+'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   ','      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '1'      « tu es déjà dans la Bibliothèque »
-  '2'      → Play   espace: Library → Chain
-  '3'      → Play   espace: Library → Set
+  '1'      « tu es déjà dans la Bibliothèque »   outils: true → false
+  '2'      → Play   espace: Library → Chain   outils: true → false
+  '3'      → Play   espace: Library → Set   outils: true → false
   '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '?'      aide: false → true
   'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1307,17 +1308,17 @@
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'j'      « tu écoutes le banc d'essai »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      outils: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]   outils: true → false
   'm'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'n'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'o'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'p'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'q'      → Quit
+  'q'      → Quit   outils: true → false
   'r'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   's'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   't'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   outils: true → false   accordeur: false → true
   'v'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'x'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'z'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1338,20 +1339,20 @@
   Entrée   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Tab      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Maj+Tab  « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  Échap    « tu écoutes le banc d'essai »
+  Échap    outils: true → false
   Retour   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Fin      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Début    « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   Espace   « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '+'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   ','      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '1'      « tu es déjà dans la Bibliothèque »
-  '2'      → Play   espace: Library → Chain
-  '3'      → Play   espace: Library → Set
+  '1'      « tu es déjà dans la Bibliothèque »   outils: true → false
+  '2'      → Play   espace: Library → Chain   outils: true → false
+  '3'      → Play   espace: Library → Set   outils: true → false
   '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '?'      aide: false → true
   'L'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1370,17 +1371,17 @@
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'j'      « tu écoutes le banc d'essai »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      outils: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'n'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'o'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'p'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'q'      → Quit
+  'q'      → Quit   outils: true → false
   'r'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   's'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   't'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'u'      « u → basse coupée, accordeur »
+  'u'      « u → basse coupée, accordeur »   outils: true → false   accordeur: false → true
   'v'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'x'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'z'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1432,7 +1433,7 @@
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'j'      « tu écoutes le banc d'essai »
+  'j'      outils: true → false
   'k'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'm'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'n'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1515,22 +1516,23 @@
   inertes : 
 
 ## accordeur · dans le Set (u)
+  ↑        [sans effet → curseur]
   ↓        set: Some((None, 0, [])) → Some((None, 1, []))
-  ←        → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
-  →        → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  ←        → Play   [info → morceau 1]   accordeur: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  →        → Play   [info → morceau 1]   accordeur: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
   Maj+←    « l'accordeur coupe la basse : u ou Échap rend le son »
   Maj+→    « l'accordeur coupe la basse : u ou Échap rend le son »
-  PgUp     → Play   « 2/2 · B · son 1/1 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((None, 0, [])) → Some((Some((1, 0)), 1, []))
-  PgDn     → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
-  Entrée   → Play   « 1/2 · A · son 1/2 · son rendu »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  PgUp     → Play   [info → morceau 2 · son 1]   accordeur: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((None, 0, [])) → Some((Some((1, 0)), 1, []))
+  PgDn     → Play   [info → morceau 1 · son 1]   accordeur: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
+  Entrée   → Play   [info → morceau 1]   accordeur: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.…   set: Some((None, 0, [])) → Some((Some((0, 0)), 0, []))
   Tab      « l'accordeur coupe la basse : u ou Échap rend le son »
   Maj+Tab  « l'accordeur coupe la basse : u ou Échap rend le son »
-  Échap    « Échap → son rendu »
+  Échap    « Échap → son rendu »   accordeur: true → false
   Retour   « l'accordeur coupe la basse : u ou Échap rend le son »
-  Fin      « pas de prompteur pour ce morceau : t l'écrit »
-  Début    « pas de prompteur pour ce morceau : t l'écrit »
+  Fin      [sans effet → curseur]
+  Début    [sans effet → curseur]
   Espace   « aucun son joué : Entrée joue le morceau visé »
-  '*'      « tempo 120.0 BPM — tape encore pour le donner »
+  '*'      [info → tempo]
   '+'      « l'accordeur coupe la basse : u ou Échap rend le son »
   ','      « l'accordeur coupe la basse : u ou Échap rend le son »
   '-'      « l'accordeur coupe la basse : u ou Échap rend le son »
@@ -1557,8 +1559,8 @@
   'e'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'h'      aide: false → true
   'i'      « l'accordeur coupe la basse : u ou Échap rend le son »
-  'j'      « tu joues la chaîne »
-  'k'      « aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup »
+  'j'      accordeur: true → false
+  'k'      « ! Aucune sortie pour le clic » [attention → clic]
   'm'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'n'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'o'      « l'accordeur coupe la basse : u ou Échap rend le son »
@@ -1567,11 +1569,11 @@
   'r'      « l'accordeur coupe la basse : u ou Échap rend le son »
   's'      « l'accordeur coupe la basse : u ou Échap rend le son »
   't'      « l'accordeur coupe la basse : u ou Échap rend le son »
-  'u'      « u → son rendu »
+  'u'      « u → son rendu »   accordeur: true → false
   'v'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'x'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'z'      « l'accordeur coupe la basse : u ou Échap rend le son »
   '{'      « l'accordeur coupe la basse : u ou Échap rend le son »
   '}'      « l'accordeur coupe la basse : u ou Échap rend le son »
   'é'      « l'accordeur coupe la basse : u ou Échap rend le son »
-  inertes : ↑
+  inertes : 

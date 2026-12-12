@@ -149,7 +149,8 @@ niveau au-dessus.
 - **Une page**, ce sont dix lignes : la hauteur affichée
   varie avec l'écran, le geste non. Un saut de page ne charge rien en route : on entend
   l'arrivée. Il s'arrête au bout de la liste, et du bout repart à l'autre bout.
-- **Toutes les listes bouclent, sauf le Set** : au dernier morceau, 2 tenu dit `fin du set`.
+- **Toutes les listes bouclent, sauf le Set** : au dernier morceau, 2 tenu allume le curseur, sans
+  phrase.
 - **On ne tape pas de filtre au pied.** Le filtre tapé au clavier reste actif et s'affiche dans
   l'en-tête ; les gestes parcourent la liste filtrée.
 - **Sur scène**, rien ne s'édite ([`set.md`](set.md) § 9) : la couche d'outils n'a pas de
@@ -190,28 +191,29 @@ Un morceau **se vise, puis se joue**, comme ↑↓ puis Entrée au clavier ([`se
 - **1 tenu / 2 tenu** visent le morceau précédent / suivant ; chaque maintien avance d'un pas. Le
   son courant continue : rien ne change à l'oreille.
 - **Pendant qu'un morceau est visé, ① ② ③ sont ses sons** : le switch du son le joue, tout de suite
-  sur ce son-là. Un switch sans son dit `« Néon » n'a pas de son 2` et ne change rien.
-- **④ oublie la visée** ; **6 secondes sans geste** aussi. Dans les deux cas rien n'a changé, et le
-  message dit `tu joues toujours 2 Le Phare`.
+  sur ce son-là. Un switch sans son ne change rien : sa case s'allume dans la barre.
+- **④ oublie la visée** ; **6 secondes sans geste** aussi. Dans les deux cas rien n'a changé : le
+  curseur revient sur le morceau joué et s'allume un instant.
 - **4 tenu** oublie la visée et ramène au jeu.
 - Un Program Change ou un CC venu d'Ableton oublie la visée et agit.
 
-À l'écran, ce qui joue reste fixe et vert ; ce qui est visé clignote en ambre :
+À l'écran, ce qui joue reste vert et garde sa battue et son prompteur ; ce qui est visé est en
+ambre ([`regles-interface.md`](regles-interface.md) § 8) :
 
 ```
- namfoop browse  1 Bibliothèque  2 Chaîne  [3 Set]   → 3 Néon               ♩ 124 4/4   preset Fuzz
-┌ ♪ Groupe 1 · Live Mairie · 2/6 ─────────┐┌ → 3 Néon   ① Octave · ② — · ③ —   ④ annuler ─────────────┐
-│   1 Ouverture        ♩96                ││ 3 Néon   ♩100 4/4                                          │
-│ ▶ 2 Le Phare         ♩124               ││                                                            │
-│      ● Fuzz                             ││    ① Octave                                                │
-│      ○ Clair                            ││                                                            │
-│      ○ Octave                           ││ tu joues : Le Phare · Fuzz                                 │
-│ → 3 Néon             ♩100               ││                                                            │
-│      ① Octave                           ││                                                            │
-│   4 Marée basse      ♩82 6/8            ││                                                            │
-└─────────────────────────────────────────┘└────────────────────────────────────────────────────────────┘
- ① → Néon · Octave           ② —                         ③ —                         ④ ✕ annuler
-                                                                                       tenu retour au jeu
+ SCÈNE  Groupe 1 · Live Mairie  2/6                                                     ♩ 124
+┌ Set ────────────────────────────────────┐┌─ 2 Le Phare · Fuzz 1/3 ────────────────── ▶ 3 Néon ┐
+│   1 Ouverture                   ♩96     ││  1      2      3      4     ♩124 4/4   mes. 3  ⏵    │
+│   2 Le Phare                   ♩124     ││                                                    │
+│     ♪ Fuzz                              ││ ▶ REFRAIN       8 mes.                             │
+│       Clair                             ││     Tout casse, tout revient                       │
+│       Octave                            ││                                                    │
+│ ▶ 3 Néon                       ♩100     ││                                                    │
+│       ① Octave                          ││                                                    │
+│   4 Marée basse                 ♩82 6/8 ││                                                    │
+└─────────────────────────────────────────┘└────────────────────────────────────────────────────┘
+ ① Octave                    ② —                         ③ —                         ④ ✕ annuler
+   tenu ◀ morceau              tenu morceau ▶              tenu accordeur              tenu outils
 ```
 
 - **En-tête** : `→ 3 Néon`, en aplat ambre, clignote après le nom de l'espace.

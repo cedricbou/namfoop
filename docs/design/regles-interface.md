@@ -15,7 +15,7 @@ Ce fichier dit comment ces écrans s'expriment, sans redire ce qu'ils font.
 stories de l'épique « Lire l'écran d'un coup d'œil : des signaux plutôt que des phrases ». Ce qui a
 un test est nommé au § 12 — l'écriture des nombres, la ligne de mesures, les états de l'en-tête, la
 mise en page de la barre, et ce que l'écran répond : le ton, la cible, l'éclat et leurs durées
-(§ 4), dont la scène se sert pour ses déplacements, ses butées et ses sons qui manquent (§ 8) ; le
+(§ 4), dont la vue de jeu — la scène et l'espace Set — se sert pour tout ce qu'elle répond (§ 8) ; le
 reste se tient à la relecture et sur maquette. Les spécifications
 d'écran citées plus haut montrent des
 textes et des signes écrits avant ces règles ; chaque story aligne celle de son écran. À mesure que
@@ -213,7 +213,7 @@ nombre qui permet de régler. Ce qui change, c'est sa forme quand elle sort du n
 | limiteur | `limiteur 0 dB`, nom en gris | `LIMITEUR −2,3 dB` en aplat rouge |
 | charge | `charge 15 %`, nom en gris | `CHARGE 86 %` en aplat ambre |
 | craquements | `craquements 0`, nom en gris | `CRAQUEMENTS 3` en aplat rouge |
-| source du tempo | rien après le tempo quand il vient du preset ou du morceau ; `tap` ou `MIDI` sinon | `HORLOGE PERDUE` en aplat ambre |
+| source du tempo | rien après le tempo quand il vient du preset ou du morceau ; `tap` ou `MIDI` sinon | `HORLOGE PERDUE` en aplat ambre ; `TEMPS À CONFIRMER` en aplat ambre, à la place de `MIDI`, quand le temps 1 d'une horloge rejointe en cours n'est pas sûr |
 | clic | rien, ou `clic` après le tempo quand il est allumé | `! clic` quand aucune sortie ne le reçoit |
 | instrument joué | son nom, en gris | son nom et `NON CALIBRÉE` en aplat ambre |
 
@@ -281,6 +281,7 @@ Ce que la scène dit. « — » : aucun texte.
 | son qui ne se charge pas | `✕ SVT clair non chargé · Muff fuzz gardé` | erreur | le son |
 | touche qui n'existe pas sur scène | — | sans effet | le bandeau `SCÈNE` |
 | retour au jeu | — | silence | — |
+| retour au jeu, rien d'ouvert ni de visé | — | sans effet | le curseur |
 | viser un morceau | — | silence | — : le curseur se déplace |
 | visée oubliée | — | info | le curseur, revenu sur le morceau joué |
 | switch sans son sur le morceau visé | — | sans effet | sa case dans la barre |
@@ -290,7 +291,7 @@ Ce que la scène dit. « — » : aucun texte.
 | bout des sections, morceau sans prompteur | — | sans effet | le curseur |
 | tap tempo | — | info | le tempo, suivi de `tap` |
 | clic allumé ou éteint | — | info | `clic` après le tempo |
-| clic sans sortie pour le recevoir | `! Aucune sortie pour le clic` | attention | le tempo |
+| clic sans sortie pour le recevoir | `! Aucune sortie pour le clic` | attention | `clic` après le tempo, qui garde `! clic` |
 | basse coupée | — | coupé | le bandeau `BASSE COUPÉE` |
 | son rendu | — | fait | le bandeau `SON RENDU` |
 | touche refusée pendant l'accordage | — | sans effet | le bandeau `BASSE COUPÉE` |
@@ -364,7 +365,7 @@ Ce qui a son mécanisme :
 - **la mise en page de la barre** (§ 3) : `crates/namfoop/src/bar.rs` — les sorties à droite, des
   entrées retirées entières, quatre colonnes au pédalier ;
 - **ce que l'écran répond** (§ 4, [ADR 0015](../adr/0015-ton-cible-eclat.md)) :
-  `crates/namfoop/src/notice/`. Les règles qui suivent valent pour un écran repris — la scène ; un
+  `crates/namfoop/src/notice/`. Les règles qui suivent valent pour un écran repris — la vue de jeu ; un
   écran qui ne l'est pas dit ses messages sans ton ni cible, comptés par zone dans
   `crates/namfoop/src/notice/legacy.txt`. Chacune est jouée aussi sur un cas fautif écrit à la
   main :
@@ -377,7 +378,7 @@ Ce qui a son mécanisme :
     `crates/namfoop/src/browse/state/keyboard/signals.rs` : ne rien changer et répondre par l'éclat
     « sans effet » vont ensemble ; un refus ou une erreur a un ton et une cible ;
   - **le catalogue des messages est testé**, à côté de lui
-    (`crates/namfoop/src/browse/state/set/says.rs` pour la scène) : longueur en cellules sous le
+    (`crates/namfoop/src/browse/state/set/says.rs` pour la vue de jeu) : longueur en cellules sous le
     budget de la ligne (§ 3), glyphes du vocabulaire seulement (§ 5), aucun emoji, pas de point
     final, aucune touche citée ;
   - **chaque cible déclarée est allumée par au moins un écran**, comme une touche annoncée doit

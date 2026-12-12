@@ -242,7 +242,7 @@ fn foot_label(g: crate::browse::state::bindings::foot::FootGesture) -> &'static 
 /// Le titre de l'overlay : il dit **où l'on est**, ce que la liste de touches ne dit pas.
 fn help_title(s: &State, ctx: Context) -> String {
     match ctx {
-        Context::Stage | Context::StageQuit => "🔒 run --set — la scène".into(),
+        Context::Stage | Context::StageQuit => "La scène".into(),
         Context::Help => "Aide".into(),
         Context::ConfirmQuit | Context::ConfirmQuitEmpty => "Quitter ?".into(),
         Context::ConfirmSwitch => "La chaîne sans nom n'est pas enregistrée".into(),

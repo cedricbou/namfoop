@@ -132,7 +132,7 @@ avertissements.
 **`PgDn` / `PgUp` : la liste à plat**, dans l'espace Set et sur scène — **pas** dans la Chaîne, qui
 garde sa banque (§ 13). Son suivant / précédent ; après le dernier son d'un morceau, le
 premier du morceau suivant. **Pas de bouclage** : sur le dernier son du set, `PgDn` ne fait rien et
-le message dit `fin du set`. Sans set, l'espace Set le dit (`aucun set : L pour en choisir un`).
+le curseur s'allume, sans phrase ([`regles-interface.md`](regles-interface.md) § 8). Sans set, l'espace Set le dit (`aucun set : L pour en choisir un`).
 
 **Morceau suivant / précédent** : deux touches réglables (défaut `→` / `←`), qui vont au **premier
 son** du morceau. Elles servent quand un morceau finit sur son 2e son, et aux pédaliers à 3 boutons
@@ -163,45 +163,48 @@ pédaliers de l'utilisateur, et les numéros restent réglables.
 **voir venir** (les morceaux suivants, les sections suivantes), la largeur au texte du prompteur.
 
 ```
- namfoop browse  1 Bibliothèque  2 Chaîne  [3 Set] Groupe 1 · Live Mairie        ♩ 124 4/4 (du morceau)  groupe-1 ✓
-┌ ♪ Groupe 1 · Live Mairie · 2/6 ──────────┐┌ 2 · Le Phare · son 1/2 Fuzz Face · PgDn : Clean SVT ──────────────┐
-│   1 Ouverture             ♩96            ││  ██1██   2      3      4      ♩124 4/4   mes. 3/4 INTRO   ⏵        │
-│ ▶ 2 Le Phare              ♩124     ≡     ││  COUPLET 1 dans 2 mes.                                             │
-│      ● Fuzz Face                         ││ ────────────────────────────────────────────────────────────────── │
-│      ○ Clean SVT                         ││ ▸ INTRO       4 mes.  → Fuzz Face                                  │
-│   3 Néon                  ♩100     ≡     ││   ›  basse seule, 4 mesures, fuzz plein pot                        │
-│   4 Marée basse           ♩82  6/8 ≡     ││      | E5 . . . | E5 . . . | G5 . E5 . | D5 C5 B4 . |             │
-│      ○ Clean SVT    CC34:0               ││   COUPLET 1   8 mes.                                               │
-│      ○ Drive B7K    CC34:1               ││      | E5 . . E5 | G5 . E5 . | D5 . C5 . | B4 . . . |  ×2         │
-│      PC 4 · prompteur : 3 sections       ││   REFRAIN     8 mes.  → Clean SVT                                  │
-│   5 Sur le fil            ♩117           ││   COUPLET 2   8 mes.  → Fuzz Face                                  │
-│   6 Rappel                ♩110           ││   FIN         2 mes.                                               │
-│                                          ││ ── ensuite (→) : 3 · Néon  ♩100  Synth octave                      │
-│                                          ││     INTRO        | Am . . . | Am . . . | F . . . | G . . . |       │
-│                                          ││  Espace battue (appui = le 1) · Fin/Début section · t éditer       │
+ namfoop browse  1 Bibliothèque  2 Chaîne  [3 Set] Groupe 1 · Live Mairie   ♩ 124 ⏵        set : groupe-1.set.toml ✓
+┌ Set ─────────────────────────────────────┐┌─ 2 Le Phare · Fuzz Face 1/2 ──────────────────────────── → Clean SVT ┐
+│   1 Ouverture                    ♩96     ││  ██1██   2      3      4      ♩124 4/4   mes. 3/4 INTRO   ⏵        │
+│ ▶ 2 Le Phare                    ♩124     ││  COUPLET 1 dans 2 mes.                                             │
+│     ♪ Fuzz Face                          ││                                                                    │
+│       Clean SVT                          ││ ▶ INTRO       4 mes.  → Fuzz Face                                  │
+│   3 Néon                        ♩100     ││     basse seule, 4 mesures, fuzz plein pot                         │
+│   4 Marée basse                  ♩82 6/8 ││      | E5 . . . | E5 . . . | G5 . E5 . | D5 C5 B4 . |             │
+│       Clean SVT               CC34 0     ││   COUPLET 1   8 mes.                                               │
+│       Drive B7K               CC34 1     ││      | E5 . . E5 | G5 . E5 . | D5 . C5 . | B4 . . . |  ×2         │
+│       PC 4                               ││   REFRAIN     8 mes.  → Clean SVT                                  │
+│   5 Sur le fil                  ♩117     ││   COUPLET 2   8 mes.  → Fuzz Face                                  │
+│   6 Rappel                      ♩110     ││   FIN         2 mes.                                               │
 └──────────────────────────────────────────┘└────────────────────────────────────────────────────────────────────┘
- ♪ set : 2 Le Phare › son 1 Fuzz Face · gate -55 › ◆[ direct | nam·Fuzz Face › ir·4x10 ] › peak
- PgDn/PgUp son   →/← morceau   ↑↓ Entrée jouer un morceau   i détail   Espace battue   Fin/Début section   L sets   e éditer   t prompteur   * tap   1 2 espaces   q quitter
+ ♪ Le Phare · Fuzz Face   basse › gate › ◆[ direct | nam·Fuzz Face › ir·4x10 ] › peak
+ PgDn/PgUp son   ↑↓ Entrée jouer un morceau   i détail   Espace battue      h aide   1 2 espaces   q quitter
+ Fin/Début section   t prompteur   e éditer   L sets   * tap   k clic   u accordeur
 ```
+
+La vue de jeu est la même ici et sur scène (§ 9) ; ce qu'elle montre et ce qu'elle répond suit
+[`regles-interface.md`](regles-interface.md) § 8.
 
 - **Couleur d'accent : vert** (Bibliothèque magenta, Chaîne cyan). `3` y va depuis n'importe où, aux
   mêmes conditions que `1` / `2`.
-- En-tête : le set actif, le **tempo entendu** et sa source (`du morceau`, `du preset`, `tap`,
-  `horloge`), l'état d'enregistrement du **set** (`set : <fichier> ✓` / `● set non enregistré (S)`).
-- **Colonne set list** (~44 colonnes) : une ligne par morceau, l'essentiel seulement — n°, titre,
-  tempo (`♩---` s'il suit les presets), la mesure si elle n'est pas 4/4, `≡` s'il a un prompteur. Le morceau joué porte `▶` (en gras)
-  et **déplie ses sons** sous lui, un par ligne : `●` en inverse vert pour le son joué, `○` pour les
-  autres. La liste commence **un morceau avant** celui qu'on joue : tout le reste de la hauteur montre
-  ce qui vient ; `… N lignes plus bas` quand elle déborde. Le curseur ↑↓ est surligné.
-- **`i` (détail)** déplie ou replie le morceau visé (le morceau joué dans `run --set`) : son n° de PC,
-  ses sons avec leur valeur de CC 34 et leur volume propre, et la présence d'un prompteur. Plusieurs morceaux peuvent rester dépliés.
-- **Colonne prompteur** (le reste de la largeur) : en tête, la **bande de battue** (§ 11) ; titre `n · morceau · [tonalité ·] son k/N <preset> · PgDn : <…>`
-  — ce que fera le prochain appui : le preset suivant, précédé de `n · morceau ●` quand il est dans
-  un autre morceau (`PgDn : 3 · Néon ● Fuzz Face`) ; si la place manque, le preset se coupe, jamais
-  le morceau —, puis le texte à partir de deux lignes avant la
-  position (§ 10). Les sections passées sont grisées, la courante `▸` en vert, les suivantes en gras.
-  Au bout du texte, **le morceau suivant** : titre, tempo, sons et ses premières sections, en gris.
-- Ligne d'écoute : morceau › son › la chaîne en une ligne, et le volume du morceau s'il y en a un.
+- En-tête : le set actif, le **tempo entendu** et sa source quand elle compte (`tap`, `MIDI`),
+  l'état d'enregistrement du **set** (`set : <fichier> ✓` / `● set non enregistré (S)`).
+- **Colonne set list** (~44 colonnes), titrée `Set` : une ligne par morceau, l'essentiel seulement
+  — n°, titre, tempo (`♩---` s'il suit les presets), la mesure si elle n'est pas 4/4. `▶` marque le
+  curseur ↑↓ (au repos, le morceau joué). Le morceau joué est vert et **déplie ses sons** sous lui,
+  un par ligne : `♪` en aplat vert pour le son qui sonne, les autres sans signe. La liste commence
+  **un morceau avant** celui qu'on joue : tout le reste de la hauteur montre ce qui vient ;
+  `… N lignes plus bas` quand elle déborde.
+- **`i` (détail)** déplie ou replie le morceau visé (le morceau joué dans `run --set`) : à droite
+  de chaque son, la valeur du CC de son et son volume propre s'il n'est pas nul ; sous les sons, le
+  Program Change du morceau. Plusieurs morceaux peuvent rester dépliés.
+- **Colonne prompteur** (le reste de la largeur), titrée du morceau et du son joués
+  (`n morceau · <preset> k/N [· tonalité]`) ; dans son coin droit, **ce qui vient** : le son
+  suivant, ou le morceau suivant et son premier son (`→ 3 Néon · Fuzz Face`), rien en fin de set.
+  À l'étroit, le coin cède avant le titre. En tête, la **bande de battue** (§ 11), puis le texte à
+  partir de deux lignes avant la position (§ 10). Les sections passées sont grisées, la courante
+  `▶` en vert, les suivantes en gras. Un morceau sans prompteur affiche `Pas de prompteur`.
+- Ligne d'écoute : `♪` le morceau et le son, puis le chemin du signal sans les réglages des blocs.
 - **Set sans titres** (le show à trois sons) : la colonne de gauche liste directement les sons.
 - **Terminal étroit** : sous 100 colonnes, la set list se réduit à 30 colonnes (titres tronqués) ;
   sous 70, elle disparaît au profit d'une ligne `2/6 Le Phare ● Fuzz Face → 3 Néon` au-dessus du
@@ -339,7 +342,8 @@ section est la somme de ses mesures, chaque ligne dure les siennes et la mesure 
 son amène à la prochaine section liée à ce son. **En marche, elle suit le temps** : changer de son
 ne déplace rien (sinon un changement de son un temps trop tôt décalerait tout). Sans
 `x_namfoop_bars`, `{duration}` est réparti sur les lignes ; sans l'un ni l'autre, pas de défilement
-automatique. La ligne courante est marquée `›` et surlignée, la section courante `▸` en vert.
+automatique. La ligne de paroles courante est surlignée, une ligne de grille courante porte `▶`,
+la section courante `▶` en vert.
 
 ## 11. Battue et métrique
 
@@ -370,7 +374,7 @@ dans l'arbitre : un tap ou l'horloge le recouvrent.
 | 7/8 (2+2+3) | `██1██ ·   2   ·   3   ·   ·` |
 
 - le **temps 1 en jaune**, les autres en vert, les subdivisions en points gris ; à l'arrêt, rien ne
-  s'allume et la bande dit `⏸ Espace` ;
+  s'allume et la bande montre `⏸`, sans la touche qui la lance (la barre la donne) ;
 - à droite : tempo et mesure, `mes. n/N SECTION` ;
 - 2e ligne : `SECTION SUIVANTE dans N mes.`, et l'annonce d'un changement de mesure ou de tempo
   (`passe en 4/4  ♩92`) ;

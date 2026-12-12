@@ -17,7 +17,9 @@
 
 use midi_io::Event;
 
+use super::set::says::Says;
 use super::{Action, State};
+use crate::notice::{Target, Tone};
 
 /// Bank Select : le protocole MIDI le fixe, il ne se règle donc pas. Il est réservé au choix du
 /// **set**, qui viendra ; reçu aujourd'hui, il est ignoré — et surtout jamais pris pour autre chose.
@@ -132,10 +134,8 @@ impl State {
             self.message.legacy("Start → son rendu".into());
         }
         match event {
-            Event::ProgramChange(n) if keys.muted.pc => {
-                self.message.legacy(format!("PC {n} ignoré : le Program Change est coupé sur ce canal"));
-                Action::None
-            }
+            // coupé sur ce canal : l'écran MIDI le montre, le jeu se tait
+            Event::ProgramChange(_) if keys.muted.pc => Action::None,
             Event::ProgramChange(n) => {
                 self.abandon_instrument();
                 // un automatisme passe toujours : il referme les outils, oublie ce qu'on visait au
@@ -231,8 +231,9 @@ impl State {
                 self.midi_pc = Some(PendingPc { song, at_us });
                 Action::None
             }
-            Err(r) => {
-                self.message.legacy(format!("PC {n} : {}", r.reason()));
+            // aucun morceau ne porte ce numéro : rien à désigner, la ligne du bas le dit
+            Err(_) => {
+                self.message.say(Tone::Warn, Target::Line, &Says::PcOutOfSet { pc: n }, self.now);
                 Action::None
             }
         }
@@ -260,8 +261,12 @@ impl State {
                 self.message.legacy(format!("CC {cc_sound} ignoré : aucun morceau joué"));
                 return Action::None;
             }
-            Err(r) => {
-                self.message.legacy(format!("CC {cc_sound} = {k} : {}", r.reason()));
+            // le morceau n'a pas ce son : il garde un `!`, et la ligne dit lequel manque
+            Err(_) => {
+                let song = playing.unwrap_or(0);
+                let title = crate::midi_rules::title(&set.spec, song);
+                let says = Says::SongHasNoSound { song: title, sound: k as usize + 1 };
+                self.message.say(Tone::Warn, Target::Song(song), &says, self.now);
                 return Action::None;
             }
         };
@@ -321,22 +326,24 @@ impl State {
         // les switchs d'abord : un geste au pied, pas un message à traduire tel quel (ADR 0014)
         if let Some(switch) = keys.cc_switch.iter().position(|n| *n == cc) {
             if keys.muted.switches {
-                self.message
-                    .legacy(format!("CC {cc} ignoré : les switchs du pédalier sont coupés sur ce canal"));
                 return Action::None;
             }
             return self.midi_switch(switch, value, at_us);
         }
         let coupe = [
-            (keys.cc_tap, keys.muted.tap, "le tap tempo"),
-            (keys.cc_tuner, keys.muted.tuner, "l'accordeur"),
-            (keys.cc_sound, keys.muted.sound, "le son du morceau"),
-            (keys.cc_prev_song, keys.muted.prev_song, "le morceau précédent"),
-            (keys.cc_next_song, keys.muted.next_song, "le morceau suivant"),
-            (keys.cc_instrument, keys.muted.instrument, "l'instrument"),
+            (keys.cc_tap, keys.muted.tap),
+            (keys.cc_tuner, keys.muted.tuner),
+            (keys.cc_sound, keys.muted.sound),
+            (keys.cc_prev_song, keys.muted.prev_song),
+            (keys.cc_next_song, keys.muted.next_song),
         ];
-        if let Some((_, _, quoi)) = coupe.iter().find(|(n, off, _)| *off && *n == cc) {
-            self.message.legacy(format!("CC {cc} ignoré : {quoi} est coupé sur ce canal"));
+        // coupé sur ce canal : l'écran MIDI le montre, le jeu se tait — sauf le geste de
+        // l'instrument, qui garde sa phrase tant que ses messages ne sont pas repris
+        if keys.muted.instrument && cc == keys.cc_instrument {
+            self.message.legacy(format!("CC {cc} ignoré : l'instrument est coupé sur ce canal"));
+            return Action::None;
+        }
+        if coupe.iter().any(|(n, off)| *off && *n == cc) {
             return Action::None;
         }
         if cc == keys.cc_instrument {
@@ -344,7 +351,7 @@ impl State {
         }
         // un autre geste connu pendant qu'un changement d'instrument attend : il l'abandonne ; et
         // il oublie le morceau visé au pied, comme un Program Change
-        if coupe.iter().any(|(n, _, _)| *n == cc) {
+        if coupe.iter().any(|(n, _)| *n == cc) {
             self.abandon_instrument();
             self.tools = None;
             self.dismiss_question();

@@ -22,6 +22,7 @@ use library::prompt::Prompt;
 
 use super::At;
 use crate::browse::state::{Action, State};
+use crate::notice::{Target, Tone};
 
 /// Le prompteur d'un morceau, tel que `browse` le tient. Un fichier absent ou illisible **n'est
 /// pas une erreur** : le cadre le dit et le concert continue (§ 10).
@@ -66,32 +67,16 @@ impl State {
         let Some(song) = set.at.map(|(i, _)| i).or(Some(set.cursor)) else { return Action::None };
         let n = match self.prompt_of(song).and_then(|l| l.prompt()) {
             Some(p) => p.sections.len(),
-            None => {
-                // sur scène, `t` n'existe pas : ne pas annoncer une touche qui sera refusée
-                self.message.legacy(if self.locked {
-                    "pas de prompteur pour ce morceau".into()
-                } else {
-                    "pas de prompteur pour ce morceau : t l'écrit".to_string()
-                });
-                return Action::None;
-            }
+            // le cadre dit `Pas de prompteur` : le geste est sans effet
+            None => 0,
         };
-        if n == 0 {
-            self.message.legacy("prompteur vide : t pour l'écrire".into());
-            return Action::None;
-        }
         let here = self.set.as_ref().map(|s| s.prompt_section).unwrap_or(0);
         let to = if next { here + 1 } else { here.wrapping_sub(1) };
         if to >= n {
-            self.message.legacy(if next { "dernière section" } else { "première section" }.into());
+            // au bout des sections, ou sans section : le curseur s'allume, sans texte
+            self.message.flash(Tone::Bump, Target::Cursor, self.now);
             return Action::None;
         }
-        let label = self
-            .prompt_of(song)
-            .and_then(|l| l.prompt())
-            .and_then(|p| p.sections.get(to))
-            .map(|s| s.label.clone())
-            .unwrap_or_default();
         let now = self.now;
         let ticks = self.clock_elapsed_ticks().unwrap_or(0);
         if let Some(set) = self.set.as_mut() {
@@ -101,11 +86,8 @@ impl State {
             set.beat.restart(now, ticks);
         }
         self.place_prompt(song);
-        self.message.legacy(if label.is_empty() {
-            format!("section {}/{n}", to + 1)
-        } else {
-            format!("{} ({}/{n})", label, to + 1)
-        });
+        // le prompteur montre la section : l'éclat se pose sur son titre
+        self.message.flash(Tone::Info, Target::Section, now);
         Action::None
     }
 
@@ -283,13 +265,17 @@ mod tests {
         s.on_key(Key::End);
         assert_eq!(section(&s), 1);
         assert_eq!(s.set.as_ref().unwrap().at, heard, "le son n'a pas changé");
-        assert!(s.message.text().is_some_and(|m| m.contains("Refrain")), "{:?}", s.message);
+        assert_eq!(
+            s.message.answer(),
+            Some((crate::notice::Tone::Info, crate::notice::Target::Section)),
+            "le titre de la section s'allume"
+        );
         s.on_key(Key::End);
         assert_eq!(section(&s), 2);
-        // au bout, on le dit au lieu de ne rien faire
+        // au bout, le curseur s'allume au lieu de ne rien faire
         s.on_key(Key::End);
         assert_eq!(section(&s), 2);
-        assert!(s.message.text().is_some_and(|m| m.contains("dernière")), "{:?}", s.message);
+        assert_eq!(s.message.answer(), Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)));
         s.on_key(Key::Home);
         assert_eq!(section(&s), 1);
         // et les deux touches sont **réglables** (§ 10)
@@ -300,20 +286,21 @@ mod tests {
         assert_eq!(section(&s), 2, "et l'ancienne ne fait plus rien");
     }
 
-    /// Un morceau **sans prompteur** le dit, et dit comment en avoir un — mais jamais sur scène,
-    /// où `t` est refusée.
+    /// Sur un morceau **sans prompteur**, `Fin` / `Début` sont sans effet : le curseur s'allume,
+    /// sans phrase — le cadre dit `Pas de prompteur`. Pareil dans l'espace Set et sur scène.
     #[test]
-    fn a_song_without_a_prompt_says_how_to_get_one() {
+    fn a_song_without_a_prompt_answers_without_effect() {
         let mut s = staged();
         s.play_set_sound((1, 0));
-        s.on_key(Key::End);
-        let m = s.message.text().unwrap_or_default();
-        assert!(m.contains("pas de prompteur") && m.contains('t'), "{m}");
-        s.locked = true;
-        s.message.clear();
-        s.on_key(Key::End);
-        let m = s.message.text().unwrap_or_default();
-        assert_eq!(m, "pas de prompteur pour ce morceau", "sur scène, `t` n'existe pas");
+        for locked in [false, true] {
+            s.locked = locked;
+            s.message.clear();
+            s.on_key(Key::End);
+            assert_eq!(
+                (s.message.text(), s.message.answer()),
+                (None, Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)))
+            );
+        }
     }
 
     /// **`t`** : l'état ne touche à aucun fichier — il dit quel morceau, et **renseigne le
@@ -356,6 +343,10 @@ mod tests {
         assert!(s.prompt_of(0).and_then(|l| l.prompt()).is_none(), "mais illisible");
         s.play_set_sound((0, 0));
         s.on_key(Key::End);
-        assert!(s.message.text().is_some_and(|m| m.contains("pas de prompteur")), "{:?}", s.message);
+        assert_eq!(
+            s.message.answer(),
+            Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)),
+            "sans effet, sans erreur"
+        );
     }
 }

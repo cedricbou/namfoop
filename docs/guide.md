@@ -2083,7 +2083,8 @@ sont des octets identiques. Trois façons de le lui apprendre, par ordre de fiab
 
 Si namfoop se raccroche au milieu d'un flux déjà en cours, il ne peut que deviner : le premier top
 reçu n'est un début de temps qu'une fois sur vingt-quatre. L'en-tête le dit alors —
-`♩ 142 MIDI · temps à confirmer : *` —, parce que c'est à l'oreille indiscernable d'un tempo faux.
+`♩ 142  TEMPS À CONFIRMER `, en aplat ambre à la place de `MIDI` —, parce que c'est à l'oreille
+indiscernable d'un tempo faux. Un appui sur `*` le confirme.
 
 Cet avertissement ne concerne donc que le **premier** flux d'une session, et seulement si l'horloge
 tournait déjà au lancement : dès que namfoop a vu une horloge se taire puis reprendre, il sait que
@@ -2115,8 +2116,9 @@ il se republie à chaque fois qu'il sort de sa bande d'hystérésis, soit des di
 seconde avec l'horloge d'un clavier, ce qui noierait tout le reste. Le journal ne garde que les
 changements de **source** — l'horloge qui prend la main, qui se perd, le tap qui passe devant.
 
-**Si `k` ne fait rien**, c'est qu'aucune sortie ne reçoit le clic : le message le dit, et la réponse
-est `namfoop setup` (déclarer une sortie « in-ear »). `run --click` refuse de démarrer dans ce cas
+**Si `k` ne fait rien**, c'est qu'aucune sortie ne reçoit le clic : l'en-tête montre `! clic` en
+ambre et la ligne du bas dit `! Aucune sortie pour le clic`. La réponse est `namfoop setup`
+(déclarer une sortie « in-ear »). `run --click` refuse de démarrer dans ce cas
 plutôt que de jouer sans clic en silence.
 
 **Un piège à connaître** : le clic est ajouté **après** le limiteur, puisqu'il n'a rien à voir avec
@@ -2336,8 +2338,8 @@ namfoop browse --set concert        # identifiant, nom ou mots-clés
 ```
 
 `PgDn` / `PgUp` suivent alors **le set** au lieu de la banque entière : son suivant, puis le premier
-son du morceau suivant. **Pas de bouclage** — sur le dernier son, `PgDn` ne fait rien et le dit
-(`fin du set`) : dépasser la fin d'un concert ne doit pas rejouer le premier morceau.
+son du morceau suivant. **Pas de bouclage** — sur le dernier son, `PgDn` ne fait rien et le curseur
+s'allume un instant : dépasser la fin d'un concert ne doit pas rejouer le premier morceau.
 
 Ce que chaque son apporte :
 
@@ -2374,22 +2376,27 @@ par défaut est gardée : sur scène, une touche qui ne répond pas ne se diagno
 gauche**, le **cadre du morceau à droite**. La hauteur sert à voir venir, la largeur au texte du
 prompteur (ci-dessous).
 
-La colonne de gauche donne, par morceau, l'essentiel : son numéro, son titre, son tempo (`♩---`
-s'il suit les presets), sa mesure **si elle n'est pas 4/4**, et `≡` s'il a un prompteur. Le morceau
-joué porte `▶` et **déplie ses sons** : `●` celui qu'on entend, `○` les autres. La liste commence
-**un morceau avant** celui qu'on joue, pour que le reste de la hauteur montre ce qui vient.
+La colonne de gauche, titrée `Set`, donne par morceau l'essentiel : son numéro, son titre, son tempo
+(`♩---` s'il suit les presets) et sa mesure **si elle n'est pas 4/4**. `▶` marque le curseur — au
+repos, le morceau joué. Le morceau joué est vert et **déplie ses sons** : celui qu'on entend porte
+`♪` en aplat vert. La liste commence **un morceau avant** celui qu'on joue, pour que le reste de la
+hauteur montre ce qui vient.
 
-Le cadre de droite dit **ce que fera le prochain appui** :
-`2 · Le Phare · son 1/2 fuzz · PgDn : clean`, puis le morceau suivant avec son tempo et ses
-sons. Quand le prochain son est dans un autre morceau, le titre le nomme d'abord :
-`PgDn : 3 · Néon ● fuzz`.
+Le cadre de droite porte en titre le morceau et le son joués (`2 Le Phare · fuzz 1/2`), et dans son
+coin droit **ce qui vient** : le son suivant (`→ clean`), ou le morceau suivant et son premier son
+(`→ 3 Néon · drive`). Dessous, la bande de battue et le prompteur du morceau joué.
+
+L'écran ne parle que lorsqu'il s'est passé quelque chose qu'on ne voit pas : changer de son ou de
+morceau, buter au bout du set, lancer la battue, taper le tempo ou allumer le clic allument un
+instant ce qui a changé, sans phrase. Un son introuvable ou un clic sans sortie s'allument en
+ambre et gardent un `!`, et la ligne du bas le dit en quelques mots.
 
 | touche | |
 |---|---|
 | `PgDn` / `PgUp` | son suivant / précédent du set (dans **cet** espace seulement) |
 | `↑` `↓` | **viser** un morceau — rien ne change à l'oreille |
 | `Entrée` | jouer le morceau visé, sur son premier son |
-| `i` | déplier le détail du morceau visé : son PC, la valeur de CC 69 de chaque son, son volume propre, son prompteur. Plusieurs morceaux peuvent rester dépliés |
+| `i` | déplier le détail du morceau visé : à droite de chaque son, la valeur du CC de son (`CC34 1`) et son volume propre, puis le Program Change du morceau. Plusieurs morceaux peuvent rester dépliés |
 | `Fin` / `Début` | section suivante / précédente du **prompteur** — le son ne change pas |
 | `t` | écrire le texte du morceau dans `$EDITOR` (ChordPro) |
 | `e` | **éditer le set** (ci-dessous) |
@@ -2501,9 +2508,11 @@ repère après la dernière barre. namfoop les lit telles quelles, sans directiv
 même s'il contient des directives qu'on ne connaît pas. Et un prompteur **absent ou illisible** est
 dit dans le cadre, jamais une erreur bloquante — un concert ne s'arrête pas pour un fichier.
 
-À l'écran, la section **courante** est en vert avec `▸`, les passées en gris, les suivantes en
-gras ; chacune montre sa durée en mesures et le son auquel elle est liée. La ligne courante porte
-`›`. Le texte part **deux lignes avant** la position : on a besoin de voir d'où l'on vient.
+À l'écran, la section **courante** est en vert avec `▶`, les passées en gris, les suivantes en
+gras ; chacune montre sa durée en mesures et le son auquel elle est liée. La ligne de paroles
+courante est surlignée, une ligne de grille courante porte `▶`. Le texte part **deux lignes avant**
+la position : on a besoin de voir d'où l'on vient. Un morceau sans prompteur affiche
+`Pas de prompteur` ; `t` l'écrit, depuis l'espace Set.
 
 | touche | |
 |---|---|
@@ -3041,15 +3050,16 @@ Dans l'espace Set (`3`) et sur scène (`run --set`) :
 | ① ② ③ | le son 1, 2, 3 du morceau joué | 1 tenu : **viser** le morceau précédent · 2 tenu : le suivant · 3 tenu : **l'accordeur** |
 | ④ | le **tap tempo** (pendant une visée : l'oublier) | 4 tenu : les outils |
 
-- **Viser ne change pas le son.** Le morceau visé clignote en ambre (en-tête, set list, colonne
-  de droite) ; ce qui joue reste fixe et vert. Chaque maintien avance d'un morceau ; le set ne
-  boucle pas (`fin du set`).
+- **Viser ne change pas le son.** Le morceau visé porte `▶` et passe en ambre dans la set list,
+  ses sons se déplient sous ① ② ③, le coin du cadre l'affiche et la barre passe en ambre ; ce qui
+  joue reste vert, et le cadre garde sa battue et son prompteur. Chaque maintien avance d'un
+  morceau ; le set ne boucle pas : au bout, le curseur s'allume.
 - **Pendant la visée, ① ② ③ jouent le son choisi du morceau visé**, tout de suite. ④, six
-  secondes sans geste, ou un Program Change d'Ableton oublient la visée : `tu joues toujours 2 Le
-  Phare`.
+  secondes sans geste, ou un Program Change d'Ableton oublient la visée : le curseur revient sur
+  le morceau joué et s'allume un instant.
 - **Un son part au relâcher** : il faut savoir que ce n'était pas un switch tenu. Le délai est le
   temps que le pied se lève.
-- **Un switch sans son** le dit et ne change rien : `« Néon » n'a pas de son 3`.
+- **Un switch sans son** ne change rien : sa case s'allume dans la barre (`③ —`).
 - **La barre du bas montre les switchs** dès le premier reçu dans la session, à la place des
   touches : quatre colonnes, une par switch, l'appui bref sur la première ligne avec le nom du
   son, le maintien dessous, précédé de « tenu ». Un switch sans commande montre `—`. Rien ne

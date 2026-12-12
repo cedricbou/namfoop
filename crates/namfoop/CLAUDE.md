@@ -75,9 +75,7 @@ notice/         CE QUE L'ÉCRAN DIT (docs/design/regles-interface.md § 4, ADR 0
                 durée, pour les écrans non repris ; `clear` efface. Les `State` de browse et de
                 setup portent le `Notice` dans `message` ; celui de midi_screen porte `Said`,
                 le même passage plus le ton de sa ligne. legacy.txt : les appels à `legacy(`
-                comptés par zone, et les appels aux entrées provisoires « réponse des règles
-                ou ancienne phrase » (browse) ; check-arch.sh exige ces comptes, qui ne font
-                que descendre
+                comptés par zone ; check-arch.sh exige ces comptes, qui ne font que descendre
 stage.rs        LA SESSION QUI JOUE ET SES RELANCES (`browse`, `run --set`) : préparation, écran,
                 et, quand l'écran rend `Outcome::relaunch` (un autre instrument confirmé au pied,
                 ou le même à recalibrer, docs/design/instruments.md § 8), on recommence avec cet

@@ -12,6 +12,7 @@ use super::super::context::Context;
 use super::super::pedal::Gesture;
 use super::super::set::At;
 use super::super::{Action, State};
+use crate::notice::{Target, Tone};
 
 /// Sans geste pendant ce délai, le morceau visé est oublié : rien n'a changé.
 pub const AIM_FORGET_MS: u64 = 6_000;
@@ -157,8 +158,8 @@ impl State {
         let song = self.aim.map(|a| a.song).or(set.at.map(|a| a.0)).unwrap_or(set.cursor);
         let count = set.spec.songs.get(song).map_or(0, |s| s.sounds.len());
         if k >= count {
-            let title = crate::midi_rules::title(&set.spec, song);
-            self.message.legacy(format!("« {title} » n'a pas de son {}", k + 1));
+            // le switch n'a pas de son ici : sa case de la barre s'allume, sans texte
+            self.message.flash(Tone::Bump, Target::Switch(k), self.now);
             return Action::None;
         }
         self.aim = None;
@@ -178,20 +179,18 @@ impl State {
             if let Some(a) = self.aim.as_mut() {
                 a.last_ms = now_ms;
             }
-            if !self.stage_bump(crate::notice::Target::Cursor) {
-                self.message.legacy(if down { "fin du set" } else { "début du set" }.into());
-            }
+            self.message.flash(Tone::Bump, Target::Cursor, self.now);
             return Action::None;
         }
         set.cursor = to;
-        let title = crate::midi_rules::title(&set.spec, to);
         self.aim = Some(Aim { song: to, last_ms: now_ms, from: set.at });
-        self.message.legacy(format!("→ {} {title}", to + 1));
+        // viser se voit : le curseur se déplace, le morceau visé passe en ambre
+        self.message.clear();
         Action::None
     }
 
-    /// Oublie le morceau visé ; le curseur revient au morceau joué. `say` : le dire (④ et le
-    /// délai) ; un son changé par ailleurs l'a déjà dit lui-même.
+    /// Oublie le morceau visé ; le curseur revient au morceau joué. `say` : l'éclat sur le curseur
+    /// revenu (④ et le délai) ; un son changé par ailleurs a déjà répondu lui-même.
     pub(in super::super) fn forget_aim(&mut self, say: bool) {
         if self.aim.take().is_none() {
             return;
@@ -201,12 +200,7 @@ impl State {
             set.cursor = song;
         }
         if say {
-            self.message.legacy(match set.at {
-                Some((song, _)) => {
-                    format!("tu joues toujours {} {}", song + 1, crate::midi_rules::title(&set.spec, song))
-                }
-                None => "rien n'a changé".into(),
-            });
+            self.message.flash(Tone::Info, Target::Cursor, self.now);
         }
     }
 }
@@ -237,6 +231,11 @@ mod tests {
         s.message.text().unwrap_or_default().to_string()
     }
 
+    /// Ce que l'écran vient de répondre : son ton et sa cible.
+    fn answer(s: &State) -> Option<(Tone, Target)> {
+        s.message.answer()
+    }
+
     #[test]
     fn les_switchs_jouent_les_sons_du_morceau_joue_au_relacher() {
         let mut s = scene();
@@ -246,7 +245,11 @@ mod tests {
         assert!(matches!(s.on_midi(Event::Control { cc: 106, value: 0 }, 100 * MS, 0), Action::Play { .. }));
         assert_eq!(at(&s), Some((0, 1)));
         assert_eq!(tap(&mut s, 107, 1_000), Action::None);
-        assert_eq!(msg(&s), "« Le Phare » n'a pas de son 3");
+        assert_eq!(
+            (msg(&s).as_str(), answer(&s)),
+            ("", Some((Tone::Bump, Target::Switch(2)))),
+            "sa case s'allume"
+        );
         assert_eq!(at(&s), Some((0, 1)), "le son n'a pas changé");
     }
 
@@ -255,7 +258,7 @@ mod tests {
         let mut s = scene();
         hold(&mut s, 106, 0);
         assert_eq!(s.aim.map(|a| a.song), Some(1));
-        assert_eq!(msg(&s), "→ 2 Marée basse");
+        assert_eq!((msg(&s).as_str(), answer(&s)), ("", None), "viser se voit : rien à dire");
         assert_eq!(at(&s), Some((0, 0)), "rien ne change à l'oreille");
         assert_eq!(s.set.as_ref().map(|x| x.cursor), Some(1), "la set list montre le morceau visé");
         assert!(matches!(tap(&mut s, 106, 1_000), Action::Play { .. }));
@@ -268,14 +271,14 @@ mod tests {
         let mut s = scene();
         hold(&mut s, 106, 0);
         tap(&mut s, 108, 1_000);
-        assert_eq!((s.aim, msg(&s).as_str()), (None, "tu joues toujours 1 Le Phare"));
+        assert_eq!((s.aim, answer(&s)), (None, Some((Tone::Info, Target::Cursor))));
         assert_eq!(s.set.as_ref().map(|x| x.cursor), Some(0), "le curseur revient au morceau joué");
         assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Preset, "④ n'a pas tapé");
         hold(&mut s, 106, 2_000); // le maintien part au tour de boucle de 2 650 ms
         s.tick(2_650 + AIM_FORGET_MS - 1);
         assert!(s.aim.is_some());
         s.tick(2_650 + AIM_FORGET_MS);
-        assert_eq!((s.aim, msg(&s).as_str()), (None, "tu joues toujours 1 Le Phare"));
+        assert_eq!((s.aim, answer(&s)), (None, Some((Tone::Info, Target::Cursor))));
         assert_eq!(at(&s), Some((0, 0)));
     }
 
@@ -283,10 +286,10 @@ mod tests {
     fn le_set_ne_boucle_pas_et_un_program_change_oublie_la_visee() {
         let mut s = scene();
         hold(&mut s, 105, 0);
-        assert_eq!((s.aim, msg(&s).as_str()), (None, "début du set"));
+        assert_eq!((s.aim, answer(&s)), (None, Some((Tone::Bump, Target::Cursor))), "le début du set");
         hold(&mut s, 106, 1_000);
         hold(&mut s, 106, 2_000);
-        assert_eq!(msg(&s), "fin du set");
+        assert_eq!(answer(&s), Some((Tone::Bump, Target::Cursor)), "la fin du set");
         assert_eq!(s.aim.map(|a| a.song), Some(1), "la visée reste où elle est");
         s.on_midi(Event::ProgramChange(2), 3_000 * MS, 0);
         assert_eq!(s.aim, None, "un automatisme passe toujours");
@@ -357,7 +360,7 @@ mod tests {
         let mut s = scene();
         s.on_midi(Event::Control { cc: 108, value: 127 }, 0, 0);
         s.on_midi(Event::Control { cc: 108, value: 0 }, 300 * MS, 0);
-        assert!(msg(&s).contains("tape encore"), "une frappe ne change rien : {}", msg(&s));
+        assert_eq!(answer(&s), Some((Tone::Info, Target::Tempo)), "une frappe : le tempo s'allume");
         s.on_midi(Event::Control { cc: 108, value: 127 }, 500 * MS, 0);
         s.on_midi(Event::Control { cc: 108, value: 0 }, 550 * MS, 0);
         assert_eq!(s.tempo_source(), engine::tempo::TempoSource::Tap);

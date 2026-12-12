@@ -557,17 +557,16 @@ impl State {
     }
 
     /// `k` : allume ou éteint le clic. S'il n'a nulle part où aller, on le dit au lieu de laisser
-    /// croire à une panne.
+    /// croire à une panne : `! clic` dans l'en-tête, et la ligne.
     fn toggle_metronome(&mut self) -> Action {
+        use crate::notice::{Target, Tone};
         if !self.metronome_routed {
-            self.message.legacy(
-                "aucune sortie ne reçoit le clic : déclare une sortie « in-ear » dans namfoop setup".into(),
-            );
+            self.message.say(Tone::Warn, Target::Click, &set::says::Says::ClickNoOutput, self.now);
             return Action::None;
         }
         self.metronome = !self.metronome;
-        self.message
-            .legacy(if self.metronome { "clic allumé (dans les in-ears)" } else { "clic éteint" }.into());
+        // `clic` paraît ou s'efface après le tempo : l'éclat le montre
+        self.message.flash(Tone::Info, Target::Click, self.now);
         Action::None
     }
 
@@ -629,11 +628,10 @@ impl State {
             if self.space != space::Space::Chain {
                 self.start_fx.tempo_bpm = bpm;
             }
-            self.message.legacy(format!("tempo {bpm:.1} BPM (tap)"));
-        } else {
-            // une seule frappe ne mesure rien : le dire plutôt que de ne rien faire
-            self.message.legacy(format!("tempo {bpm:.1} BPM — tape encore pour le donner"));
         }
+        // le tempo de l'en-tête bouge, suivi de `tap` : l'éclat le montre. Une seule frappe ne
+        // mesure rien encore, et l'éclat dit quand même que la frappe est prise.
+        self.message.flash(crate::notice::Tone::Info, crate::notice::Target::Tempo, now);
         Action::None
     }
 

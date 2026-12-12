@@ -105,6 +105,9 @@ pub(in crate::browse::state) fn fingerprint(s: &State) -> Vec<(&'static str, Str
         ("réponse", s.question_cursor.map(|i| i.to_string()).unwrap_or_default()),
         ("bascule?", s.confirm_switch.to_string()),
         ("aide", s.help.to_string()),
+        // les surfaces au-dessus du jeu : sans elles, le retour au jeu paraîtrait inerte
+        ("outils", s.tools.is_some().to_string()),
+        ("accordeur", s.tuner.is_some().to_string()),
         ("modèle", format!("{:?}", s.model)),
         ("ir", format!("{:?}", s.ir)),
         ("réf", format!("{:?}/{:?}", s.reference, s.ref_model)),

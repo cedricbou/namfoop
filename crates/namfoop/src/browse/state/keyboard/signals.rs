@@ -74,26 +74,20 @@ fn foot_replies(build: fn() -> State) -> Vec<Reply> {
         .collect()
 }
 
-/// **Les gestes de la scène qui disent encore une phrase sans ton** alors qu'ils ne changent rien
-/// de ce que l'oracle mesure : le prompteur (`Fin`, `Début`), le tempo (`*`, ④), le clic (`k`),
-/// le retour au jeu (`j`), l'accordeur (`u`, 3 tenu), les outils (4 tenu), le switch sans son (③).
-/// La liste ne fait que raccourcir : en retirer un nom quand son geste passe à un ton.
-const STILL_LEGACY: &[&str] = &["Fin", "Début", "'*'", "'j'", "'k'", "'u'", "③", "3 tenu", "4 tenu"];
-
 /// **Règle 1** : ne rien changer et répondre « sans effet » vont ensemble. Une touche qui ne
 /// change rien et se tait, ou répond d'un autre ton, est fautive ; une touche qui change quelque
-/// chose et répond « sans effet » aussi.
-fn rule_bump(replies: &[Reply], still_legacy: &[&str]) -> Vec<String> {
+/// chose et répond « sans effet » aussi. Deux exceptions, qui ne sont pas « sans effet » : un
+/// refus (attention, erreur) ne change rien par définition, et une frappe de tap s'inscrit dans
+/// l'arbitre du tempo, que l'oracle ne mesure pas — une seule frappe ne change pas encore le tempo.
+fn rule_bump(replies: &[Reply]) -> Vec<String> {
     let mut bad = Vec::new();
     for r in replies {
         let bump = matches!(r.answer, Some((Tone::Bump, _)));
-        let legacy = r.text.is_some() && r.answer.is_none();
-        let listed = still_legacy.contains(&r.what.as_str());
-        if listed && (r.acted || !legacy) {
-            bad.push(format!("{} : ne dit pas de phrase sans ton, à retirer de la liste", r.what));
-        } else if r.acted && bump {
+        let answered = bump
+            || matches!(r.answer, Some((Tone::Warn | Tone::Error, _)) | Some((Tone::Info, Target::Tempo)));
+        if r.acted && bump {
             bad.push(format!("{} : change quelque chose et répond « sans effet »", r.what));
-        } else if !r.acted && !bump && !listed {
+        } else if !r.acted && !answered {
             let got = match (&r.answer, &r.text) {
                 (Some((tone, _)), _) => format!("répond « {} »", tone.name()),
                 (None, Some(text)) => format!("dit « {text} » sans ton"),
@@ -144,7 +138,7 @@ fn everything_the_stage_answers() -> Vec<Reply> {
 fn regle_1_ne_rien_changer_repond_sans_effet() {
     let mut replies = key_replies(stage, &|s, k| s.on_key(k));
     replies.extend(foot_replies(stage));
-    assert_eq!(rule_bump(&replies, STILL_LEGACY), Vec::<String>::new());
+    assert_eq!(rule_bump(&replies), Vec::<String>::new());
     // les butées et les touches hors de la liste blanche sont bien de cette famille
     let bumps = |what: &str| replies.iter().find(|r| r.what == what).and_then(|r| r.answer);
     assert_eq!(bumps("PgUp"), Some((Tone::Bump, Target::Cursor)), "début du set");
@@ -156,7 +150,7 @@ fn regle_1_ne_rien_changer_repond_sans_effet() {
 
     // fautif : une butée avalée sans rien répondre
     let silent = key_replies(stage, &|s, k| if k == Key::PageUp { Action::None } else { s.on_key(k) });
-    assert_eq!(rule_bump(&silent, STILL_LEGACY), ["PgUp : ne change rien et se tait"]);
+    assert_eq!(rule_bump(&silent), ["PgUp : ne change rien et se tait"]);
     // fautif : une butée qui répond du ton d'un changement
     let wrong = key_replies(stage, &|s, k| {
         if k == Key::Up {
@@ -165,7 +159,7 @@ fn regle_1_ne_rien_changer_repond_sans_effet() {
         }
         s.on_key(k)
     });
-    assert_eq!(rule_bump(&wrong, STILL_LEGACY), ["↑ : ne change rien et répond « info »"]);
+    assert_eq!(rule_bump(&wrong), ["↑ : ne change rien et répond « info »"]);
     // fautif : « sans effet » sur une touche qui change de son
     let lying = key_replies(stage, &|s, k| {
         let a = s.on_key(k);
@@ -174,24 +168,24 @@ fn regle_1_ne_rien_changer_repond_sans_effet() {
         }
         a
     });
-    assert_eq!(rule_bump(&lying, STILL_LEGACY), ["PgDn : change quelque chose et répond « sans effet »"]);
-    // fautif, écrit à la main : une phrase sans ton, hors de la liste de celles qui restent
+    assert_eq!(rule_bump(&lying), ["PgDn : change quelque chose et répond « sans effet »"]);
+    // fautif, écrit à la main : une phrase sans ton
     let chatty =
         [Reply { what: "PgUp".into(), acted: false, text: Some("début du set".into()), answer: None }];
-    assert_eq!(rule_bump(&chatty, STILL_LEGACY), ["PgUp : ne change rien et dit « début du set » sans ton"]);
-    // et la liste ne garde pas un geste qui a pris un ton
-    assert_eq!(
-        rule_bump(&replies, &["PgUp"]).first().map(String::as_str),
-        Some("PgUp : ne dit pas de phrase sans ton, à retirer de la liste")
-    );
+    assert_eq!(rule_bump(&chatty), ["PgUp : ne change rien et dit « début du set » sans ton"]);
 }
 
 #[test]
 fn regle_2_un_refus_ou_une_erreur_a_une_cible() {
     let replies = everything_the_stage_answers();
     assert_eq!(rule_target(&replies), Vec::<String>::new());
-    // la règle n'est pas vide : la scène refuse et échoue bien, chaque fois sur un son
-    let said = |tone: Tone| replies.iter().find(|r| r.answer.is_some_and(|(t, _)| t == tone));
+    // la règle n'est pas vide : la scène refuse et échoue bien sur un son, et refuse le clic
+    let click = replies.iter().find(|r| r.what == "'k'").expect("le clic");
+    assert_eq!(click.text.as_deref(), Some("! Aucune sortie pour le clic"));
+    assert_eq!(click.answer, Some((Tone::Warn, Target::Click)));
+    let said = |tone: Tone| {
+        replies.iter().find(|r| r.answer.is_some_and(|(t, on)| t == tone && matches!(on, Target::Sound(..))))
+    };
     let warn = said(Tone::Warn).expect("un refus");
     assert_eq!(warn.text.as_deref(), Some("! Punk chorus introuvable"));
     assert_eq!(warn.answer, Some((Tone::Warn, Target::Sound(0, 1))));

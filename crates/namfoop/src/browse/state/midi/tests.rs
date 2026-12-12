@@ -198,7 +198,11 @@ fn a_foot_tap_is_exactly_the_star_key() {
     tap(&mut s, at + 1 + 400_000); // deux frappes à 400 ms = 150 BPM
     assert_eq!(s.tempo_source(), TempoSource::Tap, "le tap passe devant l'horloge");
     assert!((s.heard_tempo_bpm() - 150.0).abs() < 1.0, "{} BPM", s.heard_tempo_bpm());
-    assert!(s.message.text().is_some_and(|m| m.contains("(tap)")), "{:?}", s.message);
+    assert_eq!(
+        s.message.answer(),
+        Some((crate::notice::Tone::Info, crate::notice::Target::Tempo)),
+        "le tempo s'allume"
+    );
     // comme `*`, il modifie le preset : l'étoile « non enregistré » apparaît (ADR 0008)
     assert!(!s.unsaved().is_empty());
     // et l'horloge ne reprend la main que sur un événement net
@@ -309,7 +313,11 @@ fn a_program_change_calls_the_song_with_that_pc() {
     // la fenêtre passée, le morceau se joue sur son son 1
     assert!(matches!(s.tick(100), Action::Play { .. }));
     assert_eq!(at(&s), Some((1, 0)));
-    assert!(s.message.text().is_some_and(|m| m.contains("Marée basse")), "{:?}", s.message);
+    assert_eq!(
+        s.message.answer(),
+        Some((crate::notice::Tone::Info, crate::notice::Target::Song(1))),
+        "le morceau joué s'allume"
+    );
     // et une seule fois : la demande est consommée
     assert_eq!(s.tick(200), Action::None);
 }
@@ -358,8 +366,12 @@ fn a_cc_calls_the_sound_of_the_song_played() {
     assert_eq!(at(&s), Some((0, 1)));
 
     assert_eq!(s.on_midi(Event::Control { cc: 34, value: 5 }, 1000, 0), Action::None);
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("Le Phare") && m.contains("2 sons"), "{m}");
+    assert_eq!(s.message.text(), Some("! Le Phare sans son 6"));
+    assert_eq!(
+        s.message.answer(),
+        Some((crate::notice::Tone::Warn, crate::notice::Target::Song(0))),
+        "le morceau joué garde un « ! »"
+    );
     assert_eq!(at(&s), Some((0, 1)), "le son joué n'a pas changé");
 }
 
@@ -487,10 +499,10 @@ fn each_channel_calls_the_sounds_with_its_own_cc() {
     assert_eq!(at(&s), Some((0, 1)));
 }
 
-/// **Un geste coupé** (`b` dans `namfoop midi`) ne fait rien, et le dit ; les autres gestes du
-/// canal, et le même geste sur un autre canal, marchent toujours.
+/// **Un geste coupé** (`b` dans `namfoop midi`) ne fait rien, et le jeu se tait : l'écran MIDI le
+/// montre. Les autres gestes du canal, et le même geste sur un autre canal, marchent toujours.
 #[test]
-fn a_muted_gesture_does_nothing_and_says_so() {
+fn a_muted_gesture_does_nothing_and_says_nothing() {
     let mut s = scene();
     let muted = crate::cli_midi::Muted { sound: true, ..Default::default() };
     s.midi_channels = vec![
@@ -499,7 +511,7 @@ fn a_muted_gesture_does_nothing_and_says_so() {
     ];
     let cc = Event::Control { cc: 34, value: 1 };
     assert_eq!(s.on_midi_from(cc, Some(1), 0, 0), Action::None);
-    assert!(s.message.text().unwrap_or_default().contains("coupé"), "{:?}", s.message);
+    assert_eq!((s.message.text(), s.message.answer()), (None, None), "rien à l'écran de jeu");
     assert!(
         matches!(s.on_midi_from(cc, Some(5), 1000, 0), Action::Play { .. }),
         "le canal 5 n'est pas coupé"
@@ -518,11 +530,15 @@ fn the_song_ccs_step_through_the_set_like_the_arrows() {
     assert_eq!(s.on_midi(Event::Control { cc: 104, value: 0 }, 1000, 0), Action::None, "le relâcher");
     assert_eq!(at(&s), Some((1, 0)), "une seule fois");
     assert_eq!(s.on_midi(Event::Control { cc: 104, value: 127 }, 2000, 0), Action::None);
-    assert_eq!(s.message.text(), Some("dernier morceau"), "pas de bouclage");
+    assert_eq!(
+        s.message.answer(),
+        Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)),
+        "pas de bouclage"
+    );
     assert!(matches!(s.on_midi(Event::Control { cc: 103, value: 127 }, 3000, 0), Action::Play { .. }));
     assert_eq!(at(&s), Some((0, 0)));
     assert_eq!(s.on_midi(Event::Control { cc: 103, value: 64 }, 4000, 0), Action::None);
-    assert_eq!(s.message.text(), Some("premier morceau"));
+    assert_eq!(s.message.answer(), Some((crate::notice::Tone::Bump, crate::notice::Target::Cursor)));
 }
 
 /// Pendant l'accordage, changer de morceau au pied **rend le son**, comme tout chargement.
@@ -566,11 +582,7 @@ fn the_song_ccs_are_settable_and_mutable() {
     let muted = crate::cli_midi::Muted { prev_song: true, ..Default::default() };
     s.midi_channels = vec![(1, crate::cli_midi::Numbers { muted, ..Default::default() })];
     assert_eq!(s.on_midi_from(Event::Control { cc: 103, value: 127 }, Some(1), 2000, 0), Action::None);
-    assert!(
-        s.message.text().unwrap_or_default().contains("le morceau précédent est coupé"),
-        "{:?}",
-        s.message
-    );
+    assert_eq!(s.message.text(), None, "coupé sur ce canal : le jeu se tait");
 }
 
 /// **Un tap en plein set ne demande rien au morceau suivant** : c'est le tempo du soir, pas un
