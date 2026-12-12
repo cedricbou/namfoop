@@ -6,6 +6,13 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#550)
+- **Après un craquement, le son revient tout seul.** Sur l'iTwo, un seul xrun (un changement de
+  son rapide sur une machine lente suffit) laissait namfoop muet, les craquements grimpant par
+  centaines jusqu'au redémarrage. La carte repart maintenant dans la foulée ; si elle ne repart
+  vraiment pas, le journal le dit au lieu de rester muet. Le prix : 0,3 ms de latence en plus
+  (5,06 -> 5,35 ms aller-retour sur l'iTwo, buffer 64 × 3).
+
 ### Changé (#542)
 - **La set list et le cadre du morceau se lisent d'un coup d'œil**, sur scène comme dans l'espace
   Set : la set list s'appelle `Set`, `▶` suit le curseur, le son qui sonne porte `♪` en aplat vert,
