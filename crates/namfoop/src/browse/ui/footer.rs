@@ -11,26 +11,38 @@
 //! comme pour tout écran.
 
 use super::*;
-use crate::bar::Switch;
+use crate::bar::{Entry, Switch};
 use crate::browse::state::bindings::{bindings, Binding};
 use crate::browse::state::context::Context;
+use crate::notice::Target;
 
 /// Ce qui sépare deux entrées dans un segment de la table ou dans une tête de barre.
 const GAP: &str = "   ";
 
 /// **La barre des touches** du contexte où l'on est, assemblée depuis sa table : les entrées, puis
 /// les sorties (l'aide, les autres espaces, quitter), que la barre pose à droite.
-pub(super) fn keys(s: &State) -> (Vec<String>, Vec<String>) {
+///
+/// Chaque entrée porte le style que l'état lui donne : grise quand sa table dit qu'elle ne vaut pas
+/// ici ([`Binding::off`]), allumée quand un message la vise par sa touche (`Target::Key`).
+pub(super) fn keys(s: &State) -> (Vec<Entry>, Vec<Entry>) {
     let ctx = s.context();
     let split =
         |text: &str| text.split(GAP).filter(|e| !e.is_empty()).map(str::to_string).collect::<Vec<_>>();
-    let mut entries: Vec<String> = head(s, ctx).iter().flat_map(|h| split(h)).collect();
+    let mut entries: Vec<Entry> = head(s, ctx).iter().flat_map(|h| split(h)).map(Entry::new).collect();
     let mut exits = Vec::new();
     for b in bindings(ctx).iter().filter(|b| !b.bar.is_empty() && shown(s, ctx, b)) {
-        if b.is_exit() { &mut exits } else { &mut entries }.extend(split(b.bar));
+        let rest = if b.off.is_some_and(|off| off(s)) { theme::bar_off() } else { crate::bar::rest() };
+        let targets: Vec<Target> = b
+            .keys
+            .iter()
+            .map(|k| Target::Key(k.resolve(s.song_keys, s.prompt_keys, s.play_key, s.tuner_key)))
+            .collect();
+        let look = crate::notice::ui::style(&s.message, s.now(), &targets, rest);
+        let made = split(b.bar).into_iter().map(|text| Entry { text, look, row: b.row });
+        if b.is_exit() { &mut exits } else { &mut entries }.extend(made);
     }
     // dans une fenêtre restée au clavier, un pédalier entendu : le seul geste qui y vaut
-    entries.extend(window_suffix(s).map(str::to_string));
+    entries.extend(window_suffix(s).map(Entry::new));
     (entries, exits)
 }
 

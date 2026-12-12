@@ -107,6 +107,11 @@ pub enum Target {
     Section,
     /// La case d'un switch dans la barre du pédalier, comptée de zéro.
     Switch(usize),
+    /// L'entrée de la barre des touches qui porte cette touche : `q quitter` pour `q`. Elle se
+    /// désigne par sa touche, comme la table la déclare, jamais par son texte.
+    Key(crate::tui::Key),
+    /// Le nom d'un espace dans l'en-tête, compté de zéro : `1 Bibliothèque` est le 0.
+    Space(usize),
 }
 
 impl Target {
@@ -125,6 +130,9 @@ impl Target {
             Target::Beat => "battue".into(),
             Target::Section => "section".into(),
             Target::Switch(n) => format!("switch {}", n + 1),
+            Target::Key(crate::tui::Key::Char(c)) => format!("barre {c}"),
+            Target::Key(key) => format!("barre {key:?}"),
+            Target::Space(n) => format!("espace {}", n + 1),
         }
     }
 }

@@ -3,7 +3,8 @@
 //!
 //! Deux barres. Celle des **touches** ([`keys`]) pose les sorties (l'aide, quitter) à droite de
 //! la première ligne, où on les retrouve d'un écran à l'autre, et retire des entrées plutôt que
-//! d'en couper une. Celle du **pédalier** ([`switches`]) a quatre colonnes, une par switch : la
+//! d'en couper une ; ses entrées coulent d'une ligne à l'autre, ou gardent chacune la sienne.
+//! Celle du **pédalier** ([`switches`]) a quatre colonnes, une par switch : la
 //! frappe sur la première ligne, le maintien dessous.
 //!
 //! Tout se compte en cellules de terminal, pas en caractères. Ce module ne sait rien de l'écran
@@ -31,68 +32,155 @@ fn cells(text: &str) -> usize {
     Span::raw(text).width()
 }
 
-/// **La barre des touches** : les `entries` (« touche verbe ») à gauche, sur une ligne ou deux,
-/// et les `exits` (l'aide, quitter) **à droite de la première**, quelle que soit la largeur.
+/// **Une entrée de la barre des touches** (« touche verbe »), telle que l'écran la donne.
 ///
-/// Quand la place manque, les **dernières** entrées sont retirées, jamais une entrée coupée ni
-/// une sortie : la table d'un écran va du geste principal aux sorties, donc ce qui part est ce
-/// dont on a le moins besoin, et [`MORE`] dit qu'il en reste dans l'aide. La deuxième ligne n'est
-/// rendue que si elle porte quelque chose.
-pub fn keys<A: AsRef<str>, B: AsRef<str>>(entries: &[A], exits: &[B], width: u16) -> Vec<Line<'static>> {
-    let room = (width as usize).saturating_sub(2 * MARGIN);
-    let exits = exits.iter().map(AsRef::as_ref).collect::<Vec<_>>().join(GAP);
-    let first = if exits.is_empty() { room } else { room.saturating_sub(cells(&exits) + cells(GAP)) };
-    let entries: Vec<&str> = entries.iter().map(AsRef::as_ref).filter(|e| !e.is_empty()).collect();
-    // de toutes les entrées à aucune : la première mise en page qui tient gagne
-    let (one, two) = (0..=entries.len())
-        .rev()
-        .find_map(|kept| {
-            let mut parts = entries[..kept].to_vec();
-            if kept < entries.len() {
-                parts.push(MORE);
-            }
-            lay(&parts, first, room)
-        })
-        .unwrap_or_default();
+/// `look` : son style, que l'écran calcule — au repos ([`rest`]), éteinte parce qu'elle ne vaut
+/// pas ici ([`theme::bar_off`]), ou allumée par un éclat (`notice::ui::style`). `row` : la ligne
+/// où elle est **fixée** (0 la première, 1 la seconde) ; sans ligne, elle suit la précédente.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Entry {
+    pub text: String,
+    pub look: Style,
+    pub row: Option<u8>,
+}
 
-    let grey = Style::new().fg(theme::dim());
-    let mut top = vec![Span::raw(" ".repeat(MARGIN)), Span::styled(one.clone(), grey)];
+impl Entry {
+    /// Une entrée au repos, sans ligne fixée.
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into(), look: rest(), row: None }
+    }
+}
+
+/// Le style de la barre au repos.
+pub fn rest() -> Style {
+    Style::new().fg(theme::dim())
+}
+
+/// Ce qu'une ligne de la barre porte : une entrée, désignée par sa place, ou [`MORE`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Part {
+    Entry(usize),
+    More,
+}
+
+/// **La barre des touches** : les `entries` à gauche, sur une ligne ou deux, et les `exits`
+/// (l'aide, quitter) **à droite de la première**, quelle que soit la largeur.
+///
+/// Deux mises en page. Sans ligne fixée, les entrées **coulent** de la première ligne à la
+/// seconde. Dès qu'une entrée a sa ligne (`Entry::row`), chaque entrée reste sur la sienne : la
+/// barre garde sa forme quand le curseur bouge, et ce qui ne vaut pas ici passe en gris au lieu de
+/// disparaître.
+///
+/// Quand la place manque, les **dernières** entrées sont retirées — d'une ligne fixée, les
+/// siennes —, jamais une entrée coupée ni une sortie : la table d'un écran va du geste principal
+/// aux sorties, donc ce qui part est ce dont on a le moins besoin, et [`MORE`] dit qu'il en reste
+/// dans l'aide. La deuxième ligne n'est rendue que si elle porte quelque chose.
+pub fn keys(entries: &[Entry], exits: &[Entry], width: u16) -> Vec<Line<'static>> {
+    let room = (width as usize).saturating_sub(2 * MARGIN);
+    let exit_parts: Vec<Part> = (0..exits.len()).map(Part::Entry).collect();
+    let exits_w = span_width(exits, &exit_parts);
+    let first = if exits.is_empty() { room } else { room.saturating_sub(exits_w + cells(GAP)) };
+    let ids: Vec<usize> = (0..entries.len()).filter(|i| !entries[*i].text.is_empty()).collect();
+    let [one, two] = if ids.iter().any(|i| entries[*i].row.is_some()) {
+        let mut rows = [Vec::new(), Vec::new()];
+        let mut at = 0;
+        for i in ids {
+            at = entries[i].row.map_or(at, |r| usize::from(r).min(1));
+            rows[at].push(i);
+        }
+        [fit(entries, &rows[0], first), fit(entries, &rows[1], room)]
+    } else {
+        // de toutes les entrées à aucune : la première mise en page qui tient gagne
+        (0..=ids.len())
+            .rev()
+            .find_map(|kept| lay(entries, &prefix(&ids, kept), first, room))
+            .unwrap_or_default()
+    };
+
+    let mut top = vec![Span::raw(" ".repeat(MARGIN))];
+    top.extend(spans(entries, &one));
     if !exits.is_empty() {
-        top.push(Span::raw(" ".repeat(room.saturating_sub(cells(&one) + cells(&exits)))));
-        top.push(Span::styled(exits, grey));
+        top.push(Span::raw(" ".repeat(room.saturating_sub(span_width(entries, &one) + exits_w))));
+        top.extend(spans(exits, &exit_parts));
     }
     let mut lines = vec![Line::from(top)];
     if !two.is_empty() {
-        lines.push(Line::from(vec![Span::raw(" ".repeat(MARGIN)), Span::styled(two, grey)]));
+        let mut bottom = vec![Span::raw(" ".repeat(MARGIN))];
+        bottom.extend(spans(entries, &two));
+        lines.push(Line::from(bottom));
     }
     lines
 }
 
-/// Range des entrées sur deux lignes de `first` puis `second` cellules, sans en couper aucune ni
+/// Les `kept` premières entrées de `ids`, suivies de [`MORE`] s'il en manque.
+fn prefix(ids: &[usize], kept: usize) -> Vec<Part> {
+    let mut parts: Vec<Part> = ids[..kept].iter().map(|i| Part::Entry(*i)).collect();
+    if kept < ids.len() {
+        parts.push(Part::More);
+    }
+    parts
+}
+
+/// La largeur d'une partie, en cellules.
+fn part_width(entries: &[Entry], part: Part) -> usize {
+    match part {
+        Part::Entry(i) => cells(&entries[i].text),
+        Part::More => cells(MORE),
+    }
+}
+
+/// La largeur d'une ligne de parties, séparées par [`GAP`].
+fn span_width(entries: &[Entry], parts: &[Part]) -> usize {
+    let gaps = parts.len().saturating_sub(1) * cells(GAP);
+    parts.iter().map(|p| part_width(entries, *p)).sum::<usize>() + gaps
+}
+
+/// Une ligne de parties, chacune dans son style, séparées par [`GAP`].
+fn spans(entries: &[Entry], parts: &[Part]) -> Vec<Span<'static>> {
+    let mut out = Vec::new();
+    for (n, part) in parts.iter().enumerate() {
+        if n > 0 {
+            out.push(Span::raw(GAP));
+        }
+        out.push(match part {
+            Part::Entry(i) => Span::styled(entries[*i].text.clone(), entries[*i].look),
+            Part::More => Span::styled(MORE, rest()),
+        });
+    }
+    out
+}
+
+/// Une ligne fixée : le plus long début de `ids` qui tient dans `room`, suivi de [`MORE`] s'il en
+/// manque. Rien si même `…` ne tient pas.
+fn fit(entries: &[Entry], ids: &[usize], room: usize) -> Vec<Part> {
+    (0..=ids.len())
+        .rev()
+        .map(|kept| prefix(ids, kept))
+        .find(|parts| span_width(entries, parts) <= room)
+        .unwrap_or_default()
+}
+
+/// Range des parties sur deux lignes de `first` puis `second` cellules, sans en couper aucune ni
 /// en changer l'ordre. `None` : elles ne tiennent pas.
-fn lay(parts: &[&str], first: usize, second: usize) -> Option<(String, String)> {
-    let mut lines = [String::new(), String::new()];
+fn lay(entries: &[Entry], parts: &[Part], first: usize, second: usize) -> Option<[Vec<Part>; 2]> {
+    let mut lines = [Vec::new(), Vec::new()];
     let rooms = [first, second];
     let mut at = 0;
     for part in parts {
         loop {
             let line = &mut lines[at];
-            let needed = cells(line) + if line.is_empty() { 0 } else { cells(GAP) } + cells(part);
-            if needed <= rooms[at] {
-                if !line.is_empty() {
-                    line.push_str(GAP);
-                }
-                line.push_str(part);
+            line.push(*part);
+            if span_width(entries, line) <= rooms[at] {
                 break;
             }
+            line.pop();
             at += 1;
             if at == lines.len() {
                 return None;
             }
         }
     }
-    let [one, two] = lines;
-    Some((one, two))
+    Some(lines)
 }
 
 /// Ce que fait un switch du pédalier, à la frappe et au maintien. `None` : rien. `look` : le style
@@ -168,9 +256,78 @@ mod tests {
         ["PgDn/PgUp son", "↑↓ morceau", "Espace battue", "* tap", "k clic", "u accordeur"];
     const EXITS: [&str; 2] = ["h aide", "q quitter"];
 
+    fn entries(texts: &[&str]) -> Vec<Entry> {
+        texts.iter().map(|t| Entry::new(*t)).collect()
+    }
+
+    fn bar(entries_: &[&str], exits: &[&str], width: u16) -> Vec<Line<'static>> {
+        keys(&entries(entries_), &entries(exits), width)
+    }
+
+    /// L'édition du set : deux lignes fixées, celle des morceaux et celle des sons.
+    fn two_rows() -> Vec<Entry> {
+        let row = |texts: &[&str], r: u8| {
+            texts.iter().map(move |t| Entry { row: Some(r), ..Entry::new(*t) }).collect::<Vec<_>>()
+        };
+        let mut v = row(&["a ajouter", "r renommer", "T tempo", "p PC", "[ ] déplacer", "X retirer"], 0);
+        v.extend(row(
+            &["←→ son", "+ ajouter", "Entrée remplacer", ", . volume", "{ } déplacer", "x retirer"],
+            1,
+        ));
+        v
+    }
+
+    /// Des lignes fixées ne coulent pas : chaque entrée reste sur la sienne, même quand la
+    /// première aurait la place de prendre le début de la seconde.
+    #[test]
+    fn fixed_rows_do_not_flow() {
+        let t = text(&keys(&two_rows(), &entries(&EXITS), 111));
+        assert_eq!(t.len(), 2, "{t:?}");
+        assert!(
+            t[0].starts_with(" a ajouter   r renommer   T tempo   p PC   [ ] déplacer   X retirer   "),
+            "{t:?}"
+        );
+        assert!(t[0].ends_with("h aide   q quitter"), "{t:?}");
+        assert_eq!(t[1], " ←→ son   + ajouter   Entrée remplacer   , . volume   { } déplacer   x retirer");
+        // une entrée sans ligne suit la précédente
+        let mut v = two_rows();
+        v.push(Entry::new("4 tenu : retour au jeu"));
+        let t = text(&keys(&v, &entries(&EXITS), 140));
+        assert!(t[1].ends_with("x retirer   4 tenu : retour au jeu"), "{t:?}");
+    }
+
+    /// À l'étroit, une ligne fixée perd ses dernières entrées sans prendre celles de l'autre.
+    #[test]
+    fn a_fixed_row_loses_its_own_last_entries() {
+        let t = text(&keys(&two_rows(), &entries(&EXITS), 60));
+        assert_eq!(t[0], " a ajouter   r renommer   T tempo   …    h aide   q quitter");
+        assert_eq!(t[1], " ←→ son   + ajouter   Entrée remplacer   , . volume   …");
+        for l in &t {
+            assert!(cells(l) < 60, "{t:?}");
+        }
+    }
+
+    /// Chaque entrée garde le style que l'écran lui donne : au repos, grise, allumée — les
+    /// sorties comme les autres.
+    #[test]
+    fn each_entry_keeps_its_look() {
+        let lit = Style::new().bg(theme::flash_plain());
+        let mut v = two_rows();
+        v[6].look = theme::bar_off();
+        let exits = vec![Entry::new("h aide"), Entry { look: lit, ..Entry::new("q quitter") }];
+        let lines = keys(&v, &exits, 111);
+        let look = |text: &str| {
+            lines.iter().flat_map(|l| l.spans.iter()).find(|s| s.content == text).map(|s| s.style)
+        };
+        assert_eq!(look("a ajouter"), Some(rest()));
+        assert_eq!(look("←→ son"), Some(theme::bar_off()));
+        assert_eq!(look("h aide"), Some(rest()));
+        assert_eq!(look("q quitter"), Some(lit));
+    }
+
     #[test]
     fn exits_sit_at_the_right_of_the_first_line() {
-        let t = text(&keys(&ENTRIES, &EXITS, 111));
+        let t = text(&bar(&ENTRIES, &EXITS, 111));
         assert_eq!(t.len(), 1, "tout tient sur une ligne : {t:?}");
         assert_eq!(cells(&t[0]), 110, "jusqu'à la marge de droite : {t:?}");
         assert!(
@@ -181,7 +338,7 @@ mod tests {
 
     #[test]
     fn entries_flow_onto_a_second_line_and_exits_stay_on_the_first() {
-        let t = text(&keys(&ENTRIES, &EXITS, 60));
+        let t = text(&bar(&ENTRIES, &EXITS, 60));
         assert_eq!(t.len(), 2, "{t:?}");
         assert!(t[0].ends_with("h aide   q quitter") && cells(&t[0]) == 59, "{t:?}");
         assert_eq!(t[0].trim_end_matches("h aide   q quitter").trim_end(), " PgDn/PgUp son   ↑↓ morceau");
@@ -193,7 +350,7 @@ mod tests {
     #[test]
     fn entries_are_removed_whole_and_exits_never_are() {
         for width in (20..=111).rev() {
-            let t = text(&keys(&ENTRIES, &EXITS, width));
+            let t = text(&bar(&ENTRIES, &EXITS, width));
             assert!(t.len() <= 2, "{width} : deux lignes au plus : {t:?}");
             assert!(t[0].ends_with("h aide   q quitter"), "{width} : les sorties à droite : {t:?}");
             assert_eq!(cells(&t[0]), width as usize - 1, "{width} : à la marge de droite : {t:?}");
@@ -211,18 +368,14 @@ mod tests {
             }
         }
         // 30 colonnes : la première ligne n'a plus de place que pour les sorties
-        assert_eq!(
-            text(&keys(&ENTRIES, &EXITS, 30)),
-            ["           h aide   q quitter", " PgDn/PgUp son   …"]
-        );
+        assert_eq!(text(&bar(&ENTRIES, &EXITS, 30)), ["           h aide   q quitter", " PgDn/PgUp son   …"]);
     }
 
     #[test]
     fn a_bar_without_exits_uses_the_whole_line() {
-        let t = text(&keys(&["↑↓ choisir", "Entrée valider", "Échap annuler"], &[] as &[&str], 80));
+        let t = text(&bar(&["↑↓ choisir", "Entrée valider", "Échap annuler"], &[], 80));
         assert_eq!(t, [" ↑↓ choisir   Entrée valider   Échap annuler"]);
-        let none: [&str; 0] = [];
-        assert_eq!(text(&keys(&none, &none, 80)), [" "]);
+        assert_eq!(text(&bar(&[], &[], 80)), [" "]);
     }
 
     fn switch(tap: Option<&str>, hold: Option<&str>) -> Switch {

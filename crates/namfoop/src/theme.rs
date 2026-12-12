@@ -249,6 +249,15 @@ pub fn faint() -> Color {
     pick(Color::DarkGray, TRACK)
 }
 
+/// **Une entrée de la barre qui ne vaut pas ici** : plus éteinte que la barre au repos
+/// ([`dim`]). La palette du terminal n'a qu'un gris : l'attribut atténué l'y distingue.
+pub fn bar_off() -> Style {
+    match palette() {
+        Palette::Exact => Style::new().fg(TRACK),
+        Palette::Ansi => Style::new().fg(Color::DarkGray).add_modifier(Modifier::DIM),
+    }
+}
+
 /// Un texte peint pour une commande qui écrit ligne à ligne (`export`, `import`) : la couleur
 /// seulement si la sortie est un terminal et que `NO_COLOR` n'est pas posé, sinon le texte nu —
 /// un journal ou un script ne reçoit pas de séquences d'échappement.

@@ -490,7 +490,8 @@ fn the_three_library_tabs_loop_and_the_arrows_stay_in_the_library() {
     assert!(matches!(s.on_key(Key::Char('2')), Action::Play { .. }));
     assert_eq!(s.space, space::Space::Chain);
     assert_eq!(s.on_key(Key::Char('2')), Action::None);
-    assert_eq!(s.message.text(), Some("tu es déjà dans la Chaîne"));
+    assert_eq!(s.message.answer(), Some((crate::notice::Tone::Bump, space::Space::Chain.target())));
+    assert_eq!(s.message.text(), None, "sans phrase");
     assert!(matches!(s.on_key(Key::Char('1')), Action::Play { .. }));
     assert_eq!(s.space, space::Space::Library);
     assert_eq!(s.tab, Tab::Models, "chaque espace garde son état");

@@ -22,21 +22,26 @@ pub enum Space {
     Set,
 }
 
+impl Space {
+    /// Le nom de l'espace dans l'en-tête, comme cible d'un message.
+    pub fn target(self) -> crate::notice::Target {
+        crate::notice::Target::Space(match self {
+            Space::Library => 0,
+            Space::Chain => 1,
+            Space::Set => 2,
+        })
+    }
+}
+
 /// Les trois onglets de la Bibliothèque, dans l'ordre.
 pub const TABS: [Tab; 3] = [Tab::Models, Tab::Irs, Tab::Blend];
 
 impl State {
-    /// Change d'espace (`1` / `2`) : l'écoute suit, avec le fondu habituel.
+    /// Change d'espace (`1` / `2` / `3`) : l'écoute suit, avec le fondu habituel. L'espace où l'on
+    /// est déjà : sans effet, son nom s'allume dans l'en-tête.
     pub(super) fn go_to(&mut self, space: Space) -> Action {
         if self.space == space {
-            self.message.legacy(
-                match space {
-                    Space::Library => "tu es déjà dans la Bibliothèque",
-                    Space::Chain => "tu es déjà dans la Chaîne",
-                    Space::Set => "tu es déjà dans le Set",
-                }
-                .into(),
-            );
+            self.message.flash(crate::notice::Tone::Bump, space.target(), self.now);
             return Action::None;
         }
         self.space = space;

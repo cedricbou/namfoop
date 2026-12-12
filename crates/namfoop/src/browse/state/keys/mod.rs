@@ -80,11 +80,13 @@ impl State {
                 self.tools = None;
                 self.message.clear();
                 // sur scène, la touche passe par le verrou : `1` n'y change pas d'espace
-                return if self.locked {
-                    self.locked_key(key)
-                } else {
-                    self.pedal_key(key).unwrap_or(Action::None)
-                };
+                if self.locked {
+                    return self.locked_key(key);
+                }
+                if self.is_current_space(key) {
+                    return Action::None;
+                }
+                return self.pedal_key(key).unwrap_or(Action::None);
             }
             match ctx {
                 C::Bank => self.bank_key(Key::Esc),
@@ -96,6 +98,9 @@ impl State {
             };
             // le message d'annulation de la fenêtre n'a plus d'intérêt : le geste demandé parle
             self.message.clear();
+            if self.is_current_space(key) {
+                return Action::None;
+            }
             let a = self.pedal_key(key).unwrap_or(Action::None);
             // `j` vient de refermer la fenêtre : c'est le retour au jeu, qui se tait
             if key == Key::Char('j') {
@@ -279,6 +284,16 @@ impl State {
         Action::None
     }
 
+    /// La touche de l'espace où l'on est. Tapée dans une fenêtre, elle la referme, et c'est tout
+    /// son effet : la fenêtre qui disparaît le dit, l'éclat « sans effet » serait faux.
+    fn is_current_space(&self, key: Key) -> bool {
+        use space::Space as S;
+        matches!(
+            (key, self.space),
+            (Key::Char('1'), S::Library) | (Key::Char('2'), S::Chain) | (Key::Char('3'), S::Set)
+        )
+    }
+
     /// **L'étage pédale** : les gestes qu'un espace ne peut **pas** éclipser (ADR 0009).
     ///
     /// Ce n'est pas de l'esthétique, c'est de la fiabilité : se retrouver coincé dans un espace,
@@ -346,7 +361,8 @@ impl State {
     }
 
     /// **Le dernier recours.** `Échap` ne quitte jamais : arrivé ici, il n'y a plus de niveau à
-    /// remonter (filtre, nom, éditeur et réglages l'ont déjà consommé).
+    /// remonter (filtre, nom, éditeur et réglages l'ont déjà consommé). Il répond « sans effet » sur
+    /// `q quitter` dans la barre, sans phrase.
     ///
     /// Une touche que **personne** ne possède est retenue dans `unhandled` : la boucle l'écrit dans
     /// `NAMFOOP_BROWSE_TRACE`. Sur scène, « j'ai appuyé et rien ne s'est passé » devient alors
@@ -354,7 +370,12 @@ impl State {
     /// ignorer la zone de message — elle ne doit annoncer que ce qui est vrai.
     fn global_key(&mut self, key: Key) -> Action {
         match key {
-            Key::Esc => self.message.legacy("Échap ne quitte pas : q pour quitter".into()),
+            // sans effet : la barre allume `q quitter`, la touche qui quitte
+            Key::Esc => self.message.flash(
+                crate::notice::Tone::Bump,
+                crate::notice::Target::Key(Key::Char('q')),
+                self.now,
+            ),
             _ => self.unhandled = Some(key),
         }
         Action::None

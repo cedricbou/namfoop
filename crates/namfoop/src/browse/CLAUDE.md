@@ -48,6 +48,13 @@ l'espace Set **éclipse** `n`, pour qu'une touche d'un espace n'agisse pas sur l
 (la barre du bas), `keys` (la jointure). `ui/footer.rs` et `ui/windows.rs::help_lines` en
 **dérivent** leur texte : ajouter une touche, c'est ajouter une ligne ici.
 
+La barre se déclare là aussi. `row` **fixe** un segment sur la première ou la seconde ligne : une
+table qui en fixe un garde sa forme quand le curseur bouge (`crate::bar::keys`), sinon ses entrées
+coulent d'une ligne à l'autre. `off` dit **ce qui ne vaut pas ici** : le segment passe en gris
+(`theme::bar_off`) au lieu de disparaître. Une entrée de la barre est la cible d'un message par sa
+touche (`Target::Key`) : `ui/footer.rs::keys` calcule son style par `notice::ui::style`, comme
+toute cible.
+
 Un fichier par famille d'écrans, et `mod.rs` porte **les étages** : les communes (`S P n`), la
 pédale (`* k`) et les sorties (`h`, l'autre espace, `q`) sont déclarées **une fois** et ajoutées à
 la table de chaque espace dans cet ordre. Un écran **surcharge** une touche d'étage par une entrée
@@ -326,7 +333,9 @@ et § 10) : les fonctions qu'elles partagent (`step_set`, `step_set_song`, `play
 au jeu et les messages MIDI d'un set aussi, dans les trois espaces. Le catalogue de ces messages
 est `state/set/says.rs`. **Aucun choix de message ne lit `locked`** : ses lectures (la liste
 blanche, l'en-tête et la barre de la scène, ce qui ne s'édite pas sur scène) sont des faits de la
-scène. L'édition du set, le choix d'un set, les écrans vides, les gestes d'instrument et les
+scène. Dans les trois espaces, `Échap` sans rien à fermer allume `q quitter` dans la barre, et la
+touche de l'espace où l'on est déjà allume son nom dans l'en-tête (`Target::Space`) ; dans une
+fenêtre, cette touche la referme et se tait. L'édition du set, le choix d'un set, les écrans vides, les gestes d'instrument et les
 Program Change vers la banque gardent leurs phrases tant que leur écran n'est pas repris. Un son
 qui ne se charge pas arrive par la boucle (`mod.rs`,
 `Built::Err`) et par un preset illisible (`play_set`) : `State::sound_not_loaded` le dit sur le
