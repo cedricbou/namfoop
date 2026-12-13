@@ -6,6 +6,12 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Atelier (#553)
+- **`scripts/check.sh` passe sur une machine lente, une carte branchée** : le coût des vumètres
+  par bloc ne conclut plus sans optimisation et se juge par un rapport avec / sans sondes, jamais
+  en µs ; le scénario de la question du lancement nomme sa carte par un profil écrit à côté de sa
+  config, au lieu de dépendre des cartes branchées.
+
 ### Corrigé (#550)
 - **Après un craquement, le son revient tout seul.** Sur l'iTwo, un seul xrun (un changement de
   son rapide sur une machine lente suffit) laissait namfoop muet, les craquements grimpant par

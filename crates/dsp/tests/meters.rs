@@ -197,10 +197,20 @@ fn measuring_does_not_change_the_sound() {
     );
 }
 
+/// Niveau d'optimisation de la compilation (`crates/dsp/build.rs`) : à `0`, les µs mesurées disent
+/// le coût du code non optimisé, pas celui des sondes.
+const OPT_LEVEL: &str = env!("NAMFOOP_OPT_LEVEL");
+
+/// Au-delà de ce rapport entre la chaîne avec sondes et la même sans, la mesure est
+/// invraisemblable : les sondes coûtent quelques pour cent de la chaîne.
+const PLAUSIBLE_RATIO: f64 = 2.0;
+
 /// Coût des mesures, à reporter dans `crates/dsp/CLAUDE.md` : la même chaîne, avec et sans sondes.
 /// Lancer en release pour des chiffres comparables au `bench` :
 /// `cargo test --release -p dsp --test meters -- --nocapture cost`.
-/// Aucune assertion serrée : une mesure ne doit pas faire échouer la CI.
+/// Aucune assertion serrée : une mesure ne doit pas faire échouer la CI. Le garde-fou est un
+/// **rapport** entre deux mesures de la même exécution, jamais des µs (elles suivent la fréquence
+/// du processeur), et il ne conclut pas sans optimisation.
 #[test]
 fn cost_of_measuring() {
     let spec = ChainSpec {
@@ -235,12 +245,26 @@ fn cost_of_measuring() {
         }
         t.elapsed().as_secs_f64() * 1e6 / runs as f64
     };
-    let (without, with) = (time(false), time(true));
+    // le minimum de trois passes alternées : une passe interrompue par le système n'en décide pas
+    // (une seule sans optimisation, où rien n'est conclu)
+    let passes = if OPT_LEVEL == "0" { 1 } else { 3 };
+    let (mut without, mut with) = (f64::MAX, f64::MAX);
+    for _ in 0..passes {
+        without = without.min(time(false));
+        with = with.min(time(true));
+    }
     eprintln!(
         "chaîne de 4 blocs + 3 branches, bloc de 64 : {without:.2} µs sans mesures, {with:.2} µs \
-         avec ({:+.2} µs, {:+.2} % du budget)",
+         avec ({:+.2} µs, {:+.2} % du budget, opt-level {OPT_LEVEL})",
         with - without,
         (with - without) / 13.33
     );
-    assert!(with < 200.0 && without < 200.0, "{with:.1} / {without:.1} µs : invraisemblable");
+    if OPT_LEVEL == "0" {
+        eprintln!("compilé sans optimisation : les coûts sont affichés, le test ne conclut pas");
+        return;
+    }
+    assert!(
+        with < without * PLAUSIBLE_RATIO,
+        "{with:.2} µs avec sondes, {without:.2} sans : invraisemblable"
+    );
 }
