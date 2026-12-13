@@ -572,7 +572,10 @@ faux. **Pour ce qu'on entend, c'est elle qui fait foi** — ratatui n'écrit que
 modifiées, donc chercher une valeur à l'écran retrouve l'ancienne. Chaque ligne est **horodatée**
 (ms depuis la première) et écrite en **un seul** appel, sinon les lignes des deux threads se
 coupent ; le fichier n'est lu dans l'environnement qu'**une fois**. Une chaîne bâtie puis **jetée**
-parce qu'une demande plus récente est arrivée le dit aussi (`JETÉE`).
+parce qu'une demande plus récente est arrivée le dit aussi (`JETÉE`). Les **relevés** portent le
+mot `relevé` : la charge de chaque fenêtre de `LOAD_WINDOW_MS` (médiane, centiles, xruns) et la
+durée de chaque place préchargée. Ils arrivent à leur rythme et non à celui d'un scénario, donc
+`check-e2e.py` les écarte de ses comptes de lignes ; pour mesurer une machine, on les lit seuls.
 
 ## Faits mesurés
 

@@ -291,8 +291,13 @@ pub(super) fn spawn(
             });
             if let Some(i) = next {
                 let spec = specs[i].clone().expect("vérifié juste au-dessus");
+                let t0 = std::time::Instant::now();
                 let _ = bank.preload(i, &spec); // l'échec est gardé dans la place et dit pourquoi
                 let (done, total) = bank.progress();
+                // la durée de chaque place : sur une machine lente, c'est elle qui dit combien de
+                // temps un son demandé trop tôt se fait attendre
+                let ms = t0.elapsed().as_millis();
+                trace(&format!("relevé préchargement place={i} {done}/{total} en {ms} ms"));
                 let _ = tx_built.send(Built::Preloading(done, total));
                 continue;
             }

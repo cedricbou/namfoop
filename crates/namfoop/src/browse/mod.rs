@@ -680,6 +680,16 @@ pub fn run(
                 let summary = engine.load_summary();
                 if summary.callbacks > 0 {
                     status.load = summary.p50;
+                    // une ligne par fenêtre : c'est ce qui permet de relire, après coup, la charge
+                    // pendant un préchargement ou une rafale de changements de son
+                    trace(&format!(
+                        "relevé charge médiane={:.0} p99={:.0} p999={:.0} >80%={} xruns={}",
+                        summary.p50 * 100.0,
+                        summary.p99 * 100.0,
+                        summary.p999 * 100.0,
+                        summary.over80,
+                        engine.xruns()
+                    ));
                 }
                 engine.clear_load_history();
                 load_window_ms = now_ms;
