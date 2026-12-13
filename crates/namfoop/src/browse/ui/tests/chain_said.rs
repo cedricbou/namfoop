@@ -198,4 +198,3 @@ fn the_bar_keeps_its_two_lines_and_greys_what_does_not_apply() {
     assert!(!grey(&on_block, "b couper"), "en clair sur un bloc");
     assert!(grey(&on_split, "s parallèle"));
 }
-
