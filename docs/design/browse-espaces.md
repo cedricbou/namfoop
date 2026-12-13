@@ -60,7 +60,7 @@ son de la Bibliothèque vers la chaîne, choisir un modèle depuis la Chaîne).
 En-tête, première ligne :
 
 ```
- namfoop browse  [1 Bibliothèque]  2 Chaîne ● 5 blocs  3 Set            <état d'enregistrement>
+ namfoop browse  [1 Bibliothèque]  2 Chaîne  3 Set            <état d'enregistrement>
 ```
 
 L'espace actif est en inverse, de sa couleur. `● N blocs` reste visible depuis la Bibliothèque. À
@@ -190,29 +190,30 @@ que l'étiquette tronquée du synoptique ne peut pas faire :
 d'espace ni d'écran, le synoptique reste visible au-dessus.
 
 ```
-┌ nam (branche fuzz) · choisir le modèle ─────────────────────────────────────────────┐
-│ / pour filtrer                                                                      │
+┌ Modèle · branche fuzz ──────────────────────────────────────────────────────────────┐
 │   k2pf   SVT Classic · grit      IR requise ▃▆▇▆▃ crunch 9 %  [Ampeg]               │
-│   f7aa   Fuzz Face · bass        IR requise ▁▄▇▇▆ saturé 22 % [Pédales]  ● actuel   │
-│ ▶ p9ab   Bassman 800 · poussé    IR incluse ▂▄▇▆▂ crunch 5 %  [Tone3000] ◀ à l'essai│
+│   f7aa   Fuzz Face · bass        IR requise ▁▄▇▇▆ saturé 22 %  B  [Pédales]         │
+│ ▶ p9ab   Bassman 800 · poussé    IR incluse ▂▄▇▆▂ crunch 5 %  ♪  [Tone3000]         │
 └─────────────────────────────────────────────────────────────────────────────────────┘
- ♪ chaîne : basse › hpf 30 › comp 4:1 › ◆[ … | nam·Bassman 800 › ir·4x10 SM57 › hpf 150 | … ] › gate -50
-   à l'essai : rien n'est gardé tant que tu ne valides pas (Entrée) · c pour réentendre l'actuel
+ ♪ Muff fuzz   basse › hpf 30 › comp 4:1 › ◆[ … | nam·Bassman 800 › ir·4x10 SM57 › hpf 150 | … ] › gate -50
 ```
+
+Le titre dit `Modèle` ou `IR` et la branche ; ce que le sélecteur répond à chaque geste est dans
+[`regles-interface.md`](regles-interface.md) § 14.
 
 - La liste est celle de la Bibliothèque : mêmes lignes (mini-spectre, grain, étiquettes, pack), même
   filtre `/`. Pour un `ir` : les **mélanges enregistrés en tête**, puis les IR, avec `★` sur celles
   conseillées pour le modèle voisin. Pas de ligne « son direct » ni « aucune IR » : on retire le bloc
   avec `x`. Le curseur s'ouvre sur l'élément actuel.
 - **↑↓ essaie dans la chaîne**, avec ses effets, après le délai d'écoute habituel. Le synoptique montre
-  l'essai. `● actuel` marque ce qui était là, `◀ à l'essai` ce qu'on entend.
-- **Entrée garde** ce qu'on entend ; **Échap** remet l'actuel (`retour à « Fuzz Face · bass »`).
+  l'essai. `B` en aplat marque l'actuel, ce qui était là ; `♪`, ce qu'on entend.
+- **Entrée garde** ce qu'on entend ; **Échap** remet l'actuel.
 - **`c`** bascule l'écoute entre l'actuel et l'essai, sans bouger le curseur : c'est l'A/B en contexte.
-  `● actuel ◀ écouté (c)` quand on réentend l'actuel. Sans essai en cours, un message explique. Entrée
-  pendant qu'on écoute l'actuel garde l'actuel.
+  `♪` passe sur l'actuel. Sans essai en cours, `↑↓ essayer` s'allume dans la barre. Entrée pendant
+  qu'on écoute l'actuel garde l'actuel.
 - **`o`** isole : on entend `basse › nam › ir`, le bloc et son voisin immédiat (l'`ir` qui suit un
   `nam`, le `nam` qui précède un `ir`), comme au banc d'essai. Le reste du synoptique est assombri, le
-  titre dit `ÉCOUTE ISOLÉE (o)`. `o` de nouveau revient à la chaîne. L'isolement prend fin avec le
+  titre porte `BLOC SEUL`. `o` de nouveau revient à la chaîne. L'isolement prend fin avec le
   sélecteur.
 - **`r`** : avec / sans effets, comme dans la Chaîne.
 - **Panneau Spectre** à droite de la liste quand le terminal est assez large (même seuil que dans la

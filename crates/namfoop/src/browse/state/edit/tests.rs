@@ -14,6 +14,11 @@ fn ir() -> Leaf {
     Leaf::Ir { ir: IrChoice::Item(0), on: true }
 }
 
+/// Ce que l'écran vient de répondre, tel que les oracles l'écrivent (`« ligne » [ton → cible]`).
+fn told(s: &State) -> String {
+    s.message.told().unwrap_or_default()
+}
+
 fn copy(branches: Vec<Branch>) -> Block {
     Block::Split(Split { mode: Mode::Copy, freqs: vec![], branches })
 }
@@ -119,21 +124,16 @@ fn s_wraps_a_block_in_a_parallel() {
         "le nam et son ir partent ensemble, en bandes"
     );
     assert_eq!(s.fx.cursor, Cursor::Block { top: 1, b: 1, j: 0 }, "curseur sur le bloc déplacé");
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("crossover 150 Hz") && m.contains("grave = son direct"), "{m}");
-    assert!(m.contains("nam·B7K Ultra › ir·121 Lower - Cap"), "{m}");
-    // dans un parallèle : refusé, avec ce qu'il faut faire à la place
+    assert_eq!(told(&s), "[info → parallèle 2]", "le ◆ et ses branches s'allument, sans phrase");
+    // dans un parallèle : refusé sur le curseur
     s.on_key(Key::Char('s'));
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("un seul niveau de parallèle"), "{m}");
-    assert!(m.contains("sors le bloc avec [ ou ]") && m.contains("ajoute une branche avec +"), "{m}");
+    assert_eq!(told(&s), "« ! Un seul niveau de parallèle » [attention → curseur]");
 
     // un effet seul : une copie, B1 = son direct
     let mut s = with_chain(vec![fx_block("chorus")]);
     s.on_key(Key::Char('s'));
     assert_eq!(shape(&s), "[B1:direct | B2:chorus]");
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("parallèle créé (copie) : B1 = son direct, B2 = chorus"), "{m}");
+    assert_eq!(told(&s), "[info → parallèle 1]");
 }
 
 /// `+` : une branche de plus, 4 au maximum ; en bandes, une coupure de plus (×4, ≤ 12 kHz).
@@ -145,17 +145,17 @@ fn plus_adds_a_branch_up_to_four() {
     s.on_key(Key::Char('+'));
     assert_eq!(s.fx.chain.split_at(0).unwrap().freqs, vec![150.0, 600.0], "coupure × 4");
     assert_eq!(s.fx.cursor, Cursor::Header { top: 0, b: 2 }, "curseur sur la nouvelle branche");
-    assert!(s.message.text().unwrap().contains("branche 3 ajoutée (son direct)"));
+    assert_eq!(told(&s), "[info → bloc 1 · branche 3]", "l'en-tête de la nouvelle branche s'allume");
     s.on_key(Key::Char('+'));
     assert_eq!(s.fx.chain.split_at(0).unwrap().branches.len(), 4);
     assert_eq!(s.fx.chain.split_at(0).unwrap().freqs, vec![150.0, 600.0, 2400.0]);
     s.on_key(Key::Char('+'));
-    assert_eq!(s.message.text(), Some("4 branches au maximum"));
+    assert_eq!(told(&s), "« ! 4 branches au maximum » [attention → bloc 1]", "sur le ◆");
     assert_eq!(s.fx.chain.split_at(0).unwrap().branches.len(), 4);
-    // hors parallèle : refusé, avec la touche qui en crée un
+    // hors parallèle : sans effet, l'entrée `+ branche` de la barre s'allume
     let mut s = with_chain(vec![fx_block("chorus")]);
     s.on_key(Key::Char('+'));
-    assert_eq!(s.message.text(), Some("+ s'utilise dans un parallèle (s pour en créer un)"));
+    assert_eq!(told(&s), "[sans effet → barre +]");
 }
 
 /// `x` : retire un bloc, une branche, ou défait le parallèle en gardant la branche de l'ampli.
@@ -165,7 +165,7 @@ fn x_removes_a_block_a_branch_or_the_whole_parallel() {
     let mut s = with_chain(vec![fx_block("hpf:freq=30"), fx_block("chorus")]);
     s.on_key(Key::Char('x'));
     assert_eq!(shape(&s), "chorus");
-    assert_eq!(s.message.text(), Some("hpf 30 retiré"));
+    assert_eq!(told(&s), "« Hpf retiré » [info → ligne]");
 
     // sur le `◆` : la branche qui contient le modèle est gardée
     let mut s = with_chain(vec![copy(vec![
@@ -174,9 +174,7 @@ fn x_removes_a_block_a_branch_or_the_whole_parallel() {
     ])]);
     s.on_key(Key::Char('x'));
     assert_eq!(shape(&s), "nam·B7K Ultra ir·121 Lower - Cap");
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("parallèle défait : branche 2 gardée"), "{m}");
-    assert!(m.contains("nam·B7K Ultra › ir·121 Lower - Cap"), "{m}");
+    assert_eq!(told(&s), "« Parallèle défait » [info → ligne]");
 
     // sur un en-tête, à deux branches : le parallèle est défait et l'autre branche reste
     let mut s =
@@ -184,8 +182,7 @@ fn x_removes_a_block_a_branch_or_the_whole_parallel() {
     s.fx.cursor = Cursor::Header { top: 0, b: 0 };
     s.on_key(Key::Char('x'));
     assert_eq!(shape(&s), "chorus");
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("plus de parallèle, chorus remis en série"), "{m}");
+    assert_eq!(told(&s), "« Branche 1 retirée » [info → ligne]");
 
     // à plus de deux branches : seule la branche part (et sa coupure en bandes)
     let mut s = with_chain(vec![Block::Leaf(nam())]);
@@ -209,13 +206,11 @@ fn brackets_move_a_block_and_enter_or_leave_a_parallel() {
     s.on_key(Key::Char(']'));
     assert_eq!(shape(&s), "[B1:chorus lpf 250 | B2:nam·B7K Ultra] reverb");
     assert_eq!(s.fx.cursor, Cursor::Block { top: 0, b: 0, j: 0 });
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("chorus entre dans la branche 1"), "{m}");
-    assert!(m.contains("{ } pour changer de branche"), "{m}");
+    assert_eq!(told(&s), "[info → bloc 1 · branche 1 · bloc 1]", "le bloc déplacé s'allume");
     // `[` en tête de branche : il en sort, avant le parallèle
     s.on_key(Key::Char('['));
     assert_eq!(shape(&s), "chorus [B1:lpf 250 | B2:nam·B7K Ultra] reverb");
-    assert_eq!(s.message.text(), Some("chorus sort du parallèle"));
+    assert_eq!(told(&s), "[info → bloc 1]");
     // `]` dans la branche, au bout : il sort après le parallèle
     s.fx.cursor = Cursor::Block { top: 1, b: 0, j: 0 };
     s.on_key(Key::Char(']'));
@@ -239,10 +234,10 @@ fn braces_move_a_block_between_branches() {
     assert_eq!(s.fx.cursor, Cursor::Block { top: 0, b: 1, j: 1 });
     s.on_key(Key::Char('{'));
     assert_eq!(shape(&s), "[B1:lpf 250 chorus | B2:nam·B7K Ultra]");
-    // hors d'une branche : un message, rien ne bouge
+    // hors d'une branche : sans effet, le curseur s'allume
     s.fx.cursor = Cursor::Top(0);
     s.on_key(Key::Char('{'));
-    assert_eq!(s.message.text(), Some("{ } déplace un bloc d'une branche à l'autre"));
+    assert_eq!(told(&s), "[sans effet → curseur]");
 }
 
 /// `b` coupe un bloc ; `m` / `o` / `p` agissent sur la branche, et le solo se traduit en muets
@@ -256,23 +251,25 @@ fn b_bypasses_a_block_and_m_o_p_act_on_the_branch() {
     s.fx.cursor = Cursor::Block { top: 0, b: 0, j: 0 };
     s.on_key(Key::Char('b'));
     assert!(!s.fx.chain.leaf(s.fx.cursor).unwrap().on(), "bloc coupé");
-    assert_eq!(s.message.text(), Some("lpf 250 coupé"));
+    assert_eq!(told(&s), "[info → bloc 1 · branche 1 · bloc 1]", "le bloc coupé s'allume");
     s.on_key(Key::Char('b'));
     assert!(s.fx.chain.leaf(s.fx.cursor).unwrap().on(), "bloc remis");
     // muet, solo, polarité
-    for (key, msg) in [('m', "muet : oui"), ('o', "solo : oui"), ('p', "phase inversée : oui")] {
+    for key in ['m', 'o', 'p'] {
         s.on_key(Key::Char(key));
-        assert_eq!(s.message.text(), Some(msg), "{key}");
+        assert_eq!(told(&s), "[info → bloc 1 · branche 1]", "{key} : l'en-tête de la branche");
     }
     let b = &s.fx.chain.split_at(0).unwrap().branches[0];
     assert!(b.mute && b.solo && b.invert);
     // la branche 1 est en solo : la branche 2 n'est plus audible
     let sp = s.fx.chain.split_at(0).unwrap();
     assert!(sp.any_solo() && !sp.audible(1));
-    // hors branche : un message
+    // hors branche : sans effet ; `m muet` s'allume dans la barre, `o` et `p` sur le curseur
     s.fx.cursor = Cursor::Top(0);
     s.on_key(Key::Char('m'));
-    assert_eq!(s.message.text(), Some("m / o / p agissent sur une branche"));
+    assert_eq!(told(&s), "[sans effet → barre m]");
+    s.on_key(Key::Char('o'));
+    assert_eq!(told(&s), "[sans effet → curseur]");
 }
 
 /// Le catalogue (`a` / `i`) : filtre au clavier, ajout après / avant, dans la branche du
@@ -287,7 +284,7 @@ fn the_catalog_adds_a_block_after_or_before_the_cursor() {
     assert_eq!(s.fx.catalog.as_ref().unwrap().selected().unwrap().kind, "chorus");
     s.on_key(Key::Enter);
     assert_eq!(shape(&s), "hpf 30 chorus reverb", "ajouté après le curseur");
-    assert_eq!(s.message.text(), Some("chorus ajouté"));
+    assert_eq!(told(&s), "[info → bloc 2]", "le bloc ajouté s'allume");
     assert!(s.fx.catalog.is_none(), "la fenêtre se referme");
     // `i` ajoute avant
     s.on_key(Key::Char('i'));
@@ -300,7 +297,7 @@ fn the_catalog_adds_a_block_after_or_before_the_cursor() {
     s.on_key(Key::Char('a'));
     s.on_key(Key::Esc);
     assert_eq!(shape(&s), "hpf 30 gate -60 chorus reverb");
-    assert_eq!(s.message.text(), Some("ajout annulé"));
+    assert_eq!(told(&s), "", "renoncer ne dit rien");
     // dans une branche, l'ajout reste dans la branche
     let mut s = with_chain(vec![copy(vec![branch("B1", 0.0, vec![]), branch("B2", 0.0, vec![nam()])])]);
     s.fx.cursor = Cursor::Header { top: 0, b: 1 };
@@ -361,8 +358,8 @@ fn the_catalog_filter_gets_the_letters_of_the_common_keys() {
     assert!(s.fx.chain.is_empty(), "n hors catalogue : chaîne vierge");
 }
 
-/// Volume aligné sur le DI : un bloc `gain` ajouté le dit tout de suite, et le panneau de réglages
-/// le redit tant que le curseur est dessus. Sans alignement, pas d'avertissement.
+/// Volume aligné sur le DI : un bloc `gain` ajouté s'allume comme tout bloc, et ses réglages portent
+/// `! aligné sur le DI` tant que le curseur est dessus. Sans alignement, pas d'avertissement.
 #[test]
 fn a_gain_block_warns_when_the_volume_is_aligned_on_the_di() {
     let add_gain = |aligned: bool| -> State {
@@ -377,9 +374,7 @@ fn a_gain_block_warns_when_the_volume_is_aligned_on_the_di() {
     };
     let s = add_gain(true);
     assert_eq!(shape(&s), "hpf 30 gain", "le bloc est bien ajouté");
-    let msg = s.message.text().expect("un message");
-    assert!(msg.contains("aligné sur le DI"), "{msg}");
-    assert!(msg.contains("saturation"), "le message dit ce que le gain fait encore : {msg}");
+    assert_eq!(told(&s), "[info → bloc 2]", "sans phrase");
     assert!(s.gain_cancelled_by_alignment(), "le curseur est sur le gain : le panneau prévient");
     // sur un autre bloc, plus d'avertissement
     let mut s = s;
@@ -387,9 +382,7 @@ fn a_gain_block_warns_when_the_volume_is_aligned_on_the_di() {
     assert!(!s.gain_cancelled_by_alignment(), "l'avertissement ne suit que le bloc gain");
 
     let s = add_gain(false);
-    let msg = s.message.text().expect("un message");
-    assert!(!msg.contains("DI"), "sans alignement, rien à signaler : {msg}");
-    assert!(!s.gain_cancelled_by_alignment());
+    assert!(!s.gain_cancelled_by_alignment(), "sans alignement, rien à signaler");
 }
 
 /// Entrée sur un bloc `nam` ouvre le **sélecteur sur place** sur ce bloc, curseur sur son modèle
@@ -458,15 +451,15 @@ fn the_branch_settings_change_gain_phase_mute_and_solo() {
     assert_eq!(s.field_value(s.fields()[1]).0, "180°");
 }
 
-/// Une chaîne vide : `a` est la seule chose à faire, et le message le dit.
+/// Une chaîne vide : `a` est la seule chose à faire ; un autre geste allume la ligne qui le dit.
 #[test]
 fn an_empty_chain_only_offers_the_catalog() {
     let mut s = with_chain(vec![]);
     assert_eq!(s.fx.chain.spot(s.fx.cursor), Spot::Empty);
-    s.on_key(Key::Char('x'));
-    assert_eq!(s.message.text(), Some("chaîne vide"));
-    s.on_key(Key::Char('s'));
-    assert_eq!(s.message.text(), Some("chaîne vide : a pour ajouter un bloc"));
+    for key in ['x', 's', 'b', '['] {
+        s.on_key(Key::Char(key));
+        assert_eq!(told(&s), "[sans effet → écran vide]", "{key}");
+    }
     s.on_key(Key::Char('a'));
     for c in "reverb".chars() {
         s.on_key(Key::Char(c));
@@ -513,7 +506,7 @@ fn the_output_of_a_parallel_is_where_you_add_after_it() {
     s.on_key(Key::Enter);
     assert_eq!(shape(&s), "hpf 30 [B1:lpf 250 | B2:nam·B7K Ultra ir·121 Lower - Cap] reverb");
     assert_eq!(s.fx.cursor, Cursor::Top(2), "le curseur suit le bloc posé");
-    assert!(s.message.text().is_some_and(|m| m.contains("ajouté après le parallèle")), "{:?}", s.message);
+    assert_eq!(told(&s), "[info → bloc 3]", "le bloc posé s'allume");
     // `i` sur la sortie : à la fin de la première branche (le rang où elle se trouve)
     s.fx.cursor = Cursor::Merge(1);
     s.on_key(Key::Char('i'));
@@ -523,18 +516,14 @@ fn the_output_of_a_parallel_is_where_you_add_after_it() {
     s.on_key(Key::Enter);
     assert_eq!(shape(&s), "hpf 30 [B1:lpf 250 peak | B2:nam·B7K Ultra ir·121 Lower - Cap] reverb");
     assert_eq!(s.fx.cursor, Cursor::Block { top: 1, b: 0, j: 1 });
-    assert!(s.message.text().is_some_and(|m| m.contains("à la fin de la branche B1")), "{:?}", s.message);
-    // le reste se règle depuis le `◆` : les touches d'édition le disent, sans rien faire
+    assert_eq!(told(&s), "[info → bloc 2 · branche 1 · bloc 2]");
+    // le reste se fait depuis le `◆` : les touches d'édition l'allument, sans rien faire
     s.fx.cursor = Cursor::Merge(1);
     let before = s.fx.chain.clone();
     for key in [Key::Char('x'), Key::Char('s'), Key::Char('['), Key::Char(']'), Key::Char('b')] {
         s.on_key(key);
         assert_eq!(s.fx.chain, before, "{key:?} ne touche pas la chaîne");
-        assert!(
-            s.message.text().is_some_and(|m| m.contains("↑ pour le régler")),
-            "{key:?} : {:?}",
-            s.message
-        );
+        assert_eq!(told(&s), "[sans effet → bloc 2]", "{key:?} : le ◆ s'allume");
     }
     // ↑ : le `◆` ; et la sortie disparaît avec le parallèle (clamp)
     s.on_key(Key::Up);
@@ -549,7 +538,7 @@ fn the_output_of_a_parallel_is_where_you_add_after_it() {
     let mut s = with_chain(vec![copy(vec![branch("B1", 0.0, vec![]), branch("B2", 0.0, vec![])])]);
     s.fx.cursor = Cursor::Merge(0);
     assert!(s.fields().is_empty());
-    assert_eq!(s.fields_title(), "sortie du parallèle · 2 branches sommées");
+    assert_eq!(s.fields_title(), "sortie du parallèle · 2 branches");
 }
 
 /// Tape `bpm` à la touche `*`, comme l'utilisateur : deux frappes suffisent (ADR 0008).
@@ -590,8 +579,8 @@ fn a_tap_gives_the_tempo_and_marks_the_preset_modified() {
 }
 
 /// Une division rythmique **remplace** `time` (ADR 0008) : la ligne `time` montre alors la durée
-/// que le tempo lui impose, **entre parenthèses**, et la régler ne fait rien — mais le dit, plutôt
-/// que de laisser croire que le réglage est cassé.
+/// que le tempo lui impose, **entre parenthèses**, et la régler ne fait rien : la valeur s'allume
+/// sans changer, et la ligne d'aide dit pourquoi.
 #[test]
 fn a_division_shows_time_as_derived_and_refuses_to_set_it() {
     let mut s = with_chain(vec![fx_block("delay:time=400")]);
@@ -616,11 +605,10 @@ fn a_division_shows_time_as_derived_and_refuses_to_set_it() {
     let t = tap_tempo(&mut s, 92.0, 1000);
     assert_eq!(s.field_value(field(&s, "time")).0, "(489 ms)");
 
-    // régler `time` est refusé, avec la marche à suivre
+    // régler `time` est sans effet : sa valeur s'allume
     s.fx.param = s.fields().iter().position(|f| f.name() == "time").expect("time");
     s.on_key(Key::Right);
-    let msg = s.message.text().expect("un message");
-    assert!(msg.contains("division"), "{msg}");
+    assert_eq!(told(&s), "[sans effet → valeur]");
     assert_eq!(s.field_value(field(&s, "time")).0, "(489 ms)", "la valeur n'a pas bougé");
 
     // au-delà du tampon de 2 s, la valeur est écrêtée (une ronde à 60 BPM demanderait 4 s) et

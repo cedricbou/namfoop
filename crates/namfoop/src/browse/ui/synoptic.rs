@@ -16,6 +16,7 @@ use ratatui::text::{Line, Span};
 use super::super::state::chain::{Block, Chain, Cursor, MeterKind, Role, Split};
 use super::super::state::meters::{MeterAt, FLOOR_DB};
 use super::super::state::State;
+use crate::notice::{self, Notice, Target};
 
 /// Huitièmes de caractère, pour la fin d'une barre.
 const EIGHTHS: [&str; 8] = ["", "▏", "▎", "▍", "▌", "▋", "▊", "▉"];
@@ -26,12 +27,14 @@ fn line_style() -> Style {
     Style::new().fg(theme::dim())
 }
 
-/// Un morceau de ligne : son texte, son style, et s'il porte le curseur.
+/// Un morceau de ligne : son texte, son style, s'il porte le curseur, et ce qu'il est pour les
+/// messages (le bloc, l'en-tête d'une branche, le `◆`), où un éclat peut se poser.
 #[derive(Clone)]
 struct Cell {
     text: String,
     style: Style,
     cursor: bool,
+    targets: Vec<Target>,
 }
 
 /// Les lignes du synoptique en construction : `rows[r]` les blocs de la branche `r`,
@@ -50,9 +53,26 @@ impl Grid {
     /// Ajoute du texte à la ligne `r`, et au-dessus soit la barre donnée (tronquée à la largeur du
     /// texte), soit des espaces : les deux lignes restent donc colonne à colonne.
     fn add(&mut self, r: usize, text: &str, style: Style, cursor: bool, meter: Vec<Cell>) {
+        self.aim(r, text, style, cursor, meter, &[]);
+    }
+
+    /// [`Grid::add`] pour un élément que les messages désignent : `targets` sont ses cibles.
+    fn aim(
+        &mut self,
+        r: usize,
+        text: &str,
+        style: Style,
+        cursor: bool,
+        meter: Vec<Cell>,
+        targets: &[Target],
+    ) {
         let w = text.chars().count();
         self.len[r] += w;
-        self.rows[r].push(Cell { text: text.to_string(), style, cursor });
+        let mut targets = targets.to_vec();
+        if cursor {
+            targets.push(Target::Cursor);
+        }
+        self.rows[r].push(Cell { text: text.to_string(), style, cursor, targets });
         let mut used = 0;
         for m in meter {
             if used >= w {
@@ -60,10 +80,15 @@ impl Grid {
             }
             let t: String = m.text.chars().take(w - used).collect();
             used += t.chars().count();
-            self.meters[r].push(Cell { text: t, style: m.style, cursor });
+            self.meters[r].push(Cell { text: t, style: m.style, cursor, targets: Vec::new() });
         }
         if used < w {
-            self.meters[r].push(Cell { text: " ".repeat(w - used), style: Style::new(), cursor: false });
+            self.meters[r].push(Cell {
+                text: " ".repeat(w - used),
+                style: Style::new(),
+                cursor: false,
+                targets: Vec::new(),
+            });
         }
     }
 
@@ -87,7 +112,7 @@ impl Grid {
 /// `comp` : la réduction de gain remplit la barre en blanc depuis la droite. `gate` fermé : barre
 /// pleine grise. Bloc coupé, branche muette ou hors solo : barre sombre.
 fn meter_cells(db: f32, action: f32, kind: MeterKind, w: usize, dim: bool) -> Vec<Cell> {
-    let cell = |text: String, style: Style| Cell { text, style, cursor: false };
+    let cell = |text: String, style: Style| Cell { text, style, cursor: false, targets: Vec::new() };
     if !dim && kind == MeterKind::Gate && action > 0.5 {
         return vec![cell("█".repeat(w), Style::new().fg(theme::meter_gate()))];
     }
@@ -120,9 +145,11 @@ fn meter_cells(db: f32, action: f32, kind: MeterKind, w: usize, dim: bool) -> Ve
     vec![cell(bar, style)]
 }
 
+/// Le style d'un bloc. `on` faux — coupé, dans une branche muette, ou un effet pendant qu'on écoute
+/// sans effets — : barré et gris (§ 5).
 fn block_style(role: Role, on: bool, dim: bool) -> Style {
     if !on {
-        return Style::new().fg(theme::dim()).add_modifier(Modifier::CROSSED_OUT);
+        return struck();
     }
     let s = match role {
         Role::Amp => theme::amp(),
@@ -135,12 +162,29 @@ fn block_style(role: Role, on: bool, dim: bool) -> Style {
     }
 }
 
+/// Barré et gris : ce qui est coupé (§ 5).
+fn struck() -> Style {
+    Style::new().fg(theme::dim()).add_modifier(Modifier::CROSSED_OUT)
+}
+
+/// L'étiquette d'un élément que les messages désignent, précédée du signe qu'il garde (`! `, `✕ `)
+/// tant que la ligne d'un refus ou d'une erreur qui le vise est là.
+fn marked(n: &Notice, targets: &[Target], label: String) -> String {
+    match targets.iter().find_map(|t| notice::ui::mark(n, *t)) {
+        Some(g) => format!("{g} {label}"),
+        None => label,
+    }
+}
+
 /// Ce qu'on vient de dessiner : les lignes, et la plage de colonnes du bloc choisi.
 pub struct Synoptic {
     grid: Grid,
     show_meters: bool,
     /// Colonnes du bloc sous le curseur (début, fin), pour le défilement horizontal.
     cursor_cols: Option<(usize, usize)>,
+    /// Le message de l'écran et l'instant : ce qui allume un élément visé.
+    notice: Notice,
+    now: u64,
 }
 
 /// Dessine le synoptique de la chaîne éditée : une ligne de blocs par branche, une ligne de
@@ -166,29 +210,30 @@ pub fn build(st: &State) -> Synoptic {
         *cols = Some((start, g.len[row]));
     };
 
+    let notice = &st.message;
+    // pendant qu'on écoute sans effets, les effets sont barrés et gris, comme des blocs coupés
+    let heard = |l: &crate::browse::state::chain::Leaf| l.on() && !(st.fx.bypass_all && l.role() == Role::Fx);
     g.add(0, "IN", io, false, m(MeterAt::Input, MeterKind::Peak, 2, false));
     g.plain(0, " ─ ", line_style());
     g.sync();
-    if chain.is_empty() {
-        g.add(0, "(chaîne vide : a pour ajouter)", Style::new().fg(theme::dim()), true, Vec::new());
-        g.plain(0, " ─ ", line_style());
-        g.sync();
-    }
     for (i, b) in chain.blocks.iter().enumerate() {
         match b {
             Block::Leaf(l) => {
-                let label = st.leaf_label(l);
-                let w = label.chars().count().max(3);
                 let on_cursor = cursor == Cursor::Top(i);
+                let targets = [Target::Block(i)];
+                let cur: &[Target] = if on_cursor { &[Target::Cursor] } else { &[] };
+                let label = marked(notice, &[&targets[..], cur].concat(), st.leaf_label(l));
+                let w = label.chars().count().max(3);
                 let start = g.len[0];
                 // hors de l'écoute isolée (`o`) : assombri
                 let out = st.dimmed(Cursor::Top(i));
-                g.add(
+                g.aim(
                     0,
                     &label,
-                    block_style(l.role(), l.on(), out),
+                    block_style(l.role(), heard(l), out),
                     on_cursor,
-                    m(MeterAt::Block(i), l.meter_kind(), w, out || !l.on()),
+                    m(MeterAt::Block(i), l.meter_kind(), w, out || !heard(l)),
+                    &targets,
                 );
                 if on_cursor {
                     mark(&g, 0, start, &mut cursor_cols);
@@ -199,12 +244,16 @@ pub fn build(st: &State) -> Synoptic {
             Block::Split(s) => {
                 let start = g.len[0];
                 let on_cursor = cursor == Cursor::Top(i);
-                g.add(
+                let targets = [Target::Block(i), Target::Split(i)];
+                let cur: &[Target] = if on_cursor { &[Target::Cursor] } else { &[] };
+                let diamond = marked(notice, &[&targets[..], cur].concat(), "◆".into());
+                g.aim(
                     0,
-                    "◆",
+                    &diamond,
                     Style::new().fg(theme::split()).add_modifier(Modifier::BOLD),
                     on_cursor,
                     Vec::new(),
+                    &targets,
                 );
                 g.plain(0, "─", line_style());
                 if on_cursor {
@@ -213,7 +262,7 @@ pub fn build(st: &State) -> Synoptic {
                 for r in 1..h {
                     g.plain(r, "  ", Style::new());
                 }
-                split(&mut g, st, s, i, &m, cursor, &mut cursor_cols);
+                split(&mut g, st, s, i, &m, &heard, &mut cursor_cols);
                 g.sync();
                 // la **sortie** du parallèle : le `◇` où les branches se somment, et d'où l'on
                 // ajoute après lui
@@ -229,35 +278,10 @@ pub fn build(st: &State) -> Synoptic {
             }
         }
     }
-    // L'alignement de niveau sur le DI (`level = "match"`) : ce n'est pas un bloc de la chaîne —
-    // ni éditable, ni déplaçable, d'où le gris — mais c'est le **dernier étage réel** avant la
-    // sortie, et il annule tout gain posé dans la chaîne. Le cacher laissait croire à un vumètre
-    // OUT cassé.
-    if let (Some(db), false) = (st.level_align_db(), chain.is_empty()) {
-        g.add(
-            0,
-            &format!("niveau DI {}", crate::num::db_signed(db, 1)),
-            Style::new().fg(theme::dim()),
-            false,
-            Vec::new(),
-        );
-        g.plain(0, " ─ ", line_style());
-        g.sync();
-    }
-    // le volume du preset : pas un bloc non plus, mais le réglage qui suit l'alignement
-    if chain.volume_db != 0.0 {
-        g.add(
-            0,
-            &format!("volume {}", crate::num::db_signed(chain.volume_db, 0)),
-            Style::new().fg(theme::dim()),
-            false,
-            Vec::new(),
-        );
-        g.plain(0, " ─ ", line_style());
-        g.sync();
-    }
+    // l'alignement sur le DI et le volume du preset ne sont pas des blocs : ils se lisent dans le
+    // coin du cadre, toujours à la même place (`corner`)
     g.add(0, "OUT", io, false, m(MeterAt::Output, MeterKind::Peak, 3, false));
-    Synoptic { grid: g, show_meters, cursor_cols }
+    Synoptic { grid: g, show_meters, cursor_cols, notice: st.message.clone(), now: st.now() }
 }
 
 /// Les branches d'un parallèle : toutes de la même largeur (étiquettes complétées, remplissage
@@ -269,11 +293,12 @@ fn split(
     s: &Split,
     i: usize,
     m: &impl Fn(MeterAt, MeterKind, usize, bool) -> Vec<Cell>,
-    cursor: Cursor,
+    heard: &impl Fn(&crate::browse::state::chain::Leaf) -> bool,
     cursor_cols: &mut Option<(usize, usize)>,
 ) {
+    let cursor = st.fx.cursor;
     let n = s.branches.len();
-    let label_w = (0..n).map(|k| s.branch_label(k).chars().count()).max().unwrap_or(0);
+    let label_w = (0..n).map(|k| header_label(s, k).chars().count()).max().unwrap_or(0);
     let body_w = s.branches.iter().map(|b| st.branch_width(b)).max().unwrap_or(0);
     let gain_w = s.branches.iter().map(|b| b.gain_text().chars().count()).max().unwrap_or(0);
     let hdr = theme::branch();
@@ -281,12 +306,18 @@ fn split(
         if k == 0 {
             Vec::new()
         } else {
-            vec![Cell { text: "│".into(), style: line_style(), cursor: false }]
+            vec![Cell { text: "│".into(), style: line_style(), cursor: false, targets: Vec::new() }]
         }
     };
     for (k, b) in s.branches.iter().enumerate() {
         let silent = !s.audible(k);
-        let dim = |x: Style| if silent { x.fg(theme::dim()) } else { x };
+        // une branche muette est barrée et grise ; une branche hors du solo, grise
+        let dim = |x: Style| match (b.mute, silent) {
+            (true, _) => x.fg(theme::dim()).add_modifier(Modifier::CROSSED_OUT),
+            (false, true) => x.fg(theme::dim()),
+            _ => x,
+        };
+        let head = [Target::Branch(i, k), Target::Split(i)];
         let (enter, leave) = match (n, k) {
             (1, _) => ("─", "─"),
             (_, 0) => ("┬", "┬"),
@@ -297,7 +328,7 @@ fn split(
         g.add(k, enter, line_style(), false, vbar(k));
         g.plain(k, "─ ", line_style());
         let start = g.len[k];
-        g.add(k, &pad_end(&s.branch_label(k), label_w), dim(hdr), on_header, Vec::new());
+        g.aim(k, &pad_end(&header_label(s, k), label_w), dim(hdr), on_header, Vec::new(), &head);
         g.plain(k, " ─ ", dim(line_style()));
         if b.blocks.is_empty() {
             g.add(
@@ -312,17 +343,20 @@ fn split(
             if j > 0 {
                 g.plain(k, " ─ ", dim(line_style()));
             }
-            let label = st.leaf_label(l);
-            let w = label.chars().count().max(3);
             let on_cursor = cursor == Cursor::Block { top: i, b: k, j };
+            let targets = [Target::BranchBlock(i, k, j)];
+            let cur: &[Target] = if on_cursor { &[Target::Cursor] } else { &[] };
+            let label = marked(&st.message, &[&targets[..], cur].concat(), st.leaf_label(l));
+            let w = label.chars().count().max(3);
             let from = g.len[k];
             let out = st.dimmed(Cursor::Block { top: i, b: k, j });
-            g.add(
+            g.aim(
                 k,
                 &label,
-                dim(block_style(l.role(), l.on(), silent || out)),
+                dim(block_style(l.role(), heard(l), silent || out)),
                 on_cursor,
-                m(MeterAt::BranchBlock(i, k, j), l.meter_kind(), w, silent || out || !l.on()),
+                m(MeterAt::BranchBlock(i, k, j), l.meter_kind(), w, silent || out || !heard(l)),
+                &targets,
             );
             if on_cursor {
                 *cursor_cols = Some((from, g.len[k]));
@@ -330,18 +364,33 @@ fn split(
         }
         let fill = body_w - st.branch_width(b) + 1;
         g.plain(k, &format!(" {} ", "─".repeat(fill)), dim(line_style()));
-        g.add(
+        g.aim(
             k,
             &pad_start(&b.gain_text(), gain_w),
             dim(hdr),
             on_header,
             m(MeterAt::BranchSum(i, k), MeterKind::Peak, gain_w, silent),
+            &head,
         );
         if on_header {
             *cursor_cols = Some((start, g.len[k]));
         }
         g.plain(k, " ─", line_style());
         g.add(k, leave, line_style(), false, vbar(k));
+    }
+}
+
+/// L'en-tête d'une branche : son étiquette, puis `muet`, `solo` ou `phase` quand ils sont mis.
+fn header_label(s: &Split, k: usize) -> String {
+    let b = &s.branches[k];
+    let flags: Vec<&str> = [(b.mute, "muet"), (b.solo, "solo"), (b.invert, "phase")]
+        .iter()
+        .filter(|f| f.0)
+        .map(|f| f.1)
+        .collect();
+    match flags.is_empty() {
+        true => s.branch_label(k),
+        false => format!("{} {}", s.branch_label(k), flags.join(" ")),
     }
 }
 
@@ -384,16 +433,27 @@ impl Synoptic {
         let mut out = Vec::new();
         for r in 0..self.grid.rows.len() {
             if self.show_meters {
-                out.push(clip(&self.grid.meters[r], width, scroll));
+                out.push(self.clip(&self.grid.meters[r], width, scroll));
             }
-            out.push(clip(&self.grid.rows[r], width, scroll));
+            out.push(self.clip(&self.grid.rows[r], width, scroll));
         }
         out
     }
 }
 
-/// Coupe une ligne de cellules à la fenêtre `[scroll, scroll + width)`.
-fn clip(cells: &[Cell], width: usize, scroll: usize) -> Line<'static> {
+impl Synoptic {
+    /// Coupe une ligne de cellules à la fenêtre `[scroll, scroll + width)`. Le curseur est un aplat
+    /// cyan ; un élément visé par un message prend son éclat (`notice::ui`).
+    fn clip(&self, cells: &[Cell], width: usize, scroll: usize) -> Line<'static> {
+        clip(cells, width, scroll, |c| {
+            let rest = if c.cursor { c.style.bg(theme::key()).fg(theme::on_accent()) } else { c.style };
+            notice::ui::style(&self.notice, self.now, &c.targets, rest)
+        })
+    }
+}
+
+/// Coupe une ligne de cellules à la fenêtre `[scroll, scroll + width)`, chacune dans son style.
+fn clip(cells: &[Cell], width: usize, scroll: usize, look: impl Fn(&Cell) -> Style) -> Line<'static> {
     let mut spans: Vec<Span<'static>> = Vec::new();
     let mut col = 0usize;
     for c in cells {
@@ -406,8 +466,7 @@ fn clip(cells: &[Cell], width: usize, scroll: usize) -> Line<'static> {
         let skip = scroll.saturating_sub(from);
         let take = (to.min(scroll + width)) - from.max(scroll);
         let text: String = c.text.chars().skip(skip).take(take).collect();
-        let style = if c.cursor { c.style.bg(theme::key()).fg(theme::on_accent()) } else { c.style };
-        spans.push(Span::styled(text, style));
+        spans.push(Span::styled(text, look(c)));
     }
     Line::from(spans)
 }
@@ -422,16 +481,27 @@ pub fn height(st: &State) -> u16 {
     }
 }
 
-/// Titre du cadre : modèles actifs, parallèles, et l'alerte de charge au-delà du seuil.
-pub fn title(chain: &Chain) -> (String, Option<String>) {
-    let nam = chain.active_nam();
-    // le bandeau de l'espace Chaîne (§ 2 de `docs/design/browse-espaces.md`)
-    let text = format!("♪ CHAÎNE — NAM actifs : {nam} · parallèles : {}", chain.splits());
-    // Seuil retenu avec l'utilisateur : on alerte dès 2 modèles actifs et on ne refuse
-    // rien. Le coût est linéaire (×N) et 2 modèles restent confortables sur x86, mais le Pi 5
-    // n'est pas mesuré : prudence tant qu'on ne connaît pas la machine de scène.
-    let warn = (nam >= 2).then(|| format!(" ⚠ CPU ≈ ×{nam} (à mesurer sur Pi 5)"));
-    (text, warn)
+/// **Titre du cadre** : un nom, puis ses comptes, les blocs et les modèles actifs (`Chaîne · 5 blocs ·
+/// 1 NAM`). Aucune alerte de charge : `CHARGE` en aplat mesure la machine qui joue (§ 14).
+pub fn title(chain: &Chain) -> String {
+    let n = chain.count();
+    format!("Chaîne · {n} bloc{} · {} NAM", if n > 1 { "s" } else { "" }, chain.active_nam())
+}
+
+/// **Le coin du cadre** : l'alignement sur le DI, quand il est mesuré, puis le volume du preset
+/// (`DI +5,6 dB · volume +3 dB`), toujours à la même place. Le volume est la cible de ses messages.
+pub fn corner(st: &State) -> Vec<Span<'static>> {
+    let dim = Style::new().fg(theme::dim());
+    let mut spans = Vec::new();
+    if let (Some(db), false) = (st.level_align_db(), st.fx.chain.is_empty()) {
+        spans.push(Span::styled(format!("DI {} · ", crate::num::db_signed(db, 1)), dim));
+    }
+    let volume = format!("volume {}", crate::num::db_signed(st.fx.chain.volume_db, 0));
+    spans.push(Span::styled(
+        volume,
+        notice::ui::style(&st.message, st.now(), &[Target::Volume], Style::new()),
+    ));
+    spans
 }
 
 #[cfg(test)]
@@ -470,35 +540,25 @@ mod tests {
         assert_eq!(meter_cells(-6.0, 0.0, MeterKind::Gate, 6, false)[0].text, "█████▍");
     }
 
-    /// L'alignement de niveau sur le DI se voit en queue de synoptique, juste avant `OUT` : sans
-    /// lui, un bloc `gain` qui ne change rien à la sortie reste inexplicable.
+    /// **Le coin du cadre** : l'alignement sur le DI, quand il est mesuré, puis le volume du preset,
+    /// toujours lu au même endroit — en bout de chaîne, ils sortaient de l'écran dès qu'il y avait un
+    /// parallèle. La chaîne, elle, finit par `OUT`.
     #[test]
-    fn the_di_alignment_is_shown_just_before_out() {
+    fn the_di_alignment_and_the_volume_are_read_in_the_corner() {
         use crate::browse::state::tests::{fx_block, with_chain};
         let mut s = with_chain(vec![fx_block("gain:db=-40")]);
         s.show_meters = false;
+        let corner = |s: &State| corner(s).iter().map(|sp| sp.content.to_string()).collect::<String>();
         let text = |s: &State| build(s).lines(400, 0)[0].to_string();
         // tant qu'aucune chaîne n'est installée, il n'y a rien de mesuré à montrer
-        assert!(text(&s).ends_with("gain ─ OUT"), "{}", text(&s));
+        assert_eq!(corner(&s), "volume 0 dB");
         s.set_chain_meters(dsp::meter::ChainMeters { level_db: Some(40.9), ..Default::default() });
-        assert!(text(&s).ends_with("gain ─ niveau DI +40,9 dB ─ OUT"), "{}", text(&s));
+        s.fx.chain.volume_db = -6.0;
+        assert_eq!(corner(&s), "DI +40,9 dB · volume −6 dB", "l'ordre du signal");
+        assert!(text(&s).ends_with("gain ─ OUT"), "{}", text(&s));
         // chaîne vidée : plus d'alignement, et surtout pas celui de la chaîne précédente
         s.fx.chain.blocks.clear();
-        assert!(!text(&s).contains("niveau DI"), "{}", text(&s));
-    }
-
-    /// Le **volume du preset** se voit lui aussi en bout de synoptique, **après** l'alignement :
-    /// c'est l'ordre du signal, et c'est ce qui le distingue d'un bloc `gain`.
-    #[test]
-    fn the_preset_volume_is_shown_after_the_alignment() {
-        use crate::browse::state::tests::{fx_block, with_chain};
-        let mut s = with_chain(vec![fx_block("gain:db=-40")]);
-        s.show_meters = false;
-        let text = |s: &State| build(s).lines(400, 0)[0].to_string();
-        assert!(!text(&s).contains("volume"), "au neutre, rien à montrer : {}", text(&s));
-        s.fx.chain.volume_db = -6.0;
-        s.set_chain_meters(dsp::meter::ChainMeters { level_db: Some(40.9), ..Default::default() });
-        assert!(text(&s).ends_with("gain ─ niveau DI +40,9 dB ─ volume −6 dB ─ OUT"), "{}", text(&s));
+        assert_eq!(corner(&s), "volume −6 dB");
     }
 
     /// Toutes les lignes d'un parallèle ont la même largeur, et les traits verticaux tombent dans

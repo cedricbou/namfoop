@@ -888,8 +888,9 @@ cherche un son, et la **Chaîne** (`2`), où l'on le règle.
 **l'écoute suit**, avec le fondu habituel. Chaque espace garde son état : le curseur et le son du
 banc d'un côté, la chaîne et son curseur de l'autre. Dans la Bibliothèque, **Tab** passe à l'onglet
 suivant (en boucle), **Maj+Tab** au précédent, **→ / ←** vont de proche en proche sans mener à la
-Chaîne, et → sur Mélange le dit. L'en-tête rappelle les espaces et le nombre de
-blocs de la chaîne (`2 Chaîne ● 5 blocs`).
+Chaîne, et → sur Mélange le dit. L'en-tête rappelle les espaces ; dans la Chaîne, il est suivi du
+nom du preset et de sa place dans la banque (`Muff fuzz 2/7`), de `●` quand ses réglages ne sont
+pas enregistrés, et du bandeau `SANS EFFETS` quand on écoute sans eux.
 
 Trois règles tiennent l'ensemble :
 
@@ -984,7 +985,8 @@ Trois règles tiennent l'ensemble :
   s'écoute aussitôt. `s` sauve le mélange dans `library/cabs/` (Entrée valide le nom proposé).
 - **Espace Chaîne** (`2`) : le **synoptique** de la chaîne,
   qui est aussi l'**éditeur**, puis les **réglages** de ce qui est sous le curseur (barre, valeur,
-  unité, aide et plage) et la **ligne de commande équivalente**, à copier dans `run`.
+  unité, aide et plage). La commande `namfoop run` équivalente s'affiche en quittant, quand la chaîne
+  tient en ligne de commande ; `t` déplie le TOML du preset sous les réglages.
 
   Le synoptique montre la chaîne de l'entrée à la sortie, avec un **vumètre au-dessus de chaque
   bloc** :
@@ -994,19 +996,14 @@ Trois règles tiennent l'ensemble :
   IN ─ gate -60 ─ nam·b7k ─ ir·sm57 ─ delay ─ OUT
   ```
 
-  En volume aligné sur le DI (mode `match`, celui d'un instrument calibré), un dernier étage **grisé**
-  apparaît avant `OUT` avec sa valeur :
-
-  ```
-  IN ─ nam·b7k ─ ir·sm57 ─ niveau DI -11.1 dB ─ OUT
-  ```
-
-  Ce n'est pas un bloc : on ne le choisit pas, on ne le règle pas, on ne le déplace pas. C'est
-  l'alignement qui ramène la chaîne au volume de ta basse en direct — mesuré à chaque
-  reconstruction, donc il bouge quand tu règles un bloc. Il explique une surprise classique : un
+  Le coin droit du cadre donne, toujours à la même place, l'alignement sur le DI et le volume du
+  preset (`DI −11,1 dB · volume +3 dB`). En volume aligné sur le DI (mode `match`, celui d'un
+  instrument calibré), l'alignement ramène la chaîne au volume de ta basse en direct — mesuré à
+  chaque reconstruction, donc il bouge quand tu règles un bloc. Ce n'est pas un bloc : on ne le
+  choisit pas, on ne le règle pas, on ne le déplace pas. Il explique une surprise classique : un
   bloc `gain` dans la chaîne **ne change pas le niveau de sortie**, parce que cet étage le
-  compense exactement (voir [`--level`](#volume-de-sortie--level)). `browse` le dit aussi quand tu
-  ajoutes un `gain`, et sous ses réglages.
+  compense exactement (voir [`--level`](#volume-de-sortie--level)). Les réglages d'un tel `gain`
+  portent `! aligné sur le DI` à côté de sa valeur.
 
   Les barres vont de -60 à 0 dBFS, en huitièmes de caractère : vert, **jaune** au-dessus de -9 dB,
   **rouge** au-dessus de -1 dB (là, le limiteur travaille). Elles montent tout de suite et
@@ -1014,8 +1011,16 @@ Trois règles tiennent l'ensemble :
   celle d'un `comp` se remplit **en orange depuis la droite** avec sa réduction de gain (toute la
   barre = 20 dB), et celle d'un `gate` **fermé** est pleine et rouge sombre. Un bloc coupé (`b`) est
   barré et sa barre s'éteint. **`v`** masque les vumètres (utile pour lire la chaîne au calme). Le
-  titre du cadre compte les modèles actifs et prévient si la charge risque de monter (plusieurs
-  modèles NAM dans la même chaîne).
+  titre du cadre compte les blocs et les modèles actifs (`Chaîne · 5 blocs · 1 NAM`). La charge se
+  lit dans la ligne de mesures : `CHARGE` passe en aplat quand la machine qui joue sature.
+
+  **La barre a deux lignes fixes** : celle du bloc (aller, régler ou choisir, ajouter, déplacer,
+  retirer, couper), puis celle du parallèle et du preset (parallèle, branche, muet, volume, sans
+  effets, preset suivant, banque, enregistrer). Ce qui ne vaut pas pour l'élément visé passe en
+  gris, à sa place. Un geste qui ne change rien ne fait pas de phrase : ce qui l'explique s'allume,
+  l'entrée grise de la barre, le `◆` d'un parallèle, ou le curseur. La plupart des gestes d'édition
+  allument ce qui vient de changer ; seuls un retrait (`Chorus retiré`), un refus et un
+  enregistrement s'écrivent sur la ligne du bas.
 
   **Se déplacer** : **←→** suit la chaîne de bloc en bloc, **↑↓** passe d'une branche à l'autre
   dans un parallèle. Le curseur peut être sur un bloc, sur le `◆` d'un parallèle, sur l'**en-tête**
@@ -1046,11 +1051,11 @@ Trois règles tiennent l'ensemble :
 
   | Touche | Effet |
   |---|---|
-  | **↑↓** | **essaie dans la chaîne**, avec ses effets, 150 ms après la dernière touche. Le synoptique montre l'essai ; la liste marque `● actuel` ce qui était là et `◀ à l'essai` ce qu'on entend |
+  | **↑↓** | **essaie dans la chaîne**, avec ses effets, 150 ms après la dernière touche. Le synoptique montre l'essai ; la liste marque `B` sur l'actuel, ce qui était là, et `♪` sur ce qu'on entend |
   | **Entrée** | **garde** ce qu'on entend |
   | **Échap** | remet l'**actuel** : la chaîne redevient exactement celle d'avant |
-  | **`c`** | bascule l'écoute entre l'**actuel** et l'**essai**, sans bouger le curseur : l'A/B en contexte. La ligne marque `● actuel ◀ écouté (c)`, et Entrée pendant qu'on écoute l'actuel garde l'actuel. En mode `match`, le volume est réaligné à chaque bascule |
-  | **`o`** | n'entend que **ce bloc et son voisin immédiat** (`basse › nam › ir`), comme au banc d'essai ; le reste du synoptique s'assombrit. `o` de nouveau revient à la chaîne |
+  | **`c`** | bascule l'écoute entre l'**actuel** et l'**essai**, sans bouger le curseur : l'A/B en contexte. `♪` passe sur l'actuel, et Entrée pendant qu'on l'écoute garde l'actuel. En mode `match`, le volume est réaligné à chaque bascule |
+  | **`o`** | n'entend que **ce bloc et son voisin immédiat** (`basse › nam › ir`), comme au banc d'essai ; le titre porte `BLOC SEUL` et le reste du synoptique s'assombrit. `o` de nouveau revient à la chaîne |
   | **`r`** | avec / sans effets |
   | **`/`** | filtre la liste, comme dans les onglets |
 
@@ -1131,15 +1136,15 @@ Trois règles tiennent l'ensemble :
   **Changer de preset ne demande rien : tes réglages restent sur leur preset.** Un preset que tu
   as modifié sans l'enregistrer garde ses réglages jusqu'à ce que tu éteignes namfoop, et tu les
   retrouves en y revenant — par la banque, PgDn / PgUp, un Program Change ou un son du set. Un
-  **`●`** le marque dans la banque et dans l'en-tête, et un son du set qui l'appelle le dit
-  (`Le Phare · Fuzz ● (tes réglages)`). Ramener un réglage à sa valeur efface le `●` : c'est l'état
-  qui est comparé. **`d`** propose de revenir au preset tel qu'enregistré (une question, dont la
-  réponse sûre garde tes réglages). Seule une **chaîne sans nom** — bâtie depuis `n`, jamais
-  enregistrée — fait encore demander avant d'être remplacée, puisque rien ne la garderait : `S`
-  l'enregistre d'abord, Entrée charge quand même, Échap reste. En quittant, `q` liste tous les
+  **`●`** le marque dans la banque et dans l'en-tête de la Chaîne. Ramener un réglage à sa valeur
+  efface le `●` : c'est l'état qui est comparé. **`d`** propose de revenir au preset tel
+  qu'enregistré (« Revenir à Fuzz enregistré ? », dont la réponse sûre garde les réglages). Seule une
+  **chaîne sans nom** — bâtie depuis `n`, jamais enregistrée — fait encore demander avant d'être
+  remplacée, puisque rien ne la garderait (« Remplacer la chaîne sans nom ? ») : `S` l'enregistre
+  d'abord, Entrée charge l'autre preset, Échap garde la chaîne. En quittant, `q` liste tous les
   presets qui ont des réglages et le set non enregistré, et **`S` enregistre tout** d'un coup puis
   quitte. Un preset dont un son a disparu de la bibliothèque
-  reste listé, en rouge, avec la raison : le charger est refusé, mais il est réparable à la main
+  reste listé, marqué `✕`, avec la raison : le charger est refusé, mais il est réparable à la main
   (le fichier est du TOML lisible, et l'identifiant court y sert de filet si tu as juste déplacé
   un `.nam`).
 
@@ -1151,8 +1156,8 @@ Trois règles tiennent l'ensemble :
   nom. `n` marche depuis la Bibliothèque et la Chaîne
   (l'espace Set l'éclipse, pour ne pas vider la chaîne depuis l'écran de concert) et depuis la
   banque (qu'il referme) ; le preset que tu quittes garde ses réglages, et seule une chaîne sans
-  nom modifiée fait demander d'abord (`S` l'enregistrer d'abord, Entrée repartir quand même, Échap
-  rester).
+  nom modifiée fait demander d'abord (`S` l'enregistrer d'abord, Entrée repartir d'une chaîne
+  vierge, Échap garder la chaîne).
 
   **Passer d'un preset à l'autre comme sur un pédalier** : dans l'espace Chaîne, **PgDn** va au
   preset suivant et **PgUp** au précédent, dans l'ordre de la banque et **en boucle** (du dernier
@@ -1841,9 +1846,9 @@ premier pour ne pas couper les queues des effets ; la réverbe en dernier pour r
 4. **Comparer** : `r` bascule avec et sans effets ; `b` coupe seulement le bloc choisi.
 5. **Ordonner** : dans la chaîne, `[` et `]` déplacent le bloc (il passe de pré à post au bord du
    modèle) ; `x` le retire.
-6. **Récupérer la commande** : le cadre « à copier dans namfoop run » montre les options des
-   effets ; en quittant (`q`), le navigateur affiche la commande complète, modèle, IR et effets
-   compris. Si la chaîne est restée vide alors que le banc d'essai joue un son, `q` le signale et
+6. **Récupérer la commande** : en quittant (`q`), le navigateur affiche la commande complète,
+   modèle, IR et effets compris, quand la chaîne tient en ligne de commande ; une chaîne avec un
+   parallèle se rejoue par son preset. Si la chaîne est restée vide alors que le banc d'essai joue un son, `q` le signale et
    propose de mettre ce son dans la chaîne (Entrée) avant de quitter.
 7. **Jouer** : coller cette commande.
 

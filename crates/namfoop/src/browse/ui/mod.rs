@@ -186,21 +186,21 @@ pub(super) fn window(len: usize, cursor: usize, height: usize) -> std::ops::Rang
 
 pub fn render(s: &State, st: &Status, f: &mut Frame) {
     let lib = s.space == Space::Library;
-    // l'en-tête : les espaces, puis les onglets de la Bibliothèque (ou l'A/B de la Chaîne),
-    // puis le filtre — qui n'a de sens que dans la Bibliothèque
+    let chain = s.space == Space::Chain;
+    // la saisie du nom d'un mélange s'écrit sous l'en-tête ; celle du nom d'un preset a sa fenêtre
+    let naming_line = s.naming.is_some() && !s.naming_preset;
+    // l'en-tête : les espaces, puis les onglets de la Bibliothèque, puis le filtre — qui n'a de sens
+    // que dans la Bibliothèque. La Chaîne n'a pas de ligne de rappel sous l'en-tête (§ 14), ni de
+    // seconde ligne d'écoute.
     let [spaces, tabs, filter, body, now, foot] = Layout::vertical([
         Constraint::Length(1),
-        Constraint::Length(1),
-        // le filtre n'a de sens que dans la Bibliothèque, mais la **saisie d'un nom** (mélange ou
-        // preset) doit se voir depuis n'importe quel espace
-        Constraint::Length(u16::from(lib || s.naming.is_some())),
+        Constraint::Length(u16::from(!chain)),
+        Constraint::Length(u16::from(lib || naming_line)),
         Constraint::Min(5),
-        Constraint::Length(4),
+        Constraint::Length(if chain { 3 } else { 4 }),
         Constraint::Length(2),
     ])
     .areas(f.area());
-
-    let n = s.fx.len();
     // le nom d'un espace : en aplat de sa couleur quand on y est ; il s'allume quand on le redemande
     let space_span = |space: Space, text: String, color: Color| {
         let rest = if s.space == space {
@@ -217,6 +217,8 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     // (§ 6). La scène ne le montre pas : rien n'y est enregistré (`regles-interface.md` § 8).
     let (what, up_to_date) = match (s.locked, s.space, s.set.as_ref()) {
         (true, _, _) => (String::new(), true),
+        // la Chaîne dit son preset à gauche, après les espaces
+        (_, Space::Chain, _) => (String::new(), true),
         (_, Space::Set, Some(set)) => (format!("set : {}.set.toml", set.stem), true),
         _ => s.preset_label(),
     };
@@ -251,11 +253,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             Span::styled(" namfoop browse  ", Style::new().add_modifier(Modifier::BOLD)),
             space_span(Space::Library, "1 Bibliothèque".into(), theme::library()),
             Span::raw(" "),
-            space_span(
-                Space::Chain,
-                format!("2 Chaîne ● {n} bloc{}", if n > 1 { "s" } else { "" }),
-                theme::chain(),
-            ),
+            space_span(Space::Chain, "2 Chaîne".into(), theme::chain()),
             Span::raw(" "),
             badge(tuner::banner(s).is_some() && spaces.width < 120),
         ];
@@ -265,6 +263,9 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         let program = v[0].width();
         if Line::from(v.clone()).width() - program + 2 + tempo_w > spaces.width as usize {
             v[5] = badge(true);
+        }
+        if chain {
+            v.extend(header::preset(s));
         }
         v
     };
@@ -354,10 +355,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         };
         Span::styled(format!("  {label}"), style)
     };
-    let tab_line = if s.space == Space::Set {
-        // la vue scène n'a pas d'onglets : la maquette met les deux cadres juste sous l'en-tête
-        Line::raw("")
-    } else if lib {
+    let tab_line = if lib {
         Line::from(
             vec![
                 tab(Tab::Models, format!("Modèles ({})", s.models.len())),
@@ -369,23 +367,16 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             .chain(ab_badge(s))
             .collect::<Vec<_>>(),
         )
-    } else if s.fx.bypass_all {
-        Line::from(Span::styled(
-            " SANS EFFETS — r ",
-            Style::new().fg(theme::on_accent()).bg(theme::warn()).add_modifier(Modifier::BOLD),
-        ))
     } else {
-        Line::from(Span::styled("  r : avec / sans effets", Style::new().fg(theme::dim())))
+        // la vue scène n'a pas d'onglets : la maquette met les deux cadres juste sous l'en-tête
+        Line::raw("")
     };
     f.render_widget(Paragraph::new(tab_line), tabs);
 
-    if lib || s.naming.is_some() {
-        let filter_line = if let Some(name) = &s.naming {
+    if lib || naming_line {
+        let filter_line = if let (Some(name), true) = (&s.naming, naming_line) {
             Line::from(vec![
-                Span::styled(
-                    if s.naming_preset { " nom du preset : " } else { " nom du mélange : " },
-                    Style::new().fg(theme::edit()),
-                ),
+                Span::styled(" nom du mélange : ", Style::new().fg(theme::edit())),
                 Span::raw(format!("{name}█")),
             ])
         } else if s.filtering || !s.filter.is_empty() {
@@ -625,39 +616,44 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             )),
         )
     } else {
+        // la ligne d'écoute (§ 3) : `♪` le preset, puis le chemin du signal
+        let (name, _, _) = s.preset_header();
         (
             Line::from(vec![
-                Span::styled(" ♪ chaîne : ", Style::new().fg(theme::chain()).add_modifier(Modifier::BOLD)),
-                Span::raw(format!("basse › {}", s.chain_text())),
+                Span::styled(
+                    format!(" ♪ {name}"),
+                    Style::new().fg(theme::chain()).add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(format!("   basse › {}", s.chain_text()), Style::new().fg(theme::dim())),
             ]),
-            Line::from(Span::styled(
-                trial_line(s).unwrap_or_default(),
-                Style::new().fg(if s.picker.as_ref().is_some_and(|p| p.ab) {
-                    theme::ok()
-                } else {
-                    theme::trial()
-                }),
-            )),
+            Line::raw(""),
         )
     };
     let heard_cut = heard.clone();
+    let listening = if chain { vec![heard] } else { vec![heard, second] };
     f.render_widget(
-        Paragraph::new(vec![
-            heard,
-            second,
-            meters,
-            match (s.message.text(), instrument_in_head) {
-                (None, false) if st.instrument.is_some() => Line::from(vec![
-                    Span::raw(" "),
-                    instrument_badge(st).unwrap_or_default(),
-                    Span::styled(format!(" {}", st.device), Style::new().fg(theme::warn())),
-                ]),
-                // la ligne de message : son éclat et sa couleur viennent de `notice::ui`
-                _ => crate::notice::ui::line(&s.message, s.now()).unwrap_or_else(|| {
-                    Line::from(Span::styled(format!(" {}", st.device), Style::new().fg(theme::warn())))
-                }),
-            },
-        ]),
+        Paragraph::new(
+            listening
+                .into_iter()
+                .chain([
+                    meters,
+                    match (s.message.text(), instrument_in_head) {
+                        (None, false) if st.instrument.is_some() => Line::from(vec![
+                            Span::raw(" "),
+                            instrument_badge(st).unwrap_or_default(),
+                            Span::styled(format!(" {}", st.device), Style::new().fg(theme::warn())),
+                        ]),
+                        // la ligne de message : son éclat et sa couleur viennent de `notice::ui`
+                        _ => crate::notice::ui::line(&s.message, s.now()).unwrap_or_else(|| {
+                            Line::from(Span::styled(
+                                format!(" {}", st.device),
+                                Style::new().fg(theme::warn()),
+                            ))
+                        }),
+                    },
+                ])
+                .collect::<Vec<_>>(),
+        ),
         now,
     );
 
@@ -700,6 +696,12 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     if s.bank.is_some() {
         windows::render_bank(s, f.area(), f);
     }
+    // la saisie du nom d'un preset : une fenêtre, comme les saisies du Set (§ 14)
+    if let (Some(name), true) = (s.naming.as_ref(), s.naming_preset) {
+        let line =
+            Line::from(vec![Span::raw(format!(" {name}")), Span::styled("▏", Style::new().fg(theme::ok()))]);
+        set::window(f, body, " Nom du preset ", vec![line], 48);
+    }
     if s.set_picker.is_some() {
         windows::render_set_picker(s, f, f.area());
     }
@@ -720,20 +722,6 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     }
     // une erreur qui n'a rien à désigner allume le tour de l'écran
     crate::notice::ui::frame(&s.message, s.now(), f);
-}
-
-/// Pendant un essai du sélecteur : ce qu'on entend n'est pas encore gardé (§ 5).
-fn trial_line(s: &State) -> Option<String> {
-    let p = s.picker.as_ref()?;
-    if !p.trying() {
-        return None;
-    }
-    Some(if p.ab {
-        "   tu réentends l'actuel : c pour revenir à l'essai".into()
-    } else {
-        "   à l'essai : rien n'est gardé tant que tu ne valides pas (Entrée) · c pour réentendre l'actuel"
-            .into()
-    })
 }
 
 #[cfg(test)]

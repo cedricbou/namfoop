@@ -11,7 +11,9 @@ use std::path::PathBuf;
 use anyhow::Result;
 
 use super::{Ctx, Flow};
+use crate::browse::state::chain::says::Says;
 use crate::browse::state::{BlendPart, ModelMeta, State};
+use crate::notice::Tone;
 use library::overrides::{ModelOverride, Overrides};
 use library::{content_hash, Kind, Library};
 
@@ -51,8 +53,10 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
     let file = lib.preset_path(name);
     match ctx.st.to_preset(name).save(&file) {
         Ok(()) => {
-            ctx.st.message.legacy(format!("preset « {name} » enregistré ({})", file.display()));
+            log::info!("preset « {name} » enregistré : {}", file.display());
             ctx.st.mark_preset_saved(name.to_string(), file);
+            // le nom du preset s'allume en vert et perd son `●`
+            ctx.st.preset_said(Tone::Done, &Says::PresetSaved);
             // la banque contient le nouveau preset : à précharger de nouveau
             let presets = scan_presets(ctx.library);
             ctx.st.adopt_presets(presets);
@@ -67,7 +71,8 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
             }
         }
         Err(e) => {
-            ctx.st.message.legacy(format!("enregistrement impossible : {e:#}"));
+            log::error!("preset « {name} » non enregistré dans {} : {e:#}", file.display());
+            ctx.st.preset_said(Tone::Error, &Says::PresetNotSaved);
             ctx.st.quit_after_save = false;
             ctx.st.pending_switch = None;
         }
@@ -82,7 +87,8 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
 pub(super) fn save_all_then_quit(ctx: &mut Ctx) -> Result<Flow> {
     for (path, spec) in ctx.st.draft_specs() {
         if let Err(e) = spec.save(&path) {
-            ctx.st.message.legacy(format!("preset « {} » non enregistré : {e:#}", spec.name));
+            log::error!("preset « {} » non enregistré dans {} : {e:#}", spec.name, path.display());
+            ctx.st.preset_said(Tone::Error, &Says::PresetNotSaved);
             return Ok(Flow::Go);
         }
     }

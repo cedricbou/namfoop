@@ -4,13 +4,13 @@
 use super::*;
 
 #[test]
-fn branch_gain_text_shows_polarity_mute_and_solo() {
+fn branch_gain_text_is_the_gain_alone() {
     let b = |gain_db: f32, invert, mute, solo| Branch { gain_db, invert, mute, solo, ..Default::default() };
     assert_eq!(b(0.0, false, false, false).gain_text(), "0 dB");
     assert_eq!(b(-3.0, false, false, false).gain_text(), "−3 dB");
     assert_eq!(b(2.0, false, false, false).gain_text(), "+2 dB");
-    assert_eq!(b(-3.0, true, false, true).gain_text(), "−3 dB ø S");
-    assert_eq!(b(-3.0, false, true, false).gain_text(), "muet", "muet remplace le gain");
+    // muet, solo et phase se lisent en mots dans l'en-tête de la branche
+    assert_eq!(b(-3.0, true, true, true).gain_text(), "−3 dB");
 }
 
 /// Étiquettes de branche : le nom en copie, la bande en bandes.

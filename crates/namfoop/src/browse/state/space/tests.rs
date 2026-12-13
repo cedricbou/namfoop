@@ -231,7 +231,7 @@ fn the_chain_editor_keys_still_answer() {
     // `v` : les vumètres du synoptique
     assert!(s.show_meters);
     s.on_key(Key::Char('v'));
-    assert!(!s.show_meters && s.message.text() == Some("vumètres masqués"));
+    assert!(!s.show_meters && s.message.told().is_none(), "les vumètres disparaissent, sans phrase");
     s.on_key(Key::Char('v'));
     assert!(s.show_meters);
     // `s` met en parallèle, `+` ajoute une branche, `m` / `o` / `p` agissent sur la branche
@@ -257,7 +257,7 @@ fn the_chain_editor_keys_still_answer() {
     s.on_key(Key::Char(']'));
     assert_eq!(s.chain_text(), "ir·Powerhouse 410 › nam·B7K Ultra › reverb");
     s.on_key(Key::Char('b'));
-    assert!(s.message.text().is_some_and(|m| m.contains("coupé")), "{:?}", s.message);
+    assert!(!s.fx.chain.leaf(s.fx.cursor).unwrap().on(), "le bloc est coupé");
     // Tab : les réglages de l'élément sous le curseur (§ 2)
     s.fx.cursor = chain::Cursor::Top(2);
     s.on_key(Key::Tab);

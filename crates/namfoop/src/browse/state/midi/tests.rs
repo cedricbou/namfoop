@@ -30,7 +30,7 @@ fn a_program_change_installs_the_bank_slot() {
     assert_eq!(s.presets.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Chill verse", "Punk chorus"]);
     assert!(matches!(s.on_midi(Event::ProgramChange(2), 0, 0), Action::Play { .. }));
     assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Punk chorus".into()));
-    assert!(s.message.text().is_some_and(|m| m.contains("Punk chorus")), "{:?}", s.message);
+    assert_eq!(s.message.told().unwrap_or_default(), "[info → preset]", "le nom du preset s'allume");
     assert!(s.unsaved().is_empty(), "le preset chargé est la référence");
     // et le premier aussi : la place 1 est bien la première, pas la seconde
     assert!(matches!(s.on_midi(Event::ProgramChange(1), 0, 0), Action::Play { .. }));
@@ -81,8 +81,10 @@ fn a_broken_preset_called_by_midi_keeps_the_sound() {
     s.presets[0].chain = None;
     s.presets[0].broken = Some("modèle introuvable".into());
     assert_eq!(s.on_midi(Event::ProgramChange(1), 0, 0), Action::None);
-    let m = s.message.text().unwrap_or_default();
-    assert!(m.contains("Chill verse") && m.contains("modèle introuvable"), "{m}");
+    assert_eq!(
+        s.message.told().unwrap_or_default(),
+        "« ✕ Chill verse illisible · détail dans le journal » [erreur → écran]"
+    );
     assert!(s.preset.is_none(), "rien n'a été installé");
 }
 
@@ -455,7 +457,6 @@ fn a_program_change_or_start_gives_the_sound_back() {
     assert!(s.bass_cut(), "ni Continue ni l'horloge ne rendent le son");
     s.on_midi(Event::ProgramChange(2), 0, 0);
     assert!(!s.bass_cut(), "un PC rend le son");
-    assert!(s.message.text().unwrap_or("").ends_with("son rendu"), "{:?}", s.message);
     s.on_midi(Event::Control { cc: 15, value: 127 }, 0, 0);
     s.on_midi(Event::ClockStart, 0, 0);
     assert!(!s.bass_cut(), "Start rend le son");

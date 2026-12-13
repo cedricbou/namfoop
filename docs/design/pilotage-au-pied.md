@@ -320,7 +320,8 @@ Tout ce que namfoop demande encore prend **une seule forme** :
 | `Quitter ?`, avec la liste de ce qui n'est pas enregistré | Rester · Enregistrer tout (n) puis quitter · Quitter sans enregistrer | — · `S` · `Q` |
 | `Quitter la scène ?` | Rester · Quitter la scène | — · `Q` |
 | `Retirer « Néon » du set ?` | Garder · Retirer « Néon » | — · `X` |
-| `Revenir à « Fuzz » tel qu'enregistré ?` | Garder mes réglages · Revenir à la version enregistrée | — · `R` |
+| `Remplacer la chaîne sans nom ?` | Garder la chaîne · Enregistrer d'abord · Charger « Fuzz » | — · `S` · — |
+| `Revenir à Fuzz enregistré ?` | Garder les réglages · Revenir à l'enregistré | — · `R` |
 | `Fretless n'est pas calibrée sur iTwo.` | Jouer sans calibrer, cette fois · Calibrer maintenant (proposée) · Ne plus demander pour Fretless sur iTwo · Ne pas jouer | — · — · `N` · `q` |
 
 - « Quitter la scène ? » reste : rien ne s'y enregistre, mais couper le son d'un concert sur une
@@ -338,8 +339,7 @@ Tout ce que namfoop demande encore prend **une seule forme** :
 
 - Le brouillon est une **comparaison d'états**, pas un drapeau : ramener un réglage à sa valeur
   enregistrée efface le brouillon.
-- Un **●** marque le preset dans la banque (la liste `P` et l'espace Chaîne) et dans l'en-tête ;
-  un son du set qui l'appelle dit `2 Le Phare · Fuzz ● (tes réglages)`.
+- Un **●** marque le preset dans la banque (la liste `P`) et dans l'en-tête de l'espace Chaîne.
 - **Enregistrer** (`S`, outils › preset › enregistrer) écrit le preset courant et éteint son ●.
 - **Revenir au preset enregistré** est une Question (§ 8), au clavier et au pied.
 - **« Quitter ? »** liste tous les brouillons et le set non enregistré, et propose de tout

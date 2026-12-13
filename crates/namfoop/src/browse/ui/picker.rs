@@ -5,6 +5,7 @@
 use super::rows;
 use super::*;
 use crate::browse::state::chain::{Leaf, Mode, Spot};
+use crate::notice::Target;
 
 /// Le contenu du bloc `nam` / `ir` sous le curseur, en entier — ou, sur la **sortie** d'un
 /// parallèle, ce qu'elle somme. `None` : il y a des réglages à montrer à la place.
@@ -18,15 +19,13 @@ pub(super) fn block_info(s: &State) -> Option<Vec<Line<'static>>> {
             .collect();
         return Some(vec![
             Line::from(vec![
-                Span::styled(format!(" ◇ somme de {} branches", sp.branches.len()), amp),
-                Span::styled(format!("   {}", if sp.mode == Mode::Bands { "bandes" } else { "copie" }), dim),
+                Span::styled(" ◇ ", Style::new().fg(theme::split())),
+                Span::styled(
+                    format!("somme · {}", if sp.mode == Mode::Bands { "bandes" } else { "copie" }),
+                    dim,
+                ),
             ]),
             Line::styled(format!(" {}", gains.join("  ·  ")), theme::branch()),
-            Line::styled(
-                " a : ajouter après le parallèle · i : à la fin de la 1re branche · ↑ : le parallèle (◆)",
-                dim,
-            ),
-            Line::styled(" (niveau et mix propres à la sortie : à venir)", dim),
         ]);
     }
     match s.fx.chain.leaf(s.fx.cursor)? {
@@ -50,9 +49,8 @@ pub(super) fn block_info(s: &State) -> Option<Vec<Line<'static>>> {
                     second.push(Span::styled(format!("  {}", it.detail), dim));
                     lines.push(Line::from(second));
                 }
-                None => lines.push(Line::styled(" (aucun modèle : Entrée pour en choisir un)", dim)),
+                None => lines.push(Line::styled(" Aucun modèle", dim)),
             }
-            lines.push(Line::styled(" Entrée : changer de modèle, essayé dans la chaîne", dim));
             Some(lines)
         }
         Leaf::Ir { ir, .. } => {
@@ -75,32 +73,49 @@ pub(super) fn block_info(s: &State) -> Option<Vec<Line<'static>>> {
                     format!(" mélange de {} IR (onglet Mélange)", s.blend.len()),
                     amp,
                 ))),
-                IrChoice::None => lines.push(Line::styled(" (aucune IR : Entrée pour en choisir une)", dim)),
+                IrChoice::None => lines.push(Line::styled(" Aucune IR", dim)),
             }
-            lines.push(Line::styled(" Entrée : changer d'IR, essayée dans la chaîne", dim));
             Some(lines)
         }
         Leaf::Fx(_) => None,
     }
 }
 
-/// Les lignes du sélecteur : le filtre, puis la liste (même dessin que dans la Bibliothèque), avec
-/// `● actuel` sur ce qui était là et `◀ à l'essai` sur ce qu'on entend.
+/// **Le titre du sélecteur** : `Modèle` ou `IR`, la branche, et `BLOC SEUL` pendant l'écoute isolée.
+/// Il est la cible d'une touche que le sélecteur ne prend pas.
+pub(super) fn picker_title(s: &State) -> Line<'static> {
+    let (what, branch) = s.pick_title();
+    let edit = Style::new().fg(theme::edit());
+    let lit =
+        crate::notice::ui::style(&s.message, s.now(), &[Target::Title], edit.add_modifier(Modifier::BOLD));
+    let mut spans = vec![Span::raw(" "), Span::styled(what, lit), Span::styled(branch, edit), Span::raw(" ")];
+    if s.picker.as_ref().is_some_and(|p| p.iso) {
+        spans.push(Span::styled(
+            " BLOC SEUL ",
+            Style::new().fg(theme::on_accent()).bg(theme::edit()).add_modifier(Modifier::BOLD),
+        ));
+        spans.push(Span::raw(" "));
+    }
+    Line::from(spans)
+}
+
+/// Les lignes du sélecteur : le filtre quand on filtre, puis la liste (même dessin que dans la
+/// Bibliothèque), avec `♪` sur ce qu'on entend et `B` en aplat sur l'actuel (§ 14).
 pub(super) fn picker_lines(s: &State, height: usize) -> Vec<Line<'static>> {
     let Some(p) = s.picker.as_ref() else { return Vec::new() };
     let list = s.pick_rows();
     let cur = s.pick_cursor();
-    let mut lines = vec![if p.filtering || !p.filter.is_empty() {
-        Line::from(vec![
-            Span::styled(" filtre : ", Style::new().fg(theme::key())),
-            Span::raw(format!("{}{}", p.filter, if p.filtering { "█" } else { "" })),
-        ])
-    } else {
-        Line::styled(" / pour filtrer", Style::new().fg(theme::dim()))
-    }];
-    if list.is_empty() {
-        lines.push(Line::styled("   rien ne correspond au filtre", Style::new().fg(theme::dim())));
-        return lines;
+    let mut lines = Vec::new();
+    if p.filtering || !p.filter.is_empty() {
+        let filter =
+            crate::notice::ui::style(&s.message, s.now(), &[Target::Filter], Style::new().fg(theme::dim()));
+        lines.push(Line::from(vec![
+            Span::styled(" filtre ", filter),
+            Span::styled(
+                format!("{}{}", p.filter, if p.filtering { "▏" } else { "" }),
+                Style::new().fg(theme::typed()),
+            ),
+        ]));
     }
     let label_w = rows::label_width(
         list.iter().map(|r| {
@@ -113,22 +128,15 @@ pub(super) fn picker_lines(s: &State, height: usize) -> Vec<Line<'static>> {
     let rest = list.len() - shown.end;
     for i in shown {
         let row = list[i];
-        let is_current = p.current == Some(row.index);
         let mut tail = Vec::new();
-        if is_current {
-            tail.push(if p.ab {
-                Span::styled(
-                    "  ● actuel ◀ écouté (c)",
-                    Style::new().fg(theme::ok()).add_modifier(Modifier::BOLD),
-                )
-            } else {
-                Span::styled("  ● actuel", Style::new().fg(theme::ok()))
-            });
+        if p.heard() == Some(row.index) {
+            tail.push(Span::styled("  ♪", Style::new().fg(theme::ok()).add_modifier(Modifier::BOLD)));
         }
-        if p.trial == Some(row.index) && !is_current {
+        if p.current == Some(row.index) {
+            tail.push(Span::raw("  "));
             tail.push(Span::styled(
-                "  ◀ à l'essai",
-                Style::new().fg(theme::trial()).add_modifier(Modifier::BOLD),
+                "B",
+                Style::new().fg(theme::on_accent()).bg(theme::reference_b()).add_modifier(Modifier::BOLD),
             ));
         }
         lines.push(if p.nam {

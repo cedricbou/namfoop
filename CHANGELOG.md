@@ -6,6 +6,30 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#545)
+- **La Chaîne répond par des signaux plutôt que par des phrases.** Ajouter, déplacer, couper un
+  bloc, rendre une branche muette ou changer une valeur allume ce qui vient de changer ; un geste qui
+  ne change rien allume ce qui l'explique (l'entrée grise de la barre, le `◆`, la ligne de l'écran
+  vide). Seuls un retrait (`Chorus retiré`), un refus (`! 4 branches au maximum`) et un
+  enregistrement (`✓ Preset enregistré`) s'écrivent encore en bas de l'écran ; l'erreur brute d'un
+  enregistrement raté va dans le journal.
+- **Le volume du preset et le niveau DI se lisent toujours au coin du synoptique**
+  (`DI +5,6 dB · volume +3 dB`), même quand la chaîne a un parallèle ; la valeur s'allume quand on
+  règle le volume. Le titre compte les blocs et les modèles (`Chaîne · 5 blocs · 1 NAM`) ; l'alerte
+  `⚠ CPU` disparaît.
+- **L'en-tête de la Chaîne** dit le preset après les espaces (`Muff fuzz 2/7 ●`, ou `Sans nom`) et
+  porte le bandeau `SANS EFFETS` ; la ligne de rappel sous l'en-tête disparaît, comme le panneau
+  « à copier dans namfoop run » : la commande s'affiche en quittant, et `t` montre le TOML.
+- **La barre de la Chaîne garde ses deux lignes** où que soit le curseur, et grise ce qui ne vaut
+  pas ici. Les réglages s'intitulent d'un nom et de leurs comptes (`parallèle · 2 branches sur 4`) ;
+  un gain annulé par l'alignement sur le DI porte `! aligné sur le DI`. L'en-tête d'une branche porte
+  `muet`, `solo` ou `phase`.
+- **Le sélecteur, la banque et le catalogue** : `♪` sur ce qu'on entend, `B` sur l'actuel et
+  `BLOC SEUL` pendant l'écoute isolée ; la banque s'intitule `Presets · 7` ; le catalogue dit le
+  geste et le lieu (`Ajouter après chorus`) ; le nom d'un preset se tape dans une fenêtre. Les deux
+  questions deviennent « Remplacer la chaîne sans nom ? » et « Revenir à Muff fuzz enregistré ? »
+  (`Garder les réglages`).
+
 ### Changé (#549)
 - **Échap et la touche de l'espace où tu es ne parlent plus** : dans les trois espaces, `Échap`
   sans rien à fermer allume `q quitter` dans la barre, et taper `1`, `2` ou `3` dans l'espace où

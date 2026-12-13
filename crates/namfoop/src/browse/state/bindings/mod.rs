@@ -172,8 +172,10 @@ const QUIT_KEY: Binding =
 /// l'écran où l'on est, donc le seul qu'on passe à l'assemblage.
 const FROM_LIBRARY: Binding =
     bind!(&[k('2'), k('3')], "2 / 3", "la Chaîne (effets, parallèles) · le Set", "2 Chaîne 3 Set");
+/// La Chaîne laisse les autres espaces à l'en-tête, où chacun se lit avec son chiffre : sa barre a
+/// besoin de la place (`regles-interface.md` § 14).
 const FROM_CHAIN: Binding =
-    bind!(&[k('1'), k('3')], "1 / 3", "la Bibliothèque (le banc d\'essai) · le Set", "1 Bibliothèque 3 Set");
+    bind!(&[k('1'), k('3')], "1 / 3", "la Bibliothèque (le banc d\'essai) · le Set", "");
 const FROM_SET: Binding = bind!(&[k('1'), k('2')], "1 / 2", "la Bibliothèque · la Chaîne", "1 2 espaces");
 
 /// **La table d'un espace** : ses touches à lui, puis les étages dans l'ordre canonique.
@@ -207,8 +209,9 @@ fn space(ctx: Context) -> &'static [Binding] {
             for tab in [C::Models, C::Irs, C::Blend] {
                 m.insert(tab, assemble(library::own(tab), library::OVERRIDES, FROM_LIBRARY));
             }
-            m.insert(C::Chain, assemble(chain::CHAIN, &[], FROM_CHAIN));
-            m.insert(C::ChainMerge, assemble(chain::CHAIN_MERGE, &[], FROM_CHAIN));
+            // la sortie d'un parallèle garde la barre de la Chaîne : ce qui ne s'y fait pas est gris
+            m.insert(C::Chain, assemble(chain::CHAIN, chain::OVERRIDES, FROM_CHAIN));
+            m.insert(C::ChainMerge, assemble(chain::CHAIN, chain::OVERRIDES, FROM_CHAIN));
             m.insert(C::Set, assemble(set::SET, set::OVERRIDES, FROM_SET));
             m
         })
@@ -314,7 +317,9 @@ mod tests {
     fn every_override_matches_a_tier() {
         let tiers: Vec<&[KeySpec]> =
             COMMONS.iter().chain(PEDAL).chain([&HELP_KEY, &QUIT_KEY]).map(|b| b.keys).collect();
-        for (who, over) in [("Bibliothèque", library::OVERRIDES), ("Set", set::OVERRIDES)] {
+        for (who, over) in
+            [("Bibliothèque", library::OVERRIDES), ("Chaîne", chain::OVERRIDES), ("Set", set::OVERRIDES)]
+        {
             for b in over {
                 assert!(
                     tiers.contains(&b.keys),

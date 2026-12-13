@@ -445,11 +445,6 @@ pub fn chord() -> Color {
     pick(Color::Cyan, CYAN)
 }
 
-/// Le son qu'on essaie sans l'avoir adopté.
-pub fn trial() -> Color {
-    pick(Color::Yellow, YELLOW)
-}
-
 /// Un modèle dont le profil a été corrigé à la main.
 pub fn corrected() -> Color {
     pick(Color::Magenta, MAGENTA)

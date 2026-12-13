@@ -90,12 +90,12 @@ impl State {
             return Some((
                 Ask::Switch,
                 Question {
-                    title: "La chaîne sans nom n'est pas enregistrée".into(),
-                    lines: vec![format!("{go} la remplacerait : elle n'a pas de preset où rester.")],
+                    title: "Remplacer la chaîne sans nom ?".into(),
+                    lines: Vec::new(),
                     replies: vec![
-                        Reply::new("Rester sur cette chaîne", None),
-                        Reply::new("L'enregistrer d'abord", Some('S')).writing(),
-                        Reply::new(format!("{go} quand même"), None),
+                        Reply::new("Garder la chaîne", None),
+                        Reply::new("Enregistrer d'abord", Some('S')).writing(),
+                        Reply::new(go, None),
                     ],
                     proposed: 2,
                 },
@@ -106,11 +106,11 @@ impl State {
             return Some((
                 Ask::Revert,
                 Question {
-                    title: format!("Revenir à « {name} » tel qu'enregistré ?"),
-                    lines: vec!["Tes réglages de ce preset seraient perdus.".into()],
+                    title: format!("Revenir à {name} enregistré ?"),
+                    lines: Vec::new(),
                     replies: vec![
-                        Reply::new("Garder mes réglages", None),
-                        Reply::new("Revenir à la version enregistrée", Some('R')),
+                        Reply::new("Garder les réglages", None),
+                        Reply::new("Revenir à l'enregistré", Some('R')),
                     ],
                     proposed: 0,
                 },

@@ -48,7 +48,11 @@ fn arrows_try_in_the_chain_and_enter_keeps() {
     s.on_key(Key::Enter);
     assert!(s.picker.is_none());
     assert_eq!(s.fx.chain.blocks[1], Block::Leaf(nam(2)));
-    assert!(s.message.text().is_some_and(|m| m.contains("« Angel_v2 » gardé")), "{:?}", s.message);
+    assert_eq!(
+        s.message.told().unwrap_or_default(),
+        "[info → bloc 2]",
+        "le bloc qui a pris le modèle s'allume"
+    );
     assert_eq!(s.unsaved().len(), 1, "gardé : la chaîne a changé");
 }
 
@@ -66,7 +70,7 @@ fn escape_puts_the_old_one_back() {
     assert!(s.picker.is_none());
     assert_eq!(s.fx.chain, before, "la chaîne est celle d'avant");
     assert_eq!(heard(&s), "nam·B7K Ultra ir·Powerhouse 410");
-    assert!(s.message.text().is_some_and(|m| m.contains("retour à « B7K Ultra »")), "{:?}", s.message);
+    assert_eq!(s.message.told().unwrap_or_default(), "", "renoncer ne dit rien");
 }
 
 /// Le sélecteur d'une IR : les mélanges enregistrés en tête, `★` sur les conseillées du `nam`
@@ -126,10 +130,10 @@ fn in_a_branch_the_neighbour_is_the_one_of_that_branch() {
     })]);
     s.fx.cursor = Cursor::Block { top: 0, b: 1, j: 0 };
     s.on_key(Key::Enter);
-    assert_eq!(s.pick_title(), "nam (branche ampli) · choisir le modèle");
+    assert_eq!(s.pick_title(), ("Modèle".to_string(), " · branche ampli".to_string()));
     s.on_key(Key::Char('o'));
     assert_eq!(heard(&s), "nam·800D Modern ir·121 Lower - Cap");
-    assert!(s.pick_title().ends_with("ÉCOUTE ISOLÉE (o)"), "{}", s.pick_title());
+    assert!(s.picker.as_ref().is_some_and(|p| p.iso), "BLOC SEUL dans le titre");
 }
 
 /// Le catalogue pose `nam·(à choisir)` et ouvre aussitôt le sélecteur ; Échap retire le bloc.
@@ -150,7 +154,7 @@ fn the_catalog_posts_an_empty_block_and_opens_the_picker() {
     s.on_key(Key::Esc);
     assert_eq!(s.fx.chain.blocks.len(), 1, "le bloc est retiré");
     assert!(s.unsaved().is_empty(), "{:?}", s.unsaved());
-    assert_eq!(s.message.text(), Some("rien n'est ajouté"));
+    assert_eq!(s.message.told().unwrap_or_default(), "", "le bloc repart en silence");
     // avec Entrée, il reste
     s.on_key(Key::Char('a'));
     s.on_key(Key::Enter);
@@ -178,23 +182,19 @@ fn the_picker_filters_and_refuses_to_quit() {
     // `Tab` est bien retenue : elle n'appartient pas à la pédale
     assert_eq!(s.on_key(Key::Tab), Action::None);
     assert!(s.picker.is_some());
-    assert!(s.message.text().is_some_and(|m| m.contains("valide (Entrée) ou annule (Échap)")));
-    // `e` (calibrer) n'est pas accessible d'ici (§ 9) : il dit où il se trouve
+    assert_eq!(
+        s.message.told().unwrap_or_default(),
+        "[sans effet → titre]",
+        "le titre du sélecteur s'allume"
+    );
+    // `e` (calibrer) n'est pas accessible d'ici : la Bibliothèque s'allume dans l'en-tête
     s.on_key(Key::Char('e'));
     assert!(s.picker.is_some() && s.editor.is_none());
-    assert!(
-        s.message.text().is_some_and(|m| m.contains("calibrer (e) se fait dans la Bibliothèque")),
-        "{:?}",
-        s.message
-    );
-    // aucune touche muette : une touche d'édition dit qu'il faut d'abord valider ou annuler
+    assert_eq!(s.message.told().unwrap_or_default(), "[sans effet → espace 1]");
+    // aucune touche muette : une touche d'édition allume le titre du sélecteur
     for key in [Key::Char('a'), Key::Char('i'), Key::Char('x'), Key::Char('s'), Key::Char('v')] {
         s.on_key(key);
-        assert!(
-            s.message.text().is_some_and(|m| m.contains("valide (Entrée) ou annule (Échap)")),
-            "{key:?} : {:?}",
-            s.message
-        );
+        assert_eq!(s.message.told().unwrap_or_default(), "[sans effet → titre]", "{key:?}");
     }
     // Échap du filtre l'efface, le sélecteur reste ouvert
     s.on_key(Key::Char('/'));
@@ -257,13 +257,9 @@ fn c_switches_between_the_current_and_the_trial() {
     s.mark_start();
     s.fx.cursor = Cursor::Top(1);
     s.on_key(Key::Enter);
-    // sans essai : `c` explique quoi faire
+    // sans essai : `↑↓ essayer` s'allume dans la barre
     s.on_key(Key::Char('c'));
-    assert!(
-        s.message.text().is_some_and(|m| m.contains("choisis d'abord un autre modèle avec ↑↓")),
-        "{:?}",
-        s.message
-    );
+    assert_eq!(s.message.told().unwrap_or_default(), "[sans effet → barre Up]");
     assert!(!s.picker.as_ref().unwrap().ab);
     // un essai, puis `c` : on réentend l'actuel
     s.on_key(Key::Down);
@@ -272,7 +268,7 @@ fn c_switches_between_the_current_and_the_trial() {
     assert!(s.picker.as_ref().unwrap().ab);
     assert_eq!(heard(&s), "gate -60 nam·B7K Ultra", "l'actuel, dans la chaîne avec ses effets");
     assert_eq!(s.pick_cursor(), 1, "le curseur n'a pas bougé");
-    assert!(s.message.text().is_some_and(|m| m.contains("tu réentends l'actuel")), "{:?}", s.message);
+    assert_eq!(s.message.told().unwrap_or_default(), "", "♪ passe sur l'actuel : rien à dire");
     // `c` de nouveau : l'essai
     s.on_key(Key::Char('c'));
     assert_eq!(heard(&s), "gate -60 nam·800D Modern");
@@ -288,11 +284,7 @@ fn c_switches_between_the_current_and_the_trial() {
     assert!(s.picker.is_none());
     assert_eq!(heard(&s), "gate -60 nam·B7K Ultra");
     assert!(s.unsaved().is_empty(), "rien n'a changé : {:?}", s.unsaved());
-    assert!(
-        s.message.text().is_some_and(|m| m.contains("« B7K Ultra » conservé (tu écoutais l'actuel)")),
-        "{:?}",
-        s.message
-    );
+    assert_eq!(s.message.told().unwrap_or_default(), "[info → bloc 2]");
     // un bloc tout juste posé par le catalogue : pas d'actuel, `c` ne fait rien
     let mut s = with_chain(vec![Block::Leaf(fx("reverb"))]);
     s.on_key(Key::Char('a'));

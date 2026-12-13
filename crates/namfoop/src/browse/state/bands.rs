@@ -64,18 +64,10 @@ impl State {
         self.bands.unwrap_or(self.width >= WIDE_COLUMNS)
     }
 
-    /// `z` : montrer ou masquer le panneau (depuis la Bibliothèque seulement).
+    /// `z` : montrer ou masquer le panneau (depuis la Bibliothèque seulement). Le panneau apparaît
+    /// ou disparaît : rien à dire.
     pub(super) fn toggle_bands(&mut self) {
-        let on = !self.show_bands();
-        self.bands = Some(on);
-        self.message.legacy(
-            if on {
-                "panneau Bandes affiché (z pour le masquer)"
-            } else {
-                "panneau Bandes masqué (z pour le revoir)"
-            }
-            .into(),
-        );
+        self.bands = Some(!self.show_bands());
     }
 
     /// La courbe de la chaîne du banc (`basse › modèle › IR`) pour un côté de l'A/B : le modèle
