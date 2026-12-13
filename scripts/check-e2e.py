@@ -162,10 +162,13 @@ class Ecran:
             pass
 
     def lignes_de_trace(self):
+        """Les lignes de la trace, sans les **relevés** (` relevé `) : la charge chaque seconde et
+        la durée de chaque préchargement arrivent à leur rythme, pas à celui du scénario, et
+        fausseraient tout « aucune ligne de plus »."""
         if not os.path.exists(self.trace):
             return []
         with open(self.trace, encoding="utf-8", errors="replace") as f:
-            return [l for l in f.read().splitlines() if l.strip()]
+            return [l for l in f.read().splitlines() if l.strip() and " relevé " not in l]
 
 
 def ir_de_synthese(chemin, secondes=0.1, taux=48000):

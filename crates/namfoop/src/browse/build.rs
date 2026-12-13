@@ -154,6 +154,9 @@ pub(super) struct Live {
 pub(super) struct Frame {
     pub size: f64,
     pub calibration: Calibration,
+    /// Le cœur réservé au thread audio (`--cpu`) : le thread de construction s'en écarte, lui et
+    /// son jumeau hyperthread (`engine::rt::background_thread`).
+    pub audio_cpu: Option<usize>,
 }
 
 /// Lance le thread de construction et rend les deux bouts du dialogue : les demandes d'un côté,
@@ -167,13 +170,17 @@ pub(super) fn spawn(
     live: Live,
     frame: Frame,
 ) -> Result<(mpsc::Sender<Job>, mpsc::Receiver<Built>)> {
-    let Frame { size, calibration: cal } = frame;
+    let Frame { size, calibration: cal, audio_cpu } = frame;
     // construction des chaînes hors temps réel : la demande la plus récente gagne, et les chaînes
     // des presets sont bâties à l'avance (banque préchargée : bascule en 1 µs au lieu de 80 ms)
     let (tx_req, rx_req) = mpsc::channel::<Job>();
     let (tx_built, rx_built) = mpsc::channel::<Built>();
     let (conf2, lib_dir) = (conf.clone(), library.to_path_buf());
     std::thread::Builder::new().name("namfoop-build".into()).spawn(move || {
+        // un préchargement occupe un cœur entier (une minute pour six sons sur une machine
+        // lente) : en priorité basse, et loin du cœur audio, il ne fait plus craquer le son joué
+        let place = engine::rt::background_thread(audio_cpu);
+        trace(&format!("relevé thread de construction {place}"));
         let mut bank = engine::bank::Bank::new(handle, MAX_BLOCK);
         // la description de chaque place de la banque, prête à bâtir (`None` : rien à précharger)
         let mut specs: Vec<Option<dsp::block::ChainSpec>> = Vec::new();
@@ -291,8 +298,13 @@ pub(super) fn spawn(
             });
             if let Some(i) = next {
                 let spec = specs[i].clone().expect("vérifié juste au-dessus");
+                let t0 = std::time::Instant::now();
                 let _ = bank.preload(i, &spec); // l'échec est gardé dans la place et dit pourquoi
                 let (done, total) = bank.progress();
+                // la durée de chaque place : sur une machine lente, c'est elle qui dit combien de
+                // temps un son demandé trop tôt se fait attendre
+                let ms = t0.elapsed().as_millis();
+                trace(&format!("relevé préchargement place={i} {done}/{total} en {ms} ms"));
                 let _ = tx_built.send(Built::Preloading(done, total));
                 continue;
             }

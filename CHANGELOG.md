@@ -6,6 +6,13 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#556)
+- **Préparer les sons ne fait plus craquer celui qu'on joue.** Sur une machine lente, la
+  préparation des sons du set occupe un cœur entier pendant près d'une minute ; quand le système la
+  plaçait sur le jumeau hyperthread du cœur audio, la charge du son joué passait de 24 % à 37 %
+  (Core i3 à 1,7 GHz, iTwo). Elle tourne en priorité basse et, avec `--cpu`, toujours loin du cœur
+  audio et de son jumeau.
+
 ### Atelier (#553)
 - **`scripts/check.sh` passe sur une machine lente, une carte branchée** : le coût des vumètres
   par bloc ne conclut plus sans optimisation et se juge par un rapport avec / sans sondes, jamais

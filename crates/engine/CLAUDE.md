@@ -30,6 +30,11 @@ valeurs par défaut, cas `None`, garanties temps réel) : c'est là qu'on lit l'
   gouverneur n'est pas `performance`, `prewarm` (0,25 s de bruit puis 0,5 s de silence au bloc
   réel), `flush_denormals()` (FTZ + DAZ x86_64, FZ aarch64 — ce bloc d'assembleur n'est compilé que
   par `scripts/check-aarch64.sh`), et `meters::LoadHistogram` -> `load_summary()`.
+  `background_thread(cpu audio)` place un thread **de fond** (l'appelant l'appelle au début du
+  thread) : `nice` 10 — pas `SCHED_IDLE`, qu'un programme gourmand affamerait —, et avec un cœur
+  audio, épinglé sur les cœurs permis **hors** de ce cœur et de ses jumeaux hyperthread
+  (`thread_siblings_list`) : deux fils d'un même cœur se partagent ses unités de calcul sans que
+  l'ordonnanceur le sache. Rien à écarter sans tout écarter : pas d'épinglage.
 - `bank.rs` : **la banque de chaînes préchargées**, passive (aucun thread à elle) : l'appelant
   précharge quand il a du temps, puis `switch(i)`. Quand il veut vérifier entre les deux qu'une
   demande plus récente n'est pas arrivée, `prewarm(&mut chain)` **puis** `install_warm(chain)` : le
@@ -143,6 +148,15 @@ sens. La formulation complète est le rustdoc de `sim_session_swaps_chains` ; `d
   coûte **plus** que la somme de ses branches à la construction (107 ms contre 2 × 19) parce que
   `dsp::split` mesure le retard de **chaque** branche par corrélation, en y faisant passer une
   sonde — modèles compris.
+- **Threads de fond et hyperthreading** (`rt::background_thread` ; Core i3-4010U bloqué à
+  1,7 GHz, 2 cœurs / 4 fils, jumeaux 0-1 et 2-3 ; iTwo, buffer 64 × 3, audio sur `--cpu 3` ; set
+  de 6 presets en niveau « match » ; release ; relevés de la trace de `browse`) : pendant le
+  préchargement, la construction forcée sur le **jumeau** du cœur audio donne une charge audio
+  médiane de **36,8 %** et un préchargement de 54 s ; sur l'autre cœur, **24,5 %** et 46,7 s.
+  Sans épinglage, le système la plaçait surtout sur 0-1 (2 à 4 secondes sur 40 sur le jumeau) :
+  l'épinglage rend le bon cas certain, il ne change pas la moyenne d'une machine au repos. Une
+  place coûte 2,8 à 12,8 s sur cette machine, la passe de calibration du niveau « match »
+  (15 s d'enregistrement passées dans la chaîne) en faisant l'essentiel.
 - **Dénormalisés** : `audio-io` active le flush-to-zero dans les threads ALSA et sim
   (`rt::disable_denormals`) ; `engine` le refait au premier callback, ce qui couvre tout backend
   futur. Mesuré hors ligne (`render`, b7k + IR dg212, bloc 48) : impulsion puis 10 s de silence en

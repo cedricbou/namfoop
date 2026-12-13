@@ -306,14 +306,18 @@ pub fn run(
         cfg.rate,
         limiter,
         live.clone(),
-        build::Frame { size, calibration: cal.clone() },
+        build::Frame { size, calibration: cal.clone(), audio_cpu: cfg.cpu },
     )?;
 
     // grain de l'éditeur : mesuré hors temps réel avec la basse de l'utilisateur, la plus récente gagne
     let (tx_grain, rx_grain) = mpsc::channel::<(usize, f32, PathBuf)>();
     let (tx_grain_done, rx_grain_done) = mpsc::channel::<(usize, f32, String)>();
     let signal3 = signal.clone();
+    let audio_cpu = cfg.cpu;
     std::thread::Builder::new().name("namfoop-grain".into()).spawn(move || {
+        // une mesure fait passer la basse dans le modèle : le même travail de fond que la
+        // construction, à la même place
+        engine::rt::background_thread(audio_cpu);
         let signal = signal3;
         while let Ok(mut job) = rx_grain.recv() {
             while let Ok(newer) = rx_grain.try_recv() {
@@ -680,6 +684,16 @@ pub fn run(
                 let summary = engine.load_summary();
                 if summary.callbacks > 0 {
                     status.load = summary.p50;
+                    // une ligne par fenêtre : c'est ce qui permet de relire, après coup, la charge
+                    // pendant un préchargement ou une rafale de changements de son
+                    trace(&format!(
+                        "relevé charge médiane={:.0} p99={:.0} p999={:.0} >80%={} xruns={}",
+                        summary.p50 * 100.0,
+                        summary.p99 * 100.0,
+                        summary.p999 * 100.0,
+                        summary.over80,
+                        engine.xruns()
+                    ));
                 }
                 engine.clear_load_history();
                 load_window_ms = now_ms;

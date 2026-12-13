@@ -1,6 +1,7 @@
 //! Réglages temps réel du processus, appliqués une fois par `Engine::start` et `raw::start` :
-//! mémoire verrouillée, avertissement sur le gouverneur CPU, préchauffage des chaînes. Hors temps
-//! réel ; jamais d'échec (un avertissement clair à la place).
+//! mémoire verrouillée, avertissement sur le gouverneur CPU, préchauffage des chaînes ; et
+//! [`background_thread`], la place d'un thread de fond (construction des chaînes, mesures) à côté
+//! du thread audio. Hors temps réel ; jamais d'échec (un avertissement clair à la place).
 
 use std::sync::Once;
 
@@ -99,6 +100,117 @@ fn check_governor(cpu: Option<usize>) {
     }
 }
 
+/// Le `nice` d'un thread de fond. Assez haut pour que l'écran, les interruptions USB différées
+/// (`ksoftirqd`, ordonnancement ordinaire) et le reste du système passent devant lui ; pas au
+/// plafond, ni `SCHED_IDLE` : un programme gourmand à côté l'affamerait, et un son demandé
+/// n'arriverait jamais.
+pub const BACKGROUND_NICE: i32 = 10;
+
+/// Ce que [`background_thread`] a obtenu, pour le journal ou la trace.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Background {
+    /// Cœurs permis au thread (`None` : pas d'épinglage, il va où le système le met).
+    pub cpus: Option<Vec<usize>>,
+    /// Le `nice` posé (`None` : refusé).
+    pub nice: Option<i32>,
+}
+
+impl std::fmt::Display for Background {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self.cpus {
+            Some(c) => {
+                let list: Vec<String> = c.iter().map(usize::to_string).collect();
+                write!(f, "cœurs={}", list.join(","))?
+            }
+            None => write!(f, "cœurs=tous")?,
+        }
+        match self.nice {
+            Some(n) => write!(f, " nice={n}"),
+            None => write!(f, " nice=refusé"),
+        }
+    }
+}
+
+/// Place le thread **appelant**, un thread de fond (construction et préchargement des chaînes,
+/// mesures), là où il gêne le moins le thread audio :
+///
+/// - **priorité basse** ([`BACKGROUND_NICE`]) ;
+/// - avec un cœur audio (`--cpu`), **hors de ce cœur et de ses jumeaux hyperthread** : deux fils
+///   d'un même cœur physique se partagent ses unités de calcul, et l'ordonnanceur n'en sait rien.
+///   Mesuré sur un Core i3 à 1,7 GHz (2 cœurs, 4 fils) : la construction sur le jumeau du cœur
+///   audio porte sa charge de 25 % à 38-40 %, à travail égal. Sans jumeau (Pi 5), seul le cœur
+///   audio est écarté ; s'il ne reste aucun cœur, le thread n'est pas épinglé.
+///
+/// À appeler au début du thread, une fois. Ne touche jamais au thread audio.
+pub fn background_thread(audio_cpu: Option<usize>) -> Background {
+    let tid = unsafe { libc::gettid() };
+    // `setpriority` sur un tid ne vaut que pour ce thread (Linux) ; monter son nice est toujours
+    // permis
+    let nice = (unsafe { libc::setpriority(libc::PRIO_PROCESS, tid as libc::id_t, BACKGROUND_NICE) } == 0)
+        .then_some(BACKGROUND_NICE);
+    let cpus = audio_cpu.and_then(|audio| {
+        let siblings = std::fs::read_to_string(format!(
+            "/sys/devices/system/cpu/cpu{audio}/topology/thread_siblings_list"
+        ))
+        .ok()
+        .and_then(|s| parse_cpu_list(&s))
+        .unwrap_or_else(|| vec![audio]);
+        let cpus = background_cpus(&allowed_cpus()?, &siblings, audio)?;
+        pin_to(&cpus).then_some(cpus)
+    });
+    let got = Background { cpus, nice };
+    log::info!("thread de fond : {got}");
+    got
+}
+
+/// Les cœurs d'un thread de fond : ceux qu'on lui permet déjà (`taskset`, `isolcpus`, cgroups),
+/// moins le cœur audio et ses jumeaux. `None` s'il n'en reste aucun.
+pub fn background_cpus(allowed: &[usize], siblings: &[usize], audio: usize) -> Option<Vec<usize>> {
+    let out: Vec<usize> = allowed.iter().copied().filter(|c| *c != audio && !siblings.contains(c)).collect();
+    (!out.is_empty()).then_some(out)
+}
+
+/// Lit une liste de cœurs au format du noyau (`0-1`, `2,3`, `0-3,8`). `None` si elle est illisible.
+pub fn parse_cpu_list(s: &str) -> Option<Vec<usize>> {
+    let mut out = Vec::new();
+    for part in s.trim().split(',').filter(|p| !p.is_empty()) {
+        match part.split_once('-') {
+            Some((a, b)) => {
+                let (a, b): (usize, usize) = (a.trim().parse().ok()?, b.trim().parse().ok()?);
+                if b < a {
+                    return None;
+                }
+                out.extend(a..=b);
+            }
+            None => out.push(part.trim().parse().ok()?),
+        }
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+/// Les cœurs que le thread appelant a le droit d'utiliser.
+fn allowed_cpus() -> Option<Vec<usize>> {
+    unsafe {
+        let mut set: libc::cpu_set_t = std::mem::zeroed();
+        if libc::sched_getaffinity(0, std::mem::size_of::<libc::cpu_set_t>(), &mut set) != 0 {
+            return None;
+        }
+        let n = libc::CPU_SETSIZE as usize;
+        Some((0..n).filter(|c| libc::CPU_ISSET(*c, &set)).collect())
+    }
+}
+
+/// Épingle le thread appelant sur ces cœurs.
+fn pin_to(cpus: &[usize]) -> bool {
+    unsafe {
+        let mut set: libc::cpu_set_t = std::mem::zeroed();
+        for c in cpus {
+            libc::CPU_SET(*c, &mut set);
+        }
+        libc::sched_setaffinity(0, std::mem::size_of::<libc::cpu_set_t>(), &set) == 0
+    }
+}
+
 /// Fait jouer la chaîne hors temps réel au bloc réel avant sa mise en route : le premier passage
 /// (pages, caches, allocations internes du C++ NAM) ne tombe pas sur le thread audio. Bruit
 /// à -30 dBFS puis silence assez long pour que l'IR (≤ 200 ms) et le limiteur se vident.
@@ -154,6 +266,57 @@ mod tests {
         assert!(
             slow_governor("powersave\n") && slow_governor("schedutil") && !slow_governor("performance\n")
         );
+    }
+
+    /// Les listes de cœurs du noyau, et ce qui ne s'y lit pas.
+    #[test]
+    fn cpu_lists() {
+        assert_eq!(parse_cpu_list("2-3\n"), Some(vec![2, 3]));
+        assert_eq!(parse_cpu_list("0,2"), Some(vec![0, 2]));
+        assert_eq!(parse_cpu_list("0-1,4,6-7"), Some(vec![0, 1, 4, 6, 7]));
+        assert_eq!(parse_cpu_list("3"), Some(vec![3]));
+        assert_eq!(parse_cpu_list(""), None);
+        assert_eq!(parse_cpu_list("3-1"), None);
+        assert_eq!(parse_cpu_list("a"), None);
+    }
+
+    /// Le thread de fond quitte le cœur audio **et son jumeau** ; sans jumeau, le seul cœur
+    /// audio ; et il n'est pas épinglé du tout s'il ne lui reste rien.
+    #[test]
+    fn background_avoids_the_audio_core_and_its_twin() {
+        // Core i3, 2 cœurs / 4 fils, jumeaux 0-1 et 2-3, audio sur le 3
+        assert_eq!(background_cpus(&[0, 1, 2, 3], &[2, 3], 3), Some(vec![0, 1]));
+        // Pi 5 : 4 cœurs sans hyperthreading
+        assert_eq!(background_cpus(&[0, 1, 2, 3], &[3], 3), Some(vec![0, 1, 2]));
+        // `taskset` ou `isolcpus` ont déjà retiré des cœurs : on part de ce qui est permis
+        assert_eq!(background_cpus(&[0, 1, 2], &[3], 3), Some(vec![0, 1, 2]));
+        // un seul cœur physique : rien à écarter sans tout écarter
+        assert_eq!(background_cpus(&[0, 1], &[0, 1], 1), None);
+        assert_eq!(background_cpus(&[0], &[0], 0), None);
+    }
+
+    /// Dans un thread neuf : le nice est posé, le thread évite le cœur audio et ses jumeaux, et
+    /// les autres threads du processus n'en sont pas touchés.
+    #[test]
+    fn background_thread_moves_only_itself() {
+        let n = std::thread::available_parallelism().map_or(1, |n| n.get());
+        let before = allowed_cpus();
+        let got = std::thread::spawn(move || {
+            let got = background_thread(Some(n - 1));
+            (got, allowed_cpus())
+        })
+        .join()
+        .unwrap();
+        let (got, inside) = got;
+        assert_eq!(got.nice, Some(BACKGROUND_NICE), "monter son nice est toujours permis");
+        if let Some(c) = &got.cpus {
+            assert!(!c.contains(&(n - 1)), "le cœur audio est écarté : {got}");
+            assert_eq!(inside.as_ref(), Some(c), "et le thread y est bien");
+        }
+        assert_eq!(allowed_cpus(), before, "le thread appelant n'a pas bougé");
+        // sans cœur audio, pas d'épinglage
+        let free = std::thread::spawn(|| background_thread(None)).join().unwrap();
+        assert_eq!(free.cpus, None);
     }
 
     /// Après le préchauffage, la chaîne sonne comme une chaîne neuve (à la queue près).
