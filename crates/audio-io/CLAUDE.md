@@ -10,11 +10,11 @@ binaire (`crates/namfoop/src/cli_audio.rs`), qui produit un `Settings`. Erreurs 
 (`error.rs`) ; les messages sont ceux que voit l'utilisateur, ne pas les changer au passage.
 
 **Fichiers.** `lib.rs` (traits `Io`, `Processor`, `Stream`, `VecIo`, `Stats`, `Settings`, `start`,
-`start_with`), `alsa.rs` (streams liés, `--capture-device` séparé, `alsa/mixer.rs` : contrôles
-`Settings.mixer` réglés à l'ouverture, avertissement si absents, sonde `cards` / `probe_channels` /
-`proc_usb_channels`, profil PipeWire mis à « off » puis restauré, y compris sur panic ; **aucun
-device par défaut** — pas de carte configurée, ou carte absente (`ENODEV` / `ENOENT`), rend
-`no_card_message` : les cartes vues et la marche à suivre, et jamais une carte choisie à la place de
+`start_with`), `alsa.rs` (capture puis playback, **non liés** — voir les faits mesurés —,
+`--capture-device` séparé, `alsa/mixer.rs` : contrôles `Settings.mixer` réglés à l'ouverture,
+avertissement si absents, sonde `cards` / `probe_channels` / `proc_usb_channels`, profil
+PipeWire mis à « off » puis restauré, y compris sur panic ; **aucun device par défaut** — pas
+de carte configurée, ou carte absente (`ENODEV` / `ENOENT`), rend `no_card_message` : les cartes vues et la marche à suivre, et jamais une carte choisie à la place de
 l'utilisateur), `sim.rs` (basse synthétique sur l'entrée 1, bruit sur la 2), `rt.rs` (SCHED_FIFO 80, RLIMIT_RTTIME, dénormaux, `setup_audio_thread` : cœur `Settings.cpu`
 et pile préchargée, appelé au démarrage des threads ALSA et sim). Le flush-to-zero a un bloc
 **d'assembleur aarch64** qu'aucune compilation x86 ne regarde : `scripts/check-aarch64.sh` le
@@ -62,6 +62,20 @@ matériel (utilisateur seulement, câble sortie 1 -> entrée 2 sur l'iTwo, qui e
 - ALSA : format négocié dans `alsa/format.rs` (S32_LE > S24_3LE > S24_LE > S16_LE, chaque sens
   séparément ; iTwo = S32_LE, conversion S32 vérifiée par un test) ; côté
   capture, au moins 4 périodes (n'ajoute pas de latence, absorbe les à-coups).
+- **Reprise après un xrun : les flux ne sont pas liés.** Sur l'iTwo (snd-usb-audio, noyau 7.0),
+  un groupe `snd_pcm_link` démarre bien la première fois mais ne repart **jamais** après un xrun :
+  `READI` bloque le temps du buffer entier puis rend `EPIPE`, à chaque reprise, des centaines de
+  fois par seconde, sans rien dans `dmesg`. Mesuré en C avec alsa-lib (mêmes réglages, un xrun à
+  3 s, 13 s de mesure) : groupe lié 23 % des périodes jouées, avec ou sans attente de 20 à 100 ms,
+  prepare explicite de la capture ou démarrage par la capture ; **non lié, capture d'abord et
+  playback à la première période lue : 100 %** à 48, 64 et 128. Démarrer les deux flux non liés
+  l'un après l'autre aussitôt échoue comme le groupe : c'est d'attendre la première période de la
+  capture qui compte. Ce que ça coûte, mesuré sur la boucle (`latency`, sortie 1 -> entrée 2,
+  64 × 3) : **243 -> 257 frames, +0,29 ms** — le temps que la capture met à livrer cette période
+  (elle a alors 8 frames d'avance à 64, 0 à 48, 16 à 128 ; les compenser à l'amorce reste à
+  mesurer). Amorcer `periods` périodes au lieu de `periods − 1` coûterait ~1,8 ms. Au-delà de `STUCK_AFTER` reprises sans son, la boucle le
+  logue et espace les essais. `scripts/test-backends.sh` provoque un xrun (gel de 50 ms) et exige
+  que le flux reparte.
 - `start_with` attend 500 ms puis remet les xruns à zéro : les premiers callbacks sont à froid, et
   les xruns comptés ensuite sont ceux du régime établi.
 
