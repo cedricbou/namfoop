@@ -166,8 +166,7 @@ pub fn background_thread(audio_cpu: Option<usize>) -> Background {
 /// Les cœurs d'un thread de fond : ceux qu'on lui permet déjà (`taskset`, `isolcpus`, cgroups),
 /// moins le cœur audio et ses jumeaux. `None` s'il n'en reste aucun.
 pub fn background_cpus(allowed: &[usize], siblings: &[usize], audio: usize) -> Option<Vec<usize>> {
-    let out: Vec<usize> =
-        allowed.iter().copied().filter(|c| *c != audio && !siblings.contains(c)).collect();
+    let out: Vec<usize> = allowed.iter().copied().filter(|c| *c != audio && !siblings.contains(c)).collect();
     (!out.is_empty()).then_some(out)
 }
 

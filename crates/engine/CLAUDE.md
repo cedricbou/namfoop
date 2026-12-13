@@ -148,6 +148,15 @@ sens. La formulation complète est le rustdoc de `sim_session_swaps_chains` ; `d
   coûte **plus** que la somme de ses branches à la construction (107 ms contre 2 × 19) parce que
   `dsp::split` mesure le retard de **chaque** branche par corrélation, en y faisant passer une
   sonde — modèles compris.
+- **Threads de fond et hyperthreading** (`rt::background_thread` ; Core i3-4010U bloqué à
+  1,7 GHz, 2 cœurs / 4 fils, jumeaux 0-1 et 2-3 ; iTwo, buffer 64 × 3, audio sur `--cpu 3` ; set
+  de 6 presets en niveau « match » ; release ; relevés de la trace de `browse`) : pendant le
+  préchargement, la construction forcée sur le **jumeau** du cœur audio donne une charge audio
+  médiane de **36,8 %** et un préchargement de 54 s ; sur l'autre cœur, **24,5 %** et 46,7 s.
+  Sans épinglage, le système la plaçait surtout sur 0-1 (2 à 4 secondes sur 40 sur le jumeau) :
+  l'épinglage rend le bon cas certain, il ne change pas la moyenne d'une machine au repos. Une
+  place coûte 2,8 à 12,8 s sur cette machine, la passe de calibration du niveau « match »
+  (15 s d'enregistrement passées dans la chaîne) en faisant l'essentiel.
 - **Dénormalisés** : `audio-io` active le flush-to-zero dans les threads ALSA et sim
   (`rt::disable_denormals`) ; `engine` le refait au premier callback, ce qui couvre tout backend
   futur. Mesuré hors ligne (`render`, b7k + IR dg212, bloc 48) : impulsion puis 10 s de silence en
