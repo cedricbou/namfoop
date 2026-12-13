@@ -1444,13 +1444,19 @@ def scenario_question(binaire):
         with open(fiche, "w", encoding="utf-8") as f:
             f.write('name = "Guitare"\nnumber = 1\n')
         config = os.path.join(tmp, "config.toml")
+        # la carte des calibrations est celle du profil que la config nomme : sans lui, une carte
+        # connue branchée sur la machine (l'iTwo du portable d'essai) prendrait la place du device
+        # demandé, et la question nommerait cette carte-là
+        os.makedirs(os.path.join(tmp, "profiles"))
+        with open(os.path.join(tmp, "profiles", "nulle.toml"), "w", encoding="utf-8") as f:
+            f.write('name = "Nulle"\nmatch = "Nulle"\ndevice = "hw:Nulle"\n')
 
         def lancer(backend, touches=None):
             # le device en option : une carte écrite dans la config, mais absente, est refusée
             # avant toute question (aucune carte réglée n'est branchée)
             device = "4x6" if backend == "sim" else "hw:Nulle"
             with open(config, "w", encoding="utf-8") as f:
-                f.write(f'[audio]\nbackend = "{backend}"\n')
+                f.write(f'[audio]\nbackend = "{backend}"\nprofile = "nulle"\n')
             ec = Ecran(binaire, ["--config", config, "--device", device, "browse", "--library", bib], 25, 80,
                        os.path.join(tmp, "trace.log"))
             try:

@@ -6,6 +6,12 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Atelier (#553)
+- **`scripts/check.sh` passe sur une machine lente, une carte branchée** : le coût des vumètres
+  par bloc ne conclut plus sans optimisation et se juge par un rapport avec / sans sondes, jamais
+  en µs ; le scénario de la question du lancement nomme sa carte par un profil écrit à côté de sa
+  config, au lieu de dépendre des cartes branchées.
+
 ### Changé (#542)
 - **La set list et le cadre du morceau se lisent d'un coup d'œil**, sur scène comme dans l'espace
   Set : la set list s'appelle `Set`, `▶` suit le curseur, le son qui sonne porte `♪` en aplat vert,
