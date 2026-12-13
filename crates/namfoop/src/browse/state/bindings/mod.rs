@@ -72,6 +72,14 @@ pub struct Binding {
     /// scène —, mais ce texte ne vit qu'ici. Plusieurs entrées dans un même segment se séparent
     /// par trois espaces : la barre en retire des entières quand la place manque.
     pub bar: &'static str,
+    /// La ligne de la barre où ce segment est **fixé** (0 la première, 1 la seconde). `None`
+    /// partout dans une table : la barre coule d'une ligne à l'autre. Une table qui fixe une
+    /// entrée garde sa forme quand le curseur bouge (`crate::bar::keys`) ; une entrée non fixée y
+    /// suit la précédente.
+    pub row: Option<u8>,
+    /// **Ce qui ne vaut pas ici** : `Some(f)` et `f(état)` vrai, le segment passe en gris au lieu
+    /// de disparaître. La règle vit avec la déclaration, pas dans le dessin.
+    pub off: Option<fn(&super::State) -> bool>,
 }
 
 impl Binding {
@@ -89,7 +97,7 @@ impl Binding {
 /// qui tient sur une ligne se lit comme une table.
 macro_rules! bind {
     ($keys:expr, $label:expr, $what:expr, $bar:expr) => {
-        Binding { keys: $keys, label: $label, what: $what, bar: $bar }
+        Binding { keys: $keys, label: $label, what: $what, bar: $bar, row: None, off: None }
     };
 }
 pub(super) use bind;

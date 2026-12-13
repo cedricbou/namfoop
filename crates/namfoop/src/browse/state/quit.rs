@@ -150,12 +150,22 @@ mod tests {
             }
             assert_eq!(s.on_key(Key::Esc), Action::None, "{tab:?}");
             assert_eq!(s.tab, tab, "Échap ne change pas d'onglet");
-            assert!(s.message.text().is_some_and(|m| m.contains("q pour quitter")), "{:?}", s.message);
+            assert_eq!(
+                s.message.answer(),
+                Some((crate::notice::Tone::Bump, crate::notice::Target::Key(Key::Char('q')))),
+                "{:?}",
+                s.message
+            );
         }
         s.on_key(Key::Char('2'));
         assert_eq!(s.on_key(Key::Esc), Action::None);
         assert_eq!(s.space, space::Space::Chain, "Échap ne change pas d'espace");
-        assert!(s.message.text().is_some_and(|m| m.contains("q pour quitter")), "{:?}", s.message);
+        assert_eq!(
+            s.message.answer(),
+            Some((crate::notice::Tone::Bump, crate::notice::Target::Key(Key::Char('q')))),
+            "{:?}",
+            s.message
+        );
         // filtre
         let mut s = sample();
         s.on_key(Key::Char('/'));

@@ -300,9 +300,9 @@ mod tests {
             s.on_key(Key::Char('3'));
             assert_eq!(s.space, Space::Set, "depuis {from:?}");
         }
-        // et le dire quand on y est déjà
+        // quand on y est déjà : sans effet, son nom s'allume dans l'en-tête
         s.on_key(Key::Char('3'));
-        assert!(s.message.text().is_some_and(|m| m.contains("déjà")), "{:?}", s.message);
+        assert_eq!(s.message.answer(), Some((crate::notice::Tone::Bump, Space::Set.target())));
     }
 
     /// **Viser n'est pas jouer** : `↑` / `↓` déplacent le curseur sans rien changer à l'oreille,

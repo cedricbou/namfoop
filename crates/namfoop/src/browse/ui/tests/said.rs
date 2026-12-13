@@ -200,6 +200,8 @@ fn declared() -> Vec<Target> {
         Target::Beat,
         Target::Section,
         Target::Switch(2),
+        Target::Key(Key::Char('q')),
+        Target::Space(1),
     ];
     for t in &all {
         match t {
@@ -213,14 +215,16 @@ fn declared() -> Vec<Target> {
             | Target::Click
             | Target::Beat
             | Target::Section
-            | Target::Switch(_) => {}
+            | Target::Switch(_)
+            | Target::Key(_)
+            | Target::Space(_) => {}
         }
     }
     all
 }
 
 /// La scène telle qu'une cible s'y montre : un prompteur pour la section, un pédalier entendu
-/// pour la case d'un switch.
+/// pour la case d'un switch, l'espace Set de `browse` pour le nom d'un espace dans l'en-tête.
 fn stage_for(target: Target) -> State {
     match target {
         Target::Section => {
@@ -239,6 +243,11 @@ fn stage_for(target: Target) -> State {
         Target::Switch(_) => {
             let mut s = stage();
             s.pedal.seen = true;
+            s
+        }
+        Target::Space(_) => {
+            let mut s = stage();
+            s.locked = false;
             s
         }
         _ => stage(),
@@ -338,4 +347,32 @@ fn tap_click_and_beat_light_their_signal() {
     let buf = draw(&s, 130, 24);
     assert_eq!(bg_of(&buf, "⏵"), theme::flash_plain(), "la battue part : ⏵ s'allume");
     assert_eq!(message_line(&buf), "", "le geste suivant efface le refus du clic");
+}
+
+/// **Dans les trois espaces, un geste sans effet allume ce qui le débloque** : `Échap` sans rien
+/// à fermer allume `q quitter` dans la barre, la touche de l'espace où l'on est déjà allume son nom
+/// dans l'en-tête. La ligne du bas reste vide, et l'éclat se retire.
+#[test]
+fn escape_and_the_current_space_light_what_answers_them() {
+    let mut s = staged(concert(), Some((1, 0)));
+    for (key, badge) in [('1', " 1 Bibliothèque "), ('2', " 2 Chaîne"), ('3', " 3 Set")] {
+        s.on_key(Key::Char(key));
+        after_the_flash(&mut s);
+        let rest = draw(&s, 130, 24);
+        let (bar_rest, badge_rest) = (bg_of(&rest, "q quitter"), bg_of(&rest, badge));
+
+        s.on_key(Key::Esc);
+        let buf = draw(&s, 130, 24);
+        assert_eq!(bg_of(&buf, "q quitter"), theme::flash_plain(), "{key} : Échap allume `q quitter`");
+        assert_eq!(message_line(&buf), "", "{key} : sans phrase");
+        after_the_flash(&mut s);
+        assert_eq!(bg_of(&draw(&s, 130, 24), "q quitter"), bar_rest, "{key} : l'éclat se retire");
+
+        s.on_key(Key::Char(key));
+        let buf = draw(&s, 130, 24);
+        assert_eq!(bg_of(&buf, badge), theme::flash_plain(), "{key} : l'espace où l'on est s'allume");
+        assert_eq!(message_line(&buf), "", "{key} : sans phrase");
+        after_the_flash(&mut s);
+        assert_eq!(bg_of(&draw(&s, 130, 24), badge), badge_rest, "{key} : l'éclat se retire");
+    }
 }

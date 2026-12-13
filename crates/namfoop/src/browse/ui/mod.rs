@@ -201,14 +201,16 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     .areas(f.area());
 
     let n = s.fx.len();
-    let space_span = |on: bool, text: String, color: Color| {
+    // le nom d'un espace : en aplat de sa couleur quand on y est ; il s'allume quand on le redemande
+    let space_span = |space: Space, text: String, color: Color| {
+        let rest = if s.space == space {
+            Style::new().fg(theme::on_accent()).bg(color).add_modifier(Modifier::BOLD)
+        } else {
+            Style::new().fg(theme::text())
+        };
         Span::styled(
             format!(" {text} "),
-            if on {
-                Style::new().fg(theme::on_accent()).bg(color).add_modifier(Modifier::BOLD)
-            } else {
-                Style::new().fg(theme::text())
-            },
+            crate::notice::ui::style(&s.message, s.now(), &[space.target()], rest),
         )
     };
     // à droite, l'état d'enregistrement du preset — ou, dans l'espace Set, celui du **set**
@@ -243,14 +245,14 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         v
     } else {
         let badge = |short: bool| {
-            space_span(s.space == Space::Set, if short { "3 Set".into() } else { set_badge(s) }, theme::set())
+            space_span(Space::Set, if short { "3 Set".into() } else { set_badge(s) }, theme::set())
         };
         let mut v = vec![
             Span::styled(" namfoop browse  ", Style::new().add_modifier(Modifier::BOLD)),
-            space_span(lib, "1 Bibliothèque".into(), theme::library()),
+            space_span(Space::Library, "1 Bibliothèque".into(), theme::library()),
             Span::raw(" "),
             space_span(
-                s.space == Space::Chain,
+                Space::Chain,
                 format!("2 Chaîne ● {n} bloc{}", if n > 1 { "s" } else { "" }),
                 theme::chain(),
             ),

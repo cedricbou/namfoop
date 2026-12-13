@@ -18,12 +18,12 @@
   Entrée   « son direct : rien à mettre dans la chaîne »
   Tab      onglet: Models → Irs
   Maj+Tab  onglet: Models → Blend
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Fin      « 4/4 »   curseur: 0 → 3
   Début    « 4/4 »   curseur: 0 → 3
   '*'      [info → tempo]
   '/'      filtre: false/ → true/
-  '1'      « tu es déjà dans la Bibliothèque »
+  '1'      [sans effet → espace 1]
   '2'      → Play   espace: Library → Chain
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
@@ -51,12 +51,12 @@
   Entrée   « aucune IR : rien à mettre dans la chaîne (x dans la Chaîne retire un bloc) »
   Tab      onglet: Irs → Blend
   Maj+Tab  onglet: Irs → Models
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Fin      « 4/4 »   curseur: 0 → 3
   Début    « 4/4 »   curseur: 0 → 3
   '*'      [info → tempo]
   '/'      filtre: false/ → true/
-  '1'      « tu es déjà dans la Bibliothèque »
+  '1'      [sans effet → espace 1]
   '2'      → Play   espace: Library → Chain
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
@@ -82,11 +82,11 @@
   Entrée   « aucune IR : rien à mettre dans la chaîne (x dans la Chaîne retire un bloc) »
   Tab      onglet: Blend → Models
   Maj+Tab  onglet: Blend → Irs
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Fin      « rien ne correspond au filtre : / au clavier pour le changer »
   Début    « rien ne correspond au filtre : / au clavier pour le changer »
   '*'      [info → tempo]
-  '1'      « tu es déjà dans la Bibliothèque »
+  '1'      [sans effet → espace 1]
   '2'      → Play   espace: Library → Chain
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
@@ -166,7 +166,7 @@
   Entrée   « rien à régler ici »
   Tab      « rien à régler ici »
   Maj+Tab  « rien à régler ici »
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Retour   « chaîne vide »
   Fin      « aucun preset enregistré : S enregistre la chaîne »
   Début    « aucun preset enregistré : S enregistre la chaîne »
@@ -175,7 +175,7 @@
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: -1.0, tempo_bpm: 120.0 }
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: 1.0, tempo_bpm: 120.0 }
   '1'      → Play   espace: Chain → Library
-  '2'      « tu es déjà dans la Chaîne »
+  '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
   '='      « + s'utilise dans un parallèle (s pour en créer un) »
   '?'      aide: false → true
@@ -210,7 +210,7 @@
   Entrée   sélecteur: false → true
   Tab      « Entrée pour choisir le modèle de ce bloc »
   Maj+Tab  « Entrée pour choisir le modèle de ce bloc »
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Retour   « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
   Fin      « aucun preset enregistré : S enregistre la chaîne »
   Début    « aucun preset enregistré : S enregistre la chaîne »
@@ -219,7 +219,7 @@
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   '1'      → Play   espace: Chain → Library
-  '2'      « tu es déjà dans la Chaîne »
+  '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
   '='      « + s'utilise dans un parallèle (s pour en créer un) »
   '?'      aide: false → true
@@ -254,7 +254,7 @@
   Entrée   sélecteur: false → true
   Tab      « Entrée pour choisir le modèle de ce bloc »
   Maj+Tab  « Entrée pour choisir le modèle de ce bloc »
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Retour   « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   Fin      → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
   Début    → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
@@ -263,7 +263,7 @@
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
   '1'      → Play   espace: Chain → Library
-  '2'      « tu es déjà dans la Chaîne »
+  '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
   '='      « + s'utilise dans un parallèle (s pour en créer un) »
   '?'      aide: false → true
@@ -313,7 +313,7 @@
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   '/'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   '1'      → Play   espace: Chain → Library
-  '2'      « tu es déjà dans la Chaîne »
+  '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
   '='      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
   '?'      aide: false → true
@@ -361,7 +361,7 @@
   Entrée   « nam·800D Modern remplacé par nam·B7K Ultra  ·  2 pour voir la chaîne »   send: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true }), …
   Échap    « rien n'est changé dans la chaîne »   send: true → false
   '*'      [info → tempo]   send: true → false
-  '1'      « tu es déjà dans la Bibliothèque »   send: true → false
+  '1'      send: true → false
   '2'      → Play   espace: Library → Chain   send: true → false
   '3'      → Play   espace: Library → Set   send: true → false
   '?'      aide: false → true
@@ -377,7 +377,7 @@
   Entrée   → Play   « nam·B7K Ultra posé  ·  [ ] pour le déplacer »   pose: true → false   curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   Échap    → Play   « rien n'est changé dans la chaîne »   espace: Chain → Library   pose: true → false
   '*'      [info → tempo]   espace: Chain → Library   pose: true → false
-  '1'      « tu es déjà dans la Bibliothèque »   espace: Chain → Library   pose: true → false
+  '1'      espace: Chain → Library   pose: true → false
   '2'      → Play   pose: true → false
   '3'      → Play   espace: Chain → Set   pose: true → false
   '?'      aide: false → true
@@ -396,14 +396,14 @@
   PgUp     « aucun set : L pour en choisir un »
   PgDn     « aucun set : L pour en choisir un »
   Entrée   « aucun set : L pour en choisir un »
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Fin      « aucun set : L pour en choisir un »
   Début    « aucun set : L pour en choisir un »
   Espace   « aucun set : L pour en choisir un »
   '*'      [info → tempo]
   '1'      → Play   espace: Set → Library
   '2'      → Play   espace: Set → Chain
-  '3'      « tu es déjà dans le Set »
+  '3'      [sans effet → espace 3]
   '?'      aide: false → true
   'L'      → ListSets   fenêtre L: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
@@ -428,14 +428,14 @@
   PgUp     [sans effet → curseur]
   PgDn     → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))
   Entrée   → Play   [info → morceau 1]
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Fin      [sans effet → curseur]
   Début    [sans effet → curseur]
   Espace   [info → battue]   battue: Some((Beat { running: false, bar: 0, tick: 0, at_ms: 0, a… → Some((Beat { running: true, bar: 0, tick: 0, at_ms: 0, at…
   '*'      [info → tempo]
   '1'      → Play   espace: Set → Library
   '2'      → Play   espace: Set → Chain
-  '3'      « tu es déjà dans le Set »
+  '3'      [sans effet → espace 3]
   '?'      aide: false → true
   'L'      → ListSets   fenêtre L: false → true
   'P'      banque: false → true
@@ -467,7 +467,7 @@
   '.'      → Play   « volume du son : +0.5 dB »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…
   '1'      → Play   espace: Set → Library
   '2'      → Play   espace: Set → Chain
-  '3'      « tu es déjà dans le Set »
+  '3'      [sans effet → espace 3]
   '='      → Play   [info → morceau 1 · son 2]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…   set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 1)), 0, []))   set list: Some([Song { title: Some("A"), pc: None, tempo_bpm: None,… → Some([Song { title: Some("A"), pc: None, tempo_bpm: None,…   édition: Some((Sound((0, 0)), None, None, false)) → Some((Sound((0, 1)), None, Some(((0, 1), 0, true)), false))
   '?'      aide: false → true
   'L'      « en édition du set : Échap ou e pour en sortir »
@@ -623,7 +623,7 @@
   '*'      [info → tempo]   fenêtre L: true → false
   '1'      → Play   espace: Set → Library   fenêtre L: true → false
   '2'      → Play   espace: Set → Chain   fenêtre L: true → false
-  '3'      « tu es déjà dans le Set »   fenêtre L: true → false
+  '3'      fenêtre L: true → false
   '?'      aide: false → true
   'L'      fenêtre L: true → false
   'h'      aide: false → true
@@ -638,7 +638,7 @@
   Échap    banque: true → false
   '*'      [info → tempo]   banque: true → false
   '1'      → Play   espace: Chain → Library   banque: true → false
-  '2'      « tu es déjà dans la Chaîne »   banque: true → false
+  '2'      banque: true → false
   '3'      → Play   espace: Chain → Set   banque: true → false
   '?'      aide: false → true
   'P'      banque: true → false
@@ -669,7 +669,7 @@
   '-'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   '.'      « valide (Entrée) ou annule (Échap) le choix d'abord »
   '1'      → Play   espace: Chain → Library   sélecteur: true → false
-  '2'      « tu es déjà dans la Chaîne »   sélecteur: true → false
+  '2'      sélecteur: true → false
   '3'      → Play   espace: Chain → Set   sélecteur: true → false
   '='      « valide (Entrée) ou annule (Échap) le choix d'abord »
   '?'      aide: false → true
@@ -1165,7 +1165,7 @@
   Entrée   « la sortie somme les branches ; ses réglages propres (niveau, mix) viendront »
   Tab      « la sortie somme les branches ; ses réglages propres (niveau, mix) viendront »
   Maj+Tab  « la sortie somme les branches ; ses réglages propres (niveau, mix) viendront »
-  Échap    « Échap ne quitte pas : q pour quitter »
+  Échap    [sans effet → barre q]
   Retour   « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   Fin      « aucun preset enregistré : S enregistre la chaîne »
   Début    « aucun preset enregistré : S enregistre la chaîne »
@@ -1174,7 +1174,7 @@
   ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   '1'      → Play   espace: Chain → Library
-  '2'      « tu es déjà dans la Chaîne »
+  '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
   '='      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
   '?'      aide: false → true
@@ -1227,7 +1227,7 @@
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '1'      « tu es déjà dans la Bibliothèque »   outils: true → false
+  '1'      outils: true → false
   '2'      → Play   espace: Library → Chain   outils: true → false
   '3'      → Play   espace: Library → Set   outils: true → false
   '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1287,7 +1287,7 @@
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '1'      « tu es déjà dans la Bibliothèque »   outils: true → false
+  '1'      outils: true → false
   '2'      → Play   espace: Library → Chain   outils: true → false
   '3'      → Play   espace: Library → Set   outils: true → false
   '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1350,7 +1350,7 @@
   '-'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '.'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '/'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  '1'      « tu es déjà dans la Bibliothèque »   outils: true → false
+  '1'      outils: true → false
   '2'      → Play   espace: Library → Chain   outils: true → false
   '3'      → Play   espace: Library → Set   outils: true → false
   '='      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »

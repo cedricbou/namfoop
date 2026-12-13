@@ -6,6 +6,11 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#549)
+- **Échap et la touche de l'espace où tu es ne parlent plus** : dans les trois espaces, `Échap`
+  sans rien à fermer allume `q quitter` dans la barre, et taper `1`, `2` ou `3` dans l'espace où
+  tu es déjà allume son nom dans l'en-tête, sans phrase en bas de l'écran.
+
 ### Corrigé (#556)
 - **Préparer les sons ne fait plus craquer celui qu'on joue.** Sur une machine lente, la
   préparation des sons du set occupe un cœur entier pendant près d'une minute ; quand le système la

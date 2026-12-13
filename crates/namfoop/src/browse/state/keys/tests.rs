@@ -176,7 +176,12 @@ mod tier_tests {
         assert!(s.bank.is_some(), "P ouvre la banque depuis la Bibliothèque");
         let mut s = sample();
         s.on_key(Key::Esc);
-        assert!(s.message.text().is_some_and(|m| m.contains("Échap ne quitte pas")));
+        assert_eq!(
+            s.message.answer(),
+            Some((crate::notice::Tone::Bump, crate::notice::Target::Key(Key::Char('q')))),
+            "Échap allume `q quitter`"
+        );
+        assert_eq!(s.message.text(), None);
     }
 
     /// **L'étage pédale n'est pas éclipsable par un espace** : `1 2 3 q h * k` répondent depuis les
