@@ -153,7 +153,12 @@ les vérifie au démarrage et avertit (il ne modifie jamais le système lui-mêm
   ```
 
 - **Cœur dédié** : `--cpu N` (ou `[audio] cpu = N`) épingle le thread audio sur un cœur. Utile
-  surtout avec `isolcpus` sur le Pi, qui réserve ce cœur à namfoop.
+  surtout avec `isolcpus` sur le Pi, qui réserve ce cœur à namfoop. Dans `browse` et `run --set`,
+  le travail de fond — la préparation des sons du set ou de la banque, qui peut occuper un cœur
+  entier pendant une minute sur une machine lente — quitte alors ce cœur **et son jumeau**
+  hyperthread, qui partage ses unités de calcul : sur un processeur à 2 cœurs et 4 fils, choisir
+  le cœur audio laisse l'autre cœur physique à ce travail. Avec ou sans `--cpu`, il tourne en
+  priorité basse.
 
 ```sh
 namfoop --cpu 3 run -m b7k

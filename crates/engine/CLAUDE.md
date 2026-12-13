@@ -30,6 +30,11 @@ valeurs par défaut, cas `None`, garanties temps réel) : c'est là qu'on lit l'
   gouverneur n'est pas `performance`, `prewarm` (0,25 s de bruit puis 0,5 s de silence au bloc
   réel), `flush_denormals()` (FTZ + DAZ x86_64, FZ aarch64 — ce bloc d'assembleur n'est compilé que
   par `scripts/check-aarch64.sh`), et `meters::LoadHistogram` -> `load_summary()`.
+  `background_thread(cpu audio)` place un thread **de fond** (l'appelant l'appelle au début du
+  thread) : `nice` 10 — pas `SCHED_IDLE`, qu'un programme gourmand affamerait —, et avec un cœur
+  audio, épinglé sur les cœurs permis **hors** de ce cœur et de ses jumeaux hyperthread
+  (`thread_siblings_list`) : deux fils d'un même cœur se partagent ses unités de calcul sans que
+  l'ordonnanceur le sache. Rien à écarter sans tout écarter : pas d'épinglage.
 - `bank.rs` : **la banque de chaînes préchargées**, passive (aucun thread à elle) : l'appelant
   précharge quand il a du temps, puis `switch(i)`. Quand il veut vérifier entre les deux qu'une
   demande plus récente n'est pas arrivée, `prewarm(&mut chain)` **puis** `install_warm(chain)` : le

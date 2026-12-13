@@ -156,7 +156,10 @@ préchargement après chaque enregistrement de preset. `drain()` vide la file sa
 dernière chaîne demandée gagne**, et elle est rappelée **juste avant** d'installer : une chaîne
 bâtie pendant que l'utilisateur a déjà rappuyé est **jetée** plutôt qu'installée, sinon on entend le
 preset d'il y a un ou deux appuis. Le préchauffage (`bank.prewarm`, 26 à 54 ms) précède donc cette
-vérification, et l'installation passe par `bank.install_warm`.
+vérification, et l'installation passe par `bank.install_warm`. Le thread démarre par
+`engine::rt::background_thread` (priorité basse, loin du cœur audio et de son jumeau quand `--cpu`
+est donné, `Frame::audio_cpu`), comme `namfoop-grain` : sur une machine lente, un préchargement
+occupe un cœur entier pendant une minute.
 
 **L'entrée MIDI** arrive par `Start::midi` : un `cli_midi::MidiIn` déjà ouvert par le binaire, qui
 ne rend que les messages des canaux écoutés, dont la boucle vide la file **à chaque tour**, hors du
