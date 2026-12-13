@@ -69,4 +69,26 @@ check "alsa latence chaînes" "${ALSA[@]}" latency "${LOOP[@]}" --chains --count
 check "alsa passthrough  " "${ALSA[@]}" run -q --bass-in "$BASS_IN" --master-db -120 --seconds "$SMOKE"
 check "alsa NAM $MODEL    " "${ALSA[@]}" run -q -m "$MODEL" --bass-in "$BASS_IN" "${routes[@]}" \
       --master-db -120 --seconds "$SMOKE"
+
+# **La reprise après un xrun** : le processus est gelé 50 ms au milieu du jeu, ce qui fait
+# déborder la carte une fois. Le flux doit repartir tout seul : 1 à 3 xruns. Zéro veut dire que le
+# gel n'a rien provoqué (rien à conclure) ; davantage, que la carte ne repart pas — sur l'iTwo, une
+# reprise des deux flux liés en donnait des centaines par seconde, jusqu'au redémarrage.
+log=$(mktemp)
+RUST_LOG=info "${ALSA[@]}" run -q --bass-in "$BASS_IN" --master-db -120 --seconds 8 >"$log" 2>&1 &
+pid=$!
+sleep 4
+kill -STOP "$pid" && sleep 0.05 && kill -CONT "$pid"
+wait "$pid"; rc=$?
+n=$(grep -oE '[0-9]+ xrun' "$log" | tail -1 | grep -oE '[0-9]+')
+if [[ $rc -ne 0 || -z $n ]]; then
+  echo "ÉCHEC  alsa reprise xrun : $(tail -1 "$log")"; fail=1
+elif [[ $n -eq 0 ]]; then
+  echo "?      alsa reprise xrun : le gel de 50 ms n'a provoqué aucun xrun, rien à conclure"
+elif [[ $n -le 3 ]]; then
+  echo "OK     alsa reprise xrun : $n xrun(s), le flux est reparti"
+else
+  echo "ÉCHEC  alsa reprise xrun : $n xruns après un seul gel, la carte ne repart pas"; fail=1
+fi
+rm -f "$log"
 exit $fail

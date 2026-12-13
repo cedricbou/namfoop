@@ -1,6 +1,13 @@
-//! Backend ALSA direct : capture et playback liés (snd_pcm_link) sur la même horloge,
-//! latence fixe = (periods + 1) × période + conversion de la carte.
+//! Backend ALSA direct, latence fixe = (periods + 1) × période + conversion de la carte.
 //! Si PipeWire tient la carte, son profil est passé à « off » le temps de la session.
+//!
+//! **Démarrage et reprise après un xrun** : les deux flux ne sont **pas** liés (`snd_pcm_link`).
+//! La capture part d'abord ; le playback, amorcé de `periods − 1` périodes de silence, part juste
+//! après la **première période lue**, qui est écrite aussitôt : il porte alors ses `periods`
+//! périodes, comme si les deux flux étaient partis ensemble. Sur l'iTwo (snd-usb-audio), un groupe
+//! lié démarre bien la première fois mais **ne repart jamais** après un xrun : la capture ne livre
+//! plus sa première période, le playback se vide, et l'xrun recommence à chaque reprise (mesuré,
+//! voir `crates/audio-io/CLAUDE.md`). Le même chemin sert donc au démarrage et à chaque reprise.
 
 pub mod format;
 pub mod mixer;
@@ -168,13 +175,10 @@ fn open(device: &str, capture_device: &str, cfg: &Settings) -> Result<Pcms> {
     if rate_p != cfg.rate || period_p != cfg.buffer as usize {
         log::warn!("ALSA a imposé {rate_p} Hz / période {period_p} (demandé {} / {})", cfg.rate, cfg.buffer);
     }
-    if let Err(e) = capture.link(&playback) {
-        log::warn!("snd_pcm_link impossible ({e}) : démarrage séparé, latence moins stable");
-        if capture_device != device {
-            log::warn!(
-                "capture ({capture_device}) et lecture ({device}) sur deux cartes : horloges distinctes, dérive possible"
-            );
-        }
+    if capture_device != device {
+        log::warn!(
+            "capture ({capture_device}) et lecture ({device}) sur deux cartes : horloges distinctes, dérive possible"
+        );
     }
     Ok(Pcms {
         capture,
@@ -188,23 +192,35 @@ fn open(device: &str, capture_device: &str, cfg: &Settings) -> Result<Pcms> {
     })
 }
 
-/// Pré-remplit le playback de silence puis démarre les deux flux.
+/// Prépare les deux flux, amorce le playback de `periods − 1` périodes de silence et démarre la
+/// **capture** seule : le playback part à la première période lue ([`start_playback`]).
 fn prime_and_start(p: &Pcms, io: &alsa::pcm::IO<u8>, silence: &[u8]) -> alsa::Result<()> {
     p.playback.prepare()?;
     if p.capture.state() != State::Prepared {
         p.capture.prepare()?;
     }
-    let mut left = p.playback_frames;
+    let mut left = p.playback_frames.saturating_sub(p.period).max(p.period);
     while left > 0 {
         let n = left.min(p.period);
         left -= io.writei(&silence[..n * p.ch_out * p.fmt_out.bytes()])?;
     }
-    p.playback.start()?;
-    if p.capture.state() == State::Prepared {
-        p.capture.start()?; // no-op si lié (déjà démarré avec le playback)
+    p.capture.start()
+}
+
+/// Démarre le playback amorcé par [`prime_and_start`], juste avant d'y écrire la première période.
+fn start_playback(p: &Pcms) -> alsa::Result<()> {
+    if p.playback.state() == State::Prepared {
+        p.playback.start()?;
     }
     Ok(())
 }
+
+/// Reprises d'affilée sans aucune période jouée au-delà desquelles la carte est dite bloquée :
+/// on le logue et on espace les essais, au lieu de boucler en silence des centaines de fois par
+/// seconde.
+const STUCK_AFTER: u32 = 8;
+/// Attente entre deux reprises d'une carte bloquée.
+const STUCK_PAUSE_MS: u64 = 100;
 
 impl AlsaStream {
     pub fn start(cfg: &Settings, mut processor: impl Processor) -> Result<Self> {
@@ -285,6 +301,44 @@ impl AlsaStream {
     }
 }
 
+/// Où en est la boucle audio entre deux reprises.
+struct Restart {
+    /// Le playback attend la première période lue (voir l'en-tête du module).
+    playback_waiting: bool,
+    /// Reprises d'affilée sans période jouée : au-delà de [`STUCK_AFTER`], la carte est bloquée.
+    failed: u32,
+}
+
+/// Reprise après un xrun : on arrête les deux flux et on repart comme au démarrage. Hors du
+/// traitement du son (rien n'est joué pendant ce temps), d'où les logs et les attentes permises.
+fn recover(
+    p: &Pcms,
+    play: &alsa::pcm::IO<u8>,
+    silence: &[u8],
+    stats: &Stats,
+    st: &mut Restart,
+    err: alsa::Error,
+) {
+    stats.xruns.fetch_add(1, Ordering::Relaxed);
+    st.failed += 1;
+    if st.failed == STUCK_AFTER {
+        log::error!(
+            "la carte ne repart pas après un xrun ({err}) : {STUCK_AFTER} reprises sans son, \
+             nouvel essai toutes les {STUCK_PAUSE_MS} ms"
+        );
+    }
+    if st.failed >= STUCK_AFTER {
+        std::thread::sleep(std::time::Duration::from_millis(STUCK_PAUSE_MS));
+    }
+    let _ = p.capture.drop();
+    let _ = p.playback.drop();
+    st.playback_waiting = true;
+    if let Err(e) = prime_and_start(p, play, silence) {
+        log::error!("récupération xrun impossible : {e} (après {err})");
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+}
+
 fn audio_loop(
     p: Pcms,
     processor: &mut impl Processor,
@@ -307,16 +361,7 @@ fn audio_loop(
     }
     let _ = ready.send(Ok(()));
 
-    let recover = |err: alsa::Error| {
-        stats.xruns.fetch_add(1, Ordering::Relaxed);
-        let _ = p.capture.drop();
-        let _ = p.playback.drop();
-        if let Err(e) = prime_and_start(&p, &play, &silence) {
-            log::error!("récupération xrun impossible : {e} (après {err})");
-            std::thread::sleep(std::time::Duration::from_millis(100));
-        }
-    };
-
+    let mut st = Restart { playback_waiting: true, failed: 0 };
     while running.load(Ordering::Relaxed) {
         // lecture d'une période complète
         let mut got = 0;
@@ -324,10 +369,17 @@ fn audio_loop(
             match cap.readi(&mut raw_in[got * bi..]) {
                 Ok(k) => got += k,
                 Err(e) => {
-                    recover(e);
+                    recover(&p, &play, &silence, stats, &mut st, e);
                     got = 0;
                 }
             }
+        }
+        if st.playback_waiting {
+            if let Err(e) = start_playback(&p) {
+                recover(&p, &play, &silence, stats, &mut st, e);
+                continue;
+            }
+            st.playback_waiting = false;
         }
         p.fmt_in.decode(&raw_in, &mut ins, n);
         processor.process(&mut VecIo { ins: &ins, outs: &mut outs, frames: n });
@@ -337,10 +389,16 @@ fn audio_loop(
             match play.writei(&raw_out[done * bo..]) {
                 Ok(k) => done += k,
                 Err(e) => {
-                    recover(e);
+                    recover(&p, &play, &silence, stats, &mut st, e);
                     break;
                 }
             }
+        }
+        if done == n {
+            if st.failed >= STUCK_AFTER {
+                log::warn!("la carte est repartie après {} reprises", st.failed);
+            }
+            st.failed = 0;
         }
     }
     let _ = p.playback.drop();
