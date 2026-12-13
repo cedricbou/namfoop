@@ -6,6 +6,11 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Changé (#548)
+- **Les réglages d'un effet s'écrivent à la française**, comme les autres nombres de l'écran :
+  `1,5 s`, `−50 dB`, `0,8 Hz`, `4:1`, et dans le synoptique `gate −50`. Une division garde son nom
+  de note (`1/8.`), et la ligne de commande s'écrit toujours avec un point (`delay:time=1.5`).
+
 ### Changé (#545)
 - **La Chaîne répond par des signaux plutôt que par des phrases.** Ajouter, déplacer, couper un
   bloc, rendre une branche muette ou changer une valeur allume ce qui vient de changer ; un geste qui

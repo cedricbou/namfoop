@@ -41,7 +41,7 @@ pub enum Unit {
     /// **Division rythmique** (ADR 0008) : la valeur est un **indice** dans
     /// [`tempo::DIVISIONS`], dont le 0 est `libre` — l'effet garde alors son temps en
     /// millisecondes. Un scalaire comme les autres (min 0, max [`tempo::max_index`], pas 1) ; seul
-    /// son affichage diffère, voir [`Unit::format`].
+    /// son écriture diffère : l'écran montre son étiquette ([`tempo::label_at`]).
     Division,
 }
 
@@ -58,20 +58,6 @@ impl Unit {
             Unit::DbOct => "dB/oct",
             Unit::Division => "note",
         }
-    }
-
-    /// La valeur d'un paramètre telle qu'on la **montre** : `-6 dB`, `400 ms`, et pour une
-    /// division son étiquette (`1/8.`) plutôt que son indice, que personne ne veut compter.
-    ///
-    /// Un seul endroit pour cette règle : `namfoop fx`, le panneau de réglages de `browse` et la
-    /// mini-syntaxe doivent tous dire la même chose.
-    pub fn format(self, v: f32) -> String {
-        if self == Unit::Division {
-            return tempo::label_at(v).to_string();
-        }
-        let n = format!("{v:.2}");
-        let n = n.trim_end_matches('0').trim_end_matches('.');
-        format!("{n} {}", self.symbol())
     }
 }
 
@@ -233,11 +219,6 @@ impl FxSpec {
     /// L'unité d'un paramètre, pour l'afficher ou le lire (`None` : nom inconnu).
     pub fn unit_of(&self, name: &str) -> Option<Unit> {
         self.params().iter().find(|p| p.name == name).map(|p| p.unit)
-    }
-
-    /// La valeur d'un paramètre telle qu'on la montre (`1/8.`, `-6 dB`) ; `None` : nom inconnu.
-    pub fn show(&self, name: &str) -> Option<String> {
-        Some(self.unit_of(name)?.format(self.get(name)?))
     }
 
     /// Règle un paramètre ; refuse un nom inconnu ou une valeur hors plage, avec un message clair.
@@ -425,7 +406,7 @@ mod tests {
         // l'écriture rend l'étiquette, et le tour est complet
         assert_eq!(fx.to_string(), "delay:division=1/8.");
         assert_eq!(fx.to_string().parse::<FxSpec>().unwrap(), fx);
-        assert_eq!(fx.show("division").as_deref(), Some("1/8."));
+        assert_eq!(fx.get("division").map(tempo::label_at), Some("1/8."));
 
         // l'indice reste accepté : c'est le même paramètre scalaire
         assert_eq!("delay:division=4".parse::<FxSpec>().unwrap(), fx);

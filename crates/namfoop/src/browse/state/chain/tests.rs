@@ -36,8 +36,8 @@ fn branch_labels_show_the_name_or_the_band() {
         freqs: vec![1600.0],
         branches: vec![Branch::default(), Branch::default()],
     };
-    assert_eq!(s.branch_label(0), "< 1.6 kHz");
-    assert_eq!(s.branch_label(1), "> 1.6 kHz");
+    assert_eq!(s.branch_label(0), "< 1,6 kHz");
+    assert_eq!(s.branch_label(1), "> 1,6 kHz");
 }
 
 /// La branche gardée quand on défait un parallèle : celle du modèle, sinon la plus remplie.

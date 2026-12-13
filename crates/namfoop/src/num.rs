@@ -50,6 +50,18 @@ pub fn unit(x: impl Into<f64>, decimals: usize, unit: &str) -> String {
     format!("{} {unit}", fixed(x, decimals))
 }
 
+/// **La valeur d'un réglage d'effet**, avec son unité : `−50 dB`, `1,5 s`, `4:1` collé, et pour
+/// une division son nom de note (`1/8.`) plutôt que son indice. `dsp` donne la valeur et l'unité,
+/// l'écran les écrit ici ; la ligne de commande garde le point (`delay:time=1.5`).
+pub fn param(u: dsp::fx::Unit, v: f32) -> String {
+    use dsp::fx::Unit;
+    match u {
+        Unit::Division => dsp::tempo::label_at(v).to_string(),
+        Unit::Ratio => format!("{}:1", fixed(v, decimals(v))),
+        u => unit(v, decimals(v), u.symbol()),
+    }
+}
+
 /// Un niveau en décibels : `−17,3 dB`.
 pub fn db(x: f32, decimals: usize) -> String {
     unit(x, decimals, "dB")
@@ -77,6 +89,24 @@ pub fn cents(x: f32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// **Les réglages d'un effet s'écrivent comme les autres nombres** : virgule, vrai signe moins,
+    /// unité après une espace ; le ratio collé, la division par son nom de note.
+    #[test]
+    fn an_effect_setting_is_written_the_french_way() {
+        use dsp::fx::Unit;
+        assert_eq!(param(Unit::Db, -50.0), "−50 dB");
+        assert_eq!(param(Unit::Ms, 7.0), "7 ms");
+        assert_eq!(param(Unit::Hz, 200.0), "200 Hz");
+        assert_eq!(param(Unit::Ratio, 4.0), "4:1");
+        assert_eq!(param(Unit::Ratio, 2.5), "2,5:1");
+        assert_eq!(param(Unit::Percent, 50.0), "50 %");
+        assert_eq!(param(Unit::Q, 0.7), "0,7 Q");
+        assert_eq!(param(Unit::Seconds, 1.5), "1,5 s");
+        assert_eq!(param(Unit::DbOct, 12.0), "12 dB/oct");
+        assert_eq!(param(Unit::Division, dsp::tempo::index_of("1/8.").unwrap()), "1/8.");
+        assert_eq!(param(Unit::Division, 0.0), "libre");
+    }
 
     #[test]
     fn a_number_has_a_comma_a_true_minus_and_its_unit_after_a_space() {

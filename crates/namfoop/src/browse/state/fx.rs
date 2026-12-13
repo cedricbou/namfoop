@@ -237,7 +237,7 @@ impl State {
                 if let Some(ms) = self.derived_ms(spec.as_ref(), p.name) {
                     return (ms, frac);
                 }
-                (p.unit.format(v), frac)
+                (crate::num::param(p.unit, v), frac)
             }
             Field::Mode => match self.fx.chain.split_at(cur.top()).map(|s| s.mode) {
                 Some(Mode::Bands) => ("bandes".into(), 1.0),

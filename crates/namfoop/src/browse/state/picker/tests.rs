@@ -31,12 +31,12 @@ fn arrows_try_in_the_chain_and_enter_keeps() {
     s.fx.cursor = Cursor::Top(1);
     s.on_key(Key::Enter);
     assert_eq!(s.pick_cursor(), 0, "curseur sur l'actuel (modèle 0)");
-    assert_eq!(heard(&s), "gate -60 nam·B7K Ultra ir·Powerhouse 410");
+    assert_eq!(heard(&s), "gate −60 nam·B7K Ultra ir·Powerhouse 410");
     // essai : la chaîne écoutée change, la chaîne éditée non
     s.on_key(Key::Down);
     assert_eq!(s.picker.as_ref().unwrap().trial, Some(1));
     assert!(s.picker.as_ref().unwrap().trying());
-    assert_eq!(heard(&s), "gate -60 nam·800D Modern ir·Powerhouse 410", "essai dans la chaîne");
+    assert_eq!(heard(&s), "gate −60 nam·800D Modern ir·Powerhouse 410", "essai dans la chaîne");
     assert_eq!(s.fx.chain.blocks[1], Block::Leaf(nam(0)), "la chaîne éditée est intacte");
     assert!(s.unsaved().is_empty(), "un essai n'est pas une modification : {:?}", s.unsaved());
     // l'écoute est différée comme ailleurs
@@ -105,7 +105,7 @@ fn o_isolates_the_block_and_its_neighbour() {
     s.on_key(Key::Char('o'));
     assert_eq!(heard(&s), "nam·B7K Ultra ir·Powerhouse 410", "l'ampli et son baffle seuls");
     s.on_key(Key::Char('o'));
-    assert_eq!(heard(&s), "gate -60 nam·B7K Ultra ir·Powerhouse 410 reverb");
+    assert_eq!(heard(&s), "gate −60 nam·B7K Ultra ir·Powerhouse 410 reverb");
     // depuis l'IR, c'est le `nam` qui précède : même paire, dans l'ordre
     s.on_key(Key::Esc);
     s.fx.cursor = Cursor::Top(2);
@@ -114,7 +114,7 @@ fn o_isolates_the_block_and_its_neighbour() {
     assert_eq!(heard(&s), "nam·B7K Ultra ir·Powerhouse 410");
     // l'isolement prend fin avec le sélecteur
     s.on_key(Key::Esc);
-    assert_eq!(heard(&s), "gate -60 nam·B7K Ultra ir·Powerhouse 410 reverb");
+    assert_eq!(heard(&s), "gate −60 nam·B7K Ultra ir·Powerhouse 410 reverb");
 }
 
 /// Dans une branche, l'isolement prend le voisin de la **branche**, et le titre nomme celle-ci.
@@ -263,26 +263,26 @@ fn c_switches_between_the_current_and_the_trial() {
     assert!(!s.picker.as_ref().unwrap().ab);
     // un essai, puis `c` : on réentend l'actuel
     s.on_key(Key::Down);
-    assert_eq!(heard(&s), "gate -60 nam·800D Modern");
+    assert_eq!(heard(&s), "gate −60 nam·800D Modern");
     s.on_key(Key::Char('c'));
     assert!(s.picker.as_ref().unwrap().ab);
-    assert_eq!(heard(&s), "gate -60 nam·B7K Ultra", "l'actuel, dans la chaîne avec ses effets");
+    assert_eq!(heard(&s), "gate −60 nam·B7K Ultra", "l'actuel, dans la chaîne avec ses effets");
     assert_eq!(s.pick_cursor(), 1, "le curseur n'a pas bougé");
     assert_eq!(s.message.told().unwrap_or_default(), "", "♪ passe sur l'actuel : rien à dire");
     // `c` de nouveau : l'essai
     s.on_key(Key::Char('c'));
-    assert_eq!(heard(&s), "gate -60 nam·800D Modern");
+    assert_eq!(heard(&s), "gate −60 nam·800D Modern");
     // ↑↓ revient à l'essai (celui de la nouvelle ligne)
     s.on_key(Key::Char('c'));
     assert!(s.picker.as_ref().unwrap().ab);
     s.on_key(Key::Down);
     assert!(!s.picker.as_ref().unwrap().ab, "↑↓ revient à l'essai");
-    assert_eq!(heard(&s), "gate -60 nam·Angel_v2");
+    assert_eq!(heard(&s), "gate −60 nam·Angel_v2");
     // Entrée pendant qu'on écoute l'actuel garde l'actuel
     s.on_key(Key::Char('c'));
     s.on_key(Key::Enter);
     assert!(s.picker.is_none());
-    assert_eq!(heard(&s), "gate -60 nam·B7K Ultra");
+    assert_eq!(heard(&s), "gate −60 nam·B7K Ultra");
     assert!(s.unsaved().is_empty(), "rien n'a changé : {:?}", s.unsaved());
     assert_eq!(s.message.told().unwrap_or_default(), "[info → bloc 2]");
     // un bloc tout juste posé par le catalogue : pas d'actuel, `c` ne fait rien
