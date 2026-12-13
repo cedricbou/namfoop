@@ -57,15 +57,15 @@
 ## ConfirmSwitch
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
-  ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : « preset « Chill verse » chargé (1/2) »
-  ④        la réponse sûre · au relâcher · clavier : Échap · répond : « on reste sur cette chaîne »
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : [info → preset]
+  ④        la réponse sûre · au relâcher · clavier : Échap · répond : rien
   4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## AskRevert
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
-  ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : « réglages de « Punk chorus » gardés »
-  ④        la réponse sûre · au relâcher · clavier : Échap · répond : « réglages de « Punk chorus » gardés »
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : rien
+  ④        la réponse sûre · au relâcher · clavier : Échap · répond : rien
   4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
 ## Tools
@@ -93,7 +93,7 @@
 
 ## ToolsPreset
   ①        enregistrer le preset · à l'appui · clavier : 'S' · répond : « cette chaîne n'a pas encore de nom : S au clavier »
-  ②        revenir au preset enregistré · à l'appui · clavier : 'd' · répond : « pas de preset : rien à quoi revenir »
+  ②        revenir au preset enregistré · à l'appui · clavier : 'd' · répond : [sans effet → preset]
   ④        revenir aux outils · au relâcher · clavier : Échap · répond : rien
   4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
@@ -182,19 +182,27 @@
   q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
 
 ## ChainMerge
-  ①        preset précédent · au relâcher · clavier : PgUp · répond : « aucun preset enregistré : S enregistre la chaîne »
-  ②        preset suivant · au relâcher · clavier : PgDn · répond : « aucun preset enregistré : S enregistre la chaîne »
-  1 tenu   page précédente · au maintien · clavier : Début · répond : « aucun preset enregistré : S enregistre la chaîne »
-  2 tenu   page suivante · au maintien · clavier : Fin · répond : « aucun preset enregistré : S enregistre la chaîne »
+  ①        preset précédent · au relâcher · clavier : PgUp · répond : « ! Aucun preset enregistré » [attention → ligne]
+  ②        preset suivant · au relâcher · clavier : PgDn · répond : « ! Aucun preset enregistré » [attention → ligne]
+  1 tenu   page précédente · au maintien · clavier : Début · répond : « ! Aucun preset enregistré » [attention → ligne]
+  2 tenu   page suivante · au maintien · clavier : Fin · répond : « ! Aucun preset enregistré » [attention → ligne]
   ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
-  a        ajouter un bloc **après** le parallèle · sans geste · clavier seul
-  i        ajouter à la fin de la première branche · sans geste · clavier seul
-  ←→       la fin de la 1re branche · le bloc qui suit le parallèle · sans geste · clavier seul
-  ↑        le `◆` : mode, coupures, `+` branche, `x` défaire, `[ ]` déplacer · sans geste · clavier seul
-  v / r    vumètres · avec ou sans effets · sans geste · clavier seul
-  , / .    volume du preset (1 dB) · sans geste · clavier seul
+  ←→ ↑↓    se déplacer : séries et branches · sans geste · clavier seul
+  Entrée   réglages · sur un nam ou un ir : choisir dans la bibliothèque · sans geste · clavier seul
+  Tab      réglages de l'élément sous le curseur · sans geste · clavier seul
+  a / i    ajouter un bloc après / avant le curseur (catalogue) · sans geste · clavier seul
+  [ ] / { } déplacer dans la chaîne · changer de branche · sans geste · clavier seul
+  x        retirer le bloc, la branche, ou défaire le parallèle · sans geste · clavier seul
+  b        couper ou remettre le bloc · sans geste · clavier seul
+  s        mettre le bloc en parallèle · sans geste · clavier seul
+  +        une branche de plus · sans geste · clavier seul
+  m        rendre la branche muette · sans geste · clavier seul
+  o / p    solo · polarité de la branche · sans geste · clavier seul
+  , / .    volume du preset (1 dB) : après l'alignement, donc il compte · sans geste · clavier seul
+  r        écouter avec ou sans les effets · sans geste · clavier seul
+  v        montrer ou masquer les vumètres · sans geste · clavier seul
   t        déplier le TOML du preset · sans geste · clavier seul
   S / P    enregistrer la chaîne en preset · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
   n        nouvelle chaîne vierge (le preset courant garde ses réglages) · sans geste · clavier seul
@@ -206,10 +214,10 @@
   q        quitter — Échap ne quitte jamais, il remonte d'un niveau · sans geste · clavier seul
 
 ## Chain
-  ①        preset précédent · au relâcher · clavier : PgUp · répond : « preset « Chill verse » chargé (1/2) »
-  ②        preset suivant · au relâcher · clavier : PgDn · répond : « preset « Chill verse » chargé (1/2) »
-  1 tenu   page précédente · au maintien · clavier : Début · répond : « preset « Chill verse » chargé (1/2) »
-  2 tenu   page suivante · au maintien · clavier : Fin · répond : « preset « Chill verse » chargé (1/2) »
+  ①        preset précédent · au relâcher · clavier : PgUp · répond : [info → preset]
+  ②        preset suivant · au relâcher · clavier : PgDn · répond : [info → preset]
+  1 tenu   page précédente · au maintien · clavier : Début · répond : [info → preset]
+  2 tenu   page suivante · au maintien · clavier : Fin · répond : [info → preset]
   ④        tap tempo · daté à l'appui · clavier : '*' · répond : [info → tempo]
   3 tenu   accordeur · au maintien · clavier : 'u' · répond : « accordeur · basse coupée »
   4 tenu   outils · au maintien · clavier : au pied seul : au clavier, chaque entrée des outils a déjà sa touche · répond : « outils : le son ne change pas »
@@ -217,13 +225,16 @@
   Entrée   réglages · sur un nam ou un ir : choisir dans la bibliothèque · sans geste · clavier seul
   Tab      réglages de l'élément sous le curseur · sans geste · clavier seul
   a / i    ajouter un bloc après / avant le curseur (catalogue) · sans geste · clavier seul
-  s / +    mettre en parallèle · une branche de plus · sans geste · clavier seul
-  x        retirer le bloc, la branche, ou défaire le parallèle · sans geste · clavier seul
   [ ] / { } déplacer dans la chaîne · changer de branche · sans geste · clavier seul
+  x        retirer le bloc, la branche, ou défaire le parallèle · sans geste · clavier seul
   b        couper ou remettre le bloc · sans geste · clavier seul
-  m / o / p muet · solo · polarité de la branche · sans geste · clavier seul
-  v / r    vumètres · avec ou sans effets · sans geste · clavier seul
+  s        mettre le bloc en parallèle · sans geste · clavier seul
+  +        une branche de plus · sans geste · clavier seul
+  m        rendre la branche muette · sans geste · clavier seul
+  o / p    solo · polarité de la branche · sans geste · clavier seul
   , / .    volume du preset (1 dB) : après l'alignement, donc il compte · sans geste · clavier seul
+  r        écouter avec ou sans les effets · sans geste · clavier seul
+  v        montrer ou masquer les vumètres · sans geste · clavier seul
   t        déplier le TOML du preset · sans geste · clavier seul
   S / P    enregistrer la chaîne en preset · ouvrir la banque · sans geste · 'S' outils › preset ▸, 'P' clavier seul
   n        nouvelle chaîne vierge (le preset courant garde ses réglages) · sans geste · clavier seul

@@ -53,7 +53,9 @@ table qui en fixe un garde sa forme quand le curseur bouge (`crate::bar::keys`),
 coulent d'une ligne à l'autre. `off` dit **ce qui ne vaut pas ici** : le segment passe en gris
 (`theme::bar_off`) au lieu de disparaître. Une entrée de la barre est la cible d'un message par sa
 touche (`Target::Key`) : `ui/footer.rs::keys` calcule son style par `notice::ui::style`, comme
-toute cible.
+toute cible. La Chaîne s'en sert (`bindings/chain.rs`) : deux lignes fixes, le gris de chaque entrée
+selon ce que vise le curseur, et une seule entrée dynamique, le verbe d'`Entrée` (`ui/fx.rs::chain_head`).
+La sortie `◇` (`Context::ChainMerge`) garde la même table.
 
 Un fichier par famille d'écrans, et `mod.rs` porte **les étages** : les communes (`S P n`), la
 pédale (`* k`) et les sorties (`h`, l'autre espace, `q`) sont déclarées **une fois** et ajoutées à
@@ -136,7 +138,11 @@ diff : `NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands`.
 `Spot`), dont `Cursor::Merge` : la **sortie** d'un parallèle, le ◇ de son bord droit, d'où `a`
 ajoute après lui (le bloc Merge / Mixer du marché ; tout le reste du parallèle se règle depuis
 le ◆). `edit/` tient la navigation 2D et les règles d'édition (`s`, `+`, `x`, `[ ]`, `{ }`, `b`,
-`m` / `o` / `p`) ; `label.rs` les étiquettes du synoptique.
+`m` / `o` / `p`) ; `label.rs` les étiquettes du synoptique. Chaque geste d'édition **rend** sa
+réponse (`chain::says::Reply` : rien, un éclat, ou un éclat et une ligne) au lieu de l'écrire : celui
+qui l'appelle la dit (`State::reply`), ou la tait — le sélecteur qui renonce à un bloc tout juste
+posé le retire sans rien dire. Un éclat vise ce qui a changé (`Cursor::target` : le bloc, l'en-tête
+de la branche, le `◆`).
 
 Le **volume** (`,` / `.`, `adjust_volume`) et le **tempo** du preset vivent dans `chain::Chain`,
 **avec** les blocs, pour qu'`unsaved()` les voie sans code en plus.
@@ -315,8 +321,8 @@ Ce que l'écran répond est un `crate::notice::Notice` (ADR 0015) : ses champs s
 s'écrit que par ses entrées. **Un message a un ton et une cible** :
 
 - `message.say(ton, cible, &entrée, self.now)` : l'éclat sur la cible, puis la ligne du bas.
-  L'entrée vient du **catalogue** de l'écran — pour la scène, `state/set/says.rs` — jamais d'un
-  `format!` sur place ;
+  L'entrée vient du **catalogue** de l'écran — pour la scène, `state/set/says.rs` ; pour la
+  Chaîne, ses presets et sa banque, `state/chain/says.rs` — jamais d'un `format!` sur place ;
 - `message.flash(ton, cible, self.now)` : l'éclat seul. C'est la réponse d'un geste **sans effet**
   (`Tone::Bump` : bout de liste, touche refusée par un mode) et d'un changement qu'un signal montre
   déjà (`Tone::Info` : le son ou le morceau qui change).
@@ -335,8 +341,11 @@ est `state/set/says.rs`. **Aucun choix de message ne lit `locked`** : ses lectur
 blanche, l'en-tête et la barre de la scène, ce qui ne s'édite pas sur scène) sont des faits de la
 scène. Dans les trois espaces, `Échap` sans rien à fermer allume `q quitter` dans la barre, et la
 touche de l'espace où l'on est déjà allume son nom dans l'en-tête (`Target::Space`) ; dans une
-fenêtre, cette touche la referme et se tait. L'édition du set, le choix d'un set, les écrans vides, les gestes d'instrument et les
-Program Change vers la banque gardent leurs phrases tant que leur écran n'est pas repris. Un son
+fenêtre, cette touche la referme et se tait. **La Chaîne est reprise** (§ 14) : ses gestes, ses
+fenêtres (catalogue, sélecteur, banque, nom du preset) et l'enregistrement d'un preset répondent
+selon les règles. L'édition du set, le choix d'un set, les écrans vides du Set, les gestes
+d'instrument et les Program Change vers la banque gardent leurs phrases tant que leur écran n'est
+pas repris. Un son
 qui ne se charge pas arrive par la boucle (`mod.rs`,
 `Built::Err`) et par un preset illisible (`play_set`) : `State::sound_not_loaded` le dit sur le
 son, avec celui qui sonne encore (`ActiveSet::heard`, mis à jour par `sound_installed` quand une
@@ -486,8 +495,9 @@ Chacun porte son contrat dans son en-tête `//!` ; voici la carte, et ce qui ne 
   la référence ◆. `WIDE_COLUMNS` = 128 est la source unique de `SPECTRUM_MIN_WIDTH`, et
   `show_bands()` suit `z`, ou à défaut la largeur de l'écran.
 - `meters.rs` : les vumètres du synoptique et `level_align_db`, **l'alignement sur le DI**. Il
-  annule tout bloc `gain` : `ui/synoptic.rs` le montre grisé en bout de chaîne, le panneau de
-  réglages prévient (`State::gain_cancelled_by_alignment`) et l'ajout d'un `gain` le dit.
+  annule tout bloc `gain` : `ui/synoptic.rs::corner` le montre dans le coin du cadre, avec le volume
+  du preset, et les réglages du `gain` portent `! aligné sur le DI`
+  (`State::gain_cancelled_by_alignment`).
 - `compare.rs` l'A/B `b` / `r` et la référence `c` ; `editor.rs` l'éditeur `e` (écoute du gain,
   grain remesuré) ; `blend.rs` les mélanges ; `lists.rs` les listes des onglets Modèles / IR.
 - `quit.rs` : `unsaved()` (**tout**, y compris le set édité — la question de `q`) est séparée de

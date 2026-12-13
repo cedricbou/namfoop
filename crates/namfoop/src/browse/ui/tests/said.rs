@@ -1,4 +1,4 @@
-//! **Ce que la scène répond, là où l'on regarde** (`docs/design/regles-interface.md` § 4 et § 8,
+//! **Ce que l'écran répond, là où l'on regarde** (`docs/design/regles-interface.md` § 4 et § 8,
 //! ADR 0015) : l'éclat sur le son, le morceau, le curseur ou le bandeau, le signe gardé, et la
 //! ligne du bas. Les couleurs se lisent dans le tampon : le texte seul ne dit pas un aplat.
 
@@ -202,6 +202,17 @@ fn declared() -> Vec<Target> {
         Target::Switch(2),
         Target::Key(Key::Char('q')),
         Target::Space(1),
+        Target::Block(0),
+        Target::BranchBlock(1, 1, 0),
+        Target::Branch(1, 1),
+        Target::Split(1),
+        Target::Value,
+        Target::Volume,
+        Target::Preset,
+        Target::Filter,
+        Target::Empty,
+        Target::Title,
+        Target::Row(0),
     ];
     for t in &all {
         match t {
@@ -217,7 +228,18 @@ fn declared() -> Vec<Target> {
             | Target::Section
             | Target::Switch(_)
             | Target::Key(_)
-            | Target::Space(_) => {}
+            | Target::Space(_)
+            | Target::Block(_)
+            | Target::BranchBlock(..)
+            | Target::Branch(..)
+            | Target::Split(_)
+            | Target::Value
+            | Target::Volume
+            | Target::Preset
+            | Target::Filter
+            | Target::Empty
+            | Target::Title
+            | Target::Row(_) => {}
         }
     }
     all
@@ -250,6 +272,17 @@ fn stage_for(target: Target) -> State {
             s.locked = false;
             s
         }
+        Target::Block(_)
+        | Target::BranchBlock(..)
+        | Target::Branch(..)
+        | Target::Split(_)
+        | Target::Value
+        | Target::Volume
+        | Target::Preset
+        | Target::Filter
+        | Target::Empty
+        | Target::Title
+        | Target::Row(_) => super::chain_said::chain_for(target),
         _ => stage(),
     }
 }

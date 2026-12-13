@@ -7,9 +7,11 @@
 
 use dsp::fx::{catalog, FxSpec, ParamInfo};
 
+use super::chain::says::Reply;
 use super::chain::{self, Chain, Cursor, Leaf, Mode, Spot};
 use super::edit::Flag;
 use super::*;
+use crate::notice::{Target, Tone};
 
 /// Colonne active de l'onglet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -102,7 +104,7 @@ impl Field {
             Field::Freq(i) => format!("coupure {}", i + 1),
             Field::Gain => "gain".into(),
             Field::Phase => "phase".into(),
-            Field::Mute => "mute".into(),
+            Field::Mute => "muet".into(),
             Field::Solo => "solo".into(),
         }
     }
@@ -261,100 +263,85 @@ impl State {
         }
     }
 
-    /// Change le réglage choisi de `steps` pas (`Maj` : pas fin) ; renvoie le texte à afficher.
-    fn adjust_field(&mut self, steps: f32) -> Option<String> {
-        let f = *self.fields().get(self.fx.param)?;
+    /// Change le réglage choisi de `steps` pas (`Maj` : pas fin). La valeur s'allume ; une valeur en
+    /// butée, ou qu'une division rythmique remplace, s'allume sans changer.
+    fn adjust_field(&mut self, steps: f32) -> Reply {
+        let Some(&f) = self.fields().get(self.fx.param) else { return Reply::Quiet };
         let fine = steps.abs() < 1.0;
         let dir = if steps < 0.0 { -1.0 } else { 1.0 };
+        let (before, _) = self.field_value(f);
         match f {
             Field::Param(p) => {
                 let cur = self.fx.cursor;
-                // régler un paramètre que la division remplace ne ferait rien : le dire plutôt que
-                // de laisser croire que le réglage est cassé
+                // un paramètre que la division remplace ne se règle pas : sa valeur entre
+                // parenthèses le montre, et l'aide dit pourquoi
                 let spec = match self.fx.chain.leaf(cur) {
                     Some(Leaf::Fx(s)) => Some(s.spec.clone()),
                     _ => None,
                 };
                 if self.derived_ms(spec.as_ref(), p.name).is_some() {
-                    return Some(format!(
-                        "{} suit la division rythmique : mets « division » sur libre pour le régler en ms",
-                        p.name
-                    ));
+                    return Reply::Flash(Tone::Bump, Target::Value);
                 }
-                let Some(Leaf::Fx(slot)) = self.fx.chain.leaf_mut(cur) else { return None };
-                let v = step_value(&p, slot.spec.get(p.name)?, steps);
-                slot.spec.set(p.name, v).ok()?;
-                let kind = slot.spec.kind();
-                Some(format!("{kind} : {} = {}", p.name, p.unit.format(v)))
+                let Some(Leaf::Fx(slot)) = self.fx.chain.leaf_mut(cur) else { return Reply::Quiet };
+                let Some(v) = slot.spec.get(p.name).map(|v| step_value(&p, v, steps)) else {
+                    return Reply::Quiet;
+                };
+                if slot.spec.set(p.name, v).is_err() {
+                    return Reply::Quiet;
+                }
             }
             Field::Mode => {
                 let top = self.fx.cursor.top();
-                let s = self.fx.chain.split_at_mut(top)?;
+                let Some(s) = self.fx.chain.split_at_mut(top) else { return Reply::Quiet };
                 let mode = if s.mode == Mode::Copy { Mode::Bands } else { Mode::Copy };
                 s.set_mode(mode);
-                Some(match mode {
-                    Mode::Bands => {
-                        let f: Vec<String> = s.freqs.iter().copied().map(chain::num).collect();
-                        format!("bandes : coupures {} Hz", f.join(" / "))
-                    }
-                    Mode::Copy => "copie : chaque branche reçoit tout le signal".into(),
-                })
             }
             Field::Freq(i) => {
-                let v = self.step_freq(i, dir, fine)?;
-                Some(format!("coupure {} : {} Hz", i + 1, chain::num(v)))
+                self.step_freq(i, dir, fine);
             }
             Field::Gain => {
                 let cur = self.fx.cursor;
-                let b = self.fx.chain.branch_mut(cur)?;
+                let Some(b) = self.fx.chain.branch_mut(cur) else { return Reply::Quiet };
                 let v = (b.gain_db + dir * if fine { 0.1 } else { 0.5 }).clamp(-60.0, 12.0);
                 b.gain_db = (v * 10.0).round() / 10.0;
-                Some(format!("gain de la branche : {} dB", chain::num(b.gain_db)))
             }
-            Field::Phase => Some(self.branch_flag(Flag::Phase)),
-            Field::Mute => Some(self.branch_flag(Flag::Mute)),
-            Field::Solo => Some(self.branch_flag(Flag::Solo)),
+            Field::Phase => drop(self.branch_flag(Flag::Phase)),
+            Field::Mute => drop(self.branch_flag(Flag::Mute)),
+            Field::Solo => drop(self.branch_flag(Flag::Solo)),
         }
+        let tone = if self.field_value(f).0 == before { Tone::Bump } else { Tone::Info };
+        Reply::Flash(tone, Target::Value)
     }
 
-    /// Titre de la colonne des réglages.
+    /// **Titre du panneau des réglages** : un nom, puis ses comptes (`chorus`, `parallèle · 2
+    /// branches sur 4`, `nam · branche > 150 Hz`), sans description ni consigne (§ 14). Vide sur
+    /// une chaîne vide.
     pub fn fields_title(&self) -> String {
         let cur = self.fx.cursor;
-        let in_branch = |head: String| match (cur, self.fx.chain.split_at(cur.top())) {
-            (Cursor::Block { b, .. }, Some(s)) => {
-                format!("{head} · branche {} ({})", b + 1, s.branch_label(b))
-            }
-            _ => head,
+        let split = self.fx.chain.split_at(cur.top());
+        let in_branch = |head: &str| match (cur, split) {
+            (Cursor::Block { b, .. }, Some(s)) => format!("{head} · branche {}", s.branch_label(b)),
+            _ => head.to_string(),
         };
         match self.fx.chain.spot(cur) {
-            Spot::Block | Spot::BranchBlock => {
-                let Some(l) = self.fx.chain.leaf(cur) else { return "réglages".into() };
-                match l {
-                    Leaf::Fx(s) => in_branch(format!("{} : {}", s.spec.kind(), s.spec.help())),
-                    // le bloc du modèle et celui du baffle montrent leur contenu en entier (§ 5)
-                    Leaf::Nam { .. } => format!("nam{} · modèle", self.branch_of(cur)),
-                    Leaf::Ir { .. } => format!("ir{} · baffle", self.branch_of(cur)),
-                }
-            }
-            Spot::Split => match self.fx.chain.split_at(cur.top()) {
-                Some(s) => format!(
-                    "parallèle : {} / {} branches, retards alignés automatiquement",
-                    s.branches.len(),
-                    chain::MAX_BRANCHES
-                ),
+            Spot::Block | Spot::BranchBlock => match self.fx.chain.leaf(cur) {
+                Some(Leaf::Fx(s)) => in_branch(s.spec.kind()),
+                Some(l) => in_branch(l.kind()),
+                None => String::new(),
+            },
+            Spot::Split => match split {
+                Some(s) => format!("parallèle · {} branches sur {}", s.branches.len(), chain::MAX_BRANCHES),
                 None => "parallèle".into(),
             },
-            Spot::Header => match (cur, self.fx.chain.split_at(cur.top())) {
-                (Cursor::Header { b, .. }, Some(s)) => {
-                    format!("branche {} ({})", b + 1, s.branch_label(b))
-                }
+            Spot::Header => match (cur, split) {
+                (Cursor::Header { b, .. }, Some(s)) => format!("branche {} · {}", b + 1, s.branch_label(b)),
                 _ => "branche".into(),
             },
-            Spot::Merge => match self.fx.chain.split_at(cur.top()) {
-                Some(sp) => format!("sortie du parallèle · {} branches sommées", sp.branches.len()),
+            Spot::Merge => match split {
+                Some(s) => format!("sortie du parallèle · {} branches", s.branches.len()),
                 None => "sortie du parallèle".into(),
             },
-            Spot::Empty => "réglages".into(),
+            Spot::Empty => String::new(),
         }
     }
 
@@ -366,11 +353,12 @@ impl State {
 
     /// Ajoute l'entrée choisie du catalogue ; `false` si rien n'a été ajouté.
     fn add_from_catalog(&mut self) -> bool {
-        let Some(c) = self.fx.catalog.take() else { return false };
-        let Some(e) = c.selected() else {
-            self.message.legacy("aucun bloc ne correspond au filtre".into());
+        // filtré jusqu'au vide : la fenêtre reste, son filtre s'allume
+        let Some(e) = self.fx.catalog.as_ref().and_then(Catalog::selected) else {
+            self.message.flash(Tone::Bump, Target::Filter, self.now);
             return false;
         };
+        let Some(c) = self.fx.catalog.take() else { return false };
         // `nam` / `ir` : le bloc est posé vide et le sélecteur s'ouvre aussitôt (§ 5)
         let leaf = match e.kind {
             "nam" => Leaf::Nam { model: None, on: true },
@@ -378,17 +366,12 @@ impl State {
             k => Leaf::fx(FxSpec::default_of(k).expect("au catalogue")),
         };
         let pick = matches!(e.kind, "nam" | "ir");
-        let mut msg = self.insert_leaf(leaf, c.before);
-        // un `gain` dans une chaîne alignée sur le DI ne sert pas à ce qu'on croit : le dire tout
-        // de suite plutôt que de laisser chercher pourquoi la sortie ne bouge pas
-        if e.kind == "gain" && self.level_match {
-            msg += " — mais le volume est aligné sur le DI : il ne changera pas la sortie, \
-                    seulement la saturation de ce qui suit";
-        }
+        // un `gain` dans une chaîne alignée sur le DI porte `! aligné sur le DI` dans ses réglages
+        let reply = self.insert_leaf(leaf, c.before);
         if pick {
             self.open_picker(true);
         } else {
-            self.message.legacy(msg);
+            self.reply(reply);
         }
         true
     }
@@ -411,10 +394,8 @@ impl State {
     pub(super) fn catalog_key(&mut self, key: Key) -> Option<Action> {
         let c = self.fx.catalog.as_mut()?;
         match key {
-            Key::Esc => {
-                self.fx.catalog = None;
-                self.message.legacy("ajout annulé".into());
-            }
+            // renoncer : la fenêtre se ferme, rien d'autre
+            Key::Esc => self.fx.catalog = None,
             Key::Enter => {
                 if self.add_from_catalog() {
                     self.fx_due = Some(self.now);
@@ -458,10 +439,11 @@ impl State {
                         Key::ShiftLeft => -0.1,
                         _ => 0.1,
                     };
-                    if let Some(m) = self.adjust_field(steps) {
-                        self.message.legacy(m);
+                    let reply = self.adjust_field(steps);
+                    if matches!(reply, Reply::Flash(Tone::Info, _)) {
                         self.fx_due = Some(self.now);
                     }
+                    self.reply(reply);
                     return Some(Action::None);
                 }
                 Key::Enter | Key::Esc => {
@@ -490,30 +472,35 @@ impl State {
                 Key::PageDown | Key::PageUp | Key::Home | Key::End => self.fx.focus = FxFocus::Chain,
                 // `S` / `P` n'éditent pas la chaîne : ils descendent aux communes
                 Key::Char('S') | Key::Char('P') => return None,
+                // rien ne s'édite d'ici : `Échap chaîne` s'allume dans la barre
                 _ => {
-                    self.message
-                        .legacy("rien ne s'édite depuis les réglages : Échap revient à la chaîne".into());
+                    self.message.flash(Tone::Bump, Target::Key(Key::Esc), self.now);
                     return Some(Action::None);
                 }
             }
         }
         // La **sortie** d'un parallèle (`◇`) ne sert qu'à ajouter autour de lui : tout le reste se
-        // règle depuis le `◆`. On le dit une fois pour toutes, plutôt que touche par touche.
-        if self.fx.chain.spot(self.fx.cursor) == Spot::Merge {
-            match key {
-                Key::Char('s' | '+' | '=' | 'x' | '[' | ']' | '{' | '}' | 'b' | 'm' | 'o' | 'p')
-                | Key::Backspace => {
-                    self.message.legacy(super::edit::MERGE_ELSEWHERE.into());
-                    return Some(Action::None);
-                }
-                Key::Enter | Key::Tab | Key::BackTab => {
-                    self.message.legacy(
-                        "la sortie somme les branches ; ses réglages propres (niveau, mix) viendront".into(),
-                    );
-                    return Some(Action::None);
-                }
-                _ => {}
+        // fait depuis le `◆`, qui s'allume. Elle n'a pas de réglage : le curseur s'allume.
+        let edits = matches!(
+            key,
+            Key::Char('s' | '+' | '=' | 'x' | '[' | ']' | '{' | '}' | 'b' | 'm' | 'o' | 'p') | Key::Backspace
+        );
+        let settles = matches!(key, Key::Enter | Key::Tab | Key::BackTab);
+        match self.fx.chain.spot(self.fx.cursor) {
+            Spot::Merge if edits => {
+                self.reply(super::edit::merge_elsewhere(self.fx.cursor.top()));
+                return Some(Action::None);
             }
+            Spot::Merge if settles => {
+                self.message.flash(Tone::Bump, Target::Cursor, self.now);
+                return Some(Action::None);
+            }
+            // une chaîne vide : la ligne qui dit quoi faire s'allume
+            Spot::Empty if edits || settles => {
+                self.reply(super::edit::empty_chain());
+                return Some(Action::None);
+            }
+            _ => {}
         }
         let mut changed = true;
         match key {
@@ -543,43 +530,22 @@ impl State {
                 self.open_catalog(true);
                 changed = false;
             }
-            Key::Char('s') => {
-                let m = self.wrap_in_split();
-                self.message.legacy(m)
-            }
-            Key::Char('+') | Key::Char('=') => {
-                let m = self.add_branch();
-                self.message.legacy(m)
-            }
-            Key::Char('x') | Key::Backspace => {
-                let m = self.remove_at_cursor();
-                self.message.legacy(m)
-            }
-            Key::Char('[') | Key::Char(']') => {
-                let m = self.shift_at_cursor(key == Key::Char(']'));
-                if !m.is_empty() {
-                    self.message.legacy(m);
-                }
-            }
-            Key::Char('{') | Key::Char('}') => {
-                let m = self.move_to_branch(key == Key::Char('}'));
-                self.message.legacy(m)
-            }
-            Key::Char('b') => {
-                let m = self.toggle_bypass();
-                self.message.legacy(m)
-            }
-            Key::Char('m') => {
-                let m = self.branch_flag(Flag::Mute);
-                self.message.legacy(m)
-            }
-            Key::Char('o') => {
-                let m = self.branch_flag(Flag::Solo);
-                self.message.legacy(m)
-            }
-            Key::Char('p') => {
-                let m = self.branch_flag(Flag::Phase);
-                self.message.legacy(m)
+            Key::Char('s' | '+' | '=' | 'x' | '[' | ']' | '{' | '}' | 'b' | 'm' | 'o' | 'p')
+            | Key::Backspace => {
+                let reply = match key {
+                    Key::Char('s') => self.wrap_in_split(),
+                    Key::Char('+' | '=') => self.add_branch(),
+                    Key::Char('[' | ']') => self.shift_at_cursor(key == Key::Char(']')),
+                    Key::Char('{' | '}') => self.move_to_branch(key == Key::Char('}')),
+                    Key::Char('b') => self.toggle_bypass(),
+                    Key::Char('m') => self.branch_flag(Flag::Mute),
+                    Key::Char('o') => self.branch_flag(Flag::Solo),
+                    Key::Char('p') => self.branch_flag(Flag::Phase),
+                    _ => self.remove_at_cursor(),
+                };
+                // un geste sans effet ne change pas la chaîne : rien à réécouter
+                changed = !matches!(reply, Reply::Flash(Tone::Bump, _) | Reply::Say(Tone::Warn, ..));
+                self.reply(reply);
             }
             // PgDn / PgUp : preset suivant / précédent, le geste du pédalier. Dans la
             // Bibliothèque, ces touches défilent les listes : le preset, c'est la chaîne.
@@ -596,34 +562,21 @@ impl State {
                 self.show_toml = !self.show_toml;
                 changed = false;
             }
+            // les vumètres et « sans effets » apparaissent ou disparaissent : rien à dire
             Key::Char('v') => {
                 self.show_meters = !self.show_meters;
-                self.message
-                    .legacy(if self.show_meters { "vumètres affichés" } else { "vumètres masqués" }.into());
                 changed = false;
             }
-            Key::Char('r') => {
-                self.fx.bypass_all = !self.fx.bypass_all;
-                self.message.legacy(
-                    if self.fx.bypass_all {
-                        "A/B : sans effets (r pour les remettre)"
-                    } else {
-                        "A/B : avec effets"
-                    }
-                    .into(),
-                );
-            }
+            Key::Char('r') => self.fx.bypass_all = !self.fx.bypass_all,
             // Tab : les réglages de l'élément sous le curseur (§ 5 de `browse-chaine.md`)
             Key::Tab | Key::BackTab => {
                 if self.fields().is_empty() {
-                    self.message.legacy(
-                        match self.fx.chain.leaf(self.fx.cursor) {
-                            Some(Leaf::Nam { .. }) => "Entrée pour choisir le modèle de ce bloc",
-                            Some(Leaf::Ir { .. }) => "Entrée pour choisir l'IR de ce bloc",
-                            _ => "rien à régler ici",
-                        }
-                        .into(),
-                    );
+                    // un modèle ou une IR se choisit : `Entrée choisir` s'allume dans la barre
+                    let target = match self.fx.chain.leaf(self.fx.cursor) {
+                        Some(Leaf::Nam { .. } | Leaf::Ir { .. }) => Target::Key(Key::Enter),
+                        _ => Target::Cursor,
+                    };
+                    self.message.flash(Tone::Bump, target, self.now);
                 } else {
                     self.fx.focus = FxFocus::Params;
                     self.fx.param = 0;
@@ -637,7 +590,7 @@ impl State {
                     return Some(Action::None);
                 }
                 if self.fields().is_empty() {
-                    self.message.legacy("rien à régler ici".into());
+                    self.message.flash(Tone::Bump, Target::Cursor, self.now);
                 } else {
                     self.fx.focus = FxFocus::Params;
                     self.fx.param = 0;

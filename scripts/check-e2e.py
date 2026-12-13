@@ -1313,17 +1313,19 @@ def scenario_midi_horloge(binaire, lignes, colonnes):
             # **Le transport, de bout en bout** : l'en-tête doit dire que la source lit, puis
             # qu'elle s'est arrêtée. Rien d'autre à l'écran ne le montre sans set ouvert, et
             # c'est la boucle entière qu'on veut voir le porter — pas seulement le rendu.
+            # `voir()` ne rend que ce qui a été redessiné : `⏵` s'écrit une fois, quand la source
+            # part, et ratatui ne le réécrit plus tant que rien ne bouge autour de lui. On lit donc
+            # tout ce qui est arrivé depuis le `Start`, et rien d'avant.
+            repere = len(ec.tampon)
             os.write(fd, b"start\n")
             for _ in range(30):  # de quoi reverrouiller après le Start, qui vide la fenêtre
                 os.write(fd, b"clock\n")
                 ec.lire(0.02)
-            # `voir()` rend tout ce qui est arrivé depuis le lancement : on vide le tampon avant
-            # chaque observation, sans quoi une image précédente répondrait à sa place — et une
-            # assertion négative n'aurait aucune valeur.
-            ec.tampon = ""
             ec.lire(0.5)
-            tete = ec.voir()
+            tete = ec.voir(repere)
             verifier("⏵" in tete, f"{taille} : l'en-tête dit que la source lit")
+            # pour l'arrêt, on vide le tampon avant d'observer, sans quoi une image précédente
+            # répondrait à sa place — et une assertion négative n'aurait aucune valeur
             os.write(fd, b"stop\n")
             ec.tampon = ""
             ec.lire(0.8)

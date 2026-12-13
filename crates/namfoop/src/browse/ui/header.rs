@@ -10,6 +10,36 @@ use super::{State, Status};
 use crate::notice::{self, Target};
 use crate::theme;
 
+/// **Ce que l'en-tête de la Chaîne dit après les espaces** (`regles-interface.md` § 14) : le bandeau
+/// `SANS EFFETS` quand on écoute sans eux, puis le nom du preset et sa place dans la banque
+/// (`Muff fuzz 2/7`), `●` s'il a des réglages non enregistrés, `✕` tant que la ligne d'un
+/// enregistrement raté est là. Le nom est la cible des messages du preset.
+pub(super) fn preset(s: &State) -> Vec<Span<'static>> {
+    use ratatui::style::Modifier;
+    let mut spans = Vec::new();
+    if s.fx.bypass_all {
+        spans.push(Span::raw(" "));
+        spans.push(Span::styled(
+            " SANS EFFETS ",
+            Style::new().fg(theme::on_accent()).bg(theme::warn()).add_modifier(Modifier::BOLD),
+        ));
+    }
+    let (name, place, unsaved) = s.preset_header();
+    let named = s.preset.is_some();
+    let rest = if named { Style::new().add_modifier(Modifier::BOLD) } else { Style::new().fg(theme::dim()) };
+    spans.push(Span::raw("  "));
+    spans.push(Span::styled(name, notice::ui::style(&s.message, s.now(), &[Target::Preset], rest)));
+    if let Some(place) = place {
+        spans.push(Span::styled(format!(" {place}"), Style::new().fg(theme::dim())));
+    }
+    match notice::ui::mark(&s.message, Target::Preset) {
+        Some("✕") => spans.push(Span::styled(" ✕", Style::new().fg(theme::error()))),
+        _ if unsaved => spans.push(Span::styled(" ●", Style::new().fg(theme::warn()))),
+        _ => {}
+    }
+    spans
+}
+
 /// **Le tempo entendu**, puis ce qui compte autour de lui : le transport de la source, la source
 /// elle-même, le clic.
 ///

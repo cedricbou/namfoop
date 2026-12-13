@@ -530,7 +530,7 @@ mod tests {
         assert!(s.set.is_none());
         // la banque est vide dans ce harnais : le message est celui d'avant le mode Set
         s.on_key(Key::PageDown);
-        assert_eq!(s.message.text(), Some("aucun preset enregistré : S enregistre la chaîne"));
+        assert_eq!(s.message.text(), Some("! Aucun preset enregistré"));
     }
 
     /// **De bout en bout dans l'état** : `PgDn` avec un set actif joue le son suivant, pose le

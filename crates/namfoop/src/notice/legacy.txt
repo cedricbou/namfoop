@@ -15,7 +15,7 @@
 64  set           browse/state/set browse/actions/set.rs
 
 # La Chaîne : les blocs et leur édition, les effets, le sélecteur sur place, les presets.
-51  chaine        browse/state/chain browse/state/edit browse/state/fx.rs browse/state/picker browse/state/preset browse/state/bands.rs browse/state/meters.rs browse/state/label.rs
+0   chaine        browse/state/chain browse/state/edit browse/state/fx.rs browse/state/picker browse/state/preset browse/state/bands.rs browse/state/meters.rs browse/state/label.rs
 
 # La Bibliothèque : les listes, l'A/B, l'éditeur de modèle, les mélanges, l'envoi vers la chaîne.
 20  bibliotheque  browse/state/lists.rs browse/state/compare.rs browse/state/editor.rs browse/state/blend.rs browse/state/send
@@ -28,7 +28,7 @@
 
 # Le reste des écrans de jeu, que les espaces partagent : le clavier, les espaces, le tempo et le
 # clic, la boucle, l'écriture des presets et des mélanges.
-23  commun        browse
+20  commun        browse
 
 # L'écran de `namfoop midi`. Ses messages portent le ton de ses lignes (`Said`).
 11  midi_screen   midi_screen

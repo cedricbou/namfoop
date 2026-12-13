@@ -48,7 +48,6 @@ pub enum Tone {
     /// Quelque chose vient de changer.
     Info,
     /// Un effet durable a réussi. La scène n'enregistre rien : elle ne le dit pas.
-    #[allow(dead_code)]
     Done,
     /// Le geste est refusé, ou quelque chose attend.
     Warn,
@@ -112,6 +111,29 @@ pub enum Target {
     Key(crate::tui::Key),
     /// Le nom d'un espace dans l'en-tête, compté de zéro : `1 Bibliothèque` est le 0.
     Space(usize),
+    /// Un bloc de la série de la Chaîne, compté de zéro : un effet, un modèle, une IR, ou le `◆`
+    /// d'un parallèle.
+    Block(usize),
+    /// Un bloc d'une branche : le rang du parallèle dans la série, la branche, le bloc.
+    BranchBlock(usize, usize, usize),
+    /// L'en-tête d'une branche, son étiquette et son gain : le rang du parallèle, la branche.
+    Branch(usize, usize),
+    /// Un parallèle entier, au rang donné : son `◆` et l'en-tête de chacune de ses branches.
+    Split(usize),
+    /// La valeur du réglage visé, dans le panneau des réglages.
+    Value,
+    /// Le volume du preset, dans le coin du synoptique.
+    Volume,
+    /// Le nom du preset dans l'en-tête, ou `Sans nom`.
+    Preset,
+    /// Le filtre de la fenêtre de liste ouverte : le catalogue, le sélecteur, la banque.
+    Filter,
+    /// La ligne d'un écran vide, qui dit ce qui manque et l'action qui le remplit.
+    Empty,
+    /// Le titre de la fenêtre ouverte.
+    Title,
+    /// Une ligne de la fenêtre de liste ouverte, comptée de zéro dans la liste entière.
+    Row(usize),
 }
 
 impl Target {
@@ -133,6 +155,19 @@ impl Target {
             Target::Key(crate::tui::Key::Char(c)) => format!("barre {c}"),
             Target::Key(key) => format!("barre {key:?}"),
             Target::Space(n) => format!("espace {}", n + 1),
+            Target::Block(n) => format!("bloc {}", n + 1),
+            Target::BranchBlock(top, b, j) => {
+                format!("bloc {} · branche {} · bloc {}", top + 1, b + 1, j + 1)
+            }
+            Target::Branch(top, b) => format!("bloc {} · branche {}", top + 1, b + 1),
+            Target::Split(n) => format!("parallèle {}", n + 1),
+            Target::Value => "valeur".into(),
+            Target::Volume => "volume".into(),
+            Target::Preset => "preset".into(),
+            Target::Filter => "filtre".into(),
+            Target::Empty => "écran vide".into(),
+            Target::Title => "titre".into(),
+            Target::Row(n) => format!("ligne {}", n + 1),
         }
     }
 }

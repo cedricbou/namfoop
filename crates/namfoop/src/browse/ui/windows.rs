@@ -5,6 +5,7 @@
 use super::*;
 use crate::browse::state::bindings::bindings;
 use crate::browse::state::context::Context;
+use crate::notice::Target;
 
 /// Fenêtre « Mettre « … » dans la chaîne » (§ 4) : un `remplacer` par bloc du bon type, `ajouter`
 /// en dernier, et la case « avec son IR ». Elle se dessine par-dessus la liste.
@@ -336,74 +337,66 @@ pub(super) fn render_help(s: &State, area: Rect, f: &mut Frame) {
     );
 }
 
-/// La **banque** de presets (`P`) : la liste, le filtre `/`, et la chaîne de chacun en une
-/// ligne. Un preset dont un son manque est grisé, avec la raison à la place de sa chaîne.
+/// La **banque** de presets (`P`) : fenêtre `Presets` et leur nombre, le filtre quand on filtre,
+/// une ligne par preset avec sa chaîne. `♪` marque le preset qui joue, `●` un preset aux réglages
+/// non enregistrés, `✕` un preset illisible (§ 14). La ligne d'un preset est la cible de ses messages.
 pub(super) fn render_bank(s: &State, area: Rect, f: &mut Frame) {
     let Some(bank) = s.bank.as_ref() else { return };
     let rows = s.bank_rows();
     let cur = s.bank_cursor();
-    let mut lines = vec![if bank.filtering || !bank.filter.is_empty() {
-        Line::from(vec![
-            Span::styled(" filtre : ", Style::new().fg(theme::key())),
-            Span::raw(format!("{}{}", bank.filter, if bank.filtering { "█" } else { "" })),
-        ])
-    } else {
-        Line::styled(" / pour filtrer", Style::new().fg(theme::dim()))
-    }];
-    if rows.is_empty() {
-        lines.push(Line::styled(
-            if s.presets.is_empty() {
-                "   aucun preset : S enregistre la chaîne dans library/presets/"
-            } else {
-                "   rien ne correspond au filtre"
-            },
-            Style::new().fg(theme::dim()),
-        ));
+    let said = |targets: &[Target], rest: Style| crate::notice::ui::style(&s.message, s.now(), targets, rest);
+    let mut lines = Vec::new();
+    if bank.filtering || !bank.filter.is_empty() {
+        lines.push(Line::from(vec![
+            Span::styled(" filtre ", said(&[Target::Filter], Style::new().fg(theme::dim()))),
+            Span::styled(
+                format!("{}{}", bank.filter, if bank.filtering { "▏" } else { "" }),
+                Style::new().fg(theme::typed()),
+            ),
+        ]));
     }
     let name_w = rows.iter().map(|&i| s.presets[i].name.chars().count()).max().unwrap_or(0).min(32);
-    let shown = window(rows.len(), cur, (area.height as usize).saturating_sub(7).max(1));
+    let shown = window(rows.len(), cur, (area.height as usize).saturating_sub(5).max(1));
     let rest = rows.len() - shown.end;
     for k in shown {
         let i = rows[k];
         let p = &s.presets[i];
-        let broken = p.chain.is_none();
-        let courant = s.preset.as_ref().is_some_and(|r| r.path == p.path);
+        let broken = p.chain.is_none() || crate::notice::ui::mark(&s.message, Target::Row(i)) == Some("✕");
+        let playing = s.preset.as_ref().is_some_and(|r| r.path == p.path);
+        let rest_style = if k == cur {
+            Style::new().fg(theme::on_accent()).bg(theme::key())
+        } else if playing {
+            Style::new().fg(theme::ok()).add_modifier(Modifier::BOLD)
+        } else {
+            Style::new()
+        };
         lines.push(Line::from(vec![
             cursor_span(k == cur),
-            Span::styled(format!("{:<6}", p.id), Style::new().fg(theme::dim())),
-            // ● : le preset a des réglages non enregistrés, gardés jusqu'à l'extinction (§ 9)
             Span::styled(
-                if s.has_draft(i) { "● " } else { "  " },
-                Style::new().fg(theme::warn()).add_modifier(Modifier::BOLD),
+                if playing { "♪ " } else { "  " },
+                Style::new().fg(theme::ok()).add_modifier(Modifier::BOLD),
             ),
+            Span::styled(format!("{:<w$}", p.name, w = name_w), said(&[Target::Row(i)], rest_style)),
             Span::styled(
-                format!("{:<w$}", p.name, w = name_w),
-                if broken {
-                    Style::new().fg(theme::dim())
-                } else if courant {
-                    Style::new().fg(theme::ok()).add_modifier(Modifier::BOLD)
-                } else {
-                    Style::new()
+                match (broken, s.has_draft(i)) {
+                    (true, _) => " ✕ ",
+                    (false, true) => " ● ",
+                    _ => "   ",
                 },
+                Style::new().fg(if broken { theme::error() } else { theme::warn() }),
             ),
-            Span::styled(
-                format!("  {}", s.preset_line(i)),
-                if broken { Style::new().fg(theme::error()) } else { Style::new().fg(theme::dim()) },
-            ),
-            Span::styled(if courant { "  ◀ en place" } else { "" }, Style::new().fg(theme::ok())),
+            Span::styled(s.preset_line(i), Style::new().fg(theme::dim())),
         ]));
     }
     if rest > 0 {
         lines.push(Line::styled(format!("   … {rest} de plus"), Style::new().fg(theme::dim())));
     }
-    lines.push(Line::raw(""));
-    lines.push(Line::styled(
-        "  ↑↓ choisir · Entrée charger · / filtrer · Échap fermer · S enregistrer la chaîne",
-        Style::new().fg(theme::dim()),
-    ));
-    let title = " Banque de presets ";
-    let w = (lines.iter().map(|l| l.width()).max().unwrap_or(40).max(title.chars().count()) as u16 + 4)
-        .min(area.width);
+    let title = Line::from(vec![
+        Span::styled(" Presets", Style::new().fg(theme::key()).add_modifier(Modifier::BOLD)),
+        Span::styled(format!(" · {} ", s.presets.len()), Style::new().fg(theme::dim())),
+    ]);
+    let w =
+        (lines.iter().map(|l| l.width()).max().unwrap_or(40).max(title.width()) as u16 + 4).min(area.width);
     let h = (lines.len() as u16 + 2).min(area.height);
     let at = Rect {
         x: area.x + (area.width.saturating_sub(w)) / 2,
@@ -416,7 +409,7 @@ pub(super) fn render_bank(s: &State, area: Rect, f: &mut Frame) {
         Paragraph::new(lines).block(
             Block::bordered()
                 .border_style(Style::new().fg(theme::key()))
-                .title(Span::styled(title, Style::new().fg(theme::key()).add_modifier(Modifier::BOLD)))
+                .title(title)
                 .style(Style::new().bg(theme::popup_bg())),
         ),
         at,

@@ -9,6 +9,7 @@
 
 use super::chain::{self, Cursor, Leaf};
 use super::*;
+use crate::notice::{Target, Tone};
 
 /// Une ligne du sélecteur.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -189,7 +190,6 @@ impl State {
     /// Écrit dans le bloc ce qu'on entend, et ferme le sélecteur.
     fn keep_picked(&mut self, value: usize) {
         let Some(p) = self.picker.take() else { return };
-        let what = self.pick_name(p.nam, value);
         if let Some(l) = self.fx.chain.leaf_mut(p.at) {
             match l {
                 Leaf::Nam { model, .. } => *model = Some(value),
@@ -197,15 +197,9 @@ impl State {
                 Leaf::Fx(_) => {}
             }
         }
-        let label = self.fx.chain.leaf(p.at).map(|l| self.leaf_label(l)).unwrap_or_default();
-        self.message.legacy(format!("{label}{} : « {what} » gardé", self.branch_of(p.at)));
+        // le sélecteur se ferme, le bloc prend ce qu'on a gardé et s'allume
+        self.message.flash(Tone::Info, p.at.target(), self.now);
         self.fx_due = Some(self.now);
-    }
-
-    /// Nom complet d'un modèle (ou d'une IR) de la bibliothèque.
-    pub fn pick_name(&self, nam: bool, index: usize) -> String {
-        let list = if nam { &self.models } else { &self.irs };
-        list.get(index).map(|i| i.label.clone()).unwrap_or_default()
     }
 
     /// ` (branche fuzz)` quand le bloc est dans un parallèle, sinon rien.
@@ -216,12 +210,17 @@ impl State {
         }
     }
 
-    /// Titre du panneau quand le sélecteur est ouvert.
-    pub fn pick_title(&self) -> String {
-        let Some(p) = self.picker.as_ref() else { return String::new() };
-        let what = if p.nam { "choisir le modèle" } else { "choisir l'IR" };
-        let iso = if p.iso { " · ÉCOUTE ISOLÉE (o)" } else { "" };
-        format!("{}{} · {what}{iso}", if p.nam { "nam" } else { "ir" }, self.branch_of(p.at))
+    /// **Titre du sélecteur** : `Modèle` ou `IR`, puis la branche du bloc quand il est dans un
+    /// parallèle (`Modèle · branche > 150 Hz`). `BLOC SEUL` pendant l'écoute isolée se dessine à la
+    /// suite (`ui::picker`).
+    pub fn pick_title(&self) -> (String, String) {
+        let Some(p) = self.picker.as_ref() else { return Default::default() };
+        let what = if p.nam { "Modèle" } else { "IR" };
+        let branch = match (p.at.branch(), self.fx.chain.split_at(p.at.top())) {
+            (Some(b), Some(s)) => format!(" · branche {}", s.branch_label(b)),
+            _ => String::new(),
+        };
+        (what.to_string(), branch)
     }
 
     /// Touches du sélecteur. Il **prend toutes les touches** : on valide (Entrée) ou on annule
@@ -278,88 +277,61 @@ impl State {
             Key::Enter => {
                 let p = self.picker.as_ref().expect("ouvert");
                 // Entrée pendant qu'on écoute l'actuel (`c`) garde l'actuel
-                if let (true, Some(c)) = (p.ab, p.current) {
-                    let what = self.pick_name(p.nam, c);
+                if let (true, Some(_)) = (p.ab, p.current) {
+                    let at = p.at;
                     self.picker = None;
-                    self.message.legacy(format!("« {what} » conservé (tu écoutais l'actuel)"));
+                    self.message.flash(Tone::Info, at.target(), self.now);
                     self.fx_due = Some(self.now);
                     return Some(Action::None);
                 }
                 match self.pick_row() {
                     Some(row) => self.keep_picked(row.index),
-                    // rien dans la liste : il n'y a rien à garder
-                    None => self.message.legacy("rien ne correspond au filtre".into()),
+                    // rien dans la liste : il n'y a rien à garder, le filtre s'allume
+                    None => self.message.flash(Tone::Bump, Target::Filter, self.now),
                 }
             }
+            // renoncer : le sélecteur se ferme ; un bloc tout juste posé repart, en silence
             Key::Esc => {
                 let p = self.picker.take().expect("ouvert");
                 if p.is_new {
                     self.fx.cursor = p.at;
-                    self.remove_at_cursor();
-                    self.message.legacy("rien n'est ajouté".into());
-                } else {
-                    let what = p.current.map(|c| self.pick_name(p.nam, c));
-                    self.message.legacy(match what {
-                        Some(w) => format!("retour à « {w} »"),
-                        None => "retour à l'actuel".into(),
-                    });
+                    let _gone = self.remove_at_cursor();
                 }
                 self.fx_due = Some(self.now);
             }
+            // l'écoute isolée et « sans effets » se lisent dans le titre et l'en-tête
             Key::Char('o') => {
                 let p = self.picker.as_mut().expect("ouvert");
                 p.iso = !p.iso;
-                let iso = p.iso;
-                self.message.legacy(
-                    if iso {
-                        "écoute isolée : ce bloc et son voisin, sans les effets (o pour revenir)"
-                    } else {
-                        "retour à l'écoute de la chaîne entière"
-                    }
-                    .into(),
-                );
                 self.fx_due = Some(self.now);
             }
             Key::Char('r') => {
                 self.fx.bypass_all = !self.fx.bypass_all;
-                self.message.legacy(
-                    if self.fx.bypass_all { "A/B : sans effets (r)" } else { "A/B : avec effets" }.into(),
-                );
                 self.fx_due = Some(self.now);
             }
             // `c` : bascule l'écoute entre l'actuel et l'essai, sans bouger le curseur (§ 5)
             Key::Char('c') => {
                 let p = self.picker.as_ref().expect("ouvert");
                 // bloc tout juste posé par le catalogue : pas d'actuel, `c` ne fait rien
-                let Some(current) = p.current else { return Some(Action::None) };
-                if !p.trying() {
-                    let what = if p.nam { "modèle" } else { "IR" };
-                    let autre = if p.nam { "un autre" } else { "une autre" };
-                    self.message.legacy(format!(
-                        "c compare l'actuel et l'essai : choisis d'abord {autre} {what} avec ↑↓"
-                    ));
+                if p.current.is_none() {
                     return Some(Action::None);
                 }
+                // rien à l'essai : `↑↓ essayer` s'allume dans la barre
+                if !p.trying() {
+                    self.message.flash(Tone::Bump, Target::Key(Key::Up), self.now);
+                    return Some(Action::None);
+                }
+                // `♪` passe sur l'actuel, ou revient sur l'essai
                 let p = self.picker.as_mut().expect("ouvert");
                 p.ab = !p.ab;
-                let (ab, nam) = (p.ab, p.nam);
-                let name = self.pick_name(nam, current);
-                self.message.legacy(if ab {
-                    format!("tu réentends l'actuel : « {name} » (c pour revenir à l'essai)")
-                } else {
-                    "retour à l'essai".into()
-                });
                 self.fx_due = Some(self.now);
             }
             Key::Char('/') => self.picker.as_mut().expect("ouvert").filtering = true,
-            // `e` : calibrer est réservé à la Bibliothèque (§ 9, corrigé : un message plutôt que
-            // rien du tout — le silence rendait l'écran incompréhensible)
-            Key::Char('e') => {
-                self.message.legacy("calibrer (e) se fait dans la Bibliothèque (1), sur le modèle".into())
-            }
-            // **aucune touche muette** : le sélecteur est modal, il doit dire pourquoi il ne fait
-            // rien : une touche sans réponse donne l'impression d'un écran bloqué
-            _ => self.message.legacy("valide (Entrée) ou annule (Échap) le choix d'abord".into()),
+            // `e` : calibrer est réservé à la Bibliothèque, dont le nom s'allume dans l'en-tête
+            Key::Char('e') => self.message.flash(Tone::Bump, super::space::Space::Library.target(), self.now),
+            // **aucune touche muette** : le sélecteur est modal ; une touche sans réponse donnerait
+            // l'impression d'un écran bloqué. Son titre s'allume.
+            _ => self.message.flash(Tone::Bump, Target::Title, self.now),
         }
         Some(Action::None)
     }

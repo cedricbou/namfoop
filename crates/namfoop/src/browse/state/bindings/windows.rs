@@ -36,31 +36,26 @@ pub(super) const CONFIRM_QUIT_EMPTY: &[Binding] = &[
 
 pub(super) const CONFIRM_SWITCH: &[Binding] = &[
     bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
-    bind!(&[k('S')], "S", "enregistrer la chaîne d'abord (au clavier seul)", "S enregistrer d'abord"),
     bind!(
         ENTER,
         "Entrée",
-        "la réponse surlignée : charger quand même, la chaîne sans nom est perdue (③)",
-        "Entrée quand même"
+        "la réponse surlignée : charger, la chaîne sans nom est perdue (③)",
+        "Entrée valider"
     ),
-    bind!(
-        ESC,
-        "Échap",
-        "rester sur cette chaîne, la réponse sûre — toute autre touche aussi (④)",
-        "Échap rester"
-    ),
+    bind!(ESC, "Échap", "garder la chaîne, la réponse sûre — toute autre touche aussi (④)", "Échap garder"),
+    bind!(&[k('S')], "S", "enregistrer la chaîne d'abord (au clavier seul)", "S enregistrer"),
 ];
 
 pub(super) const ASK_REVERT: &[Binding] = &[
     bind!(UP_DOWN, "↑↓", "choisir une réponse (① ② au pied)", "↑↓ choisir"),
-    bind!(ENTER, "Entrée", "la réponse surlignée (③ au pied)", ""),
-    bind!(&[k('R')], "R", "revenir à la version enregistrée", "R revenir"),
+    bind!(ENTER, "Entrée", "la réponse surlignée (③ au pied)", "Entrée valider"),
     bind!(
         ESC,
         "Échap",
-        "garder mes réglages, la réponse sûre — toute autre touche aussi (④)",
+        "garder les réglages, la réponse sûre — toute autre touche aussi (④)",
         "Échap garder"
     ),
+    bind!(&[k('R')], "R", "revenir au preset tel qu'enregistré", "R revenir"),
 ];
 /// **La couche d'outils** (`pilotage-au-pied.md` § 6) : elle se pilote au pied ; au clavier, chaque
 /// entrée a déjà sa touche, et la couche se quitte.
@@ -129,7 +124,7 @@ pub(super) const TOOLS_PRESET: &[Binding] = &[
 ];
 
 pub(super) const NAMING: &[Binding] = &[
-    bind!(&[], "tape le nom", "les lettres vont au nom, pas aux commandes", "tape le nom"),
+    bind!(&[], "tape le nom", "les lettres vont au nom, pas aux commandes", ""),
     bind!(ENTER, "Entrée", "enregistrer", "Entrée enregistrer"),
     bind!(ESC, "Échap", "annuler", "Échap annuler"),
 ];
@@ -148,7 +143,7 @@ pub(super) const PICKER_FILTERING: &[Binding] = &[
 ];
 
 pub(super) const CATALOG: &[Binding] = &[
-    bind!(&[], "tape", "filtrer le catalogue", "tape pour filtrer"),
+    bind!(&[], "tape", "filtrer le catalogue", ""),
     bind!(UP_DOWN, "↑↓", "choisir", "↑↓ choisir"),
     bind!(ENTER, "Entrée", "ajouter le bloc (nam et ir ouvrent aussitôt leur liste)", "Entrée ajouter"),
     bind!(ESC, "Échap", "annuler", "Échap annuler"),
@@ -206,13 +201,13 @@ pub(super) const PLACE: &[Binding] = &[
 ];
 
 pub(super) const PICKER: &[Binding] = &[
-    bind!(UP_DOWN, "↑↓", "essayer dans la chaîne, avec ses effets", "↑↓ essayer dans la chaîne"),
+    bind!(UP_DOWN, "↑↓", "essayer dans la chaîne, avec ses effets", "↑↓ essayer"),
     bind!(ENTER, "Entrée", "garder ce qu'on entend", "Entrée garder"),
-    bind!(&[k('c')], "c", "actuel ↔ essai, sans bouger le curseur", "c actuel / essai"),
-    bind!(&[k('o')], "o", "n'écouter que ce bloc et son voisin (basse › nam › ir)", "o ce bloc seul"),
+    bind!(&[k('c')], "c", "comparer l'actuel (B) et l'essai, sans bouger le curseur", "c comparer"),
+    bind!(&[k('o')], "o", "n'écouter que ce bloc et son voisin (basse › nam › ir)", "o bloc seul"),
     bind!(&[k('r')], "r", "avec ou sans les effets de la chaîne", "r sans effets"),
     bind!(&[k('/')], "/", "filtrer la liste", "/ filtrer"),
-    bind!(ESC, "Échap", "revenir à l'ancien (ou ne rien ajouter)", ""),
+    bind!(ESC, "Échap", "revenir à l'ancien (ou ne rien ajouter)", "Échap annuler"),
 ];
 
 pub(super) const SET_PICKER: &[Binding] = &[

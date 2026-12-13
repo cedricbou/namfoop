@@ -345,7 +345,7 @@ mod tests {
         let first = s.preset_index();
         tap(&mut s, 106, 0);
         assert_ne!(s.preset_index(), first);
-        assert!(s.tuner.is_none() && msg(&s).ends_with("· son rendu"), "{}", msg(&s));
+        assert!(s.tuner.is_none(), "le son est rendu : son bandeau le dit");
         // dans la Bibliothèque, une ligne aussi
         let mut s = super::super::super::tests::sample();
         s.on_key(crate::tui::Key::Char('u'));

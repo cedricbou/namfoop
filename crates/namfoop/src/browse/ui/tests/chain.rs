@@ -6,9 +6,10 @@ use super::screen;
 use crate::browse::state::tests::sample;
 use crate::tui::Key;
 
-/// Onglet Effets : le synoptique, les réglages du bloc sous le curseur, la ligne de commande.
+/// La Chaîne : le synoptique titré d'un nom et de ses comptes, les réglages du bloc sous le curseur
+/// titrés de son nom seul, et aucune ligne de commande à l'écran (§ 14).
 #[test]
-fn fx_tab_shows_the_synoptic_the_params_and_the_command_line() {
+fn fx_tab_shows_the_synoptic_and_the_params() {
     use crate::browse::state::chain::{Block, Cursor, Leaf};
     use crate::browse::state::tests::{fx_block, with_chain};
     let mut s = with_chain(vec![
@@ -22,32 +23,34 @@ fn fx_tab_shows_the_synoptic_the_params_and_the_command_line() {
     s.on_key(Key::Enter); // ses réglages
     for w in [100, 130] {
         let t = crate::tui::screen_text(w, 30, |f| render(&s, &Status::default(), f));
-        assert!(t.contains("2 Chaîne ● 4 blocs"), "{w} :\n{t}");
+        assert!(t.contains(" 2 Chaîne   3 Set   Sans nom ●"), "sans compte, puis le preset :\n{t}");
         assert!(
             t.contains("IN ─ gate -50 ─ nam·800D Modern ─ ir·Powerhouse 410 ─ delay ─ OUT"),
             "{w} :\n{t}"
         );
-        assert!(t.contains("♪ CHAÎNE — NAM actifs : 1 · parallèles : 0"), "{w} :\n{t}");
-        assert!(t.contains("♪ chaîne : basse › gate -50 › nam·800D Modern"), "ligne d'écoute :\n{t}");
+        assert!(t.contains("┌ Chaîne · 4 blocs · 1 NAM ─"), "{w} :\n{t}");
+        assert!(t.contains("volume 0 dB ┐"), "le volume dans le coin :\n{t}");
+        assert!(t.contains("♪ Sans nom   basse › gate -50 › nam·800D Modern"), "ligne d'écoute :\n{t}");
         // les réglages du delay, générés depuis sa table de paramètres
-        assert!(t.contains("delay : écho") && t.contains("feedback") && t.contains("250"), "{w} :\n{t}");
+        assert!(t.contains("┌ delay ─") && t.contains("feedback") && t.contains("250"), "{w} :\n{t}");
+        assert!(!t.contains("écho"), "la description va dans le catalogue et l'aide :\n{t}");
         assert!(t.contains("temps entre deux"), "{w} :\n{t}");
-        // la chaîne s'exprime en options : la ligne de commande les montre
-        assert!(t.contains("--pre gate:threshold=-50 --post delay:time=250"), "{w} :\n{t}");
-        assert!(t.contains("↑↓ réglage") && t.contains("Maj+←→ pas fin"), "{w} :\n{t}");
+        assert!(!t.contains("--pre"), "plus de ligne de commande à l'écran :\n{t}");
+        assert!(t.contains("↑↓ réglage") && t.contains("Échap chaîne"), "{w} :\n{t}");
     }
     s.on_key(Key::Char('r'));
     let t = crate::tui::screen_text(100, 30, |f| render(&s, &Status::default(), f));
-    assert!(t.contains("♪ CHAÎNE — SANS EFFETS (r)"), "{t}");
+    assert!(t.contains("3 Set   SANS EFFETS   Sans nom"), "le bandeau suit les espaces :\n{t}");
     assert!(
-        t.contains("♪ chaîne : basse › nam·800D Modern › ir·Powerhouse 410"),
+        t.contains("♪ Sans nom   basse › nam·800D Modern › ir·Powerhouse 410"),
         "sans effets, la ligne d'écoute ne montre que l'ampli :\n{t}"
     );
 }
 
-/// Un parallèle : la ligne de commande ne peut plus le décrire, l'écran le dit.
+/// Un parallèle : le synoptique le dessine, et le niveau DI et le volume restent dans le coin du
+/// cadre au lieu de sortir de l'écran au bout de la chaîne.
 #[test]
-fn a_chain_with_a_parallel_asks_for_a_preset_instead_of_a_command_line() {
+fn a_chain_with_a_parallel_keeps_the_volume_in_the_corner() {
     use crate::browse::state::chain::{Block, Branch, Leaf, Mode, Split};
     use crate::browse::state::tests::{fx_block, with_chain};
     let mut s = with_chain(vec![
@@ -62,11 +65,13 @@ fn a_chain_with_a_parallel_asks_for_a_preset_instead_of_a_command_line() {
         }),
     ]);
     s.show_meters = false;
-    let t = crate::tui::screen_text(120, 30, |f| render(&s, &Status::default(), f));
-    assert!(t.contains("chaîne à enregistrer en preset (S)"), "{t}");
-    assert!(t.contains("les branches ne se décrivent pas en ligne de commande"), "{t}");
-    assert!(t.contains("♪ CHAÎNE — NAM actifs : 1 · parallèles : 1"), "{t}");
-    assert!(t.contains("♪ chaîne : basse › gate -60 › ◆[ direct | nam·B7K Ultra ]"), "{t}");
+    s.set_chain_meters(dsp::meter::ChainMeters { level_db: Some(5.6), ..Default::default() });
+    let t = crate::tui::screen_text(111, 30, |f| render(&s, &Status::default(), f));
+    assert!(t.contains("┌ Chaîne · 2 blocs · 1 NAM ─"), "{t}");
+    assert!(t.contains("DI +5,6 dB · volume 0 dB ┐"), "{t}");
+    assert!(t.contains("─┬─ ◇ ─ OUT"), "la chaîne finit par OUT :\n{t}");
+    assert!(!t.contains("niveau DI"), "plus dans la chaîne :\n{t}");
+    assert!(t.contains("♪ Sans nom   basse › gate -60 › ◆[ direct | nam·B7K Ultra ]"), "{t}");
 }
 
 /// La fenêtre du catalogue (`a`) : titre, filtre, entrées (`nam`, `ir` et les effets).
@@ -77,30 +82,29 @@ fn the_catalog_window_filters_as_you_type() {
     s.show_meters = false;
     s.on_key(Key::Char('a'));
     let t = screen(&s);
-    assert!(t.contains("ajouter après le curseur"), "{t}");
+    assert!(t.contains("Ajouter après gate -60"), "le geste et le lieu :\n{t}");
     assert!(t.contains("nam") && t.contains("modèle NAM") && t.contains("reverb"), "{t}");
-    assert!(t.contains("Entrée ajoute") && t.contains("Échap annule"), "{t}");
-    assert!(t.contains("2 Chaîne ● 1 bloc"), "l'en-tête compte les blocs :\n{t}");
+    assert!(t.contains("Entrée ajouter") && t.contains("Échap annuler"), "la barre :\n{t}");
     // le filtre : les noms qui commencent par le filtre d'abord
     for c in "rev".chars() {
         s.on_key(Key::Char(c));
     }
     let t = screen(&s);
-    assert!(t.contains("filtre : rev"), "{t}");
+    assert!(t.contains("filtre rev"), "{t}");
     assert!(t.contains("reverb"), "{t}");
     assert!(!t.contains("modèle NAM"), "le nam ne passe pas le filtre :\n{t}");
     // `i` ajoute avant le curseur
     s.on_key(Key::Esc);
     s.on_key(Key::Char('i'));
-    assert!(screen(&s).contains("ajouter avant le curseur"), "{}", screen(&s));
+    assert!(screen(&s).contains("Ajouter avant gate -60"), "{}", screen(&s));
 }
 
-/// L'en-tête : les espaces, le compte des blocs de la chaîne, et la bascule `r`.
+/// L'en-tête : les espaces, sans compte ; et la bascule `r`.
 #[test]
-fn the_header_shows_both_spaces_and_counts_the_chain_blocks() {
+fn the_header_shows_the_spaces_without_counts() {
     let mut s = sample();
     let t = screen(&s);
-    assert!(t.contains("1 Bibliothèque") && t.contains("2 Chaîne ● 0 bloc"), "{t}");
+    assert!(t.contains("1 Bibliothèque   2 Chaîne   3 Set"), "{t}");
     assert!(t.contains("Entrée mettre dans la chaîne") && t.contains("2 Chaîne"), "aide :\n{t}");
     // → ne mène plus à la Chaîne : il s'arrête au Mélange
     for _ in 0..3 {
@@ -116,11 +120,11 @@ fn the_header_shows_both_spaces_and_counts_the_chain_blocks() {
     }
     s.on_key(Key::Enter); // ajoute la réverbe
     let t = screen(&s);
-    assert!(t.contains("2 Chaîne ● 1 bloc"), "{t}");
-    assert!(t.contains("♪ chaîne : basse › reverb"), "{t}");
+    assert!(t.contains("Chaîne · 1 bloc · 0 NAM"), "le compte est dans le titre du synoptique :\n{t}");
+    assert!(t.contains("♪ Sans nom   basse › reverb"), "{t}");
     s.on_key(Key::Char('r'));
     let t = screen(&s);
-    assert!(t.contains("SANS EFFETS") && t.contains("♪ chaîne : basse › (vide)"), "{t}");
+    assert!(t.contains("SANS EFFETS") && t.contains("♪ Sans nom   basse › (vide)"), "{t}");
 }
 
 /// Fenêtre « Modifications non enregistrées » (`q`) : elle dit ce qui serait perdu, n'offre que
@@ -284,10 +288,10 @@ fn muted_soloed_and_bypassed_are_dimmed() {
     let syn = synoptic::build(&s);
     let lines = syn.lines(400, 0);
     let text: Vec<String> = lines.iter().map(|l| l.to_string()).collect();
-    // la branche muette affiche « muet » à la place de son gain ; la branche inversée, « ø »
-    assert!(text[1].contains("−3 dB ø"), "{}", text[1]);
-    assert!(text[2].contains("muet"), "{}", text[2]);
-    assert!(text[0].contains("0 dB S"), "solo marqué d'un S : {}", text[0]);
+    // l'en-tête d'une branche porte `muet`, `solo` ou `phase` quand ils sont mis
+    assert!(text[1].contains("B2 phase") && text[1].contains("−3 dB"), "{}", text[1]);
+    assert!(text[2].contains("B3 muet"), "{}", text[2]);
+    assert!(text[0].contains("B1 solo"), "{}", text[0]);
     // le bloc coupé est barré
     let crossed = lines[0]
         .spans
@@ -345,19 +349,18 @@ fn the_panel_shows_the_whole_content_of_a_nam_or_ir_block() {
     s.show_meters = false;
     s.fx.cursor = Cursor::Top(0);
     let t = screen(&s);
-    assert!(t.contains("nam · modèle"), "titre du panneau :\n{t}");
+    assert!(t.contains("┌ nam ─"), "titre du panneau :\n{t}");
     assert!(t.contains("800D Modern") && t.contains("[MESA 800D]") && t.contains("m002"), "{t}");
     assert!(t.contains("IR requise"), "{t}");
-    assert!(t.contains("Entrée : changer de modèle, essayé dans la chaîne"), "{t}");
-    assert!(t.contains("Entrée choisir le modèle"), "barre d'aide :\n{t}");
+    assert!(!t.contains("Entrée :"), "pas de consigne dans le corps :\n{t}");
+    assert!(t.contains("Entrée choisir"), "la barre dit le verbe :\n{t}");
     s.fx.cursor = Cursor::Top(1);
     let t = screen(&s);
-    assert!(t.contains("ir · baffle") && t.contains("Powerhouse 410") && t.contains("i003"), "{t}");
-    assert!(t.contains("Entrée : changer d'IR, essayée dans la chaîne"), "{t}");
+    assert!(t.contains("┌ ir ─") && t.contains("Powerhouse 410") && t.contains("i003"), "{t}");
 }
 
 /// Le sélecteur s'ouvre **dans ce panneau** (cadre jaune), le synoptique reste visible au-dessus ;
-/// il tient en 80×25 (4 lignes de liste au moins) et montre `● actuel` / `◀ à l'essai` (§ 5, § 7).
+/// il tient en 80×25 et montre `♪` sur ce qu'on entend, `B` sur l'actuel (§ 14).
 #[test]
 fn the_picker_opens_under_the_synoptic_and_fits_a_small_terminal() {
     use crate::browse::state::chain::{Block, Cursor, Leaf};
@@ -374,14 +377,14 @@ fn the_picker_opens_under_the_synoptic_and_fits_a_small_terminal() {
         let t = crate::tui::screen_text(w, h, |f| render(&s, &Status::default(), f));
         // le synoptique est toujours là, le sélecteur dessous
         assert!(t.contains("IN ─ gate -50 ─"), "{w}×{h} :\n{t}");
-        assert!(t.contains("nam · choisir le modèle"), "{w}×{h} :\n{t}");
-        assert!(t.contains("● actuel") && t.contains("◀ à l'essai"), "{w}×{h} :\n{t}");
-        assert!(t.contains("à l'essai : rien n'est gardé"), "{w}×{h} :\n{t}");
-        assert!(t.contains("↑↓ essayer dans la chaîne") && t.contains("Échap revenir à l'ancien"), "{t}");
-        // au moins quatre lignes de liste : les trois modèles et la ligne de filtre
+        assert!(t.contains("┌ Modèle ─"), "{w}×{h} :\n{t}");
+        let row = |name: &str| t.lines().find(|l| l.contains(name) && l.contains("m00")).unwrap_or("");
+        assert!(row("800D Modern").contains("  B"), "l'actuel porte B :\n{t}");
+        assert!(row("Angel_v2").contains("♪"), "l'essai, qu'on entend, porte ♪ :\n{t}");
+        assert!(!t.contains("à l'essai"), "plus de ligne d'aide sous l'écoute :\n{t}");
+        assert!(t.contains("↑↓ essayer") && t.contains("Échap annuler"), "{t}");
         let rows = t.lines().filter(|l| l.contains("m00")).count();
         assert_eq!(rows, 3, "les trois modèles sont visibles en {w}×{h} :\n{t}");
-        assert!(t.contains("/ pour filtrer"), "{w}×{h} :\n{t}");
     }
     // le synoptique montre l'essai, pas l'ancien modèle
     let t = screen(&s);
@@ -389,18 +392,12 @@ fn the_picker_opens_under_the_synoptic_and_fits_a_small_terminal() {
     // écoute isolée : le titre le dit, et le reste du synoptique s'assombrit
     s.on_key(Key::Char('o'));
     let t = screen(&s);
-    assert!(t.contains("ÉCOUTE ISOLÉE (o)"), "{t}");
+    assert!(t.contains("BLOC SEUL"), "{t}");
     let syn = crate::browse::ui::synoptic::build(&s);
     let line = &syn.lines(400, 0)[1];
     let fg = |pat: &str| line.spans.iter().find(|sp| sp.content.contains(pat)).map(|sp| sp.style.fg);
     assert_eq!(fg("gate -50"), Some(Some(theme::dim())), "le reste est assombri");
     assert_ne!(fg("ir·Powerhouse"), Some(Some(theme::dim())), "le baffle voisin reste clair");
-    // un bloc tout juste posé par le catalogue : Échap ne rien ajouter
-    s.on_key(Key::Esc);
-    s.on_key(Key::Char('a'));
-    s.on_key(Key::Enter);
-    let t = screen(&s);
-    assert!(t.contains("Échap ne rien ajouter"), "{t}");
 }
 
 /// La fenêtre « Mettre « … » dans la chaîne » (§ 4) : les lignes `remplacer`, `ajouter`, la case
@@ -433,7 +430,7 @@ fn the_send_window_and_the_place_mode() {
     s.on_key(Key::Down);
     s.on_key(Key::Enter);
     let t = screen(&s);
-    assert!(t.contains("♪ CHAÎNE · où poser nam·800D Modern ?"), "{t}");
+    assert!(t.contains("Chaîne · où poser nam·800D Modern ?"), "{t}");
     assert!(t.contains("Entrée poser après le curseur"), "aide :\n{t}");
     assert!(t.contains("Échap annuler, retour à la Bibliothèque"), "aide :\n{t}");
 }
@@ -471,12 +468,16 @@ fn the_picker_shows_the_spectrum_panel_on_a_wide_terminal() {
     // terminal étroit : pas de panneau, la liste prend toute la largeur
     let narrow = crate::tui::screen_text(110, 33, |f| render(&s, &Status::default(), f));
     assert!(!narrow.contains("Spectre"), "{narrow}");
-    assert!(narrow.contains("● actuel") && narrow.contains("◀ à l'essai"), "{narrow}");
-    // `c` : la liste dit qu'on réentend l'actuel
+    let row = |t: &str, name: &str| {
+        t.lines().find(|l| l.contains(name) && l.contains("m00")).unwrap_or("").to_string()
+    };
+    assert!(row(&narrow, "B7K Ultra").contains("  B"), "l'actuel porte B :\n{narrow}");
+    assert!(row(&narrow, "800D Modern").contains("♪"), "l'essai porte ♪ :\n{narrow}");
+    // `c` : ♪ passe sur l'actuel
     s.on_key(Key::Char('c'));
     let t = crate::tui::screen_text(110, 33, |f| render(&s, &Status::default(), f));
-    assert!(t.contains("● actuel ◀ écouté (c)"), "{t}");
-    assert!(t.contains("tu réentends l'actuel : c pour revenir à l'essai"), "ligne d'écoute :\n{t}");
+    assert!(row(&t, "B7K Ultra").contains("♪"), "{t}");
+    assert!(!row(&t, "800D Modern").contains("♪"), "{t}");
 }
 
 /// La fenêtre du catalogue se dessine **toujours** quand elle est ouverte, quel que soit le bloc
@@ -503,20 +504,19 @@ fn the_catalog_window_is_drawn_whatever_the_block_under_the_cursor() {
         assert!(s.fx.catalog.is_some(), "{quoi} : le catalogue est ouvert");
         for (w, h) in [(80, 25), (120, 30), (190, 50)] {
             let t = crate::tui::screen_text(w, h, |f| render(&s, &Status::default(), f));
-            assert!(t.contains("catalogue"), "{quoi}, {w}×{h} : la fenêtre manque\n{t}");
-            assert!(t.contains("ajouter après le curseur"), "{quoi}, {w}×{h} :\n{t}");
+            assert!(t.contains("┌ Ajouter "), "{quoi}, {w}×{h} : la fenêtre manque\n{t}");
             assert!(t.contains("modèle NAM") && t.contains("reverb"), "{quoi}, {w}×{h} :\n{t}");
         }
         // Échap la referme
         s.on_key(Key::Esc);
         let t = screen(&s);
-        assert!(!t.contains("ajouter après le curseur"), "{quoi} : refermée\n{t}");
+        assert!(!t.contains("┌ Ajouter "), "{quoi} : refermée\n{t}");
     }
 }
 
-/// La barre permanente du bas rappelle **toujours** comment sortir : `h` (l'aide), `1` / `2`
-/// (l'autre espace) et `q` (quitter) — c'est ce qui manquait dans la Chaîne. Et plus aucun
-/// trou dans les textes.
+/// La barre permanente du bas rappelle **toujours** comment sortir : `h` (l'aide) et `q`
+/// (quitter) ; les autres espaces se lisent dans l'en-tête. Dans la Chaîne, ses deux lignes gardent
+/// leur forme, et le verbe d'`Entrée` suit le curseur. Plus aucun trou dans les textes.
 #[test]
 fn the_permanent_help_bar_always_says_how_to_get_out() {
     use crate::browse::state::chain::{Block, Branch, Cursor, Leaf, Mode, Split};
@@ -532,12 +532,12 @@ fn the_permanent_help_bar_always_says_how_to_get_out() {
         }),
     ];
     let spots = [
-        (Cursor::Top(0), "bloc nam", "Entrée choisir le modèle"),
-        (Cursor::Top(1), "bloc ir", "Entrée choisir l'IR"),
+        (Cursor::Top(0), "bloc nam", "Entrée choisir"),
+        (Cursor::Top(1), "bloc ir", "Entrée choisir"),
         (Cursor::Top(2), "effet", "Entrée régler"),
-        (Cursor::Top(3), "parallèle", "Entrée mode et coupures"),
-        (Cursor::Header { top: 3, b: 0 }, "en-tête de branche", "m muet"),
-        (Cursor::Block { top: 3, b: 0, j: 0 }, "bloc de branche", "{ } changer de branche"),
+        (Cursor::Top(3), "parallèle", "Entrée régler"),
+        (Cursor::Header { top: 3, b: 0 }, "en-tête de branche", "Entrée régler"),
+        (Cursor::Block { top: 3, b: 0, j: 0 }, "bloc de branche", "Entrée régler"),
     ];
     for (cursor, quoi, attendu) in spots {
         let mut s = with_chain(chain.clone());
@@ -549,17 +549,17 @@ fn the_permanent_help_bar_always_says_how_to_get_out() {
             let bas: String = der.join(" ");
             assert!(bas.contains(attendu), "{quoi} en {w} colonnes : {bas}");
             // les touches de sortie sont là à toutes les largeurs
-            for touche in ["h aide", "1 Bibliothèque", "q quitter"] {
+            for touche in ["h aide", "q quitter"] {
                 assert!(bas.contains(touche), "{quoi} en {w} colonnes, « {touche} » manque : {bas}");
             }
-            // dès qu'il y a la place, tout y est ; sinon le milieu saute, marqué d'un `…`
-            let complet = bas.contains("v vumètres") && bas.contains("r sans effets");
-            if w > 80 {
+            // dès qu'il y a la place, tout y est ; sinon la fin d'une ligne part, marquée d'un `…`
+            let complet = bas.contains("b couper") && bas.contains("S enregistrer");
+            if w > 110 {
                 assert!(complet, "{quoi} en {w} colonnes : {bas}");
             } else {
                 assert!(
                     complet || bas.contains('…'),
-                    "{quoi} en 80 colonnes : la coupe est signalée : {bas}"
+                    "{quoi} en {w} colonnes : la coupe est signalée : {bas}"
                 );
             }
             assert!(!t.contains("essai                o"), "plus de trou dans les textes :\n{t}");
@@ -572,7 +572,7 @@ fn the_permanent_help_bar_always_says_how_to_get_out() {
     let mut der: Vec<&str> = t.lines().rev().take(3).collect();
     der.reverse();
     let bas: String = der.join(" ");
-    assert!(bas.contains("a ajouter un bloc") && bas.contains("q quitter"), "{bas}");
+    assert!(bas.contains("a ajouter") && bas.contains("q quitter"), "{bas}");
     let mut lib = sample();
     for onglet in ["Modèles", "IR", "Mélange"] {
         let t = screen(&lib);
@@ -599,7 +599,7 @@ fn the_exits_are_always_at_the_right_of_the_bar() {
     };
     let spaces = [
         ('1', "h aide   2 Chaîne 3 Set   q quitter"),
-        ('2', "h aide   1 Bibliothèque 3 Set   q quitter"),
+        ('2', "h aide   q quitter"),
         ('3', "h aide   1 2 espaces   q quitter"),
     ];
     for w in [80, 100, 120, 190] {
@@ -660,13 +660,13 @@ fn the_help_overlay_is_contextual() {
     s.on_key(Key::Char('h'));
     let t = screen(&s);
     assert!(t.contains("Aide · Chaîne · le synoptique est l'éditeur"), "{t}");
-    assert!(t.contains("muet · solo · polarité") && t.contains("vumètres"), "{t}");
+    assert!(t.contains("rendre la branche muette") && t.contains("vumètres"), "{t}");
     s.on_key(Key::Esc);
     s.on_key(Key::Enter); // sélecteur
     s.on_key(Key::Char('h'));
     let t = crate::tui::screen_text(100, 30, |f| render(&s, &Status::default(), f));
     assert!(t.contains("Aide · Chaîne · choisir le modèle d'un bloc"), "{t}");
-    assert!(t.contains("essayer dans la chaîne") && t.contains("actuel ↔ essai"), "{t}");
+    assert!(t.contains("essayer dans la chaîne") && t.contains("comparer l'actuel"), "{t}");
     assert!(t.contains("la chaîne n'est pas modifiée"), "{t}");
     s.on_key(Key::Esc);
     // catalogue
@@ -678,7 +678,7 @@ fn the_help_overlay_is_contextual() {
 }
 
 /// La sortie d'un parallèle à l'écran : le `◇` est dessiné, le curseur s'y voit, le panneau
-/// dit ce qu'elle somme, et la barre d'aide comme l'overlay `h` disent quoi en faire.
+/// dit ce qu'elle somme, et la barre garde sa forme en grisant ce qui ne s'y fait pas.
 #[test]
 fn the_output_of_a_parallel_is_visible_and_explained() {
     use crate::browse::state::chain::{Block, Branch, Cursor, Mode, Split};
@@ -696,21 +696,20 @@ fn the_output_of_a_parallel_is_visible_and_explained() {
     for (w, h) in [(80, 25), (128, 40)] {
         let t = crate::tui::screen_text(w, h, |f| render(&s, &Status::default(), f));
         assert!(t.contains("─ ◇ ─ OUT"), "{w}×{h} : la sortie est dessinée\n{t}");
-        assert!(t.contains("sortie du parallèle · 2 branches sommées"), "{w}×{h} :\n{t}");
-        assert!(t.contains("◇ somme de 2 branches") && t.contains("bandes"), "{w}×{h} :\n{t}");
+        assert!(t.contains("sortie du parallèle · 2 branches"), "{w}×{h} :\n{t}");
+        assert!(t.contains("◇ somme · bandes"), "{w}×{h} :\n{t}");
         assert!(t.contains("< 150 Hz −2 dB") && t.contains("> 150 Hz 0 dB"), "les gains :\n{t}");
-        assert!(t.contains("a : ajouter après le parallèle"), "{w}×{h} :\n{t}");
         let mut der: Vec<&str> = t.lines().rev().take(3).collect();
         der.reverse();
         let bas = der.join(" ");
-        assert!(bas.contains("a ajouter après le parallèle") && bas.contains("↑ le parallèle (◆)"), "{bas}");
+        assert!(bas.contains("a ajouter"), "{bas}");
         assert!(bas.contains("h aide") && bas.contains("q quitter"), "{bas}");
     }
     // l'aide `h` a sa section
     s.on_key(Key::Char('h'));
     let t = crate::tui::screen_text(100, 30, |f| render(&s, &Status::default(), f));
     assert!(t.contains("Aide · Chaîne · sortie du parallèle (◇)"), "{t}");
-    assert!(t.contains("après** le parallèle") || t.contains("après le parallèle"), "{t}");
+    assert!(t.contains("a y ajoute après lui"), "{t}");
     s.on_key(Key::Esc);
     // le curseur s'y voit (fond cyan sur le ◇)
     let syn = crate::browse::ui::synoptic::build(&s);
@@ -729,23 +728,22 @@ fn presets_on_screen() {
     s.show_meters = false;
     s.fx.cursor = Cursor::Top(0);
     s.mark_start();
-    // aucun preset : l'en-tête ne dit rien, le panneau annonce le TOML replié
+    // aucun preset : l'en-tête dit `Sans nom`, sans `●`
     let t = screen(&s);
-    assert!(!t.contains("non enregistré"), "{t}");
-    assert!(t.contains("▸ preset TOML (t)"), "{t}");
-    // la chaîne change : l'en-tête le signale
+    assert!(t.contains("3 Set   Sans nom  "), "{t}");
+    // la chaîne change : `●` le signale
     s.on_key(Key::Char('x'));
     let t = screen(&s);
-    assert!(t.contains("chaîne non enregistrée ● non enregistré (S)"), "{t}");
-    // `S` demande le nom
+    assert!(t.contains("Sans nom ●"), "{t}");
+    // `S` demande le nom, dans une fenêtre
     s.on_key(Key::Char('S'));
     let t = screen(&s);
-    assert!(t.contains("nom du preset :"), "{t}");
+    assert!(t.contains("Nom du preset"), "{t}");
     s.on_key(Key::Esc);
-    // un preset en place : nom et ✓
+    // un preset en place : son nom, sans `●`
     s.mark_preset_saved("Chill verse".into(), "/x/Chill verse.preset.toml".into());
     let t = screen(&s);
-    assert!(t.contains("preset : Chill verse ✓"), "{t}");
+    assert!(t.contains("3 Set   Chill verse  "), "{t}");
     // la banque
     let spec = s.to_preset("Chill verse");
     let autre = {
@@ -759,10 +757,9 @@ fn presets_on_screen() {
     s.on_key(Key::Char('P'));
     for (w, h) in [(80, 25), (160, 50)] {
         let t = crate::tui::screen_text(w, h, |f| render(&s, &Status::default(), f));
-        assert!(t.contains("Banque de presets"), "{w}×{h} :\n{t}");
-        assert!(t.contains("p3k8") && t.contains("Chill verse"), "{w}×{h} :\n{t}");
-        assert!(t.contains("p9zz") && t.contains("Punk chorus"), "{w}×{h} :\n{t}");
-        assert!(t.contains("◀ en place"), "le preset courant est marqué :\n{t}");
+        assert!(t.contains("┌ Presets · 2 "), "{w}×{h} :\n{t}");
+        assert!(t.contains("♪ Chill verse"), "le preset qui joue porte ♪ :\n{t}");
+        assert!(t.contains("Punk chorus"), "{w}×{h} :\n{t}");
         assert!(t.contains("Entrée charger") && t.contains("/ filtrer"), "{w}×{h} :\n{t}");
     }
     // un preset modifié : la banque charge l'autre sans rien demander, et marque le premier ●
@@ -774,16 +771,14 @@ fn presets_on_screen() {
     assert!(!s.confirm_switch && s.preset.as_ref().is_some_and(|p| p.name == "Punk chorus"));
     s.on_key(Key::Char('P'));
     let t = screen(&s);
-    assert!(t.contains("● Chill verse"), "le brouillon se voit dans la banque :\n{t}");
+    assert!(t.contains("Chill verse ●"), "le brouillon se voit dans la banque :\n{t}");
     s.on_key(Key::Esc);
     // on repart vraiment : chaîne vide, plus de preset en en-tête, et la barre invite à ajouter
     s.mark_start();
     s.on_key(Key::Char('n'));
     let t = screen(&s);
-    assert!(!t.contains("preset : Chill verse"), "le preset est détaché :\n{t}");
-    assert!(t.contains("nouvelle chaîne vierge"), "{t}");
-    assert!(t.contains("a ajouter un bloc"), "la barre du bas invite à bâtir :\n{t}");
-    assert!(t.contains("n vierge"), "la touche reste rappelée :\n{t}");
+    assert!(t.contains("3 Set   Sans nom"), "le preset est détaché :\n{t}");
+    assert!(t.contains("Chaîne vide · a ajouter un bloc"), "l'écran vide invite à bâtir :\n{t}");
     // on remet la chaîne et le preset en place pour la suite du test, puis on la change de nouveau
     s.on_key(Key::Char('P'));
     s.on_key(Key::Enter);
@@ -791,7 +786,7 @@ fn presets_on_screen() {
                                 // `t` : le TOML déplié
     s.on_key(Key::Char('t'));
     let t = crate::tui::screen_text(100, 40, |f| render(&s, &Status::default(), f));
-    assert!(t.contains("▾ preset TOML (t)"), "{t}");
+    assert!(t.contains("Preset · TOML"), "{t}");
     assert!(t.contains("kind = \"nam\"") || t.contains("kind = \"fx\""), "{t}");
     // la fenêtre de `q` propose d'enregistrer d'abord
     s.on_key(Key::Char('t'));

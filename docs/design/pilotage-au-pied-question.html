@@ -312,10 +312,10 @@ function revert() {
   if (S.mode !== "browse") { say("dans browse seulement"); return; }
   if (p.draft === null) { say(`${p.name} est tel qu'enregistré : rien à reprendre`); return; }
   ask({
-    title: `Revenir à « ${p.name} » tel qu'enregistré ?`, ctx: [`drive ${value(p).toFixed(1)} → ${p.drive.toFixed(1)}. Tes réglages seraient perdus.`],
+    title: `Revenir à ${p.name} enregistré ?`, ctx: [],
     answers: [
-      { l: "Garder mes réglages", key: "", safe: true, go: () => say(`on garde : ${p.name} ● drive ${value(p).toFixed(1)}`) },
-      { l: "Revenir à la version enregistrée", key: "R", go: () => { p.draft = null; say(`${p.name} rechargé tel qu'enregistré · drive ${p.drive.toFixed(1)}`); } },
+      { l: "Garder les réglages", key: "", safe: true, go: () => say(`on garde : ${p.name} ● drive ${value(p).toFixed(1)}`) },
+      { l: "Revenir à l'enregistré", key: "R", go: () => { p.draft = null; say(`${p.name} rechargé tel qu'enregistré · drive ${p.drive.toFixed(1)}`); } },
     ], pick: 0,
   });
 }

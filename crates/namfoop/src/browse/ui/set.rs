@@ -621,7 +621,7 @@ pub(super) fn render_picking(s: &State, f: &mut Frame, area: Rect) {
 }
 
 /// Une fenêtre jaune centrée, de la largeur du texte.
-fn window(f: &mut Frame, area: Rect, title: &str, lines: Vec<Line<'static>>, min_w: u16) {
+pub(super) fn window(f: &mut Frame, area: Rect, title: &str, lines: Vec<Line<'static>>, min_w: u16) {
     let w = (lines.iter().map(|l| l.width()).max().unwrap_or(0) as u16 + 4).max(min_w).min(area.width);
     let h = (lines.len() as u16 + 2).min(area.height);
     let win = Rect {

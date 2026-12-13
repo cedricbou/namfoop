@@ -104,6 +104,8 @@ pub(in crate::browse::state) fn fingerprint(s: &State) -> Vec<(&'static str, Str
         ("quitter?", s.confirm_quit.to_string()),
         ("réponse", s.question_cursor.map(|i| i.to_string()).unwrap_or_default()),
         ("bascule?", s.confirm_switch.to_string()),
+        // la question se ferme sans phrase : sans elle, ses réponses paraîtraient inertes
+        ("revenir?", s.ask_revert.to_string()),
         ("aide", s.help.to_string()),
         // les surfaces au-dessus du jeu : sans elles, le retour au jeu paraîtrait inerte
         ("outils", s.tools.is_some().to_string()),
@@ -116,6 +118,11 @@ pub(in crate::browse::state) fn fingerprint(s: &State) -> Vec<(&'static str, Str
         ("toml", s.show_toml.to_string()),
         ("bandes", format!("{:?}", s.bands)),
         ("vumètres", s.show_meters.to_string()),
+        // « sans effets » et l'écoute isolée ne se disent plus : sans eux, `r` et `o` paraîtraient
+        // inertes, alors que le bandeau et le titre du sélecteur changent
+        ("sans effets", s.fx.bypass_all.to_string()),
+        ("bloc seul", s.picker.as_ref().is_some_and(|p| p.iso).to_string()),
+        ("écoute de l'actuel", s.picker.as_ref().is_some_and(|p| p.ab).to_string()),
         ("curseur chaîne", format!("{:?}", s.fx.cursor)),
         ("focus chaîne", format!("{:?}", s.fx.focus)),
         ("chaîne", format!("{:?}", s.fx.chain)),

@@ -1,9 +1,8 @@
 //! La **barre du bas** : les touches de l'écran où l'on est, dans l'ordre où l'on en a besoin.
 //!
 //! Son texte **n'est pas écrit ici** : il vient du champ `bar` de la table (`state/bindings/`),
-//! seule déclaration des touches. Ce fichier ne garde que ce qui est vraiment **dynamique** — un
-//! verbe qui change, une case qui n'apparaît que parfois, la tête de navigation de la Chaîne qui
-//! dépend de l'endroit du curseur. Une barre écrite à côté de la table diverge de `on_key` : une
+//! seule déclaration des touches. Ce fichier ne garde que ce qui est vraiment **dynamique** — le
+//! verbe d'`Entrée` dans la Chaîne, une case qui n'apparaît que parfois. Une barre écrite à côté de la table diverge de `on_key` : une
 //! touche annoncée mais morte, une touche traitée mais annoncée nulle part.
 //!
 //! Sa **mise en page** n'est pas ici non plus : ce fichier rend des données — les entrées et les
@@ -28,10 +27,10 @@ pub(super) fn keys(s: &State) -> (Vec<Entry>, Vec<Entry>) {
     let ctx = s.context();
     let split =
         |text: &str| text.split(GAP).filter(|e| !e.is_empty()).map(str::to_string).collect::<Vec<_>>();
-    let mut entries: Vec<Entry> = head(s, ctx).iter().flat_map(|h| split(h)).map(Entry::new).collect();
+    let mut entries: Vec<Entry> = head(s, ctx);
     let mut exits = Vec::new();
     for b in bindings(ctx).iter().filter(|b| !b.bar.is_empty() && shown(s, ctx, b)) {
-        let rest = if b.off.is_some_and(|off| off(s)) { theme::bar_off() } else { crate::bar::rest() };
+        let rest = look_of(b.off.is_none_or(|off| !off(s)));
         let targets: Vec<Target> = b
             .keys
             .iter()
@@ -46,21 +45,28 @@ pub(super) fn keys(s: &State) -> (Vec<Entry>, Vec<Entry>) {
     (entries, exits)
 }
 
-/// Ce qui ne peut pas être figé dans la table : un verbe qui change, la tête de navigation de la
-/// Chaîne. Garder ces trois cas en code vaut mieux que de rendre la table paramétrable.
-fn head(s: &State, ctx: Context) -> Vec<String> {
+/// Le style au repos d'une entrée : en clair si elle vaut ici, en gris sinon.
+fn look_of(here: bool) -> Style {
+    if here {
+        crate::bar::rest()
+    } else {
+        theme::bar_off()
+    }
+}
+
+/// Ce qui ne peut pas être figé dans la table : le verbe d'`Entrée` dans la Chaîne, qui suit le
+/// curseur (`régler`, ou `choisir` sur un modèle ou une IR). La tête prend la première ligne de la
+/// barre, avant les entrées fixées de la table.
+fn head(s: &State, ctx: Context) -> Vec<Entry> {
     match ctx {
-        // le sélecteur : le mot d'Échap dépend de ce qu'on a ajouté ou remplacé (§ 5)
-        Context::Picker => {
-            let esc = if s.picker.as_ref().is_some_and(|p| p.is_new) {
-                "Échap ne rien ajouter"
-            } else {
-                "Échap revenir à l'ancien"
-            };
-            vec![esc.to_string()]
-        }
-        // la Chaîne : la tête dit **où l'on est** dans le synoptique, donc elle suit le curseur
-        Context::Chain => vec![fx::chain_head(s)],
+        Context::Chain | Context::ChainMerge => fx::chain_head(s)
+            .into_iter()
+            .map(|(text, here, key)| Entry {
+                text: text.to_string(),
+                look: crate::notice::ui::style(&s.message, s.now(), &[Target::Key(key)], look_of(here)),
+                row: Some(0),
+            })
+            .collect(),
         _ => Vec::new(),
     }
 }

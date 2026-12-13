@@ -17,6 +17,9 @@ use super::IrChoice;
 
 pub use super::label::num;
 
+/// Ce que la Chaîne dit : le catalogue de ses messages, et la réponse d'un geste.
+pub mod says;
+
 /// Nombre maximal de branches d'un parallèle (ADR 0006).
 pub const MAX_BRANCHES: usize = dsp::split::MAX_BRANCHES;
 /// Coupure du crossover créé par `s` sur un `nam` (le cas « grave clair »).
@@ -139,19 +142,10 @@ impl Branch {
         Self { blocks, ..Default::default() }
     }
 
-    /// Gain affiché à droite de la branche : `muet`, sinon `−3 dB` avec `ø` et `S`.
+    /// Gain affiché à droite de la branche (`−3 dB`). Muet, solo et phase se lisent en mots dans
+    /// son en-tête (`ui::synoptic`).
     pub fn gain_text(&self) -> String {
-        if self.mute {
-            return "muet".into();
-        }
-        let mut s = crate::num::db_signed(self.gain_db, crate::num::decimals(self.gain_db));
-        if self.invert {
-            s += " ø";
-        }
-        if self.solo {
-            s += " S";
-        }
-        s
+        crate::num::db_signed(self.gain_db, crate::num::decimals(self.gain_db))
     }
 }
 
@@ -289,6 +283,20 @@ impl Cursor {
             | Cursor::Merge(t)
             | Cursor::Header { top: t, .. }
             | Cursor::Block { top: t, .. } => *t,
+        }
+    }
+
+    /// **Ce que ce repère désigne à l'écran**, comme cible d'un éclat : le bloc, le `◆`, l'en-tête
+    /// de la branche. La sortie `◇` n'est pas une cible : ce qui s'y refuse allume le `◆` ou le
+    /// curseur ; une chaîne vide désigne sa ligne `Chaîne vide`.
+    pub fn target(self) -> crate::notice::Target {
+        use crate::notice::Target;
+        match self {
+            Cursor::Empty => Target::Empty,
+            Cursor::Top(t) => Target::Block(t),
+            Cursor::Merge(_) => Target::Cursor,
+            Cursor::Header { top, b } => Target::Branch(top, b),
+            Cursor::Block { top, b, j } => Target::BranchBlock(top, b, j),
         }
     }
 
@@ -447,13 +455,17 @@ impl Chain {
 
     /// Repère du premier bloc `nam` (ou `ir`) : la cible par défaut des onglets Modèles et IR.
     pub fn first(&self, want_nam: bool) -> Option<Cursor> {
-        let ok = |l: &Leaf| if want_nam { l.is_nam() } else { l.is_ir() };
+        self.find(|l| if want_nam { l.is_nam() } else { l.is_ir() })
+    }
+
+    /// Repère du premier bloc qui satisfait `ok`, dans l'ordre de la série puis des branches.
+    pub fn find(&self, ok: impl Fn(&Leaf) -> bool) -> Option<Cursor> {
         for (t, b) in self.blocks.iter().enumerate() {
             match b {
                 Block::Leaf(l) if ok(l) => return Some(Cursor::Top(t)),
                 Block::Split(s) => {
                     for (k, br) in s.branches.iter().enumerate() {
-                        if let Some(j) = br.blocks.iter().position(ok) {
+                        if let Some(j) = br.blocks.iter().position(&ok) {
                             return Some(Cursor::Block { top: t, b: k, j });
                         }
                     }

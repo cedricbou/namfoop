@@ -28,18 +28,18 @@
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      « chaîne vide : rien à enregistrer »
+  'S'      [sans effet → écran vide]
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
-  'd'      « pas de preset : rien à quoi revenir »
+  'd'      [sans effet → preset]
   'e'      « son direct : pas de modèle à modifier »
   'h'      aide: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'n'      « la chaîne est déjà vierge : a ajoute un bloc »
+  'n'      [sans effet → écran vide]
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
-  'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
+  'z'      bandes: None → Some(true)
   inertes : ↑ ← Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · onglet IR
@@ -61,17 +61,17 @@
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      « chaîne vide : rien à enregistrer »
+  'S'      [sans effet → écran vide]
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
-  'd'      « pas de preset : rien à quoi revenir »
+  'd'      [sans effet → preset]
   'h'      aide: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'n'      « la chaîne est déjà vierge : a ajoute un bloc »
+  'n'      [sans effet → écran vide]
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
-  'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
+  'z'      bandes: None → Some(true)
   inertes : ↑ Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'a' 'c' 'e' 'i' 'm' 'o' 'p' 's' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · onglet Mélange
@@ -91,19 +91,19 @@
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      « chaîne vide : rien à enregistrer »
+  'S'      [sans effet → écran vide]
   'a'      → Play   « mélange : 0 IR »
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
-  'd'      « pas de preset : rien à quoi revenir »
+  'd'      [sans effet → preset]
   'h'      aide: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'n'      « la chaîne est déjà vierge : a ajoute un bloc »
+  'n'      [sans effet → écran vide]
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   's'      « mélange vide : espace sur une IR (onglet IR) pour l'ajouter »
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
-  'z'      « panneau Bandes affiché (z pour le masquer) »   bandes: None → Some(true)
+  'z'      bandes: None → Some(true)
   inertes : ↑ ↓ Maj+← Maj+→ Retour Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'i' 'm' 'o' 'p' 't' 'v' 'x' '{' '}' 'é'
 
 ## bibliothèque · saisie du filtre
@@ -161,200 +161,205 @@
   inertes : ← → Maj+← Maj+→ PgUp PgDn Retour Fin Début
 
 ## chaîne · vide
-  PgUp     « aucun preset enregistré : S enregistre la chaîne »
-  PgDn     « aucun preset enregistré : S enregistre la chaîne »
-  Entrée   « rien à régler ici »
-  Tab      « rien à régler ici »
-  Maj+Tab  « rien à régler ici »
+  PgUp     « ! Aucun preset enregistré » [attention → ligne]
+  PgDn     « ! Aucun preset enregistré » [attention → ligne]
+  Entrée   [sans effet → écran vide]
+  Tab      [sans effet → écran vide]
+  Maj+Tab  [sans effet → écran vide]
   Échap    [sans effet → barre q]
-  Retour   « chaîne vide »
-  Fin      « aucun preset enregistré : S enregistre la chaîne »
-  Début    « aucun preset enregistré : S enregistre la chaîne »
+  Retour   [sans effet → écran vide]
+  Fin      « ! Aucun preset enregistré » [attention → ligne]
+  Début    « ! Aucun preset enregistré » [attention → ligne]
   '*'      [info → tempo]
-  '+'      « + s'utilise dans un parallèle (s pour en créer un) »
-  ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: -1.0, tempo_bpm: 120.0 }
-  '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: 1.0, tempo_bpm: 120.0 }
+  '+'      [sans effet → écran vide]
+  ','      [info → volume]   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: -1.0, tempo_bpm: 120.0 }
+  '.'      [info → volume]   chaîne: Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 } → Chain { blocks: [], volume_db: 1.0, tempo_bpm: 120.0 }
   '1'      → Play   espace: Chain → Library
   '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
-  '='      « + s'utilise dans un parallèle (s pour en créer un) »
+  '='      [sans effet → écran vide]
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      « chaîne vide : rien à enregistrer »
+  'S'      [sans effet → écran vide]
+  '['      [sans effet → écran vide]
+  ']'      [sans effet → écran vide]
   'a'      catalogue: false → true
-  'b'      « b coupe un bloc »
-  'd'      « pas de preset : rien à quoi revenir »
+  'b'      [sans effet → écran vide]
+  'd'      [sans effet → preset]
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'm'      « m / o / p agissent sur une branche »
-  'n'      « la chaîne est déjà vierge : a ajoute un bloc »
-  'o'      « m / o / p agissent sur une branche »
-  'p'      « m / o / p agissent sur une branche »
+  'm'      [sans effet → écran vide]
+  'n'      [sans effet → écran vide]
+  'o'      [sans effet → écran vide]
+  'p'      [sans effet → écran vide]
   'q'      → Quit
-  'r'      « A/B : sans effets (r pour les remettre) »
-  's'      « chaîne vide : a pour ajouter un bloc »
+  'r'      sans effets: false → true
+  's'      [sans effet → écran vide]
   't'      toml: false → true
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
-  'v'      « vumètres masqués »   vumètres: true → false
-  'x'      « chaîne vide »
-  '{'      « { } déplace un bloc d'une branche à l'autre »
-  '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← → Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
+  'v'      vumètres: true → false
+  'x'      [sans effet → écran vide]
+  '{'      [sans effet → écran vide]
+  '}'      [sans effet → écran vide]
+  inertes : ↑ ↓ ← → Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' 'c' 'e' 'z' 'é'
 
 ## chaîne · trois blocs
   →        curseur chaîne: Top(0) → Top(1)
-  PgUp     « aucun preset enregistré : S enregistre la chaîne »
-  PgDn     « aucun preset enregistré : S enregistre la chaîne »
+  PgUp     « ! Aucun preset enregistré » [attention → ligne]
+  PgDn     « ! Aucun preset enregistré » [attention → ligne]
   Entrée   sélecteur: false → true
-  Tab      « Entrée pour choisir le modèle de ce bloc »
-  Maj+Tab  « Entrée pour choisir le modèle de ce bloc »
+  Tab      [sans effet → barre Enter]
+  Maj+Tab  [sans effet → barre Enter]
   Échap    [sans effet → barre q]
-  Retour   « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
-  Fin      « aucun preset enregistré : S enregistre la chaîne »
-  Début    « aucun preset enregistré : S enregistre la chaîne »
+  Retour   « Modèle retiré » [info → ligne]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
+  Fin      « ! Aucun preset enregistré » [attention → ligne]
+  Début    « ! Aucun preset enregistré » [attention → ligne]
   '*'      [info → tempo]
-  '+'      « + s'utilise dans un parallèle (s pour en créer un) »
-  ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  '+'      [sans effet → barre +]
+  ','      [info → volume]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  '.'      [info → volume]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
   '1'      → Play   espace: Chain → Library
   '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
-  '='      « + s'utilise dans un parallèle (s pour en créer un) »
+  '='      [sans effet → barre +]
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
   'S'      nom: None → Some("800D Modern + 3 blocs")
-  ']'      curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
+  '['      [sans effet → curseur]
+  ']'      [info → bloc 2]   curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
   'a'      catalogue: false → true
-  'b'      « nam·800D Modern coupé »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: false }),…
-  'd'      « pas de preset : rien à quoi revenir »
+  'b'      [info → bloc 1]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: false }),…
+  'd'      [sans effet → preset]
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'm'      « m / o / p agissent sur une branche »
-  'n'      → Play   « nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant) »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
-  'o'      « m / o / p agissent sur une branche »
-  'p'      « m / o / p agissent sur une branche »
+  'm'      [sans effet → barre m]
+  'n'      → Play   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
+  'o'      [sans effet → curseur]
+  'p'      [sans effet → curseur]
   'q'      → Quit
-  'r'      « A/B : sans effets (r pour les remettre) »
-  's'      « parallèle créé : crossover 150 Hz, grave = son direct, aigu = nam·800D Modern › ir·Powerhouse 410 »   curseur chaîne: Top(0) → Block { top: 0, b: 1, j: 0 }   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
+  'r'      sans effets: false → true
+  's'      [info → parallèle 1]   curseur chaîne: Top(0) → Block { top: 0, b: 1, j: 0 }   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   't'      toml: false → true
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
-  'v'      « vumètres masqués »   vumètres: true → false
-  'x'      « nam·800D Modern retiré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
-  '{'      « { } déplace un bloc d'une branche à l'autre »
-  '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' 'c' 'e' 'z' 'é'
+  'v'      vumètres: true → false
+  'x'      « Modèle retiré » [info → ligne]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Ir { ir: Item(2), on: true }), Leaf…
+  '{'      [sans effet → curseur]
+  '}'      [sans effet → curseur]
+  inertes : ↑ ↓ ← Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' 'c' 'e' 'z' 'é'
 
 ## chaîne · un set actif (les espaces sont indépendants)
-  PgUp     → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
-  PgDn     → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  PgUp     → Play   [info → preset]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  PgDn     → Play   [info → preset]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
   Entrée   sélecteur: false → true
-  Tab      « Entrée pour choisir le modèle de ce bloc »
-  Maj+Tab  « Entrée pour choisir le modèle de ce bloc »
+  Tab      [sans effet → barre Enter]
+  Maj+Tab  [sans effet → barre Enter]
   Échap    [sans effet → barre q]
-  Retour   « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
-  Fin      → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
-  Début    → Play   « preset « Chill verse » chargé (1/2) »   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  Retour   « Modèle retiré » [info → ligne]   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
+  Fin      → Play   [info → preset]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  Début    → Play   [info → preset]   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
   '*'      [info → tempo]
-  '+'      « + s'utilise dans un parallèle (s pour en créer un) »
-  ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
-  '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
+  '+'      [sans effet → barre +]
+  ','      [info → volume]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
+  '.'      [info → volume]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
   '1'      → Play   espace: Chain → Library
   '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
-  '='      « + s'utilise dans un parallèle (s pour en créer un) »
+  '='      [sans effet → barre +]
   '?'      aide: false → true
   'P'      banque: false → true
   'S'      nom: None → Some("Punk chorus")
+  '['      [sans effet → curseur]
+  ']'      [sans effet → curseur]
   'a'      catalogue: false → true
-  'b'      « nam·B7K Ultra coupé »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: false })]…
-  'd'      « « Punk chorus » est tel qu'enregistré : rien à défaire »
+  'b'      [info → bloc 1]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: false })]…
+  'd'      [sans effet → preset]
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'm'      « m / o / p agissent sur une branche »
-  'n'      → Play   « nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant) »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → None
-  'o'      « m / o / p agissent sur une branche »
-  'p'      « m / o / p agissent sur une branche »
+  'm'      [sans effet → barre m]
+  'n'      → Play   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }   preset: Some(PresetRef { name: "Punk chorus", path: "/x/a.preset.… → None
+  'o'      [sans effet → curseur]
+  'p'      [sans effet → curseur]
   'q'      → Quit
-  'r'      « A/B : sans effets (r pour les remettre) »
-  's'      « parallèle créé : crossover 150 Hz, grave = son direct, aigu = nam·B7K Ultra »   curseur chaîne: Top(0) → Block { top: 0, b: 1, j: 0 }   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
+  'r'      sans effets: false → true
+  's'      [info → parallèle 1]   curseur chaîne: Top(0) → Block { top: 0, b: 1, j: 0 }   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   't'      toml: false → true
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
-  'v'      « vumètres masqués »   vumètres: true → false
-  'x'      « nam·B7K Ultra retiré »   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
-  '{'      « { } déplace un bloc d'une branche à l'autre »
-  '}'      « { } déplace un bloc d'une branche à l'autre »
-  inertes : ↑ ↓ ← → Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' '[' ']' 'c' 'e' 'z' 'é'
+  'v'      vumètres: true → false
+  'x'      « Modèle retiré » [info → ligne]   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
+  '{'      [sans effet → curseur]
+  '}'      [sans effet → curseur]
+  inertes : ↑ ↓ ← → Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' 'c' 'e' 'z' 'é'
 
 ## chaîne · réglages d'un effet
-  ←        « reverb : decay = 1.4 s »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  →        « reverb : decay = 1.6 s »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  Maj+←    « reverb : decay = 1.49 s »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  Maj+→    « reverb : decay = 1.51 s »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  PgUp     « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
-  PgDn     « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
+  ←        [info → valeur]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  →        [info → valeur]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  Maj+←    [info → valeur]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  Maj+→    [info → valeur]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  PgUp     « ! Aucun preset enregistré » [attention → ligne]   focus chaîne: Params → Chain
+  PgDn     « ! Aucun preset enregistré » [attention → ligne]   focus chaîne: Params → Chain
   Entrée   focus chaîne: Params → Chain
-  Tab      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  Maj+Tab  « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  Tab      [sans effet → barre Esc]
+  Maj+Tab  [sans effet → barre Esc]
   Échap    focus chaîne: Params → Chain
-  Retour   « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  Fin      « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
-  Début    « aucun preset enregistré : S enregistre la chaîne »   focus chaîne: Params → Chain
-  Espace   « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  Retour   [sans effet → barre Esc]
+  Fin      « ! Aucun preset enregistré » [attention → ligne]   focus chaîne: Params → Chain
+  Début    « ! Aucun preset enregistré » [attention → ligne]   focus chaîne: Params → Chain
+  Espace   [sans effet → barre Esc]
   '*'      [info → tempo]
-  '+'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  '-'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  '/'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  '+'      [sans effet → barre Esc]
+  ','      [info → volume]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  '-'      [sans effet → barre Esc]
+  '.'      [info → volume]   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
+  '/'      [sans effet → barre Esc]
   '1'      → Play   espace: Chain → Library
   '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
-  '='      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  '='      [sans effet → barre Esc]
   '?'      aide: false → true
-  'L'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'L'      [sans effet → barre Esc]
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'Q'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'R'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'Q'      [sans effet → barre Esc]
+  'R'      [sans effet → barre Esc]
   'S'      nom: None → Some("800D Modern + 3 blocs")
-  'T'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'X'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  '['      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  ']'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'a'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'b'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'c'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'd'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'e'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'T'      [sans effet → barre Esc]
+  'X'      [sans effet → barre Esc]
+  '['      [sans effet → barre Esc]
+  ']'      [sans effet → barre Esc]
+  'a'      [sans effet → barre Esc]
+  'b'      [sans effet → barre Esc]
+  'c'      [sans effet → barre Esc]
+  'd'      [sans effet → barre Esc]
+  'e'      [sans effet → barre Esc]
   'h'      aide: false → true
-  'i'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'i'      [sans effet → barre Esc]
   'j'      focus chaîne: Params → Chain
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'm'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'n'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'o'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'p'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'm'      [sans effet → barre Esc]
+  'n'      [sans effet → barre Esc]
+  'o'      [sans effet → barre Esc]
+  'p'      [sans effet → barre Esc]
   'q'      → Quit
-  'r'      « A/B : sans effets (r pour les remettre) »
-  's'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  't'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'r'      sans effets: false → true
+  's'      [sans effet → barre Esc]
+  't'      [sans effet → barre Esc]
   'u'      « u → basse coupée, accordeur »   accordeur: false → true   focus chaîne: Params → Chain
-  'v'      « vumètres masqués »   vumètres: true → false
-  'x'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'z'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  '{'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  '}'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
-  'é'      « rien ne s'édite depuis les réglages : Échap revient à la chaîne »
+  'v'      vumètres: true → false
+  'x'      [sans effet → barre Esc]
+  'z'      [sans effet → barre Esc]
+  '{'      [sans effet → barre Esc]
+  '}'      [sans effet → barre Esc]
+  'é'      [sans effet → barre Esc]
   inertes : ↑ ↓
 
 ## chaîne · catalogue de blocs
   Entrée   sélecteur: false → true   catalogue: true → false   curseur chaîne: Top(0) → Top(1)   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), …
-  Échap    « ajout annulé »   catalogue: true → false
+  Échap    catalogue: true → false
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## bibliothèque · fenêtre « mettre dans la chaîne »
@@ -407,8 +412,8 @@
   '?'      aide: false → true
   'L'      → ListSets   fenêtre L: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      « chaîne vide : rien à enregistrer »
-  'd'      « pas de preset : rien à quoi revenir »
+  'S'      [sans effet → écran vide]
+  'd'      [sans effet → preset]
   'e'      « aucun set à éditer : L pour en choisir un »
   'h'      aide: false → true
   'i'      « aucun set : L pour en choisir un »
@@ -440,7 +445,7 @@
   'L'      → ListSets   fenêtre L: false → true
   'P'      banque: false → true
   'S'      nom: None → Some("Punk chorus")
-  'd'      « « Punk chorus » est tel qu'enregistré : rien à défaire »
+  'd'      [sans effet → preset]
   'e'      « ✎ édition du set : a morceau · + son · S enregistrer · Échap sortir »   édition: None → Some((Sound((0, 0)), None, None, false))
   'h'      aide: false → true
   'i'      set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 0, [0]))
@@ -634,7 +639,7 @@
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'n' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## banque de presets (P)
-  Entrée   → Play   « preset « Chill verse » chargé (1/2) »   banque: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  Entrée   → Play   [info → preset]   banque: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
   Échap    banque: true → false
   '*'      [info → tempo]   banque: true → false
   '1'      → Play   espace: Chain → Library   banque: true → false
@@ -645,67 +650,67 @@
   'h'      aide: false → true
   'j'      banque: true → false
   'k'      « ! Aucune sortie pour le clic » [attention → clic]   banque: true → false
-  'n'      → Play   « nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant) »   banque: true → false   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
+  'n'      → Play   banque: true → false   curseur chaîne: Top(0) → Empty   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: true }), … → Chain { blocks: [], volume_db: 0.0, tempo_bpm: 120.0 }
   'q'      → Quit   banque: true → false
   'u'      « u → basse coupée, accordeur »   banque: true → false   accordeur: false → true
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Tab Maj+Tab Retour Fin Début Espace '+' ',' '-' '.' '/' '=' 'L' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'i' 'm' 'o' 'p' 'r' 's' 't' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · sélecteur sur place (Entrée sur un nam)
-  ←        « valide (Entrée) ou annule (Échap) le choix d'abord »
-  →        « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Maj+←    « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Maj+→    « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Entrée   « nam·800D Modern : « 800D Modern » gardé »   sélecteur: true → false
-  Tab      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Maj+Tab  « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Échap    « retour à « 800D Modern » »   sélecteur: true → false
-  Retour   « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Fin      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Début    « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Espace   « valide (Entrée) ou annule (Échap) le choix d'abord »
+  ←        [sans effet → titre]
+  →        [sans effet → titre]
+  Maj+←    [sans effet → titre]
+  Maj+→    [sans effet → titre]
+  Entrée   [info → bloc 1]   sélecteur: true → false
+  Tab      [sans effet → titre]
+  Maj+Tab  [sans effet → titre]
+  Échap    sélecteur: true → false
+  Retour   [sans effet → titre]
+  Fin      [sans effet → titre]
+  Début    [sans effet → titre]
+  Espace   [sans effet → titre]
   '*'      [info → tempo]   sélecteur: true → false
-  '+'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  ','      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  '-'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  '.'      « valide (Entrée) ou annule (Échap) le choix d'abord »
+  '+'      [sans effet → titre]
+  ','      [sans effet → titre]
+  '-'      [sans effet → titre]
+  '.'      [sans effet → titre]
   '1'      → Play   espace: Chain → Library   sélecteur: true → false
   '2'      sélecteur: true → false
   '3'      → Play   espace: Chain → Set   sélecteur: true → false
-  '='      « valide (Entrée) ou annule (Échap) le choix d'abord »
+  '='      [sans effet → titre]
   '?'      aide: false → true
-  'L'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'P'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'Q'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'R'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'S'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'T'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'X'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  '['      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  ']'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'a'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'b'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'c'      « c compare l'actuel et l'essai : choisis d'abord un autre modèle avec ↑↓ »
-  'd'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'e'      « calibrer (e) se fait dans la Bibliothèque (1), sur le modèle »
+  'L'      [sans effet → titre]
+  'P'      [sans effet → titre]
+  'Q'      [sans effet → titre]
+  'R'      [sans effet → titre]
+  'S'      [sans effet → titre]
+  'T'      [sans effet → titre]
+  'X'      [sans effet → titre]
+  '['      [sans effet → titre]
+  ']'      [sans effet → titre]
+  'a'      [sans effet → titre]
+  'b'      [sans effet → titre]
+  'c'      [sans effet → barre Up]
+  'd'      [sans effet → titre]
+  'e'      [sans effet → espace 1]
   'h'      aide: false → true
-  'i'      « valide (Entrée) ou annule (Échap) le choix d'abord »
+  'i'      [sans effet → titre]
   'j'      sélecteur: true → false
   'k'      « ! Aucune sortie pour le clic » [attention → clic]   sélecteur: true → false
-  'm'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'n'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'o'      « écoute isolée : ce bloc et son voisin, sans les effets (o pour revenir) »
-  'p'      « valide (Entrée) ou annule (Échap) le choix d'abord »
+  'm'      [sans effet → titre]
+  'n'      [sans effet → titre]
+  'o'      bloc seul: false → true
+  'p'      [sans effet → titre]
   'q'      → Quit   sélecteur: true → false
-  'r'      « A/B : sans effets (r) »
-  's'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  't'      « valide (Entrée) ou annule (Échap) le choix d'abord »
+  'r'      sans effets: false → true
+  's'      [sans effet → titre]
+  't'      [sans effet → titre]
   'u'      « u → basse coupée, accordeur »   sélecteur: true → false   accordeur: false → true
-  'v'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'x'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'z'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  '{'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  '}'      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  'é'      « valide (Entrée) ou annule (Échap) le choix d'abord »
+  'v'      [sans effet → titre]
+  'x'      [sans effet → titre]
+  'z'      [sans effet → titre]
+  '{'      [sans effet → titre]
+  '}'      [sans effet → titre]
+  'é'      [sans effet → titre]
   inertes : ↑ ↓ PgUp PgDn '/'
 
 ## éditeur d'un modèle (e)
@@ -722,64 +727,64 @@
 ## confirmation « non enregistré » (bascule de preset)
   ↑        réponse:  → 1
   ↓        réponse:  → 2
-  ←        « on reste sur cette chaîne »   bascule?: true → false
-  →        « on reste sur cette chaîne »   bascule?: true → false
-  Maj+←    « on reste sur cette chaîne »   bascule?: true → false
-  Maj+→    « on reste sur cette chaîne »   bascule?: true → false
-  PgUp     « on reste sur cette chaîne »   bascule?: true → false
-  PgDn     « on reste sur cette chaîne »   bascule?: true → false
-  Entrée   → Play   « preset « Chill verse » chargé (1/2) »   bascule?: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: false }),… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
-  Tab      « on reste sur cette chaîne »   bascule?: true → false
-  Maj+Tab  « on reste sur cette chaîne »   bascule?: true → false
-  Échap    « on reste sur cette chaîne »   bascule?: true → false
-  Retour   « on reste sur cette chaîne »   bascule?: true → false
-  Fin      « on reste sur cette chaîne »   bascule?: true → false
-  Début    « on reste sur cette chaîne »   bascule?: true → false
-  Espace   « on reste sur cette chaîne »   bascule?: true → false
-  '*'      « on reste sur cette chaîne »   bascule?: true → false
-  '+'      « on reste sur cette chaîne »   bascule?: true → false
-  ','      « on reste sur cette chaîne »   bascule?: true → false
-  '-'      « on reste sur cette chaîne »   bascule?: true → false
-  '.'      « on reste sur cette chaîne »   bascule?: true → false
-  '/'      « on reste sur cette chaîne »   bascule?: true → false
-  '1'      « on reste sur cette chaîne »   bascule?: true → false
-  '2'      « on reste sur cette chaîne »   bascule?: true → false
-  '3'      « on reste sur cette chaîne »   bascule?: true → false
-  '='      « on reste sur cette chaîne »   bascule?: true → false
-  '?'      « on reste sur cette chaîne »   bascule?: true → false
-  'L'      « on reste sur cette chaîne »   bascule?: true → false
-  'P'      « on reste sur cette chaîne »   bascule?: true → false
-  'Q'      « on reste sur cette chaîne »   bascule?: true → false
-  'R'      « on reste sur cette chaîne »   bascule?: true → false
+  ←        bascule?: true → false
+  →        bascule?: true → false
+  Maj+←    bascule?: true → false
+  Maj+→    bascule?: true → false
+  PgUp     bascule?: true → false
+  PgDn     bascule?: true → false
+  Entrée   → Play   [info → preset]   bascule?: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: false }),… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  Tab      bascule?: true → false
+  Maj+Tab  bascule?: true → false
+  Échap    bascule?: true → false
+  Retour   bascule?: true → false
+  Fin      bascule?: true → false
+  Début    bascule?: true → false
+  Espace   bascule?: true → false
+  '*'      bascule?: true → false
+  '+'      bascule?: true → false
+  ','      bascule?: true → false
+  '-'      bascule?: true → false
+  '.'      bascule?: true → false
+  '/'      bascule?: true → false
+  '1'      bascule?: true → false
+  '2'      bascule?: true → false
+  '3'      bascule?: true → false
+  '='      bascule?: true → false
+  '?'      bascule?: true → false
+  'L'      bascule?: true → false
+  'P'      bascule?: true → false
+  'Q'      bascule?: true → false
+  'R'      bascule?: true → false
   'S'      nom: None → Some("800D Modern + 3 blocs")   bascule?: true → false
-  'T'      « on reste sur cette chaîne »   bascule?: true → false
-  'X'      « on reste sur cette chaîne »   bascule?: true → false
-  '['      « on reste sur cette chaîne »   bascule?: true → false
-  ']'      « on reste sur cette chaîne »   bascule?: true → false
-  'a'      « on reste sur cette chaîne »   bascule?: true → false
-  'b'      « on reste sur cette chaîne »   bascule?: true → false
-  'c'      « on reste sur cette chaîne »   bascule?: true → false
-  'd'      « on reste sur cette chaîne »   bascule?: true → false
-  'e'      « on reste sur cette chaîne »   bascule?: true → false
-  'h'      « on reste sur cette chaîne »   bascule?: true → false
-  'i'      « on reste sur cette chaîne »   bascule?: true → false
-  'j'      « on reste sur cette chaîne »   bascule?: true → false
-  'k'      « on reste sur cette chaîne »   bascule?: true → false
-  'm'      « on reste sur cette chaîne »   bascule?: true → false
-  'n'      « on reste sur cette chaîne »   bascule?: true → false
-  'o'      « on reste sur cette chaîne »   bascule?: true → false
-  'p'      « on reste sur cette chaîne »   bascule?: true → false
-  'q'      « on reste sur cette chaîne »   bascule?: true → false
-  'r'      « on reste sur cette chaîne »   bascule?: true → false
-  's'      « on reste sur cette chaîne »   bascule?: true → false
-  't'      « on reste sur cette chaîne »   bascule?: true → false
-  'u'      « on reste sur cette chaîne »   bascule?: true → false
-  'v'      « on reste sur cette chaîne »   bascule?: true → false
-  'x'      « on reste sur cette chaîne »   bascule?: true → false
-  'z'      « on reste sur cette chaîne »   bascule?: true → false
-  '{'      « on reste sur cette chaîne »   bascule?: true → false
-  '}'      « on reste sur cette chaîne »   bascule?: true → false
-  'é'      « on reste sur cette chaîne »   bascule?: true → false
+  'T'      bascule?: true → false
+  'X'      bascule?: true → false
+  '['      bascule?: true → false
+  ']'      bascule?: true → false
+  'a'      bascule?: true → false
+  'b'      bascule?: true → false
+  'c'      bascule?: true → false
+  'd'      bascule?: true → false
+  'e'      bascule?: true → false
+  'h'      bascule?: true → false
+  'i'      bascule?: true → false
+  'j'      bascule?: true → false
+  'k'      bascule?: true → false
+  'm'      bascule?: true → false
+  'n'      bascule?: true → false
+  'o'      bascule?: true → false
+  'p'      bascule?: true → false
+  'q'      bascule?: true → false
+  'r'      bascule?: true → false
+  's'      bascule?: true → false
+  't'      bascule?: true → false
+  'u'      bascule?: true → false
+  'v'      bascule?: true → false
+  'x'      bascule?: true → false
+  'z'      bascule?: true → false
+  '{'      bascule?: true → false
+  '}'      bascule?: true → false
+  'é'      bascule?: true → false
   inertes : 
 
 ## saisie du nom (S)
@@ -1152,56 +1157,56 @@
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Échap Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · sélecteur sur place · saisie du filtre (/)
-  Tab      « valide (Entrée) ou annule (Échap) le choix d'abord »
-  Maj+Tab  « valide (Entrée) ou annule (Échap) le choix d'abord »
+  Tab      [sans effet → titre]
+  Maj+Tab  [sans effet → titre]
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Échap Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' '?' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'a' 'b' 'c' 'd' 'e' 'h' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 'q' 'r' 's' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## chaîne · sortie d'un parallèle (◇)
   ↑        curseur chaîne: Merge(0) → Top(0)
   ←        curseur chaîne: Merge(0) → Header { top: 0, b: 0 }
   →        curseur chaîne: Merge(0) → Top(1)
-  PgUp     « aucun preset enregistré : S enregistre la chaîne »
-  PgDn     « aucun preset enregistré : S enregistre la chaîne »
-  Entrée   « la sortie somme les branches ; ses réglages propres (niveau, mix) viendront »
-  Tab      « la sortie somme les branches ; ses réglages propres (niveau, mix) viendront »
-  Maj+Tab  « la sortie somme les branches ; ses réglages propres (niveau, mix) viendront »
+  PgUp     « ! Aucun preset enregistré » [attention → ligne]
+  PgDn     « ! Aucun preset enregistré » [attention → ligne]
+  Entrée   [sans effet → curseur]
+  Tab      [sans effet → curseur]
+  Maj+Tab  [sans effet → curseur]
   Échap    [sans effet → barre q]
-  Retour   « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  Fin      « aucun preset enregistré : S enregistre la chaîne »
-  Début    « aucun preset enregistré : S enregistre la chaîne »
+  Retour   [sans effet → bloc 1]
+  Fin      « ! Aucun preset enregistré » [attention → ligne]
+  Début    « ! Aucun preset enregistré » [attention → ligne]
   '*'      [info → tempo]
-  '+'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  ','      « volume du preset -1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
-  '.'      « volume du preset +1 dB — après l'alignement sur le DI, S pour l'enregistrer »   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
+  '+'      [sans effet → bloc 1]
+  ','      [info → volume]   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
+  '.'      [info → volume]   chaîne: Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0… → Chain { blocks: [Split(Split { mode: Bands, freqs: [150.0…
   '1'      → Play   espace: Chain → Library
   '2'      [sans effet → espace 2]
   '3'      → Play   espace: Chain → Set
-  '='      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  '='      [sans effet → bloc 1]
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
   'S'      nom: None → Some("800D Modern + 3 blocs")
-  '['      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  ']'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  '['      [sans effet → bloc 1]
+  ']'      [sans effet → bloc 1]
   'a'      catalogue: false → true
-  'b'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  'd'      « pas de preset : rien à quoi revenir »
+  'b'      [sans effet → bloc 1]
+  'd'      [sans effet → preset]
   'h'      aide: false → true
   'i'      catalogue: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'm'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  'm'      [sans effet → bloc 1]
   'n'      bascule?: false → true
-  'o'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  'p'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  'o'      [sans effet → bloc 1]
+  'p'      [sans effet → bloc 1]
   'q'      quitter?: false → true
-  'r'      « A/B : sans effets (r pour les remettre) »
-  's'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  'r'      sans effets: false → true
+  's'      [sans effet → bloc 1]
   't'      toml: false → true
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
-  'v'      « vumètres masqués »   vumètres: true → false
-  'x'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  '{'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
-  '}'      « sortie du parallèle : a ajoute après lui · ↑ pour le régler, le déplacer ou le défaire (◆) »
+  'v'      vumètres: true → false
+  'x'      [sans effet → bloc 1]
+  '{'      [sans effet → bloc 1]
+  '}'      [sans effet → bloc 1]
   inertes : ↓ Maj+← Maj+→ Espace '-' '/' 'L' 'Q' 'R' 'T' 'X' 'c' 'e' 'z' 'é'
 
 ## outils · 4 tenu au pied
@@ -1421,7 +1426,7 @@
   'P'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'Q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'R'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'S'      « chaîne vide : rien à enregistrer »
+  'S'      [sans effet → écran vide]
   'T'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'X'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '['      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1429,7 +1434,7 @@
   'a'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'b'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'c'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'd'      « pas de preset : rien à quoi revenir »
+  'd'      [sans effet → preset]
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1455,64 +1460,64 @@
 ## question « revenir au preset enregistré » (d)
   ↑        réponse:  → 0
   ↓        réponse:  → 1
-  ←        « réglages de « Punk chorus » gardés »
-  →        « réglages de « Punk chorus » gardés »
-  Maj+←    « réglages de « Punk chorus » gardés »
-  Maj+→    « réglages de « Punk chorus » gardés »
-  PgUp     « réglages de « Punk chorus » gardés »
-  PgDn     « réglages de « Punk chorus » gardés »
-  Entrée   « réglages de « Punk chorus » gardés »
-  Tab      « réglages de « Punk chorus » gardés »
-  Maj+Tab  « réglages de « Punk chorus » gardés »
-  Échap    « réglages de « Punk chorus » gardés »
-  Retour   « réglages de « Punk chorus » gardés »
-  Fin      « réglages de « Punk chorus » gardés »
-  Début    « réglages de « Punk chorus » gardés »
-  Espace   « réglages de « Punk chorus » gardés »
-  '*'      « réglages de « Punk chorus » gardés »
-  '+'      « réglages de « Punk chorus » gardés »
-  ','      « réglages de « Punk chorus » gardés »
-  '-'      « réglages de « Punk chorus » gardés »
-  '.'      « réglages de « Punk chorus » gardés »
-  '/'      « réglages de « Punk chorus » gardés »
-  '1'      « réglages de « Punk chorus » gardés »
-  '2'      « réglages de « Punk chorus » gardés »
-  '3'      « réglages de « Punk chorus » gardés »
-  '='      « réglages de « Punk chorus » gardés »
-  '?'      « réglages de « Punk chorus » gardés »
-  'L'      « réglages de « Punk chorus » gardés »
-  'P'      « réglages de « Punk chorus » gardés »
-  'Q'      « réglages de « Punk chorus » gardés »
-  'R'      → Play   « « Punk chorus » revenu tel qu'enregistré »   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
-  'S'      « réglages de « Punk chorus » gardés »
-  'T'      « réglages de « Punk chorus » gardés »
-  'X'      « réglages de « Punk chorus » gardés »
-  '['      « réglages de « Punk chorus » gardés »
-  ']'      « réglages de « Punk chorus » gardés »
-  'a'      « réglages de « Punk chorus » gardés »
-  'b'      « réglages de « Punk chorus » gardés »
-  'c'      « réglages de « Punk chorus » gardés »
-  'd'      « réglages de « Punk chorus » gardés »
-  'e'      « réglages de « Punk chorus » gardés »
-  'h'      « réglages de « Punk chorus » gardés »
-  'i'      « réglages de « Punk chorus » gardés »
-  'j'      « réglages de « Punk chorus » gardés »
-  'k'      « réglages de « Punk chorus » gardés »
-  'm'      « réglages de « Punk chorus » gardés »
-  'n'      « réglages de « Punk chorus » gardés »
-  'o'      « réglages de « Punk chorus » gardés »
-  'p'      « réglages de « Punk chorus » gardés »
-  'q'      « réglages de « Punk chorus » gardés »
-  'r'      « réglages de « Punk chorus » gardés »
-  's'      « réglages de « Punk chorus » gardés »
-  't'      « réglages de « Punk chorus » gardés »
-  'u'      « réglages de « Punk chorus » gardés »
-  'v'      « réglages de « Punk chorus » gardés »
-  'x'      « réglages de « Punk chorus » gardés »
-  'z'      « réglages de « Punk chorus » gardés »
-  '{'      « réglages de « Punk chorus » gardés »
-  '}'      « réglages de « Punk chorus » gardés »
-  'é'      « réglages de « Punk chorus » gardés »
+  ←        revenir?: true → false
+  →        revenir?: true → false
+  Maj+←    revenir?: true → false
+  Maj+→    revenir?: true → false
+  PgUp     revenir?: true → false
+  PgDn     revenir?: true → false
+  Entrée   revenir?: true → false
+  Tab      revenir?: true → false
+  Maj+Tab  revenir?: true → false
+  Échap    revenir?: true → false
+  Retour   revenir?: true → false
+  Fin      revenir?: true → false
+  Début    revenir?: true → false
+  Espace   revenir?: true → false
+  '*'      revenir?: true → false
+  '+'      revenir?: true → false
+  ','      revenir?: true → false
+  '-'      revenir?: true → false
+  '.'      revenir?: true → false
+  '/'      revenir?: true → false
+  '1'      revenir?: true → false
+  '2'      revenir?: true → false
+  '3'      revenir?: true → false
+  '='      revenir?: true → false
+  '?'      revenir?: true → false
+  'L'      revenir?: true → false
+  'P'      revenir?: true → false
+  'Q'      revenir?: true → false
+  'R'      → Play   [info → preset]   revenir?: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…
+  'S'      revenir?: true → false
+  'T'      revenir?: true → false
+  'X'      revenir?: true → false
+  '['      revenir?: true → false
+  ']'      revenir?: true → false
+  'a'      revenir?: true → false
+  'b'      revenir?: true → false
+  'c'      revenir?: true → false
+  'd'      revenir?: true → false
+  'e'      revenir?: true → false
+  'h'      revenir?: true → false
+  'i'      revenir?: true → false
+  'j'      revenir?: true → false
+  'k'      revenir?: true → false
+  'm'      revenir?: true → false
+  'n'      revenir?: true → false
+  'o'      revenir?: true → false
+  'p'      revenir?: true → false
+  'q'      revenir?: true → false
+  'r'      revenir?: true → false
+  's'      revenir?: true → false
+  't'      revenir?: true → false
+  'u'      revenir?: true → false
+  'v'      revenir?: true → false
+  'x'      revenir?: true → false
+  'z'      revenir?: true → false
+  '{'      revenir?: true → false
+  '}'      revenir?: true → false
+  'é'      revenir?: true → false
   inertes : 
 
 ## accordeur · dans le Set (u)

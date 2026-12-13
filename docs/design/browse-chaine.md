@@ -6,6 +6,10 @@ vumètres, navigation, édition, réglages, enregistrement d'un preset. Décisio
 et le **sélecteur sur place** d'un bloc `nam` / `ir` sont dans
 [`browse-espaces.md`](browse-espaces.md) ; l'espace Set dans [`set.md`](set.md).
 
+**Ce que l'écran dit** — l'en-tête, les titres, la barre, les éclats et les messages — est dans
+[`regles-interface.md`](regles-interface.md) § 14, qui remplace les messages qu'écrivait ce fichier ;
+ce fichier garde le **comportement**.
+
 Ce qui **fait foi** pour le comportement : le code et l'oracle du clavier
 (`crates/namfoop/src/browse/state/keyboard.ref.txt`), qui sont vérifiés à chaque commit. La maquette
 [`browse-chaine.html`](browse-chaine.html) est une **illustration** validée avec l'utilisateur
@@ -49,28 +53,24 @@ IN ─ hpf 30 ─ comp 4:1 ─ ◆─┬─ propre ─ lpf 250 ─ comp 8:1 ─�
   `150–600 Hz`, `> 600 Hz`.
 - Branche vide : `son direct` (en gris italique).
 - Sortie du parallèle : `◇` juste après la colonne des gains, sur la ligne de la branche 1.
-- Gain : `-3 dB`, `+2 dB`, suivi de ` ø` si la polarité est inversée et de ` S` si solo ; `muet` à la
-  place si muette.
+- Gain : `−3 dB`, `+2 dB`. L'en-tête de la branche porte `muet`, `solo` ou `phase` quand ils sont mis.
 - Étiquettes de blocs : `nam·<modèle>`, `ir·<ir>`, `lpf <freq>`, `hpf <freq>`, `comp <ratio>:1`,
   `gate <seuil>`, sinon le nom de l'effet.
 - Couleurs : effets en clair, `nam` / `ir` en blanc gras, `◆` en jaune gras, en-têtes de branche en
-  blanc gras, traits en gris. Bloc coupé : gris barré. Branche muette, ou hors solo quand une
-  branche est en solo : toute la ligne assombrie. Curseur : fond cyan.
-- Chaîne vide : `IN ─ (chaîne vide : a pour ajouter) ─ OUT`.
-- **Volume du preset** (`,` / `.`), en gris, **après** l'étage d'alignement et juste avant
-  `OUT` : `─ volume +3 dB ─ OUT`. C'est l'ordre du signal. Comme l'alignement, ce n'est pas un bloc
-  (pas de curseur, pas de vumètre) ; il disparaît au neutre, et se lit aussi dans l'en-tête.
-- **Alignement de niveau sur le DI** (`level = "match"`), en bout de chaîne juste avant `OUT`, en
-  gris : `─ niveau DI -11.1 dB ─ OUT`. Ce n'est **pas un bloc** : pas de curseur dessus, pas
-  de réglage, pas de déplacement, pas de vumètre. Sa valeur est celle de la chaîne **installée**
-  (elle arrive avec sa table de vumètres, comme les barres) et change à chaque reconstruction. Il
-  est caché quand la chaîne est vide ou quand le volume n'est pas aligné sur le DI. Il est là parce
-  qu'il **annule tout bloc `gain`** de la chaîne : sans lui à l'écran, un `gain` sans effet sur
-  `OUT` est incompréhensible. Un `gain` sous le curseur ajoute en plus un avertissement sous ses
-  réglages (§ 6), et l'ajout d'un `gain` le dit dans le message.
-- Titre du cadre : `chaîne — NAM actifs : N · parallèles : P`, plus ` ⚠ CPU ≈ ×N (à mesurer sur Pi 5)`
-  en jaune **dès 2 NAM actifs** (le coût est linéaire et deux modèles restent confortables sur x86 :
-  on alerte, on ne refuse pas). NAM actifs = blocs `nam` non coupés, dans une branche audible.
+  blanc gras, traits en gris. Bloc coupé, branche muette, et les effets quand on écoute sans
+  effets (`r`) : gris barré. Branche hors solo quand une branche est en solo : assombrie. Curseur :
+  fond cyan.
+- Chaîne vide : `IN ─ OUT`, et au-dessus la ligne `Chaîne vide · a ajouter un bloc`.
+- **Le coin droit du cadre** : l'alignement de niveau sur le DI (`level = "match"`) puis le
+  **volume du preset** (`,` / `.`), `DI −11,1 dB · volume +3 dB`, toujours à la même place — en bout
+  de chaîne, ils sortaient du cadre dès qu'il y avait un parallèle. L'ordre est celui du signal.
+  Aucun n'est un bloc : pas de curseur, pas de vumètre. L'alignement est celui de la chaîne
+  **installée** (il arrive avec sa table de vumètres) et change à chaque reconstruction ; il est
+  caché quand la chaîne est vide ou quand le volume n'est pas aligné sur le DI. Il **annule tout
+  bloc `gain`** de la chaîne : un `gain` porte donc `! aligné sur le DI` à côté de sa valeur (§ 6).
+- Titre du cadre : `Chaîne · 5 blocs · 1 NAM`. NAM actifs = blocs `nam` non coupés, dans une
+  branche audible. Aucune alerte de charge : `CHARGE`, dans la ligne de mesures, mesure la machine
+  qui joue.
 - Terminal trop étroit : défilement horizontal qui garde le curseur visible.
 
 ## 3. Vumètres
@@ -116,36 +116,38 @@ IN ─ ◆─┬─ < 150 Hz ─ son direct ──── 0 dB ─┬─ ◇ ─ 
 ```
 
 - `a` sur la sortie ajoute **après le parallèle**, `i` **à la fin de la première branche** (le rang
-  où la sortie se trouve, comme l'insertion avant un Merge chez Helix). Les messages disent où le
-  bloc est allé.
+  où la sortie se trouve, comme l'insertion avant un Merge chez Helix). Le bloc posé s'allume.
 - **Tout le reste du parallèle se règle depuis le `◆`** (`↑`) : mode et coupures, `+`, `x`, `[ ]`.
-  Les autres touches sur la sortie le rappellent, sans rien faire.
+  Les autres touches sur la sortie l'allument, sans rien faire.
 - Le panneau du bas montre ce qu'elle somme (nombre de branches, mode, gains). La sortie n'a pas de
   réglage propre : le niveau de sortie et le mix du parallèle se règlent branche par branche.
 
 ## 5. Édition (focus « chaîne »)
 
-| Touche | Effet | Message (barre du bas) |
+Ce que l'écran répond à chaque geste est dans [`regles-interface.md`](regles-interface.md) § 14 ;
+la dernière colonne ne garde que les lignes qui restent.
+
+| Touche | Effet | Ligne du bas |
 |---|---|---|
-| `a` / `i` | ouvre le catalogue ; ajoute le bloc choisi **après** / **avant** le curseur, dans sa branche. Sur `◆` : après / avant tout le parallèle. Sur un en-tête : en tête de la branche. Le curseur va sur le bloc ajouté. | `chorus ajouté` |
-| `s` | sur un bloc hors parallèle : **le met en parallèle**. Si c'est un `nam` suivi d'un `ir`, les deux partent ensemble et le parallèle est en **bandes à 150 Hz** (grave : son direct ; aigu : `nam › ir`). Sinon : **copie**, B1 = son direct, B2 = le bloc. Curseur sur le bloc déplacé. Dans un parallèle : refusé. | `parallèle créé : crossover 150 Hz, grave = son direct, aigu = nam·b7k › ir·sm57` / `parallèle créé (copie) : B1 = son direct, B2 = chorus` / `un seul niveau de parallèle : sors le bloc avec [ ou ], ou ajoute une branche avec +` |
-| `+` | dans un parallèle : ajoute une branche vide à la fin, curseur sur son en-tête. Bandes : ajoute une coupure = dernière × 4 (≤ 12 kHz). Au-delà de 4 : refusé. Hors parallèle : refusé. | `branche 3 ajoutée (son direct) : a pour y mettre un bloc` / `4 branches au maximum` / `+ s'utilise dans un parallèle (s pour en créer un)` |
-| `x` / Suppr | bloc : le retire. En-tête : retire la branche (bandes : retire la coupure voisine) ; s'il ne reste qu'une branche, le parallèle est défait et ses blocs remis en série. `◆` : défait le parallèle en gardant la branche qui contient un `nam`, sinon la plus remplie. | `nam·b7k retiré` / `branche retirée : plus de parallèle, nam·b7k › ir·sm57 remis en série` / `parallèle défait : branche 2 gardée (nam·b7k › ir·sm57)` |
-| `[` / `]` | déplace le bloc d'un cran dans la série. Un bloc hors parallèle voisin d'un parallèle y **entre** (branche 1 : au début avec `]`, à la fin avec `[`). Un bloc au bout d'une branche en **sort** (avant le parallèle avec `[`, après avec `]`). Sur `◆` : déplace tout le parallèle (sans entrer dans un autre). | `lpf 250 entre dans la branche 1 ({ } pour changer de branche)` / `lpf 250 sort du parallèle` |
+| `a` / `i` | ouvre le catalogue ; ajoute le bloc choisi **après** / **avant** le curseur, dans sa branche. Sur `◆` : après / avant tout le parallèle. Sur un en-tête : en tête de la branche. Curseur sur le bloc ajouté. | — |
+| `s` | sur un bloc hors parallèle : **le met en parallèle**. Si c'est un `nam` suivi d'un `ir`, les deux partent ensemble et le parallèle est en **bandes à 150 Hz** (grave : son direct ; aigu : `nam › ir`). Sinon : **copie**, B1 = son direct, B2 = le bloc. Curseur sur le bloc déplacé. Dans un parallèle : refusé. | `! Un seul niveau de parallèle` |
+| `+` | dans un parallèle : ajoute une branche vide à la fin, curseur sur son en-tête. Bandes : ajoute une coupure = dernière × 4 (≤ 12 kHz). Au-delà de 4 : refusé. Hors parallèle : sans effet. | `! 4 branches au maximum` |
+| `x` / Suppr | bloc : le retire. En-tête : retire la branche (bandes : retire la coupure voisine) ; s'il ne reste qu'une branche, le parallèle est défait et ses blocs remis en série. `◆` : défait le parallèle en gardant la branche qui contient un `nam`, sinon la plus remplie. | `Chorus retiré` / `Branche 2 retirée` / `Parallèle défait` |
+| `[` / `]` | déplace le bloc d'un cran dans la série. Un bloc hors parallèle voisin d'un parallèle y **entre** (branche 1 : au début avec `]`, à la fin avec `[`). Un bloc au bout d'une branche en **sort** (avant le parallèle avec `[`, après avec `]`). Sur `◆` : déplace tout le parallèle (sans entrer dans un autre). | — |
 | `{` / `}` | bloc dans une branche : le passe dans la branche du dessus / dessous, à la même position (bornée). | |
-| `b` | bloc : coupé / actif. En-tête : muet. | `lpf 250 coupé` |
-| `m` / `o` / `p` | branche (en-tête ou bloc de la branche) : muet / solo / polarité inversée. | `solo : oui` |
+| `b` | bloc : coupé / actif. En-tête : muet. | — |
+| `m` / `o` / `p` | branche (en-tête ou bloc de la branche) : muet / solo / polarité inversée. | — |
 | Entrée, Tab | focus « réglages » (§ 6) si l'élément en a. Sur un bloc `nam` / `ir`, Entrée ouvre le **sélecteur sur place** (§ 5 de [`browse-espaces.md`](browse-espaces.md)) | |
-| Échap | ne quitte **jamais**. | `Échap revient en arrière mais ne quitte jamais : q pour quitter` |
-| `v` | vumètres affichés / masqués. | `vumètres masqués` |
-| `,` / `.` | **volume du preset** : -1 dB / +1 dB, borné à [-24, +12]. Appliqué **après** l'alignement de niveau sur le DI, donc le seul gain du preset que cet alignement n'annule pas. Enregistré dans le `.preset.toml`, compte comme une modification. **Vivant** : s'entend au bloc suivant, sans reconstruction. | `volume du preset +3 dB — après l'alignement sur le DI, S pour l'enregistrer` / `volume du preset : -24 dB, c'est la borne` |
-| `t` | déplie / replie le TOML du preset (replié par défaut, une ligne `▸ preset TOML (t)`). | |
+| Échap | ne quitte **jamais**. | — |
+| `v` | vumètres affichés / masqués. | — |
+| `,` / `.` | **volume du preset** : -1 dB / +1 dB, borné à [-24, +12]. Appliqué **après** l'alignement de niveau sur le DI, donc le seul gain du preset que cet alignement n'annule pas. Enregistré dans le `.preset.toml`, compte comme une modification. **Vivant** : s'entend au bloc suivant, sans reconstruction. | — |
+| `t` | déplie / replie le TOML du preset sous les réglages (replié par défaut). | |
 | `S` | enregistrer le preset (§ 8). | |
-| `n` | **nouvelle chaîne vierge** (§ 8). | `nouvelle chaîne vierge : a ajoute un bloc (son direct en attendant)` / `la chaîne est déjà vierge : a ajoute un bloc` |
+| `n` | **nouvelle chaîne vierge** (§ 8). | — |
 | `q` | quitter (§ 8). | |
 
-**Catalogue** (fenêtre au-dessus du synoptique) : titre `ajouter après le curseur` (ou `avant`),
-filtre tapé au clavier (les noms qui **commencent** par le filtre d'abord, puis ceux qui le
+**Catalogue** (fenêtre au-dessus du synoptique) : titré du geste et du lieu (`Ajouter après
+chorus`), filtre tapé au clavier (les noms qui **commencent** par le filtre d'abord, puis ceux qui le
 contiennent dans le nom ou l'aide), ↑↓, Entrée ajoute, Échap annule, Retour arrière efface. Le
 catalogue contient les effets, `nam` et `ir` ; pas de parallèle (on le crée avec `s`).
 
@@ -161,49 +163,45 @@ reviennent à la chaîne. Une barre (20 cases) montre la position dans la plage,
 curseur et en gris au repos ; l'aide du réglage s'affiche dessous.
 
 - **Bloc** : ses paramètres (`dsp::fx::ParamInfo`). `nam` : modèle (et niveau) ; `ir` : IR
-  (et mix). Titre : `comp : compresseur · branche 2 (> 150 Hz)` pour un bloc dans une branche.
-- **`◆`** : titre `parallèle : 3 / 4 branches, retards alignés automatiquement`.
+  (et mix). Titre : un nom et ses comptes, `comp · branche > 150 Hz` pour un bloc dans une branche.
+- **`◆`** : titre `parallèle · 3 branches sur 4`.
   - `mode` : copie / bandes (←→). Passer en bandes fixe les coupures à 150 / 600 / 2400 Hz
     (selon le nombre de branches) ; passer en copie nomme les branches sans nom `B1`…
   - en bandes, `coupure 1`… : pas multiplicatif ×1,06 (Maj : ×1,01), arrondi à 10 Hz au-dessus de
     200 Hz, borné à 20 Hz–12 kHz et à ×1,25 des coupures voisines ; barre en échelle log.
-  - dessous : `Entrée pour régler · + ajoute une branche · x défait le parallèle (garde la branche de l'ampli)`.
-- **En-tête de branche** : `gain` (-60 à +12 dB, pas 0,5), `phase` (0° / 180°), `mute`, `solo`.
+- **En-tête de branche** : titre `branche 2 · > 150 Hz` ; `gain` (−60 à +12 dB, pas 0,5), `phase`
+  (0° / 180°), `muet`, `solo`.
 
 ## 7. En-tête et barre d'aide
 
-- En haut à droite : `preset : <nom> ✓`, ou `preset : <nom> ● non enregistré (S)` dès que la chaîne
-  diffère du preset enregistré (comparaison d'états).
-- Barre d'aide selon l'élément sous le curseur :
-  - bloc : `←→ série  a/i ajouter  s mettre en parallèle  [ ] déplacer (entre dans un parallèle)  x retirer  b couper  Entrée régler`
-  - `◆` : `↓ branches  + branche  Entrée mode et coupures  [ ] déplacer le parallèle  x défaire  a/i ajouter après / avant`
-  - en-tête : `↑↓ branche  Entrée gain, phase  m muet  o solo  p phase  + branche  x retirer la branche  a ajouter au début`
-  - bloc de branche : `←→ série  ↑↓ branche  { } changer de branche  [ ] déplacer (sort aux extrémités)  a/i ajouter  x retirer  Entrée régler`
-  - réglages : `↑↓ réglage  ←→ valeur  Maj+←→ pas fin  Échap retour à la chaîne`
-- Ligne de commande équivalente : affichée si la chaîne s'exprime en options (`-m`, `-i`, `--pre`,
-  `--post`, `--crossover`), sinon `chaîne à enregistrer en preset (S)`.
+- Après les espaces : le nom du preset et sa place dans la banque (`Muff fuzz 2/7`), `●` dès que la
+  chaîne diffère du preset enregistré (comparaison d'états) ; `Sans nom` sans preset.
+- La barre a **deux lignes fixes**, quel que soit l'élément visé ; ce qui ne s'y applique pas passe
+  en gris (`regles-interface.md` § 14). Réglages : `↑↓ réglage  ←→ valeur  Maj+←→ fin  , . volume
+  r sans effets  Échap chaîne`.
+- La commande équivalente (`-m`, `-i`, `--pre`, `--post`, `--crossover`) s'affiche en quittant, quand
+  la chaîne s'exprime en options ; elle n'est plus à l'écran.
 
 ## 8. Enregistrer et quitter
 
-- `S` : fenêtre `Enregistrer le preset`, `nom : <nom actuel>` modifiable ; Entrée enregistre
-  (`preset « <nom> » enregistré dans la bibliothèque`), Échap annule (`enregistrement annulé`).
+- `S` : fenêtre `Nom du preset`, le nom actuel modifiable ; Entrée enregistre (`✓ Preset
+  enregistré`, ou `✕ Preset non enregistré · détail dans le journal`), Échap annule.
 - `q` sans modification : quitte. Avec modification : la question `Quitter ?`
   ([`pilotage-au-pied.md`](pilotage-au-pied.md) § 8), qui liste les presets qui ont des réglages
   non enregistrés (§ 9 du pilotage au pied : ils les gardent jusqu'à l'extinction) et le set, avec
   `S` enregistrer tout puis quitter, `Q` quitter sans enregistrer, `Échap` rester (défaut).
   **Toute autre touche reste** ; Maj, Ctrl, Alt seuls n'ont aucun effet.
 - **Changer de preset ne demande rien** : le preset quitté garde ses réglages (un brouillon, en
-  mémoire), marqué `●` dans la banque. `d` propose d'y renoncer (`Revenir à « <nom> » tel
-  qu'enregistré ?`).
+  mémoire), marqué `●` dans la banque. `d` propose d'y renoncer (`Revenir à <nom> enregistré ?`).
 - `n` (**chaîne vierge**) : la chaîne devient vide, le curseur `Empty`, et le preset courant
   est **détaché** (`preset = None`) — l'en-tête n'annonce plus de preset et `S` proposera donc un
   nom neuf au lieu de réenregistrer par-dessus l'ancien. La chaîne vide devient la référence du
   « non enregistré » (`mark_start`), et on arrive dans l'espace Chaîne (c'est là qu'on bâtit).
   Le preset quitté garde ses réglages ; seule une **chaîne sans nom** modifiée fait demander
-  d'abord (`La chaîne sans nom n'est pas enregistrée`), comme pour la bascule de preset : `S`
-  l'enregistrer d'abord, `Entrée` repartir quand même, `Échap` rester (défaut). `n` marche depuis les deux
-  espaces et depuis la fenêtre de la banque (qu'il referme) ; sur une chaîne déjà vide et sans
-  preset, il ne fait rien et le dit.
+  d'abord (`Remplacer la chaîne sans nom ?`), comme pour la bascule de preset : `S` l'enregistrer
+  d'abord, `Entrée` repartir d'une chaîne vierge, `Échap` garder la chaîne (défaut). `n` marche depuis
+  les deux espaces et depuis la fenêtre de la banque (qu'il referme) ; sur une chaîne déjà vide et
+  sans preset, il ne fait rien : la ligne `Chaîne vide` s'allume.
 
 ## 9. Exemples, et le format enregistré
 
