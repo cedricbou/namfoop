@@ -6,6 +6,11 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Atelier (#546)
+- **`scripts/ecrans.sh` rend chaque écran de `namfoop browse` en texte**, un fichier par contexte
+  de l'oracle du clavier, à la taille demandée (111 × 30 par défaut), sans carte son ni
+  bibliothèque : le point de départ des maquettes d'écran.
+
 ### Changé (#548)
 - **Les réglages d'un effet s'écrivent à la française**, comme les autres nombres de l'écran :
   `1,5 s`, `−50 dB`, `0,8 Hz`, `4:1`, et dans le synoptique `gate −50`. Une division garde son nom
