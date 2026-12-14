@@ -323,7 +323,9 @@ choix possible le jour où une deuxième langue arrive.
 Un écran se reprend en trois temps, et le code vient en dernier.
 
 1. **L'inventaire** : tout ce que l'écran affiche et tout ce qu'il peut dire, relevé dans le code
-   et dans les oracles (`keyboard.ref.txt`, `commands.ref.txt`).
+   et dans les oracles (`keyboard.ref.txt`, `commands.ref.txt`). L'écran tel qu'il est se rend en
+   texte par `scripts/ecrans.sh`, à la taille de la maquette : la colonne « aujourd'hui » part de
+   là.
 2. **La maquette** : une illustration actionnable qui montre l'écran tel qu'il est et tel que ces
    règles le font, vue par vue, avec les gestes qui le font parler.
 3. **La validation** : celui qui joue la manipule et tranche. C'est là que s'attrape ce qui compte

@@ -568,6 +568,12 @@ pas en les lisant :
 
 ## Tester
 
+**Chaque écran en texte** : `scripts/ecrans.sh [--width N] [--height N] [dossier]` rend un fichier
+par contexte de l'oracle du clavier (`state/keyboard/screens.rs`, un test ignoré par défaut), 111 ×
+30 par défaut, sans carte son ni bibliothèque. C'est le point de départ de la colonne
+« aujourd'hui » d'une maquette ; un contexte ajouté à l'oracle y apparaît sans rien écrire de plus.
+Les couleurs ne sont pas dans le texte.
+
 La logique se teste dans `browse::state`, sans terminal. De bout en bout, `scripts/check-e2e.py`
 pilote l'écran dans un pseudo-terminal (`--no-config --backend sim`, bibliothèque **jetable**
 `--library <tmp>` : `browse` écrit les mélanges dans `<library>/cabs/`, ne jamais polluer la
