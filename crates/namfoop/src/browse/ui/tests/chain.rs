@@ -25,12 +25,12 @@ fn fx_tab_shows_the_synoptic_and_the_params() {
         let t = crate::tui::screen_text(w, 30, |f| render(&s, &Status::default(), f));
         assert!(t.contains(" 2 Chaîne   3 Set   Sans nom ●"), "sans compte, puis le preset :\n{t}");
         assert!(
-            t.contains("IN ─ gate -50 ─ nam·800D Modern ─ ir·Powerhouse 410 ─ delay ─ OUT"),
+            t.contains("IN ─ gate −50 ─ nam·800D Modern ─ ir·Powerhouse 410 ─ delay ─ OUT"),
             "{w} :\n{t}"
         );
         assert!(t.contains("┌ Chaîne · 4 blocs · 1 NAM ─"), "{w} :\n{t}");
         assert!(t.contains("volume 0 dB ┐"), "le volume dans le coin :\n{t}");
-        assert!(t.contains("♪ Sans nom   basse › gate -50 › nam·800D Modern"), "ligne d'écoute :\n{t}");
+        assert!(t.contains("♪ Sans nom   basse › gate −50 › nam·800D Modern"), "ligne d'écoute :\n{t}");
         // les réglages du delay, générés depuis sa table de paramètres
         assert!(t.contains("┌ delay ─") && t.contains("feedback") && t.contains("250"), "{w} :\n{t}");
         assert!(!t.contains("écho"), "la description va dans le catalogue et l'aide :\n{t}");
@@ -71,7 +71,7 @@ fn a_chain_with_a_parallel_keeps_the_volume_in_the_corner() {
     assert!(t.contains("DI +5,6 dB · volume 0 dB ┐"), "{t}");
     assert!(t.contains("─┬─ ◇ ─ OUT"), "la chaîne finit par OUT :\n{t}");
     assert!(!t.contains("niveau DI"), "plus dans la chaîne :\n{t}");
-    assert!(t.contains("♪ Sans nom   basse › gate -60 › ◆[ direct | nam·B7K Ultra ]"), "{t}");
+    assert!(t.contains("♪ Sans nom   basse › gate −60 › ◆[ direct | nam·B7K Ultra ]"), "{t}");
 }
 
 /// La fenêtre du catalogue (`a`) : titre, filtre, entrées (`nam`, `ir` et les effets).
@@ -82,7 +82,7 @@ fn the_catalog_window_filters_as_you_type() {
     s.show_meters = false;
     s.on_key(Key::Char('a'));
     let t = screen(&s);
-    assert!(t.contains("Ajouter après gate -60"), "le geste et le lieu :\n{t}");
+    assert!(t.contains("Ajouter après gate −60"), "le geste et le lieu :\n{t}");
     assert!(t.contains("nam") && t.contains("modèle NAM") && t.contains("reverb"), "{t}");
     assert!(t.contains("Entrée ajouter") && t.contains("Échap annuler"), "la barre :\n{t}");
     // le filtre : les noms qui commencent par le filtre d'abord
@@ -96,7 +96,7 @@ fn the_catalog_window_filters_as_you_type() {
     // `i` ajoute avant le curseur
     s.on_key(Key::Esc);
     s.on_key(Key::Char('i'));
-    assert!(screen(&s).contains("Ajouter avant gate -60"), "{}", screen(&s));
+    assert!(screen(&s).contains("Ajouter avant gate −60"), "{}", screen(&s));
 }
 
 /// L'en-tête : les espaces, sans compte ; et la bascule `r`.
@@ -188,7 +188,7 @@ fn the_synoptic_draws_the_four_shapes_with_aligned_columns() {
     // 1. chaîne simple
     let lines = draw(vec![fx_block("gate:threshold=-60"), Block::Leaf(nam(0)), Block::Leaf(ir(0))]);
     assert_eq!(lines.len(), 1);
-    assert_eq!(lines[0].trim_end(), "IN ─ gate -60 ─ nam·B7K Ultra ─ ir·121 Lower - Cap ─ OUT");
+    assert_eq!(lines[0].trim_end(), "IN ─ gate −60 ─ nam·B7K Ultra ─ ir·121 Lower - Cap ─ OUT");
 
     // 2. crossover : deux bandes, grave = son direct (l'exemple de la spécification)
     let lines = draw(vec![
@@ -201,7 +201,7 @@ fn the_synoptic_draws_the_four_shapes_with_aligned_columns() {
         fx_block("reverb"),
     ]);
     assert_eq!(lines.len(), 2);
-    assert!(lines[0].starts_with("IN ─ gate -60 ─ ◆─┬─ < 150 Hz ─ son direct"), "{}", lines[0]);
+    assert!(lines[0].starts_with("IN ─ gate −60 ─ ◆─┬─ < 150 Hz ─ son direct"), "{}", lines[0]);
     // la sortie du parallèle (`◇`) se dessine entre les branches et ce qui suit
     assert!(lines[0].contains("−2 dB ─┬─ ◇ ─ peak ─ reverb ─ OUT"), "{}", lines[0]);
     assert!(lines[1].contains("└─ > 150 Hz ─ nam·B7K Ultra ─ ir·121 Lower - Cap ─"), "{}", lines[1]);
@@ -225,7 +225,7 @@ fn the_synoptic_draws_the_four_shapes_with_aligned_columns() {
     assert!(lines[0].contains("◆─┬─ propre ─ lpf 250 ─ comp 8:1"), "{}", lines[0]);
     assert!(lines[1].contains("├─ fuzz   ─ nam·B7K Ultra ─"), "{}", lines[1]);
     assert!(lines[2].contains("└─ ampli  ─ nam·800D Modern ─ peak"), "{}", lines[2]);
-    assert!(lines[0].contains("0 dB ─┬─ ◇ ─ gate -50 ─ OUT"), "{}", lines[0]);
+    assert!(lines[0].contains("0 dB ─┬─ ◇ ─ gate −50 ─ OUT"), "{}", lines[0]);
     assert!(lines[1].contains("−3 dB ─┤"), "{}", lines[1]);
     assert!(lines[2].contains("−4 dB ─┘"), "{}", lines[2]);
     for (a, b, ra, rb) in [('┬', '├', 0, 1), ('├', '└', 1, 2)] {
@@ -253,8 +253,8 @@ fn the_synoptic_draws_the_four_shapes_with_aligned_columns() {
     assert_eq!(lines.len(), 4);
     assert!(lines[0].contains("◆─┬─ < 100 Hz    ─ son direct"), "{}", lines[0]);
     assert!(lines[1].contains("├─ 100–400 Hz  ─ nam·B7K Ultra"), "{}", lines[1]);
-    assert!(lines[2].contains("├─ 400–1.6 kHz ─ nam·800D Modern"), "{}", lines[2]);
-    assert!(lines[3].contains("└─ > 1.6 kHz   ─ chorus"), "{}", lines[3]);
+    assert!(lines[2].contains("├─ 400–1,6 kHz ─ nam·800D Modern"), "{}", lines[2]);
+    assert!(lines[3].contains("└─ > 1,6 kHz   ─ chorus"), "{}", lines[3]);
     assert!(lines[3].contains("−6 dB ─┘"), "{}", lines[3]);
 }
 
@@ -376,7 +376,7 @@ fn the_picker_opens_under_the_synoptic_and_fits_a_small_terminal() {
     for (w, h) in [(80, 25), (110, 33)] {
         let t = crate::tui::screen_text(w, h, |f| render(&s, &Status::default(), f));
         // le synoptique est toujours là, le sélecteur dessous
-        assert!(t.contains("IN ─ gate -50 ─"), "{w}×{h} :\n{t}");
+        assert!(t.contains("IN ─ gate −50 ─"), "{w}×{h} :\n{t}");
         assert!(t.contains("┌ Modèle ─"), "{w}×{h} :\n{t}");
         let row = |name: &str| t.lines().find(|l| l.contains(name) && l.contains("m00")).unwrap_or("");
         assert!(row("800D Modern").contains("  B"), "l'actuel porte B :\n{t}");
@@ -396,7 +396,7 @@ fn the_picker_opens_under_the_synoptic_and_fits_a_small_terminal() {
     let syn = crate::browse::ui::synoptic::build(&s);
     let line = &syn.lines(400, 0)[1];
     let fg = |pat: &str| line.spans.iter().find(|sp| sp.content.contains(pat)).map(|sp| sp.style.fg);
-    assert_eq!(fg("gate -50"), Some(Some(theme::dim())), "le reste est assombri");
+    assert_eq!(fg("gate −50"), Some(Some(theme::dim())), "le reste est assombri");
     assert_ne!(fg("ir·Powerhouse"), Some(Some(theme::dim())), "le baffle voisin reste clair");
 }
 
@@ -793,4 +793,29 @@ fn presets_on_screen() {
     s.on_key(Key::Char('q'));
     let t = screen(&s);
     assert!(t.contains("S enregistrer tout puis quitter"), "aide :\n{t}");
+}
+
+/// **Les réglages d'un effet s'écrivent à la française**, comme la maquette de la Chaîne les
+/// montre : virgule, vrai signe moins, ratio collé (`regles-interface.md` § 6).
+#[test]
+fn effect_settings_are_written_the_french_way() {
+    use crate::browse::state::chain::Cursor;
+    use crate::browse::state::tests::{fx_block, with_chain};
+    let mut s =
+        with_chain(vec![fx_block("chorus"), fx_block("gate:threshold=-50"), fx_block("comp:ratio=4")]);
+    s.show_meters = false;
+    let panel = |s: &State| crate::tui::screen_text(111, 33, |f| render(s, &Status::default(), f));
+    s.fx.cursor = Cursor::Top(0);
+    let t = panel(&s);
+    for v in ["0,8 Hz", "2 ms", "7 ms", "200 Hz", "50 %"] {
+        assert!(t.contains(v), "chorus : « {v} » manque\n{t}");
+    }
+    assert!(!t.contains("0.8 Hz"), "{t}");
+    s.fx.cursor = Cursor::Top(1);
+    let t = panel(&s);
+    assert!(t.contains("−50 dB") && t.contains("−80 dB") && !t.contains("-50 dB"), "gate :\n{t}");
+    assert!(t.contains("gate −50"), "l'étiquette du synoptique aussi :\n{t}");
+    s.fx.cursor = Cursor::Top(2);
+    let t = panel(&s);
+    assert!(t.contains("4:1"), "comp : le ratio collé\n{t}");
 }

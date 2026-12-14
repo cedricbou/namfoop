@@ -596,7 +596,7 @@ mod tests {
         let last =
             |row: usize, ch: char| text[row].chars().collect::<Vec<_>>().iter().rposition(|c| *c == ch);
         assert_eq!(last(1, '┤'), last(2, '┘'), "sortie du parallèle alignée");
-        assert!(text[0].contains("IN ─ gate -60 ─ ◆─┬─ propre"), "{}", text[0]);
+        assert!(text[0].contains("IN ─ gate −60 ─ ◆─┬─ propre"), "{}", text[0]);
         assert!(text[0].ends_with("─ reverb ─ OUT"), "{}", text[0]);
         assert!(text[1].contains("fuzz   ─ nam·B7K Ultra ─ lpf 3000"), "{}", text[1]);
         assert!(text[1].contains("−3 dB"), "{}", text[1]);

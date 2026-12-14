@@ -170,7 +170,7 @@ fn adding_goes_to_the_chain_in_place_mode() {
     s.fx.cursor = Cursor::Top(0);
     assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }));
     assert!(s.place.is_none(), "posé");
-    assert_eq!(s.chain_text(), "gate -60 › nam·800D Modern › ir·Powerhouse 410 › reverb");
+    assert_eq!(s.chain_text(), "gate −60 › nam·800D Modern › ir·Powerhouse 410 › reverb");
     assert!(s.message.text().is_some_and(|m| m.contains("posé") && m.contains("[ ] pour le déplacer")));
     assert_eq!(s.space, Space::Chain, "après la pose, on reste dans la Chaîne");
 }

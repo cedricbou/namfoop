@@ -67,9 +67,9 @@ défaut, cas limites — est dans le rustdoc.
   prend un **`BuildCtx`** `{ sample_rate, max_block, tempo }` et non deux arguments : c'est ce qui
   fait voyager la case de tempo jusqu'à l'étage, et le paramètre vivant suivant passera par là sans
   toucher aux onze effets. `Unit::Division` est un **scalaire comme les autres** (ADR 0005
-  préservé) : seul son affichage diffère, et `Unit::format` est le **seul** endroit qui dit comment
-  montrer la valeur d'un paramètre, parce que `namfoop fx`, le panneau de `browse` et la
-  mini-syntaxe doivent dire la même chose. Le parallèle **n'est pas** un effet : c'est
+  préservé) : seule son écriture diffère. `dsp` ne parle pas (`regles-interface.md` § 9) : il
+  donne la valeur, l'unité (`Unit::symbol`) et l'étiquette d'une division (`tempo::label_at`), et
+  c'est l'écran qui les écrit (`namfoop::num::param`). Le parallèle **n'est pas** un effet : c'est
   `block::SplitSpec`, et `fx::STRUCTURAL_KINDS` le refuse en mini-syntaxe avec un message qui dit où
   le décrire.
 - `preset/mod.rs` : les **presets** `.preset.toml`. Chemins **relatifs** à la bibliothèque avec
@@ -337,8 +337,6 @@ est 4 à 10 ms trop court.
 - `comp` n'a pas de détecteur RMS (crête seulement) : à ajouter si le besoin se confirme à l'écoute.
 - Limiteur sans lookahead (attaque instantanée) : colore les transitoires qui dépassent -1 dBFS ;
   un lookahead de ~1 ms serait plus propre mais ajoute de la latence.
-- `Unit::format` refait le formatage de nombre de `namfoop::browse::state::label::num` (deux
-  lignes) : `dsp` ne peut pas dépendre du binaire. À unifier dans le sens `namfoop` -> `dsp`.
 - Deux paramètres sont **vivants** (le volume du preset et le tempo, ADR 0007 et 0008) ; les
   paramètres d'effet, eux, reconstruisent la chaîne à chaque appui — la promesse non tenue de
   l'ADR 0005 (`set_param` avec lissage), et la raison pour laquelle on croit qu'un réglage ne fait

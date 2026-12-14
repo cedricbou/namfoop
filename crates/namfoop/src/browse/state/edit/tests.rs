@@ -292,11 +292,11 @@ fn the_catalog_adds_a_block_after_or_before_the_cursor() {
         s.on_key(Key::Char(c));
     }
     s.on_key(Key::Enter);
-    assert_eq!(shape(&s), "hpf 30 gate -60 chorus reverb");
+    assert_eq!(shape(&s), "hpf 30 gate −60 chorus reverb");
     // Échap annule
     s.on_key(Key::Char('a'));
     s.on_key(Key::Esc);
-    assert_eq!(shape(&s), "hpf 30 gate -60 chorus reverb");
+    assert_eq!(shape(&s), "hpf 30 gate −60 chorus reverb");
     assert_eq!(told(&s), "", "renoncer ne dit rien");
     // dans une branche, l'ajout reste dans la branche
     let mut s = with_chain(vec![copy(vec![branch("B1", 0.0, vec![]), branch("B2", 0.0, vec![nam()])])]);

@@ -993,7 +993,7 @@ Trois règles tiennent l'ensemble :
 
   ```
   ▁▃▅   ▁▃▅▇█    ▁▃▅▇    ▁▃
-  IN ─ gate -60 ─ nam·b7k ─ ir·sm57 ─ delay ─ OUT
+  IN ─ gate −60 ─ nam·b7k ─ ir·sm57 ─ delay ─ OUT
   ```
 
   Le coin droit du cadre donne, toujours à la même place, l'alignement sur le DI et le volume du

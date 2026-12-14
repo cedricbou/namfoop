@@ -6,10 +6,10 @@ use dsp::fx::FxSpec;
 use super::chain::{Branch, Leaf};
 use super::{IrChoice, State};
 
-/// Valeur lisible : sans décimales inutiles (`150`, `4.5`).
+/// Valeur lisible, à la française et sans décimale inutile (`150`, `4,5`, `−60`) : l'écriture de
+/// `crate::num`, que les étiquettes du synoptique partagent avec le reste de l'écran.
 pub fn num(v: f32) -> String {
-    let s = format!("{v:.2}");
-    s.trim_end_matches('0').trim_end_matches('.').to_string()
+    crate::num::fixed(v, crate::num::decimals(v))
 }
 
 /// Étiquette d'un effet dans le synoptique (§ 2 de la spécification).
@@ -64,9 +64,9 @@ mod tests {
         assert_eq!(f("lpf:freq=250"), "lpf 250");
         assert_eq!(f("hpf:freq=30"), "hpf 30");
         assert_eq!(f("comp:ratio=4"), "comp 4:1");
-        assert_eq!(f("gate:threshold=-60"), "gate -60");
+        assert_eq!(f("gate:threshold=-60"), "gate −60");
         assert_eq!(f("reverb"), "reverb");
-        assert_eq!(num(4.5), "4.5");
+        assert_eq!(num(4.5), "4,5");
         assert_eq!(num(150.0), "150");
     }
 }

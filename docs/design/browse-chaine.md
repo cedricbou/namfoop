@@ -35,12 +35,12 @@ magenta électrique, le cyan néon, le vert signal, le jaune ambre, le rouge cli
 Une ligne de blocs par branche, une ligne de vumètres au-dessus de chaque ligne de blocs (§ 3).
 
 ```
-IN ─ gate -60 ─ ◆─┬─ < 150 Hz ─ son direct ──────── -2 dB ─┬─ peak ─ reverb ─ OUT
+IN ─ gate −60 ─ ◆─┬─ < 150 Hz ─ son direct ──────── −2 dB ─┬─ peak ─ reverb ─ OUT
                   └─ > 150 Hz ─ nam·b7k ─ ir·sm57 ─  0 dB ─┘
 
-IN ─ hpf 30 ─ comp 4:1 ─ ◆─┬─ propre ─ lpf 250 ─ comp 8:1 ─────────────   0 dB ─┬─ gate -50 ─ OUT
-                           ├─ fuzz   ─ nam·fuzz ─ ir·4x10 ─ hpf 150 ─ -3 dB S ─┤
-                           └─ ampli  ─ nam·svt ─ ir·8x10 ─ peak ─────    -4 dB ─┘
+IN ─ hpf 30 ─ comp 4:1 ─ ◆─┬─ propre ─ lpf 250 ─ comp 8:1 ─────────────   0 dB ─┬─ gate −50 ─ OUT
+                           ├─ fuzz   ─ nam·fuzz ─ ir·4x10 ─ hpf 150 ─   −3 dB ─┤
+                           └─ ampli  ─ nam·svt ─ ir·8x10 ─ peak ─────    −4 dB ─┘
 ```
 
 - Séries : blocs séparés par ` ─ `. Entrée d'un parallèle : `◆─` puis `┬─` (branche 1), `├─`

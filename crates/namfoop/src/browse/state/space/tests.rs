@@ -73,7 +73,7 @@ fn the_bench_is_heard_without_any_effect_and_the_chain_with_them() {
         Block::Leaf(ir(2)),
         fx_block("reverb"),
     ]);
-    assert_eq!(heard(&s), "gate -60 nam·B7K Ultra ir·Powerhouse 410 reverb");
+    assert_eq!(heard(&s), "gate −60 nam·B7K Ultra ir·Powerhouse 410 reverb");
     // `1` : la Bibliothèque. Le banc n'a encore rien choisi : son direct
     assert!(matches!(s.on_key(Key::Char('1')), Action::Play { .. }), "l'écoute suit l'espace");
     assert_eq!(heard(&s), "", "le banc sans modèle ni IR : son direct");
@@ -84,14 +84,14 @@ fn the_bench_is_heard_without_any_effect_and_the_chain_with_them() {
     assert_eq!(s.model, Some(1));
     assert_eq!(heard(&s), "nam·800D Modern ir·Powerhouse 410", "aucun effet au banc");
     assert_eq!(s.heard_bench(), "basse › 800D Modern › IR Powerhouse 410");
-    assert_eq!(s.chain_text(), "gate -60 › nam·B7K Ultra › ir·Powerhouse 410 › reverb");
+    assert_eq!(s.chain_text(), "gate −60 › nam·B7K Ultra › ir·Powerhouse 410 › reverb");
     // `b` coupe l'IR du banc, sans toucher la chaîne
     s.on_key(Key::Char('b'));
     assert_eq!(heard(&s), "nam·800D Modern");
     assert_eq!(s.heard_bench(), "basse › 800D Modern › (IR coupée)");
     // `2` : on réentend la chaîne, inchangée
     assert!(matches!(s.on_key(Key::Char('2')), Action::Play { .. }));
-    assert_eq!(heard(&s), "gate -60 nam·B7K Ultra ir·Powerhouse 410 reverb");
+    assert_eq!(heard(&s), "gate −60 nam·B7K Ultra ir·Powerhouse 410 reverb");
 }
 
 /// Entrée sur une chaîne vide la crée (`nam › ir`), et le message dit quoi faire ensuite (§ 4).
@@ -187,7 +187,7 @@ fn the_listen_line_describes_the_parallel_and_skips_what_is_cut() {
         }),
         fx_block("reverb"),
     ]);
-    assert_eq!(s.chain_text(), "gate -60 › ◆[ direct | nam·B7K Ultra › ir·Powerhouse 410 ] › reverb");
+    assert_eq!(s.chain_text(), "gate −60 › ◆[ direct | nam·B7K Ultra › ir·Powerhouse 410 ] › reverb");
     // `r` : sans effets (les blocs de la chaîne restent, on ne les entend plus)
     s.on_key(Key::Char('r'));
     assert_eq!(s.chain_text(), "◆[ direct | nam·B7K Ultra › ir·Powerhouse 410 ]");

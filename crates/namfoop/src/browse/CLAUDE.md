@@ -147,8 +147,9 @@ de la branche, le `◆`).
 Le **volume** (`,` / `.`, `adjust_volume`) et le **tempo** du preset vivent dans `chain::Chain`,
 **avec** les blocs, pour qu'`unsaved()` les voie sans code en plus.
 
-L'affichage d'une valeur de réglage passe par `dsp::fx::Unit::format` (et non `chain::num` +
-`symbol()`) : une division se montre par son nom de note (`1/8.`). Un paramètre remplacé par une
+L'affichage d'une valeur de réglage passe par `crate::num::param` : à la française (`1,5 s`,
+`−50 dB`, `4:1`), et une division par son nom de note (`1/8.`). Les étiquettes du synoptique
+(`label::num`) écrivent leurs nombres de la même façon (`gate −50`). Un paramètre remplacé par une
 division se montre **entre parenthèses** avec la durée que le tempo lui impose (`(375 ms)`,
 `(2000 ms, plafond)`), et le régler est refusé **avec la marche à suivre** : ne jamais afficher un
 nombre qui n'agit pas.
