@@ -57,7 +57,7 @@
 ## ConfirmSwitch
   ①        réponse précédente · à l'appui · clavier : ↑ · répond : rien
   ②        réponse suivante · à l'appui · clavier : ↓ · répond : rien
-  ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : [info → preset]
+  ③        valider la réponse surlignée · à l'appui · clavier : Entrée · répond : rien
   ④        la réponse sûre · au relâcher · clavier : Échap · répond : rien
   4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 
@@ -93,7 +93,7 @@
 
 ## ToolsPreset
   ①        enregistrer le preset · à l'appui · clavier : 'S' · répond : « cette chaîne n'a pas encore de nom : S au clavier »
-  ②        revenir au preset enregistré · à l'appui · clavier : 'd' · répond : [sans effet → preset]
+  ②        revenir au preset enregistré · à l'appui · clavier : 'd' · répond : [sans effet → espace 1]
   ④        revenir aux outils · au relâcher · clavier : Échap · répond : rien
   4 tenu   retour au jeu · au maintien · clavier : 'j' · répond : rien
 

@@ -33,6 +33,9 @@ pub enum Says {
     PresetSaved,
     /// `✕ Preset non enregistré · détail dans le journal`.
     PresetNotSaved,
+    /// Un brouillon que « Enregistrer tout » n'a pas écrit, nommé parce que ce n'est pas forcément
+    /// le preset joué : `✕ Chill verse non enregistré · détail dans le journal`.
+    DraftNotSaved { name: String },
     /// La chaîne cite le mélange d'IR en cours, qui n'a pas de fichier : `! Mélange d'IR non enregistré`.
     BlendNotSaved,
 }
@@ -64,6 +67,14 @@ impl Message for Says {
             }
             Says::PresetSaved => "Preset enregistré".into(),
             Says::PresetNotSaved => "Preset non enregistré · détail dans le journal".into(),
+            // le nom d'abord : le détail cède quand il ne tient pas avec lui
+            Says::DraftNotSaved { name } => {
+                let tail = " non enregistré · détail dans le journal";
+                match cells(name) <= room(tail) {
+                    true => format!("{name}{tail}"),
+                    false => format!("{} non enregistré", fit(name, room(" non enregistré"))),
+                }
+            }
             Says::BlendNotSaved => "Mélange d'IR non enregistré".into(),
         }
     }
@@ -119,6 +130,10 @@ mod tests {
             ],
             Says::PresetSaved => vec![(Tone::Done, Says::PresetSaved)],
             Says::PresetNotSaved => vec![(Tone::Error, Says::PresetNotSaved)],
+            Says::DraftNotSaved { .. } => vec![
+                (Tone::Error, Says::DraftNotSaved { name: "Chill verse".into() }),
+                (Tone::Error, Says::DraftNotSaved { name: long.clone() }),
+            ],
             Says::BlendNotSaved => vec![(Tone::Warn, Says::BlendNotSaved)],
         };
         [
@@ -133,6 +148,7 @@ mod tests {
             Says::PresetUnreadable { name: String::new() },
             Says::PresetSaved,
             Says::PresetNotSaved,
+            Says::DraftNotSaved { name: String::new() },
             Says::BlendNotSaved,
         ]
         .iter()
@@ -159,6 +175,14 @@ mod tests {
             "✕ Preset non enregistré · détail dans le journal"
         );
         assert_eq!(say(Tone::Warn, Says::BlendNotSaved), "! Mélange d'IR non enregistré");
+        assert_eq!(
+            say(Tone::Error, Says::DraftNotSaved { name: "Fuzz".into() }),
+            "✕ Fuzz non enregistré · détail dans le journal"
+        );
+        assert_eq!(
+            say(Tone::Error, Says::DraftNotSaved { name: "Chill verse".into() }),
+            "✕ Chill verse non enregistré"
+        );
     }
 
     /// **Le catalogue tient les règles d'écriture** : budget, glyphes, ponctuation, aucune touche

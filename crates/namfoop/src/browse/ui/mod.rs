@@ -265,7 +265,12 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             v[5] = badge(true);
         }
         if chain {
-            v.extend(header::preset(s));
+            // le nom du preset cède avant le tempo, qui ne cède jamais : il garde ce qui reste une
+            // fois le nom du programme parti (plus bas), et six cellules au moins
+            let fixed = Line::from(header::preset(s, 0)).width();
+            let used = Line::from(v.clone()).width() - program + fixed + 2 + tempo_w + 1;
+            let room = (spaces.width as usize).saturating_sub(used).max(6);
+            v.extend(header::preset(s, room));
         }
         v
     };

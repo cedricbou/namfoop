@@ -122,7 +122,7 @@ impl State {
         };
         if n == 1 && self.preset_index() == Some(next) {
             // un seul preset : son nom s'allume, rien ne change
-            self.message.flash(Tone::Bump, Target::Preset, self.now);
+            self.message.flash(Tone::Bump, self.here(Target::Preset), self.now);
             return Action::None;
         }
         self.switch_to(next)
@@ -138,7 +138,7 @@ impl State {
         }
         let next = super::lists::page_target(self.preset_index(), n, down);
         if self.preset_index() == Some(next) {
-            self.message.flash(Tone::Bump, Target::Preset, self.now);
+            self.message.flash(Tone::Bump, self.here(Target::Preset), self.now);
             return Action::None;
         }
         self.switch_to(next)
@@ -355,10 +355,29 @@ impl State {
         self.blend_file = Some((rel, id));
     }
 
+    /// **La cible d'un message du preset, là où l'on est** : le nom du preset et la ligne de la
+    /// chaîne vide ne sont dessinés que dans la Chaîne. Ailleurs, c'est le nom de l'espace dans
+    /// l'en-tête qui s'allume ; sur scène, le bandeau `SCÈNE`.
+    pub(super) fn here(&self, target: Target) -> Target {
+        match (self.locked, self.space) {
+            (true, _) => Target::Mode,
+            (false, super::space::Space::Chain) => target,
+            (false, space) => space.target(),
+        }
+    }
+
     /// Ce que l'écran dit d'un enregistrement de preset : son nom dans l'en-tête s'allume, et la
     /// ligne dit ce qui s'est passé.
     pub fn preset_said(&mut self, tone: Tone, says: &Says) {
-        self.message.say(tone, Target::Preset, says, self.now);
+        self.message.say(tone, self.here(Target::Preset), says, self.now);
+    }
+
+    /// Un brouillon que « Enregistrer tout » n'a pas pu écrire : la ligne le nomme, et l'éclat
+    /// se pose sur le nom du preset s'il est celui qu'on joue, sur le tour de l'écran sinon.
+    pub fn draft_not_saved(&mut self, path: &std::path::Path, name: &str) {
+        let current = self.preset.as_ref().is_some_and(|p| p.path == path);
+        let target = if current { self.here(Target::Preset) } else { Target::Screen };
+        self.message.say(Tone::Error, target, &Says::DraftNotSaved { name: name.to_string() }, self.now);
     }
 
     /// Le preset vient d'être écrit : il devient la référence du « non enregistré ».
@@ -408,8 +427,11 @@ impl State {
         if self.space != super::space::Space::Set {
             self.space = super::space::Space::Chain;
         }
-        // le nom du preset change dans l'en-tête et s'allume ; `●` y dit un brouillon retrouvé
-        self.message.flash(Tone::Info, Target::Preset, self.now);
+        // le nom du preset change dans l'en-tête et s'allume ; `●` y dit un brouillon retrouvé.
+        // Dans l'espace Set et sur scène, c'est le son du set qui s'allume (`play_set`).
+        if self.space == super::space::Space::Chain && !self.locked {
+            self.message.flash(Tone::Info, Target::Preset, self.now);
+        }
         self.play()
     }
 
@@ -495,8 +517,10 @@ impl State {
     pub(super) fn ask_revert_preset(&mut self) -> Action {
         match self.preset.as_ref() {
             // rien à défaire : le nom du preset, ou `Sans nom`, s'allume
-            None => self.message.flash(Tone::Bump, Target::Preset, self.now),
-            Some(_) if !self.has_draft_current() => self.message.flash(Tone::Bump, Target::Preset, self.now),
+            None => self.message.flash(Tone::Bump, self.here(Target::Preset), self.now),
+            Some(_) if !self.has_draft_current() => {
+                self.message.flash(Tone::Bump, self.here(Target::Preset), self.now)
+            }
             Some(_) => {
                 self.ask_revert = true;
                 self.message.clear();
@@ -520,14 +544,14 @@ impl State {
         self.fx.cursor = if self.fx.chain.is_empty() { chain::Cursor::Empty } else { chain::Cursor::Top(0) };
         self.fx.focus = super::fx::FxFocus::Chain;
         self.drafts.remove(&self.presets[i].path.clone());
-        self.message.flash(Tone::Info, Target::Preset, self.now);
+        self.message.flash(Tone::Info, self.here(Target::Preset), self.now);
         self.play()
     }
 
     /// `S` : enregistrer. Avec un nom déjà connu, on écrit ; sinon on le demande.
     pub(super) fn save_preset(&mut self) -> Action {
         if self.fx.chain.is_empty() {
-            self.message.flash(Tone::Bump, Target::Empty, self.now);
+            self.message.flash(Tone::Bump, self.here(Target::Empty), self.now);
             return Action::None;
         }
         // un mélange en cours doit d'abord être enregistré pour qu'un preset puisse le citer
@@ -580,7 +604,9 @@ impl State {
             Key::Char('/') => self.bank.as_mut().expect("ouverte").filtering = true,
             Key::Enter => {
                 let Some(&i) = rows.get(cur) else {
-                    self.message.flash(Tone::Bump, Target::Filter, self.now);
+                    // rien à charger : la ligne de la banque vide, ou le filtre qui a tout caché
+                    let target = if self.presets.is_empty() { Target::Empty } else { Target::Filter };
+                    self.message.flash(Tone::Bump, target, self.now);
                     return Some(Action::None);
                 };
                 return Some(self.switch_to(i));
@@ -606,7 +632,7 @@ impl State {
     /// sans risquer de réenregistrer par-dessus lui).
     pub(super) fn new_chain_or_confirm(&mut self) -> Action {
         if self.fx.chain.is_empty() && self.preset.is_none() {
-            self.message.flash(Tone::Bump, Target::Empty, self.now);
+            self.message.flash(Tone::Bump, self.here(Target::Empty), self.now);
             return Action::None;
         }
         self.replace_chain(Pending::New)

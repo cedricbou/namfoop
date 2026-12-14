@@ -28,14 +28,14 @@
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      [sans effet → écran vide]
+  'S'      [sans effet → espace 1]
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
-  'd'      [sans effet → preset]
+  'd'      [sans effet → espace 1]
   'e'      « son direct : pas de modèle à modifier »
   'h'      aide: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'n'      [sans effet → écran vide]
+  'n'      [sans effet → espace 1]
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
@@ -61,13 +61,13 @@
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      [sans effet → écran vide]
+  'S'      [sans effet → espace 1]
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
-  'd'      [sans effet → preset]
+  'd'      [sans effet → espace 1]
   'h'      aide: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'n'      [sans effet → écran vide]
+  'n'      [sans effet → espace 1]
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   'u'      « u → basse coupée, accordeur »   accordeur: false → true
@@ -91,14 +91,14 @@
   '3'      → Play   espace: Library → Set
   '?'      aide: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      [sans effet → écran vide]
+  'S'      [sans effet → espace 1]
   'a'      → Play   « mélange : 0 IR »
   'b'      → Play   « A/B : IR coupée (b pour la remettre) »   bypass: false → true
-  'd'      [sans effet → preset]
+  'd'      [sans effet → espace 1]
   'h'      aide: false → true
   'j'      [sans effet → curseur]
   'k'      « ! Aucune sortie pour le clic » [attention → clic]
-  'n'      [sans effet → écran vide]
+  'n'      [sans effet → espace 1]
   'q'      → Quit
   'r'      « A/B : pas de référence — c sur un modèle ou une IR pour l'épingler »
   's'      « mélange vide : espace sur une IR (onglet IR) pour l'ajouter »
@@ -412,8 +412,8 @@
   '?'      aide: false → true
   'L'      → ListSets   fenêtre L: false → true
   'P'      « aucun preset enregistré : S enregistre la chaîne »   banque: false → true
-  'S'      [sans effet → écran vide]
-  'd'      [sans effet → preset]
+  'S'      [sans effet → espace 3]
+  'd'      [sans effet → espace 3]
   'e'      « aucun set à éditer : L pour en choisir un »
   'h'      aide: false → true
   'i'      « aucun set : L pour en choisir un »
@@ -445,7 +445,7 @@
   'L'      → ListSets   fenêtre L: false → true
   'P'      banque: false → true
   'S'      nom: None → Some("Punk chorus")
-  'd'      [sans effet → preset]
+  'd'      [sans effet → espace 3]
   'e'      « ✎ édition du set : a morceau · + son · S enregistrer · Échap sortir »   édition: None → Some((Sound((0, 0)), None, None, false))
   'h'      aide: false → true
   'i'      set: Some((Some((0, 0)), 0, [])) → Some((Some((0, 0)), 0, [0]))
@@ -725,15 +725,15 @@
   inertes : ↑ ↓ ← → Maj+← Maj+→ PgUp PgDn Entrée Tab Maj+Tab Retour Fin Début Espace '*' '+' ',' '-' '.' '/' '1' '2' '3' '=' 'L' 'P' 'Q' 'R' 'S' 'T' 'X' '[' ']' 'c' 'd' 'e' 'i' 'j' 'k' 'm' 'n' 'o' 'p' 't' 'u' 'v' 'x' 'z' '{' '}' 'é'
 
 ## confirmation « non enregistré » (bascule de preset)
-  ↑        réponse:  → 1
-  ↓        réponse:  → 2
+  ↑        réponse:  → 0
+  ↓        réponse:  → 1
   ←        bascule?: true → false
   →        bascule?: true → false
   Maj+←    bascule?: true → false
   Maj+→    bascule?: true → false
   PgUp     bascule?: true → false
   PgDn     bascule?: true → false
-  Entrée   → Play   [info → preset]   bascule?: true → false   chaîne: Chain { blocks: [Leaf(Nam { model: Some(1), on: false }),… → Chain { blocks: [Leaf(Nam { model: Some(0), on: true })],…   preset: None → Some(PresetRef { name: "Chill verse", path: "/x/b.preset.…
+  Entrée   bascule?: true → false
   Tab      bascule?: true → false
   Maj+Tab  bascule?: true → false
   Échap    bascule?: true → false
@@ -1426,7 +1426,7 @@
   'P'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'Q'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'R'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'S'      [sans effet → écran vide]
+  'S'      [sans effet → espace 1]
   'T'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'X'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   '['      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
@@ -1434,7 +1434,7 @@
   'a'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'b'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'c'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
-  'd'      [sans effet → preset]
+  'd'      [sans effet → espace 1]
   'e'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »
   'h'      aide: false → true
   'i'      « outils : ④ ou Échap pour sortir, j pour revenir au jeu »

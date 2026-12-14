@@ -97,7 +97,8 @@ impl State {
                         Reply::new("Enregistrer d'abord", Some('S')).writing(),
                         Reply::new(go, None),
                     ],
-                    proposed: 2,
+                    // la réponse sûre, surlignée : on garde ce qu'on a bâti (§ 14)
+                    proposed: 0,
                 },
             ));
         }

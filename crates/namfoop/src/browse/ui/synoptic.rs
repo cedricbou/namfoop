@@ -299,7 +299,24 @@ fn split(
     let cursor = st.fx.cursor;
     let n = s.branches.len();
     let label_w = (0..n).map(|k| header_label(s, k).chars().count()).max().unwrap_or(0);
-    let body_w = s.branches.iter().map(|b| st.branch_width(b)).max().unwrap_or(0);
+    // l'étiquette d'un bloc de branche telle qu'elle se dessine, signe gardé (`! `) compris : la
+    // colonne des gains se cale sur elle, sinon un refus décale la ligne
+    let block_label = |k: usize, j: usize, l: &crate::browse::state::chain::Leaf| {
+        let on_cursor = cursor == Cursor::Block { top: i, b: k, j };
+        let targets = [Target::BranchBlock(i, k, j)];
+        let cur: &[Target] = if on_cursor { &[Target::Cursor] } else { &[] };
+        marked(&st.message, &[&targets[..], cur].concat(), st.leaf_label(l))
+    };
+    let drawn_width = |k: usize| -> usize {
+        let b = &s.branches[k];
+        if b.blocks.is_empty() {
+            return st.branch_width(b);
+        }
+        let labels: usize =
+            b.blocks.iter().enumerate().map(|(j, l)| block_label(k, j, l).chars().count()).sum();
+        labels + 3 * (b.blocks.len() - 1)
+    };
+    let body_w = (0..n).map(drawn_width).max().unwrap_or(0);
     let gain_w = s.branches.iter().map(|b| b.gain_text().chars().count()).max().unwrap_or(0);
     let hdr = theme::branch();
     let vbar = |k: usize| -> Vec<Cell> {
@@ -345,8 +362,7 @@ fn split(
             }
             let on_cursor = cursor == Cursor::Block { top: i, b: k, j };
             let targets = [Target::BranchBlock(i, k, j)];
-            let cur: &[Target] = if on_cursor { &[Target::Cursor] } else { &[] };
-            let label = marked(&st.message, &[&targets[..], cur].concat(), st.leaf_label(l));
+            let label = block_label(k, j, l);
             let w = label.chars().count().max(3);
             let from = g.len[k];
             let out = st.dimmed(Cursor::Block { top: i, b: k, j });
@@ -362,7 +378,7 @@ fn split(
                 *cursor_cols = Some((from, g.len[k]));
             }
         }
-        let fill = body_w - st.branch_width(b) + 1;
+        let fill = body_w - drawn_width(k) + 1;
         g.plain(k, &format!(" {} ", "─".repeat(fill)), dim(line_style()));
         g.aim(
             k,

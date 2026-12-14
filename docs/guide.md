@@ -1141,7 +1141,7 @@ Trois règles tiennent l'ensemble :
   qu'enregistré (« Revenir à Fuzz enregistré ? », dont la réponse sûre garde les réglages). Seule une
   **chaîne sans nom** — bâtie depuis `n`, jamais enregistrée — fait encore demander avant d'être
   remplacée, puisque rien ne la garderait (« Remplacer la chaîne sans nom ? ») : `S` l'enregistre
-  d'abord, Entrée charge l'autre preset, Échap garde la chaîne. En quittant, `q` liste tous les
+  d'abord, Échap garde la chaîne (la réponse surlignée), et ↓ ↓ puis Entrée charge l'autre preset. En quittant, `q` liste tous les
   presets qui ont des réglages et le set non enregistré, et **`S` enregistre tout** d'un coup puis
   quitte. Un preset dont un son a disparu de la bibliothèque
   reste listé, marqué `✕`, avec la raison : le charger est refusé, mais il est réparable à la main
@@ -1156,8 +1156,8 @@ Trois règles tiennent l'ensemble :
   nom. `n` marche depuis la Bibliothèque et la Chaîne
   (l'espace Set l'éclipse, pour ne pas vider la chaîne depuis l'écran de concert) et depuis la
   banque (qu'il referme) ; le preset que tu quittes garde ses réglages, et seule une chaîne sans
-  nom modifiée fait demander d'abord (`S` l'enregistrer d'abord, Entrée repartir d'une chaîne
-  vierge, Échap garder la chaîne).
+  nom modifiée fait demander d'abord (`S` l'enregistrer d'abord, ↓ ↓ puis Entrée repartir d'une
+  chaîne vierge, Échap garder la chaîne).
 
   **Passer d'un preset à l'autre comme sur un pédalier** : dans l'espace Chaîne, **PgDn** va au
   preset suivant et **PgUp** au précédent, dans l'ordre de la banque et **en boucle** (du dernier

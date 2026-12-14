@@ -88,7 +88,8 @@ pub(super) fn save_all_then_quit(ctx: &mut Ctx) -> Result<Flow> {
     for (path, spec) in ctx.st.draft_specs() {
         if let Err(e) = spec.save(&path) {
             log::error!("preset « {} » non enregistré dans {} : {e:#}", spec.name, path.display());
-            ctx.st.preset_said(Tone::Error, &Says::PresetNotSaved);
+            // la ligne nomme le preset : ce n'est pas forcément celui qu'on joue
+            ctx.st.draft_not_saved(&path, &spec.name);
             return Ok(Flow::Go);
         }
     }
