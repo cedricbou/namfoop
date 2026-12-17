@@ -6,6 +6,18 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#567)
+- **Un réglage d'effet au pas fin (Maj+flèche) se rejoue toujours**, même quand son arrondi à
+  l'écran ne bouge pas : il changeait sans s'entendre.
+- **Hors de la Chaîne, un geste sans effet sur le preset se voit** : `S` sur une chaîne vide, `n`
+  sur une chaîne déjà vierge, `d` sans réglage à défaire ou le preset suivant avec un seul preset
+  allument l'espace où l'on est, au lieu de ne rien montrer.
+- **« Enregistrer tout » nomme le preset qui n'a pas été écrit**, au lieu de marquer de `✕` celui
+  qu'on joue.
+- **« Remplacer la chaîne sans nom ? » surligne d'abord « Garder la chaîne »**, la réponse sûre.
+- Un refus sur un bloc de branche ne décale plus le gain de sa ligne ; un nom de preset long cède
+  avant le tempo dans l'en-tête ; la banque vide le dit (`Aucun preset · S enregistrer`).
+
 ### Atelier (#546)
 - **`scripts/ecrans.sh` rend chaque écran de `namfoop browse` en texte**, un fichier par contexte
   de l'oracle du clavier, à la taille demandée (111 × 30 par défaut), sans carte son ni

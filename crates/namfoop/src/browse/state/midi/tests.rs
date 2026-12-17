@@ -55,7 +55,9 @@ fn a_program_change_keeps_a_draft_and_asks_only_for_an_unnamed_chain() {
     s.fx.chain.volume_db = 3.0; // la chaîne sans nom change
     s.on_midi(Event::ProgramChange(2), 0, 0);
     assert!(s.confirm_switch && s.pending_switch.is_some(), "la question s'ouvre");
-    assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }), "Entrée charge quand même");
+    s.on_key(Key::Down);
+    s.on_key(Key::Down);
+    assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }), "« Charger », la troisième réponse");
     assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Punk chorus".into()));
 }
 

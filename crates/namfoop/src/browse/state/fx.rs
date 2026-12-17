@@ -265,11 +265,15 @@ impl State {
 
     /// Change le réglage choisi de `steps` pas (`Maj` : pas fin). La valeur s'allume ; une valeur en
     /// butée, ou qu'une division rythmique remplace, s'allume sans changer.
+    ///
+    /// Ce qui a changé se juge sur la **chaîne**, pas sur le texte affiché : un pas fin peut changer
+    /// la valeur sans changer son arrondi à l'écran, et elle doit quand même se rejouer — un réglage
+    /// d'effet n'est pas vivant, il reconstruit la chaîne (ADR 0007).
     fn adjust_field(&mut self, steps: f32) -> Reply {
         let Some(&f) = self.fields().get(self.fx.param) else { return Reply::Quiet };
         let fine = steps.abs() < 1.0;
         let dir = if steps < 0.0 { -1.0 } else { 1.0 };
-        let (before, _) = self.field_value(f);
+        let before = self.fx.chain.clone();
         match f {
             Field::Param(p) => {
                 let cur = self.fx.cursor;
@@ -309,7 +313,7 @@ impl State {
             Field::Mute => drop(self.branch_flag(Flag::Mute)),
             Field::Solo => drop(self.branch_flag(Flag::Solo)),
         }
-        let tone = if self.field_value(f).0 == before { Tone::Bump } else { Tone::Info };
+        let tone = if self.fx.chain == before { Tone::Bump } else { Tone::Info };
         Reply::Flash(tone, Target::Value)
     }
 

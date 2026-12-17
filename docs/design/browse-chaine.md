@@ -199,7 +199,7 @@ curseur et en gris au repos ; l'aide du réglage s'affiche dessous.
   « non enregistré » (`mark_start`), et on arrive dans l'espace Chaîne (c'est là qu'on bâtit).
   Le preset quitté garde ses réglages ; seule une **chaîne sans nom** modifiée fait demander
   d'abord (`Remplacer la chaîne sans nom ?`), comme pour la bascule de preset : `S` l'enregistrer
-  d'abord, `Entrée` repartir d'une chaîne vierge, `Échap` garder la chaîne (défaut). `n` marche depuis
+  d'abord, la troisième réponse repartir d'une chaîne vierge, `Échap` garder la chaîne (surlignée). `n` marche depuis
   les deux espaces et depuis la fenêtre de la banque (qu'il referme) ; sur une chaîne déjà vide et
   sans preset, il ne fait rien : la ligne `Chaîne vide` s'allume.
 

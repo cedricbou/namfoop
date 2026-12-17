@@ -287,7 +287,12 @@ impl State {
                 match self.pick_row() {
                     Some(row) => self.keep_picked(row.index),
                     // rien dans la liste : il n'y a rien à garder, le filtre s'allume
-                    None => self.message.flash(Tone::Bump, Target::Filter, self.now),
+                    None => {
+                        // la liste vide de la bibliothèque, ou le filtre qui a tout caché
+                        let empty = self.picker.as_ref().is_some_and(|p| p.filter.is_empty());
+                        let target = if empty { Target::Empty } else { Target::Filter };
+                        self.message.flash(Tone::Bump, target, self.now)
+                    }
                 }
             }
             // renoncer : le sélecteur se ferme ; un bloc tout juste posé repart, en silence

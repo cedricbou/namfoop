@@ -39,7 +39,7 @@ pub(super) const CONFIRM_SWITCH: &[Binding] = &[
     bind!(
         ENTER,
         "Entrée",
-        "la réponse surlignée : charger, la chaîne sans nom est perdue (③)",
+        "la réponse surlignée, d'abord « Garder la chaîne » ; ↓ ↓ pour charger (③)",
         "Entrée valider"
     ),
     bind!(ESC, "Échap", "garder la chaîne, la réponse sûre — toute autre touche aussi (④)", "Échap garder"),

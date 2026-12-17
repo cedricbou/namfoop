@@ -249,10 +249,17 @@ fn the_bank_loads_a_preset_and_asks_once_if_needed() {
     s.on_key(Key::Esc);
     assert!(!s.confirm_switch && s.pending_switch.is_none());
     assert_eq!(s.message.told().unwrap_or_default(), "", "garder la chaîne ne dit rien");
-    // Entrée : on charge quand même
+    // la réponse surlignée est la sûre : Entrée garde la chaîne
     s.on_key(Key::Char('P'));
     s.on_key(Key::Enter);
     assert!(s.confirm_switch);
+    assert_eq!(s.on_key(Key::Enter), Action::None);
+    assert!(!s.confirm_switch && s.preset.is_none(), "la chaîne est gardée");
+    // « Charger », la troisième réponse : ↓ ↓ puis Entrée
+    s.on_key(Key::Char('P'));
+    s.on_key(Key::Enter);
+    s.on_key(Key::Down);
+    s.on_key(Key::Down);
     assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }));
     assert_eq!(s.preset.as_ref().map(|p| p.name.clone()), Some("Punk chorus".into()));
     // `S` : enregistrer d'abord, la bascule attend l'écriture
@@ -429,9 +436,11 @@ fn n_asks_once_when_the_chain_is_not_saved() {
     assert!(!s.confirm_switch && s.pending_switch.is_none());
     assert!(!s.fx.chain.is_empty(), "rien n'est perdu");
 
-    // Entrée : on repart quand même
+    // repartir d'une chaîne vierge : la troisième réponse
     s.on_key(Key::Char('n'));
     assert!(s.confirm_switch);
+    s.on_key(Key::Down);
+    s.on_key(Key::Down);
     assert!(matches!(s.on_key(Key::Enter), Action::Play { .. }));
     assert!(s.fx.chain.is_empty());
 
@@ -564,4 +573,22 @@ fn the_preset_tools_save_under_the_name_and_ask_to_go_back() {
     s.on_midi(Event::Control { cc: 105, value: 0 }, 2_100_000, 0);
     tap(&mut s, 106, 3_000); // ②
     assert!(s.ask_revert, "② pose la question");
+}
+
+/// **« Enregistrer tout » qui échoue sur un autre preset le nomme**, et l'éclat va au tour de
+/// l'écran : le nom en-tête est celui du preset joué, qui n'a pas échoué.
+#[test]
+fn a_draft_that_is_not_saved_is_named() {
+    let mut s = with_chain(vec![Block::Leaf(nam(0))]);
+    s.mark_preset_saved("Ampli".into(), "/x/a.preset.toml".into());
+    s.draft_not_saved(std::path::Path::new("/x/f.preset.toml"), "Fuzz");
+    assert_eq!(
+        s.message.told().as_deref(),
+        Some("« ✕ Fuzz non enregistré · détail dans le journal » [erreur → écran]")
+    );
+    s.draft_not_saved(std::path::Path::new("/x/a.preset.toml"), "Ampli");
+    assert_eq!(
+        s.message.told().as_deref(),
+        Some("« ✕ Ampli non enregistré · détail dans le journal » [erreur → preset]")
+    );
 }

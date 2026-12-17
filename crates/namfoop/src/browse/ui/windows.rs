@@ -355,6 +355,11 @@ pub(super) fn render_bank(s: &State, area: Rect, f: &mut Frame) {
             ),
         ]));
     }
+    if s.presets.is_empty() {
+        // un écran vide dit ce qui manque, et l'action qui le remplit (§ 6)
+        let empty = said(&[Target::Empty], Style::new().fg(theme::dim()));
+        lines.push(Line::from(vec![Span::raw("   Aucun preset · "), Span::styled("S enregistrer", empty)]));
+    }
     let name_w = rows.iter().map(|&i| s.presets[i].name.chars().count()).max().unwrap_or(0).min(32);
     let shown = window(rows.len(), cur, (area.height as usize).saturating_sub(5).max(1));
     let rest = rows.len() - shown.end;

@@ -198,3 +198,69 @@ fn the_bar_keeps_its_two_lines_and_greys_what_does_not_apply() {
     assert!(!grey(&on_block, "b couper"), "en clair sur un bloc");
     assert!(grey(&on_split, "s parallèle"));
 }
+
+/// **Un pas fin se rejoue toujours** : un réglage d'effet n'est pas vivant, il reconstruit la
+/// chaîne (ADR 0007). Ce qui a changé se juge sur la chaîne, pas sur l'arrondi affiché.
+#[test]
+fn a_fine_step_is_always_replayed() {
+    let mut s = with_chain(vec![fx_block("chorus")]);
+    s.on_key(Key::Enter);
+    s.listen();
+    assert_eq!(s.listen(), crate::browse::state::Action::None, "rien en attente");
+    let before = s.fx.chain.clone();
+    s.on_key(Key::ShiftRight);
+    assert_ne!(s.fx.chain, before, "la valeur a changé");
+    assert!(matches!(s.listen(), crate::browse::state::Action::Play { .. }), "la chaîne se rejoue");
+    assert_eq!(s.message.told().as_deref(), Some("[info → valeur]"));
+}
+
+/// **Hors de la Chaîne, un geste sans effet sur le preset allume l'espace où l'on est** : le nom du
+/// preset et la ligne de la chaîne vide n'y sont pas dessinés.
+#[test]
+fn outside_the_chain_a_preset_gesture_lights_the_space() {
+    let mut s = with_chain(Vec::new());
+    s.on_key(Key::Char('1'));
+    s.message.clear();
+    s.on_key(Key::Char('S'));
+    assert_eq!(s.message.told().as_deref(), Some("[sans effet → espace 1]"));
+    let buf = draw(&s, 111, 30);
+    assert_eq!(bg_of(&buf, " 1 Bibliothèque "), theme::flash_plain(), "visible à l'écran");
+}
+
+/// **Un refus sur un bloc de branche ne décale pas la colonne des gains** : la largeur se calcule
+/// sur l'étiquette dessinée, `!` compris.
+#[test]
+fn a_refused_branch_block_keeps_the_gains_aligned() {
+    let mut s = short_chain();
+    s.fx.cursor = Cursor::Block { top: 1, b: 1, j: 0 };
+    s.on_key(Key::Char('s'));
+    let text = text(&draw(&s, 111, 30));
+    let rows: Vec<&str> = text.lines().filter(|l| l.contains("0 dB ─")).collect();
+    assert_eq!(rows.len(), 2, "{text}");
+    let col = |l: &str, c: char| l.chars().collect::<Vec<_>>().iter().rposition(|x| *x == c);
+    assert_eq!(col(rows[0], '┬'), col(rows[1], '┘'), "la sortie du parallèle reste alignée :\n{text}");
+}
+
+/// **Un nom de preset long cède avant le tempo** : le tempo ne cède jamais.
+#[test]
+fn a_long_preset_name_gives_way_to_the_tempo() {
+    let mut s = short_chain();
+    s.mark_preset_saved(
+        "Un preset au nom vraiment très long pour un en-tête".into(),
+        "/x/l.preset.toml".into(),
+    );
+    let buf = draw(&s, 90, 30);
+    assert!(row(&buf, 0).contains("♩ 120"), "{}", row(&buf, 0));
+    assert!(row(&buf, 0).contains('…'), "le nom est coupé : {}", row(&buf, 0));
+}
+
+/// **La banque vide le dit**, et Entrée y allume cette ligne.
+#[test]
+fn an_empty_bank_says_so_and_enter_lights_it() {
+    let mut s = short_chain();
+    s.on_key(Key::Char('P'));
+    s.on_key(Key::Enter);
+    let buf = draw(&s, 111, 30);
+    assert!(text(&buf).contains("Aucun preset · S enregistrer"), "{}", text(&buf));
+    assert_eq!(bg_of(&buf, "S enregistrer"), theme::flash_plain());
+}

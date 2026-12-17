@@ -13,8 +13,9 @@ use crate::theme;
 /// **Ce que l'en-tête de la Chaîne dit après les espaces** (`regles-interface.md` § 14) : le bandeau
 /// `SANS EFFETS` quand on écoute sans eux, puis le nom du preset et sa place dans la banque
 /// (`Muff fuzz 2/7`), `●` s'il a des réglages non enregistrés, `✕` tant que la ligne d'un
-/// enregistrement raté est là. Le nom est la cible des messages du preset.
-pub(super) fn preset(s: &State) -> Vec<Span<'static>> {
+/// enregistrement raté est là. Le nom est la cible des messages du preset ; il tient dans
+/// `room` cellules, coupé par `…` au-delà (0 : sans nom, pour mesurer le reste).
+pub(super) fn preset(s: &State, room: usize) -> Vec<Span<'static>> {
     use ratatui::style::Modifier;
     let mut spans = Vec::new();
     if s.fx.bypass_all {
@@ -28,6 +29,7 @@ pub(super) fn preset(s: &State) -> Vec<Span<'static>> {
     let named = s.preset.is_some();
     let rest = if named { Style::new().add_modifier(Modifier::BOLD) } else { Style::new().fg(theme::dim()) };
     spans.push(Span::raw("  "));
+    let name = if room == 0 { String::new() } else { notice::fit(&name, room) };
     spans.push(Span::styled(name, notice::ui::style(&s.message, s.now(), &[Target::Preset], rest)));
     if let Some(place) = place {
         spans.push(Span::styled(format!(" {place}"), Style::new().fg(theme::dim())));
