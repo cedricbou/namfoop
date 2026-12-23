@@ -97,19 +97,20 @@ Un acquis se rouvre seulement si un atelier montre qu'il gêne, et c'est celui q
 
 ## 5. Les étapes
 
-Chaque étape s'appuie sur la précédente et finit par un accord explicite. **On n'enchaîne pas sans
+Les livrables sont des fichiers Markdown rangés à côté de ce brief. Chaque étape s'appuie sur la
+précédente et finit par un accord explicite. **On n'enchaîne pas sans
 lui.**
 
 | Étape | Question | Livrable |
 |---|---|---|
-| **0. Écouter** | Que vit celui qui joue ? | `0-ecoute.md` : une répétition et un concert racontés, les irritants, les envies |
-| **1. Observer** | Que font les autres, et qu'en disent leurs utilisateurs ? | `1-marche.md` : forces, faiblesses, mécanismes à reprendre ou à fuir |
-| **2. Nommer** | Quels objets, quelles actions ? | `2-objets.md` : la carte des objets, leurs liens et leurs mots |
-| **3. Inventer la logique** | Quelle grammaire tient tout ensemble ? | `3-grammaire.md` : trois pistes comparées, une retenue |
-| **4. Poser le squelette** | Où vit chaque chose, sur chaque écran ? | `4-squelette.md` : zones et navigation, en schémas gris |
+| **0. Écouter** | Que vit celui qui joue ? | **0-ecoute** : une répétition et un concert racontés, les irritants, les envies |
+| **1. Observer** | Que font les autres, et qu'en disent leurs utilisateurs ? | **1-marche** : forces, faiblesses, mécanismes à reprendre ou à fuir |
+| **2. Nommer** | Quels objets, quelles actions ? | **2-objets** : la carte des objets, leurs liens et leurs mots |
+| **3. Inventer la logique** | Quelle grammaire tient tout ensemble ? | **3-grammaire** : trois pistes comparées, une retenue |
+| **4. Poser le squelette** | Où vit chaque chose, sur chaque écran ? | **4-squelette** : zones et navigation, en schémas gris |
 | **5. Ateliers par fonction** | Comment chaque fonction parle cette grammaire ? | un fichier par atelier (§ 7) |
-| **6. Éprouver** | Est-ce que ça marche avec des gens ? | `6-essais.md` : prototype gris testé par 3 à 5 musiciens |
-| **7. Transmettre** | De quoi a besoin l'agent de maquettes ? | `7-brief-maquettes.md` |
+| **6. Éprouver** | Est-ce que ça marche avec des gens ? | **6-essais** : prototype gris testé par 3 à 5 musiciens |
+| **7. Transmettre** | De quoi a besoin l'agent de maquettes ? | **7-brief-maquettes** |
 
 ### Étape 1 : observer le marché
 
@@ -186,7 +187,7 @@ L'ordre proposé va du plus risqué au plus simple. Il se discute.
 - **Distinguer** ce qui est observé, ce qui est rapporté et ce qui est supposé.
 - **Retirer avant d'ajouter.** Une bonne sortie d'atelier est souvent une chose en moins.
 - **Écrire simplement**, en français, dans les mots du musicien.
-- **Capitaliser dans ce dossier** : `journal.md` tient les décisions, leurs raisons et les questions
+- **Capitaliser dans ce dossier** : un **journal** tient les décisions, leurs raisons et les questions
   ouvertes. Un atelier peut se mener dans une session neuve, qui commence par le lire.
 
 ## 9. Le calendrier qui s'impose
