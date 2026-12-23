@@ -4,29 +4,46 @@ La carte de tout ce que la fenêtre doit accueillir. Elle sert de liste de contr
 laisse un parcours ou une fonction de côté est refusée.
 
 Sources : le guide, les commandes, l'oracle des gestes, le carnet d'idées et les épiques du projet,
-et l'[écoute](0-ecoute.md). Les fréquences et les priorités sont **supposées**, à confirmer par celui
-qui joue.
+et l'[écoute](0-ecoute.md). L'ordre d'importance vient de celui qui joue ; les autres fréquences sont
+**supposées**.
 
 ## 1. Les parcours
 
 | | Parcours | Il part de… | Il est réussi quand… | Fréquence |
 |---|---|---|---|---|
 | **A** | **Créer un son** | une chaîne : vide, écrite par une IA, ou un son proche | le son plaît, il est enregistré, on sait le retrouver | souvent |
-| **B** | **Faire entrer des sons** | une pile de fichiers | tout est rangé, vérifié, avec un baffle conseillé, prêt à essayer | par vagues |
+| **B** | **Faire entrer des sons** | une pile de fichiers | tout est rangé, vérifié, avec un baffle conseillé, prêt à essayer | rare, mais long |
 | **C** | **Préparer un concert** | une liste de morceaux | chaque morceau a ses sons, son tempo, son texte | avant chaque date |
-| **D** | **Répéter** | le morceau joué | on a joué, et ce qui n'allait pas est corrigé ou noté | chaque semaine |
+| **D** | **Répéter en groupe** | le morceau joué | on a joué, et ce qui n'allait pas est corrigé ou noté | chaque semaine |
 | **E** | **Jouer un concert au pied** | la set list | on n'a pensé qu'à la musique | à chaque date |
 | **F** | **Jouer piloté** par un séquenceur | le séquenceur | tout suit, et l'on peut reprendre la main | à chaque spectacle |
 | **G** | **Installer et brancher** | du matériel | on joue au bon niveau, le pédalier répond | rare, parfois juste avant de jouer |
-| **H** | **Travailler son instrument** | un morceau ou une gamme | on sait le jouer | à confirmer |
+| **H** | **Travailler à la maison** | l'instrument branché, en son direct | on a joué tout de suite, et la texture vient quand on la veut | souvent |
 | **I** | **Mettre à l'abri, changer de machine** | toute la bibliothèque | rien n'est perdu, l'autre machine est prête | rare |
 
 **Aucun objet n'est au centre de tout.** A part d'une chaîne, B d'une pile de fichiers, C d'une liste,
 D et E d'un instant, G d'un appareil. Une logique qui impose un seul point de départ gêne les autres.
 
+### L'ordre d'importance
+
+1. **Jouer au pied**, en concert comme en répétition de groupe (E, D, et F pour le spectacle).
+2. **Travailler à la maison** (H), dans les limites ci-dessous.
+3. **Créer ou ajuster un son** (A).
+
+**Rare ne veut pas dire petit.** L'import et la calibration des captures (B) arrivent quand on achète
+ou cherche un nouveau son ; on y passe alors longtemps, puis on n'y revient pas. C'est un vrai plan de
+travail, qui reste discret le reste du temps.
+
+### La limite de namfoop à la maison
+
+Les pistes d'accompagnement, leur lecture et l'analyse des morceaux vivent dans un autre logiciel de
+l'utilisateur, qui fait bien ce travail. namfoop donne le son. Des **ponts** entre les deux sont
+souhaités, et restent à définir : le morceau, avec sa structure, ses accords et son tempo, est le
+candidat évident **[supposé]**.
+
 ## 2. Les passages d'un parcours à l'autre
 
-Chaque irritant raconté pendant l'écoute se trouve sur un passage, pas dans un écran.
+La plupart des irritants racontés pendant l'écoute se trouvent sur un passage, pas dans un écran.
 
 | Passage | Ce qui coince |
 |---|---|
@@ -36,6 +53,8 @@ Chaque irritant raconté pendant l'écoute se trouve sur un passage, pas dans un
 | C → E : une note préparée, à lire en jouant | elle sort de l'écran sans prévenir |
 | IA → A : une chaîne écrite ailleurs | elle passe par des fichiers |
 | A → C : modifier un son utilisé par plusieurs morceaux | il change partout où il est joué |
+| H → A : du son direct à une texture | à la maison, on part sans effet, puis on choisit ou on ajuste une chaîne |
+| autre logiciel → C, D, H : un morceau analysé ailleurs | seul le fichier du morceau fait le lien |
 | G → tout : une carte ou un pédalier nouveau | il faut quitter `browse` pour une autre commande |
 
 ## 3. Les fonctions, par famille

@@ -8,6 +8,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Décision | Raison |
 |---|---|
 | La logique se juge sur la [carte des parcours et des fonctions](0-parcours.md), pas sur les seuls irritants | l'utilisateur demande de repenser toute l'interface, fonctions futures comprises |
+| L'ordre d'importance : jouer au pied, puis travailler à la maison, puis créer un son | choix de l'utilisateur |
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 
 ## Propositions en attente de l'utilisateur
@@ -21,7 +22,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 
 | Question | Vient de |
 |---|---|
-| Les parcours, leur fréquence et leur ordre d'importance sont-ils justes ? | [parcours](0-parcours.md) § 1 |
+| Quels ponts avec le logiciel qui gère les pistes et analyse les morceaux ? | [parcours](0-parcours.md) § 1 |
 | Les trois hypothèses de l'[écoute](0-ecoute.md) tiennent-elles sur tout le banc d'épreuve ? | écoute, logique |
 | Quelle place pour une chaîne écrite avec une IA ? | écoute, tensions |
 | Quel geste du pied libérer pour ce qui manque ? | [`pilotage-au-pied.md`](../pilotage-au-pied.md) § 4 |
