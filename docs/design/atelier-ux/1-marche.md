@@ -124,8 +124,8 @@ Dans ce qui a été lu, donc sans garantie :
 Et pour ce que namfoop fait déjà :
 
 - **Les sons 1 à 3 partent au relâcher**, à cause de leurs maintiens
-  ([`pilotage-au-pied.md`](../pilotage-au-pied.md) § 3). C'est la gêne décrite au § 2. À essayer au pied
-  avant l'étape 3.
+  ([`pilotage-au-pied.md`](../pilotage-au-pied.md) § 3). C'est la gêne décrite au § 2, mais
+  l'utilisateur ne la ressent pas et tient aux maintiens : à garder.
 - **Viser un morceau puis le jouer** protège déjà du mauvais appui. À garder.
 - **Un morceau pointe vers un preset**, comme sur le Stadium : un son corrigé change partout. Il manque
   l'annonce de cette portée.
