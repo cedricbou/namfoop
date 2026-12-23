@@ -43,6 +43,25 @@ sans MIDI, et travaille chez lui. L'interface vaut aussi pour la guitare et les 
 
 Chaque commande proposée passe donc par ces trois colonnes. Une case vide se justifie.
 
+### Une seule application
+
+**Tout se fait dans la fenêtre.** On ouvre namfoop, et on n'en sort jamais pour taper une commande.
+Aujourd'hui `namfoop browse` sert à presque tout, et le reste oblige à revenir au terminal. La ligne
+de commande n'impose donc ni son découpage, ni ses mots : partir de ce que le musicien veut faire.
+
+| Commande actuelle | Ce qu'elle fait | Dans la fenêtre |
+|---|---|---|
+| `browse`, `run` | chercher, régler, jouer | le cœur de l'application |
+| `setup`, `calibrate`, `instruments` | carte, niveaux, instruments | oui |
+| `midi` | pédalier, canaux, fiche pour le groupe | oui |
+| `import`, `export` | ajouter des sons, changer de machine | oui |
+| `models`, `presets`, `sets`, `fx`, `meta` | lister, corriger une fiche | oui, là où l'objet se trouve |
+| `latency`, `bench` | latence et charge de la machine | à étudier : « ma machine tient-elle ? » |
+| `render` | traiter un fichier audio | ligne de commande |
+
+Restent en ligne de commande quelques outils pour le développement et les manipulations
+occasionnelles. Aucun n'est nécessaire pour installer ses sons, régler sa carte ou jouer.
+
 ### Les écrans
 
 | Écran | Résolution | Rôle |
@@ -86,6 +105,7 @@ namfoop existe et se joue. Il a déjà une grammaire, à connaître avant d'en p
 | Commande, geste et liaison séparés, indépendants de l'affichage | [ADR 0014](../../adr/0014-commandes-gestes-liaisons.md) | **acquis** |
 | Un état se montre, un événement se dit ; jamais la couleur seule | [`regles-interface.md`](../regles-interface.md) § 1 | **acquis** |
 | Un ton, une cible, un éclat | [ADR 0015](../../adr/0015-ton-cible-eclat.md) | principe acquis, forme ouverte |
+| Tout dans la fenêtre, la ligne de commande pour le reste | ce brief, § 3 | **acquis** |
 | Trois espaces : Bibliothèque, Chaîne, Set | [`browse-espaces.md`](../browse-espaces.md) | **ouvert** |
 | Les liaisons des quatre switchs, frappe et maintien | [`pilotage-au-pied.md`](../pilotage-au-pied.md) § 4 | **ouvert**, à changer pour une bonne raison |
 | Le choix des touches du clavier | [ADR 0009](../../adr/0009-clavier-de-browse.md) | **ouvert** |
@@ -148,6 +168,7 @@ suivants servent à vérifier qu'elle peut grandir ; ils ne sont pas une liste d
 | Corriger un volume entre deux morceaux | retoucher vite, enregistrer sans crainte |
 | Le séquenceur change de morceau pendant un réglage | qui a la main, et comment on le voit |
 | **Mixer ses retours in-ear**, des entrées de la carte vers les sorties | plusieurs sources, plusieurs destinations, plusieurs niveaux |
+| Brancher une nouvelle carte juste avant de jouer | configurer sans quitter l'application |
 | **Pédale d'expression** | un geste continu |
 | **Deux instruments** joués en même temps | plusieurs signaux |
 | **Boucleur** | un état qui change avec le temps |
@@ -163,7 +184,8 @@ L'ordre proposé va du plus risqué au plus simple. Il se discute.
 4. **La chaîne d'effets** : blocs, parallèle, réglages
 5. **NAM et IR** : trouver, écouter, comparer, comprendre
 6. **Les presets** : enregistrer, retrouver, modifier sans perdre
-7. **Le premier lancement et la configuration** : langue, instrument, carte, calibration
+7. **Le premier lancement et la configuration** : langue, instrument, carte, calibration, import et
+   export
 8. **S'accorder, le tempo, le clic**
 9. **Le MIDI** : brancher un pédalier, suivre un séquenceur
 10. **Les sorties et les retours** : façade, in-ear, son direct
