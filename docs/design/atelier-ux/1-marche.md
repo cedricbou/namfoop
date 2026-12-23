@@ -76,6 +76,7 @@ Aucune application de scène trouvée ne le fait ; la recherche ne suffit pas à
 | Un avertissement à chaque enregistrement ne sert plus à rien | [Kemper, 2020](https://forum.kemper-amps.com/forum/thread/51592-locked-effects-warning/) | lu, avis isolé |
 | **Les aigus trop forts en sono** sont un problème commun | [2023](https://unity.neuraldsp.com/t/how-are-you-monitoring-at-home-when-setting-up-sounds-on-the-qc/10880), [2025](https://forum.kemper-amps.com/forum/thread/66575-low-cut-in-the-cab-output-section/) | lu, au moins 7 personnes, surtout des guitaristes ; aucune valeur trouvée pour la basse |
 | Une correction pour la salle, à part des sons, est bien vue | mêmes forums | lu, au moins 5 personnes ; 3 réserves : la mettre sur son seul retour, prévenir le sonorisateur |
+| Une EQ par sortie, ou des EQ qui ont un nom, existent déjà | [Stadium](https://manuals.line6.com/en/helix-stadium/v1.5/global-eq) pour l'une, [Quad Cortex 4.2.0](https://neuraldsp.com/manual/quad-cortex) pour l'autre | lu ; les deux ensemble : non trouvé |
 | Une correction de salle peut se couper toute seule | [Quad Cortex 4.2.0](https://neuraldsp.com/manual/quad-cortex), avec un preset trop lourd | lu |
 
 ## 6. Trouver et créer un son
