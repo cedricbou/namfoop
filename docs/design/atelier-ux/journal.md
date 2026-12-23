@@ -18,9 +18,7 @@ Aucune : l'étape 0 écoute, elle ne tranche pas.
 
 | Question | Vient de |
 |---|---|
-| Quand et sous quelle forme lire une gamme d'improvisation ? | [écoute](0-ecoute.md), jouer |
-| Corriger sur place, ou marquer « à revoir » ? | écoute, répéter |
-| Les aigus trop forts : une correction par lieu ou par son ? | écoute, chercher un son |
+| Les trois hypothèses de l'[écoute](0-ecoute.md) tiennent-elles sur tout le banc d'épreuve ? | écoute, logique |
 | Quelle place pour une chaîne écrite avec une IA ? | écoute, tensions |
 | Quel geste du pied libérer pour ce qui manque ? | [`pilotage-au-pied.md`](../pilotage-au-pied.md) § 4 |
 | Que montrer sur 600 pixels de haut, lu à 2 m ? | brief, § 3 |

@@ -14,6 +14,9 @@ interprétation de l'atelier, à confirmer.
 - **[rapporté]** Un autre logiciel, expérimental, lui prépare ces gammes et produit les fichiers de
   morceau. Il imagine cette fonction dans namfoop : représenter le manche et les improvisations
   jouables à un instant donné du morceau.
+- **[rapporté]** En répétition, il aime voir les positions sur le manche, surtout entre les cases 9
+  et 15, pour ses fills aigus. En concert, le rappel de la gamme suffit déjà. Le manche est une
+  fonction possible, non prioritaire : il indique jusqu'où namfoop pourrait aller.
 - **[observé]** Un commentaire est une ligne du texte comme une autre. L'affichage commence deux
   lignes avant la position : un commentaire placé plus haut sort de l'écran, un commentaire placé
   plus bas attend son tour, et un commentaire trop long est coupé. Rien ne signale qu'il existe.
@@ -31,11 +34,12 @@ interprétation de l'atelier, à confirmer.
 - **[rapporté]** Quand un son ne va vraiment pas, il va sur un autre morceau dont le son convient,
   et joue avec.
 - **[rapporté]** Les corrections se font à la maison, quand il ne les oublie pas.
+- **[rapporté]** Le geste qui lui servirait le plus : mettre facilement le son d'un autre morceau sur
+  celui qu'il répète.
 - **[supposé]** Deux besoins distincts : corriger tout de suite, et garder une trace de ce qui est à
   revoir. Le second coûte un seul geste et suffit peut-être à lui seul.
-- **[supposé]** Emprunter le son d'un autre morceau sans quitter le sien est un besoin réel, que le
-  contournement révèle : en changeant de morceau, il perd les accords et le texte de celui qu'il
-  joue.
+- **[supposé]** Son contournement a un coût : en changeant de morceau, il perd les accords et le
+  texte de celui qu'il joue.
 
 ## Chercher un son
 
@@ -44,6 +48,7 @@ interprétation de l'atelier, à confirmer.
   ensuite à son goût.
 - **[rapporté]** Il corrige après avoir joué avec le groupe. Les aigus sortent bien plus fort dans
   la sono qu'à la maison, et cela ne s'entend pas chez lui.
+- **[rapporté]** Ces aigus trop forts touchent tous ses sons.
 - **[supposé]** Une partie de ces corrections tient au lieu et à la sono, pas au son lui-même.
 
 ## Tensions avec le brief
@@ -52,3 +57,15 @@ interprétation de l'atelier, à confirmer.
   une IA. La fenêtre doit au moins laisser sortir la liste de ses sons et entrer une chaîne écrite
   ailleurs.
 - Les huit gestes du pied sont pris, et la répétition en réclame au moins un de plus.
+
+## Ce que ces récits disent de la logique
+
+Trois hypothèses **[supposé]**, à mettre à l'épreuve à l'étape 3 :
+
+1. **Le moment du morceau est le centre.** Le son, les accords, la gamme et les corrections se
+   rattachent à « ici, dans ce morceau ». L'application actuelle est rangée par outils :
+   Bibliothèque, Chaîne, Set.
+2. **Prendre là-bas, poser ici.** Emprunter un son, mettre un modèle dans une chaîne, un preset dans
+   un morceau ou une source dans un retour peut être un seul geste.
+3. **Tout réglage a une portée.** Ce son, ce morceau, ce concert ou ce lieu : le geste de réglage est
+   le même, et l'on voit jusqu'où il porte. Les aigus trop forts relèvent du lieu.
