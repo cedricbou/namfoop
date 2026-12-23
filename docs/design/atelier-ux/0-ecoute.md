@@ -20,6 +20,8 @@ interprétation de l'atelier, à confirmer.
 - **[observé]** Un commentaire est une ligne du texte comme une autre. L'affichage commence deux
   lignes avant la position : un commentaire placé plus haut sort de l'écran, un commentaire placé
   plus bas attend son tour, et un commentaire trop long est coupé. Rien ne signale qu'il existe.
+- **[rapporté]** Son guitariste écrit des accords dans les cases colorées de son Quad Cortex : facile à
+  lire en jouant, peu pratique pour suivre la structure du morceau.
 - **[supposé]** L'écran de scène répond à deux questions de même rang : « où suis-je ? » et « que
   dois-je jouer ? ». Le son n'est qu'une partie de la première.
 - **[supposé]** Paroles, accords, gamme et manche sont plusieurs vues d'une même chose : ce qu'il y
