@@ -15,6 +15,26 @@ devant un public.
 namfoop est ce logiciel. Tu commences avec ce que tu as, et ton installation grandit avec toi sans
 que tu refasses tes sons.
 
+## D'où il vient
+
+namfoop est né du besoin d'un bassiste qui joue dans plusieurs groupes et dans un spectacle où la
+musique, la lumière et la vidéo s'enchaînent en MIDI. Il lui fallait un son par morceau, une basse
+présente grâce à une part de signal laissée sans effet, sa set list et son aide-mémoire sous les
+yeux, et le même outil pour travailler à la maison.
+
+Les pédaliers qui savent faire tout cela coûtent cher. Un portable et une carte son, eux, étaient
+déjà là. namfoop part de ce constat et reste fidèle à cet usage : **il sert d'abord à jouer de vrais
+concerts.**
+
+## L'ambition
+
+**Un logiciel libre, ouvert à tous et accueillant.** Il n'est pas à vendre, et il ne cherche pas le
+plus grand nombre. Il est réussi quand :
+
+- il tient un spectacle entier sans qu'on pense à lui ;
+- celui qui tombe dessus a envie de l'essayer, et y arrive sans aide ;
+- celui qui l'adopte y retrouve ses groupes, ses sons et ses morceaux, à la maison comme sur scène.
+
 ## Pour qui
 
 **Le musicien qui joue en groupe et rêve d'un Quad Cortex, d'un Helix Stadium, d'un Fractal ou d'un
@@ -34,6 +54,10 @@ boîte : un pédalier du commerce le servira mieux.
 
 - **Le morceau est au centre.** La set list porte les sons, le tempo et les paroles de chaque
   morceau, et tout se conduit au pied.
+- **Il s'intègre au spectacle.** Un séquenceur peut appeler en MIDI le morceau et le son, et donner
+  le tempo ; sans MIDI, le même set se joue au pied.
+- **Le son direct reste là.** Une branche sans effet se mélange au son traité, pour garder l'attaque
+  et le grave.
 - **Un seul logiciel.** Le moteur, les effets, la set list, le prompteur et l'accordeur sont faits
   ensemble : rien à assembler, pas de plugin qui lâche en plein morceau.
 - **Le son arrive au bon niveau.** Chaque instrument est calibré sur chaque carte, et les sons
