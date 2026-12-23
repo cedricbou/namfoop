@@ -19,6 +19,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Une correction se pose sur une sortie, selon ce qui diffuse ; en concert, à plat | choix de l'utilisateur ; le sondier s'en charge |
 | Le même titre dans deux groupes fait deux morceaux indépendants | tempo, breaks, style et sons changent |
 | L'ordre d'un groupe change d'un concert à l'autre, parfois juste avant que le batteur compte | cas courant, rapporté par l'utilisateur |
+| Un répertoire par groupe porte les morceaux ; une setlist n'est qu'un ordre. Sans setlist, le répertoire fait foi | validé par l'utilisateur ; [objets](2-objets.md) § 3 |
 | L'ordre d'importance : jouer au pied, puis travailler à la maison, puis créer un son | choix de l'utilisateur |
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 
@@ -29,7 +30,6 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Essayer la grammaire avec des musiciens dès l'étape 3, sans écran | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
 | Ajouter au banc d'épreuve « voir le manche et les notes jouables à cet instant du morceau » | une fonction imaginée par l'utilisateur, qui éprouve une vue liée au temps et la place à l'écran |
 | Ajouter au banc d'épreuve « le groupe saute ou répète une partie » et « corriger les aigus pour la salle » | deux cas réels que l'[étude du marché](1-marche.md) montre mal résolus |
-| Un répertoire par groupe porte les morceaux ; une setlist n'est qu'un ordre | [objets](2-objets.md) § 3 |
 | Une EQ est un preset d'effet : copié dans une chaîne, relié à une sortie | [objets](2-objets.md) § 3 ; idée de l'utilisateur |
 
 ## Questions ouvertes

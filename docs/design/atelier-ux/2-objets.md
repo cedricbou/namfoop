@@ -19,8 +19,8 @@ en anglais. On n'invente un mot que s'il n'en existe aucun.
 | **La musique** | **Section** | Section | un moment du morceau : couplet, refrain, solo, break |
 | | **Note** | Note | ce qu'on veut lire à ce moment : accords, paroles, gamme, consigne |
 | | **Morceau** | Song | des sections, un tempo, et les presets à jouer |
-| | **Répertoire** | Repertoire | tous les morceaux d'un groupe, dans sa version à lui **[à confirmer]** |
-| | **Setlist** | Setlist | l'ordre d'un concert, choisi dans le répertoire **[à confirmer]** |
+| | **Répertoire** | Repertoire | tous les morceaux d'un groupe, dans sa version à lui |
+| | **Setlist** | Setlist | l'ordre d'un concert, choisi dans le répertoire |
 | **Le branchement** | **Instrument** | Instrument | une basse, une guitare, avec sa calibration sur chaque carte |
 | | **Carte son** | Audio interface | ses entrées et ses sorties |
 | | **Sortie** | Output | où va le son : façade, retours, in-ears, casque |
@@ -68,8 +68,10 @@ l'autre du même groupe, seul l'ordre change.
   fait deux morceaux **indépendants**.
 - **La setlist** ne porte que l'ordre. On corrige un morceau une fois, toutes les setlists du groupe
   suivent.
-- **Le cas simple reste simple** : tant qu'il n'y a qu'un ordre, on ne voit qu'une liste. Le répertoire
-  n'apparaît comme une chose à part qu'à la deuxième setlist.
+- **Sans setlist, le répertoire fait foi** : il a son propre ordre, qu'on range comme on veut, et se joue
+  tel quel. Une setlist n'est jamais obligatoire.
+- **Avec une setlist**, elle donne l'ordre, et le reste du répertoire demeure à portée : un rappel
+  imprévu se joue sans rien modifier.
 - **Le numéro MIDI** désigne le morceau, jamais sa place : réordonner ne dérègle pas le pilotage.
 - **Déjà connu des musiciens** : BandHelper range les setlists sous « Repertoire », sépare les groupes,
   et conseille une copie quand un titre s'y joue autrement
