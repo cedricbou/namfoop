@@ -54,7 +54,7 @@ interprétation de l'atelier, à confirmer.
 - **[rapporté]** Il corrige après avoir joué avec le groupe. Les aigus sortent bien plus fort dans
   la sono qu'à la maison, et cela ne s'entend pas chez lui.
 - **[rapporté]** Ces aigus trop forts touchent tous ses sons.
-- **[supposé]** Une partie de ces corrections tient au lieu et à la sono, pas au son lui-même.
+- **[supposé]** Une partie de ces corrections tient à la sono, pas au preset lui-même.
 
 ## Tensions avec le brief
 
@@ -73,5 +73,5 @@ Des hypothèses **[supposé]**, à mettre à l'épreuve à l'étape 3 contre la
    celui de l'application.
 2. **Prendre là-bas, poser ici.** Emprunter un son, mettre un modèle dans une chaîne, un preset dans
    un morceau ou une source dans un retour peut être un seul geste.
-3. **Tout réglage a une portée.** Ce son, ce morceau, ce concert ou ce lieu : le geste de réglage est
-   le même, et l'on voit jusqu'où il porte. Les aigus trop forts relèvent du lieu.
+3. **Tout réglage a une portée.** Ce preset, ce morceau, cette setlist ou cette sortie : le geste de réglage est
+   le même, et l'on voit jusqu'où il porte. Les aigus trop forts relèvent de la sortie.

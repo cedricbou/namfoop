@@ -20,6 +20,9 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Le même titre dans deux groupes fait deux morceaux indépendants | tempo, breaks, style et sons changent |
 | L'ordre d'un groupe change d'un concert à l'autre, parfois juste avant que le batteur compte | cas courant, rapporté par l'utilisateur |
 | Un répertoire par groupe porte les morceaux ; une setlist n'est qu'un ordre. Sans setlist, le répertoire fait foi | validé par l'utilisateur ; [objets](2-objets.md) § 3 |
+| **IR** est l'objet ; « baffle » dit de quoi elle est l'empreinte | une IR peut aussi venir d'une pièce ou d'un instrument acoustique |
+| **AUX** regroupe retours, bains de pied et in-ears quand il faut un seul mot | mot des consoles, donné par l'utilisateur ; évite la confusion avec « retour en arrière » |
+| Une sortie est une place : une EQ d'abord, d'autres traitements ensuite | précisé par l'utilisateur |
 | L'ordre d'importance : jouer au pied, puis travailler à la maison, puis créer un son | choix de l'utilisateur |
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 

@@ -11,10 +11,10 @@ en anglais. On n'invente un mot que s'il n'en existe aucun.
 | Famille | Français | Anglais | Ce que c'est |
 |---|---|---|---|
 | **Le son** | **Capture** | Capture | un ampli ou une pédale enregistrés (NAM) |
-| | **Baffle (IR)** | Cab (IR) | l'empreinte d'un baffle, seule ou en mélange |
+| | **IR** | IR | l'empreinte d'un matériel ou d'un lieu, seule ou en mélange ; le plus souvent celle d'un **baffle** (*cab*) |
 | | **Effet** | Effect | un traitement réglable : gate, compresseur, delay… |
 | | **Preset d'effet** | Effect preset | les réglages d'un effet, enregistrés sous un nom, à réutiliser **[à confirmer]** |
-| | **Chaîne** | Signal chain | l'ordre dans lequel le signal traverse captures, baffles et effets |
+| | **Chaîne** | Signal chain | l'ordre dans lequel le signal traverse captures, IR et effets |
 | | **Preset** | Preset | une chaîne et ses réglages, enregistrés sous un nom |
 | **La musique** | **Section** | Section | un moment du morceau : couplet, refrain, solo, break |
 | | **Note** | Note | ce qu'on veut lire à ce moment : accords, paroles, gamme, consigne |
@@ -33,7 +33,7 @@ son 2, son 3 » sont les presets du morceau, chacun avec son volume dans ce morc
 ```
  Répertoire ── Morceau ─┬─ Section ── Note
       Setlist ─▶ Morceau └─ Son 1, 2, 3 ─▶ Preset ── Chaîne ─┬─▶ Capture
-                                                             ├─▶ Baffle (IR)
+                                                             ├─▶ IR
                                                              └── Effet et ses réglages
 
  Instrument × Carte son ── calibration        Sortie ─▶ Preset d'effet (EQ)
@@ -100,8 +100,8 @@ l'écran doit montrer.
   l'insu de celui qui joue.
 - **Sur une sortie, au départ** : **à plat** (*flat*). « PA répète » en répétition ; à plat en concert, et
   le sondier s'en charge. « In-ears » viendra quand cette sortie pourra avoir la sienne.
-- **Commencer petit** : une sortie n'accepte d'abord qu'une EQ. La même idée pourra accueillir d'autres
-  effets, sans rien réapprendre.
+- **Une sortie est une place, pas une EQ.** Elle n'accepte d'abord qu'une EQ. Elle pourra recevoir d'autres
+  traitements, comme une compensation de gain, avec les mêmes règles : rien à réapprendre.
 - **La règle qui évite l'accident** : le nom de l'EQ d'une sortie reste visible dès qu'elle n'est pas à
   plat.
 - **Les mots** : à l'écran, on lit « EQ de sortie » (*Output EQ*), le nom de la place. Line 6 et Neural
@@ -112,6 +112,12 @@ l'écran doit montrer.
   enregistre de la même façon les réglages de ses effets et ceux de sa Global EQ
   ([manuel 4.2.0](https://neuraldsp.com/manual/quad-cortex), lu).
 
+### Une IR n'est pas toujours un baffle
+
+Une IR enregistre la réponse d'un matériel ou d'un espace : un baffle avec son micro, mais aussi une pièce,
+une réverbe ou la caisse d'un instrument acoustique. L'objet s'appelle donc **IR**, le même mot en
+français et en anglais. « Baffle » est son usage le plus courant : une étiquette, pas l'objet.
+
 ## 4. Lexique
 
 ### Les mots de la scène et du sondier
@@ -121,6 +127,7 @@ l'écran doit montrer.
 | façade | front of house (FOH), PA | ce que le public entend |
 | retours, bains de pied | monitors, wedges | ce que le musicien entend sur scène |
 | in-ears, ears | in-ears, IEM | le retour dans les oreilles |
+| **AUX** | **AUX** | le mot qui regroupe retours, bains de pied et in-ears, du nom des départs de la console |
 | mix de retour | monitor mix | le dosage propre à un musicien |
 | balance | soundcheck | l'essai du son avant le concert |
 | à plat | flat | sans correction |
@@ -138,6 +145,9 @@ l'écran doit montrer.
 | gamme, manche, fill | scale, fretboard, fill |
 | mesure, tempo, taper le tempo | time signature, tempo, tap tempo |
 
+Le mot **AUX** a un autre avantage : en français, « retour » veut aussi dire « revenir en arrière ». Là où
+les deux sens se croisent à l'écran, on écrit AUX pour les retours de scène.
+
 Les équivalents façade, retours et in-ears viennent de glossaires (extraits) ; les autres sont l'usage
 courant. **À faire relire par un sondier et un musicien anglophone** avant de les figer.
 
@@ -146,8 +156,8 @@ courant. **À faire relire par un sondier et un musicien anglophone** avant de l
 | Aujourd'hui | Un seul mot |
 |---|---|
 | modèle, capture, NAM | **capture**, avec la mention NAM |
-| IR, baffle, cab | **baffle (IR)** |
-| mélange | **mélange d'IR** pour les baffles, **mix** pour une sortie |
+| IR, baffle, cab | **IR** pour l'objet ; **baffle** dit de quoi elle est l'empreinte |
+| mélange | **mélange d'IR** pour les IR, **mix** pour une sortie |
 | trim, niveau, volume, master | **calibration** à l'entrée, **volume** d'un preset, **niveau** d'une sortie |
 | brouillon, non enregistré | **modifié**, comme partout ailleurs (*edited*) |
 | set, set list | **setlist** : « set » désigne aussi une partie de concert (« on joue deux sets ») |
