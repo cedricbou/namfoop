@@ -5,7 +5,10 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 
 ## Décisions
 
-Aucune : l'étape 0 écoute, elle ne tranche pas.
+| Décision | Raison |
+|---|---|
+| La logique se juge sur la [carte des parcours et des fonctions](0-parcours.md), pas sur les seuls irritants | l'utilisateur demande de repenser toute l'interface, fonctions futures comprises |
+| Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 
 ## Propositions en attente de l'utilisateur
 
@@ -18,6 +21,7 @@ Aucune : l'étape 0 écoute, elle ne tranche pas.
 
 | Question | Vient de |
 |---|---|
+| Les parcours, leur fréquence et leur ordre d'importance sont-ils justes ? | [parcours](0-parcours.md) § 1 |
 | Les trois hypothèses de l'[écoute](0-ecoute.md) tiennent-elles sur tout le banc d'épreuve ? | écoute, logique |
 | Quelle place pour une chaîne écrite avec une IA ? | écoute, tensions |
 | Quel geste du pied libérer pour ce qui manque ? | [`pilotage-au-pied.md`](../pilotage-au-pied.md) § 4 |

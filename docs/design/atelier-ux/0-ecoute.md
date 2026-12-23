@@ -43,7 +43,10 @@ interprétation de l'atelier, à confirmer.
 
 ## Chercher un son
 
-- **[rapporté]** Il part d'un morceau. Il demande à une IA d'écrire une première chaîne, ce que
+- **[rapporté]** Il expérimente beaucoup dans la chaîne. L'import en masse ne part pas non plus d'un
+  morceau.
+- **[rapporté]** Pour un son lié à un morceau, il demande à une IA d'écrire une
+  première chaîne, ce que
   permettent des chaînes en texte et une liste facile à obtenir des modèles et des effets. Il ajuste
   ensuite à son goût.
 - **[rapporté]** Il corrige après avoir joué avec le groupe. Les aigus sortent bien plus fort dans
@@ -60,11 +63,12 @@ interprétation de l'atelier, à confirmer.
 
 ## Ce que ces récits disent de la logique
 
-Trois hypothèses **[supposé]**, à mettre à l'épreuve à l'étape 3 :
+Des hypothèses **[supposé]**, à mettre à l'épreuve à l'étape 3 contre la
+[carte des parcours](0-parcours.md) :
 
-1. **Le moment du morceau est le centre.** Le son, les accords, la gamme et les corrections se
-   rattachent à « ici, dans ce morceau ». L'application actuelle est rangée par outils :
-   Bibliothèque, Chaîne, Set.
+1. **Plusieurs points de départ, un seul langage.** Jouer part d'un instant du morceau ; créer un son
+   part d'une chaîne ; importer part d'une pile de fichiers. Le morceau est le centre du jeu, pas
+   celui de l'application.
 2. **Prendre là-bas, poser ici.** Emprunter un son, mettre un modèle dans une chaîne, un preset dans
    un morceau ou une source dans un retour peut être un seul geste.
 3. **Tout réglage a une portée.** Ce son, ce morceau, ce concert ou ce lieu : le geste de réglage est
