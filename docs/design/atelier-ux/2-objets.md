@@ -13,16 +13,17 @@ en anglais. On n'invente un mot que s'il n'en existe aucun.
 | **Le son** | **Capture** | Capture | un ampli ou une pédale enregistrés (NAM) |
 | | **Baffle (IR)** | Cab (IR) | l'empreinte d'un baffle, seule ou en mélange |
 | | **Effet** | Effect | un traitement réglable : gate, compresseur, delay… |
+| | **Preset d'effet** | Effect preset | les réglages d'un effet, enregistrés sous un nom, à réutiliser **[à confirmer]** |
 | | **Chaîne** | Signal chain | l'ordre dans lequel le signal traverse captures, baffles et effets |
 | | **Preset** | Preset | une chaîne et ses réglages, enregistrés sous un nom |
 | **La musique** | **Section** | Section | un moment du morceau : couplet, refrain, solo, break |
 | | **Note** | Note | ce qu'on veut lire à ce moment : accords, paroles, gamme, consigne |
 | | **Morceau** | Song | des sections, un tempo, et les presets à jouer |
-| | **Setlist** | Setlist | des morceaux dans l'ordre, pour un groupe ou un concert **[à confirmer]** |
+| | **Répertoire** | Repertoire | tous les morceaux d'un groupe, dans sa version à lui **[à confirmer]** |
+| | **Setlist** | Setlist | l'ordre d'un concert, choisi dans le répertoire **[à confirmer]** |
 | **Le branchement** | **Instrument** | Instrument | une basse, une guitare, avec sa calibration sur chaque carte |
 | | **Carte son** | Audio interface | ses entrées et ses sorties |
 | | **Sortie** | Output | où va le son : façade, retours, in-ears, casque |
-| | **EQ de sortie** | Output EQ | une correction posée sur une sortie, à part des presets |
 
 **« Son » n'est pas un objet** : c'est ce qu'on entend. Il reste un mot courant, utile sur scène : « son 1,
 son 2, son 3 » sont les presets du morceau, chacun avec son volume dans ce morceau.
@@ -30,12 +31,12 @@ son 2, son 3 » sont les presets du morceau, chacun avec son volume dans ce morc
 ## 2. Les liens
 
 ```
- Setlist ── Morceau ─┬─ Section ── Note
-                     └─ Son 1, 2, 3 ─▶ Preset ── Chaîne ─┬─▶ Capture
-                                                         ├─▶ Baffle (IR)
-                                                         └── Effet et ses réglages
+ Répertoire ── Morceau ─┬─ Section ── Note
+      Setlist ─▶ Morceau └─ Son 1, 2, 3 ─▶ Preset ── Chaîne ─┬─▶ Capture
+                                                             ├─▶ Baffle (IR)
+                                                             └── Effet et ses réglages
 
- Instrument × Carte son ── calibration        Sortie ─▶ EQ de sortie
+ Instrument × Carte son ── calibration        Sortie ─▶ Preset d'effet (EQ)
 ```
 
 Deux liens seulement, à montrer différemment :
@@ -58,33 +59,56 @@ vers lui. Le volume d'un son dans un morceau, lui, n'appartient qu'à ce morceau
   ([Quad Cortex](https://neuraldsp.com/manual/quad-cortex), lu).
 - On **règle** une chaîne, on **enregistre** un preset, on **joue** un son.
 
-### Un morceau appartient à sa setlist
+### Un répertoire par groupe, des setlists pour l'ordre
 
-D'une setlist à l'autre, le même titre change de tempo, de breaks, de style et de sons. Ce sont donc deux
-morceaux différents, et namfoop garde sa règle : **le morceau vit dans sa setlist**.
+D'un groupe à l'autre, le même titre change de tempo, de breaks, de style et de sons. D'un concert à
+l'autre du même groupe, seul l'ordre change.
 
-- Reprendre un titre dans une autre setlist en fait une **copie indépendante**. Corriger l'une ne touche
-  jamais l'autre.
-- Les **presets** restent partagés. Pour qu'un groupe ait sa version d'un preset, on l'enregistre sous un
-  autre nom.
-- **À vérifier** : deux concerts du même groupe, avec les mêmes morceaux dans un autre ordre. Avec deux
-  setlists, une correction serait à faire deux fois.
+- **Le répertoire** porte les morceaux du groupe, dans sa version. Le même titre dans deux répertoires
+  fait deux morceaux **indépendants**.
+- **La setlist** ne porte que l'ordre. On corrige un morceau une fois, toutes les setlists du groupe
+  suivent.
+- **Le cas simple reste simple** : tant qu'il n'y a qu'un ordre, on ne voit qu'une liste. Le répertoire
+  n'apparaît comme une chose à part qu'à la deuxième setlist.
+- **Le numéro MIDI** désigne le morceau, jamais sa place : réordonner ne dérègle pas le pilotage.
+- **Déjà connu des musiciens** : BandHelper range les setlists sous « Repertoire », sépare les groupes,
+  et conseille une copie quand un titre s'y joue autrement
+  ([aide](https://bandhelper.com/tutorials/projects.html), extrait).
 
-### L'EQ de sortie corrige la diffusion, pas le son
+**Changer l'ordre au dernier moment** est un autre besoin : le batteur va compter, on n'édite rien.
 
-On corrige selon **ce qui diffuse** plus que selon la salle.
+- On **saute** à n'importe quel morceau : on le vise, on le joue. La setlist ne bouge pas.
+- Reste à décider, à l'étape 3, ce que « suivant » veut dire après un saut. Proposition : le morceau qui
+  suit celui qu'on joue, et ceux qu'on a sautés restent marqués « pas joués », pour n'en oublier aucun.
 
-- **L'objet** : un réglage d'EQ qui a un nom et se pose sur une sortie. Au départ : **À plat** (*Flat*),
-  aucune correction. Exemples : **PA répète** pour adoucir les aigus, **In-ears** quand cette sortie
-  pourra avoir la sienne.
-- **L'usage** : « PA répète » en répétition ; « À plat » en concert, et le sondier s'en charge.
+### Un même effet, deux places
+
+Une EQ est la même partout, et ses réglages s'enregistrent partout de la même façon : c'est un **preset
+d'effet**. Il n'y a donc pas d'objet « EQ de sortie ». Mais **la place change le sens**, et c'est elle que
+l'écran doit montrer.
+
+| | Dans la chaîne | Sur une sortie |
+|---|---|---|
+| Elle répond à | « quel son je veux ? » | « dans quoi je joue ? » |
+| Quand on change de son | elle change avec lui | elle reste |
+| Choisir un preset d'effet | **copie** ses réglages | **s'y relie** : son nom reste affiché |
+| Le modifier ensuite | ne touche que ce preset | se retrouve partout où il est posé |
+
+- **Pourquoi copier dans la chaîne** : adoucir « PA répète » un soir ne doit pas changer dix presets à
+  l'insu de celui qui joue.
+- **Sur une sortie, au départ** : **à plat** (*flat*). « PA répète » en répétition ; à plat en concert, et
+  le sondier s'en charge. « In-ears » viendra quand cette sortie pourra avoir la sienne.
+- **Commencer petit** : une sortie n'accepte d'abord qu'une EQ. La même idée pourra accueillir d'autres
+  effets, sans rien réapprendre.
+- **La règle qui évite l'accident** : le nom de l'EQ d'une sortie reste visible dès qu'elle n'est pas à
+  plat.
+- **Les mots** : à l'écran, on lit « EQ de sortie » (*Output EQ*), le nom de la place. Line 6 et Neural
+  disent « Global EQ », Kemper « Output EQ » (extrait) ; « global » trompe quand une seule sortie est
+  corrigée. L'aide citera « Global EQ », pour qui le cherche.
 - **Déjà connu des musiciens** : le Helix Stadium a une EQ par sortie, pour la scène, la façade et les
   in-ears ([manuel 1.5](https://manuals.line6.com/en/helix-stadium/v1.5/global-eq), lu). Le Quad Cortex
-  enregistre les siennes sous un nom ([manuel 4.2.0](https://neuraldsp.com/manual/quad-cortex), lu).
-  L'idée réunit les deux.
-- **Pourquoi « EQ de sortie »** : Line 6 et Neural disent « Global EQ », Kemper « Output EQ » (extrait).
-  « Global » trompe quand une seule sortie est corrigée. L'aide citera « Global EQ », pour qui le cherche.
-- **La règle qui évite l'accident** : le nom de l'EQ active reste visible dès qu'elle n'est pas à plat.
+  enregistre de la même façon les réglages de ses effets et ceux de sa Global EQ
+  ([manuel 4.2.0](https://neuraldsp.com/manual/quad-cortex), lu).
 
 ## 4. Lexique
 
@@ -162,12 +186,12 @@ concert.
 |---|---|
 | taper le tempo, clic | se recaler sur une section, au pied |
 | lancer ou arrêter la battue (clavier seul) | emprunter un son d'un autre morceau |
-| changer de setlist, d'instrument, d'espace | signaler « à revoir » |
+| changer de répertoire ou de setlist, d'instrument, d'espace | signaler « à revoir » |
 | enregistrer le preset, revenir à l'enregistré | régler une valeur : volume, aigus, saturation |
 
 ### Pour préparer : au clavier, au doigt ou à la souris
 
-Bâtir et ranger une chaîne, comparer, importer, calibrer, écrire un morceau, composer une setlist, régler une EQ de sortie, brancher
+Bâtir et ranger une chaîne, comparer, importer, calibrer, écrire un morceau, composer une setlist, corriger une sortie, brancher
 une carte ou un pédalier, sauvegarder.
 
 ## 7. Est-ce que huit gestes suffisent ?
@@ -203,7 +227,7 @@ Vérification de faisabilité, **pas une proposition de réglage** : l'étape 3 
 | Mix des retours, micro traité | le mix d'une sortie | non |
 | Deux instruments à la fois | deux entrées, une chaîne chacune | non, mais le morceau devra le dire |
 | Chaîne écrite avec une IA | un preset qui entre dans la bibliothèque | non |
-| Morceau préparé dans un autre logiciel | un morceau qui entre dans une setlist | non |
+| Morceau préparé dans un autre logiciel | un morceau qui entre dans un répertoire | non |
 | Son « à revoir » | une marque posée sur un preset, un morceau ou une section | non |
 
 **Point faible** : le boucleur garde ce qu'on vient de jouer, et doit sans doute survivre à un
