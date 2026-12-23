@@ -63,6 +63,29 @@ boîte : un pédalier du commerce le servira mieux.
 
 Chaque étape est facultative, et chacune garde les sons, les presets et les sets de la précédente.
 
+## Ce que l'interface doit faire sentir
+
+namfoop est **une vraie fenêtre**, pas un terminal ni une page web. Elle se juge sur ces points :
+
+- **« C'est un instrument. »** Au premier regard, on voit un appareil de scène, pas un outil
+  d'informaticien.
+- **Un son tout de suite.** Le premier lancement demande la langue, l'instrument et la carte son,
+  puis fait jouer un son prêt. Rien d'autre n'est obligatoire.
+- **Deux moments, deux visages.** À la maison, on explore et on règle : la chaîne se voit et se
+  manipule. Sur scène, il ne reste que le morceau, le son joué, ce qui vient, les paroles et les
+  alertes.
+- **Lisible debout, à deux mètres.** L'écran de scène vaut pour un vieux portable de 15 pouces
+  comme pour un petit écran déporté.
+- **Quatre façons de jouer, un seul langage.** Pied, clavier, souris et doigt déclenchent les mêmes
+  gestes et reçoivent la même réponse à l'écran. Un concert entier se conduit sans toucher
+  l'ordinateur.
+- **Le concert se prépare aussi bien qu'il se joue.** Monter la set list est un moment central, au
+  même rang que régler un son.
+- **Le même écran pour toutes les langues et tous les instruments.** Aucun texte n'est figé dans
+  une image, et les mots tiennent quand ils s'allongent.
+- **L'image ne vole jamais le son.** Pas d'animation gratuite : sur la machine modeste, l'affichage
+  passe après l'audio.
+
 ## Les principes qui tranchent
 
 - **La fiabilité passe avant la fonction.** Un effet de plus ne vaut pas un craquement.
