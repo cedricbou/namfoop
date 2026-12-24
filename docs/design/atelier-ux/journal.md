@@ -59,7 +59,7 @@ Une seule session à la fois écrit dans ce dossier.
 | Une EQ est un preset d'effet : copié dans une chaîne, relié à une sortie | [objets](2-objets.md) § 3 ; idée de l'utilisateur |
 | Au pied, OK vaut pour ce morceau et se range dans « à revoir » | corriger sans crainte, décider de la portée à la maison |
 | Faire jouer le prototype à d'autres musiciens avant l'étape 4 | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
-| Cinq contextes : Jouer, Presets, Répertoire, Bibliothèque, Réglages | d'accord sur le principe ; trop abstrait pour s'engager ; [prototype](4-contextes.html) à essayer, [squelette](4-squelette.md) § 2 |
+| Cinq contextes : Jouer, Presets, Répertoire, Bibliothèque, Réglages | après le [prototype](4-contextes.html), plutôt d'accord avec les onglets et leur ordre, sous réserve de leur contenu, à travailler en 4.3 ; [squelette](4-squelette.md) § 2 |
 | namfoop s'ouvre sur Jouer, là où l'on s'était arrêté ; les trois presets de la maison sont choisis d'avance ; pas de contexte « Répéter » | réponses par défaut, sans avis de l'utilisateur ; [squelette](4-squelette.md) § 2 |
 | Dans un contexte, ④ ramène à Jouer quand il n'y a rien à remonter | le switch serait sans effet ; plus court que le menu |
 

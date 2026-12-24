@@ -97,3 +97,17 @@ rangement et les passages**, pas le dessin ; ses morceaux et ses sons sont ficti
   menu ; un preset ouvert dans Presets s'entend « à l'essai », et le morceau garde le sien ; un preset
   modifié le reste jusqu'à ce qu'on l'enregistre.
 - Limite : un doigt sur un téléphone n'est pas un pied, debout, une basse dans les mains.
+
+### Premier retour de l'utilisateur
+
+- **Plutôt d'accord avec les onglets et leur ordre**, à condition que leur contenu reste à travailler. Il
+  n'a pas donné de verdict par situation.
+- Le contenu du prototype est un **remplissage** : il ne dit rien de ce que chaque contexte offrira.
+
+Ce que la 4.3 doit donc résoudre :
+
+| Contexte | Ce que l'utilisateur relève | Piste proposée, à essayer |
+|---|---|---|
+| **Presets** | régler le preset du morceau en cours est bien, mais on ne peut ni en créer, ni en chercher | on arrive sur le preset qu'on entend ; Retour remonte à la liste de tous : chercher, créer, dupliquer |
+| **Bibliothèque** | captures et IR sont mélangées | deux listes séparées, chacune avec sa recherche |
+| **Bibliothèque** | « Importer 100 captures » n'a pas de sens : parfois un seul fichier, parfois un pack énorme | une seule ligne « Importer », pour un fichier, plusieurs ou un pack |
