@@ -78,8 +78,11 @@ Choisir un ampli et tourner un bouton deviennent donc **le même geste**.
 | **Choisir** | passer à la chose d'à côté | non |
 | **Prendre** | la mettre dans la main | non |
 | **Changer** | modifier ce qu'elle contient | **oui, tout de suite** |
-| **Garder** | conserver le changement, et sortir d'un cran | — |
-| **Lâcher** | rendre la valeur d'avant, et sortir d'un cran | oui |
+| **Garder** | conserver le changement ; la main se vide | — |
+| **Lâcher** | rendre la valeur d'avant ; la main se vide | oui |
+
+**Garder ou lâcher ramène donc au jeu**, d'un seul appui : la main reste pleine le moins longtemps
+possible, car c'est là qu'est le risque. « 4 tenu » garde aussi : seul « lâcher » défait.
 
 On tient une petite chose, un volume, ou une grande, une chaîne entière. **Garder et lâcher valent pour
 tout ce qu'on tient** : à la maison, on tourne dix boutons d'une chaîne et l'on garde une seule fois.
@@ -106,7 +109,7 @@ tout ce qu'on tient** : à la maison, on tourne dix boutons d'une chaîne et l'o
 ### La portée se lit avant de changer
 
 Prendre une chose affiche jusqu'où elle porte : « volume du son 2 · **ce morceau** », « aigus du preset
-Fuzz · **6 morceaux** », « EQ de la façade · **tout ce qui sort** ». Pour porter plus ou moins loin, on prend
+Fuzz · **6 morceaux** » à la maison, « EQ de la façade · **tout ce qui sort** ». Pour porter plus ou moins loin, on prend
 une autre place.
 
 ### Au pied, garder ne détruit rien
@@ -207,14 +210,18 @@ le son attendu.
 | Comparer avant et après, au pied | au clavier et au doigt d'abord |
 | Les mots anglais | *pick up, change, keep, let go* ; à faire relire |
 
-## 8. L'essai sans écran
+## 8. L'essai
 
-Avant de retenir une logique, la jouer. Un switch se dit, la réponse se raconte, sans rien dessiner.
-Quatre situations, dans C puis dans une autre :
+Avant de retenir une logique, la jouer. Le prototype gris [`3-essai.html`](3-essai.html) fait passer les
+trois sur les mêmes situations. **Il ne juge que les gestes** : ni ses formes ni ses couleurs ne préparent
+l'écran final, et ses morceaux sont fictifs.
 
-1. Le refrain arrive : passer au son 2, puis revenir au son 1.
-2. Le son est trop fort : le baisser pendant le morceau, et le garder.
-3. Le son ne va pas : prendre celui d'un autre morceau, en gardant ses accords.
-4. Le chanteur annonce un autre morceau, trois places plus loin, et le batteur compte.
-
-On note chaque hésitation. **Une hésitation est un défaut de la logique, pas de celui qui joue.**
+- On l'ouvre dans un navigateur. Les switchs se pressent au doigt, avec les touches 1 à 4, ou avec un
+  pédalier MIDI (CC 105 à 108, 127 à l'appui, 0 au relâcher) quand le navigateur le permet.
+- Six situations : changer de son au refrain, baisser un volume, prendre un son d'un autre morceau,
+  sauter à un morceau, adoucir les aigus de la sono, et un refrain qui arrive **pendant** un réglage. La
+  dernière éprouve le plus grand risque de C.
+- Chaque essai se note : naturel, hésité, perdu. **Une hésitation est un défaut de la logique, pas de
+  celui qui joue.**
+- Limites : A et B n'y sont qu'une version plausible de leur règle ; un doigt sur un téléphone n'est pas
+  un pied, debout, une basse dans les mains.

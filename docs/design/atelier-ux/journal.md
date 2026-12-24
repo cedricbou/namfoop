@@ -23,6 +23,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | **IR** est l'objet ; « baffle » dit de quoi elle est l'empreinte | une IR peut aussi venir d'une pièce ou d'un instrument acoustique |
 | **AUX** regroupe retours, bains de pied et in-ears quand il faut un seul mot | mot des consoles, donné par l'utilisateur ; évite la confusion avec « retour en arrière » |
 | Une sortie est une place : une EQ d'abord, d'autres traitements ensuite | précisé par l'utilisateur |
+| Un [prototype gris](3-essai.html) jouable avant l'étape 5, pour comparer les logiques | l'utilisateur ne peut pas les imaginer sur description ; il juge les gestes, pas le dessin |
 | L'ordre d'importance : jouer au pied, puis travailler à la maison, puis créer un son | choix de l'utilisateur |
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 
@@ -35,7 +36,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Une EQ est un preset d'effet : copié dans une chaîne, relié à une sortie | [objets](2-objets.md) § 3 ; idée de l'utilisateur |
 | Retenir la logique C, « la main » | la seule qui emprunte un son sans quitter le morceau et qui n'oublie pas les corrections ; [grammaire](3-grammaire.md) § 6 |
 | Au pied, « garder » vaut pour ce morceau et se range dans « à revoir » | corriger sans crainte, décider de la portée à la maison |
-| Jouer la logique sans écran avant de la retenir, avec l'utilisateur puis d'autres musiciens | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique ; [grammaire](3-grammaire.md) § 8 |
+| Faire jouer le prototype à d'autres musiciens avant l'étape 4 | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
 
 ## Questions ouvertes
 

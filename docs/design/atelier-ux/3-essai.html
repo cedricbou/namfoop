@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Essai des trois logiques</title>
+<meta name="claude:search" content="Prototype gris et jouable d'un pédalier à quatre switchs. On y essaie trois logiques d'interaction (les pièces, le zoom, la main) sur six situations de concert, avec appuis brefs et maintiens, un son qui réagit, puis on note chaque essai et on copie ses retours. Morceaux et sons fictifs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#1b1b1c;--p:#29292b;--p2:#38383b;--ink:#f2f2f0;--dim:#b4b4b2;--on:#f2f2f0;--h:#f0b04a;--hi:#4a3a1c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+#app{height:100%;min-height:560px;max-width:900px;margin:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+button{font:inherit;color:inherit;background:var(--p2);border:0;border-radius:8px;min-height:44px;padding:4px 12px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--on);color:#1b1b1c;font-weight:700}
+.row{display:flex;gap:6px}.row>*{flex:1}
+#tabs button,.util button{font-size:14px;padding:2px 4px}
+#mis{background:var(--p);border-radius:8px;padding:8px 12px}
+#mis p{margin:0}#mis .t{font-weight:700}#mis .s{font-size:14px;color:var(--dim)}
+#mis .nav{display:flex;align-items:center;gap:8px;margin-bottom:4px}#mis .nav span{flex:1;font-size:14px;color:var(--dim)}
+#mis .nav button{padding:0 14px}
+#alert{background:var(--on);color:#1b1b1c;font-weight:800;font-size:22px;text-align:center;border-radius:8px;padding:24px 8px}[hidden]{display:none!important}
+#scr{flex:1;min-height:210px;background:#101011;border-radius:8px;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#scr p{margin:0}.big{font-size:24px;font-weight:800;line-height:1.1}.dim{color:var(--dim);font-size:14px}
+.snds{display:flex;gap:6px}.snds span{flex:1;padding:6px 8px;border-radius:6px;background:var(--p);font-size:14px}.snds .on{background:var(--on);color:#1b1b1c;font-weight:700}
+.ly{font-size:20px;font-weight:700}
+.box{background:var(--p);border-radius:8px;padding:6px 10px}.hand{background:var(--hi);border:2px solid var(--h)}
+.li{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:1px 8px;border-radius:6px}.li.cur{background:var(--h);color:#1b1b1c;font-weight:700}.li.play::before{content:"▶ "}
+.val{font-size:24px;font-weight:800;line-height:1.2}
+#msg{min-height:40px;font-size:14px;margin:0}
+#pads{display:flex;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad{flex:1;min-height:116px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none;line-height:1.15}
+.pad b{font-size:20px}.pad .a{font-size:15px;font-weight:700}.pad .h{font-size:13px;color:var(--dim);min-height:30px}
+.pad i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--h)}
+.pad.dn{background:#5a5a5e}.pad.dn.hh i{width:100%;transition:width .6s linear}
+#pads.full .pad{background:var(--hi)}#pads.full .pad.dn{background:#75592a}
+dialog{background:var(--p);color:var(--ink);border:0;border-radius:12px;width:min(92vw,560px);max-height:88vh;overflow:auto;padding:16px}
+dialog::backdrop{background:#000b}dialog h2{margin:0 0 8px;font-size:22px}
+textarea{width:100%;font:inherit;background:#101011;color:var(--ink);border:1px solid #77777a;border-radius:8px;padding:8px}
+label{display:block;margin:10px 0 4px}
+@media(max-height:740px){.pad{min-height:96px}.big{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.pad.dn.hh i{transition:none}}
+</style></head><body>
+<div id="app">
+ <div class="row" id="tabs" role="tablist" aria-label="Logique"></div>
+ <div id="mis"></div>
+ <div id="alert" role="alert" hidden></div>
+ <div id="scr" aria-live="polite"></div>
+ <p id="msg"></p>
+ <div id="pads"></div>
+ <div class="row util"><button id="snd" aria-pressed="false">Son</button><button id="midi">Pédalier</button><button id="rst">Rejouer</button><button id="rep">Mes retours</button></div>
+</div>
+<dialog id="dlg"><h2>Mes retours</h2><p id="sum"></p>
+ <label for="gen">Ce qui marche, ce qui gêne, en général</label><textarea id="gen" rows="4"></textarea>
+ <label for="out">À copier dans la conversation</label><textarea id="out" rows="8" readonly></textarea>
+ <div class="row" style="margin-top:10px"><button id="cp">Copier</button><button id="cl">Fermer</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),copy=x=>JSON.parse(JSON.stringify(x)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---- le concert fictif ---- */
+const PRE={clair:{n:"Clair",v:0,t:5,d:1},fuzz:{n:"Fuzz",v:0,t:7,d:9},vel:{n:"Velours",v:0,t:2,d:2},oct:{n:"Octave",v:0,t:6,d:4,o:1},syn:{n:"Synthé",v:0,t:4,d:7,o:.5}},IDS=Object.keys(PRE);
+const S=(p,v=0)=>({p,v,t:0});
+const SONGS=[
+ {n:"Ouverture",bpm:96,k:"Mi m",s:[S("vel")],l:"INTRO\nEm   C   G   D",g:"Mi mineur pentatonique"},
+ {n:"Le Phare",bpm:124,k:"La m",s:[S("clair"),S("fuzz"),S("vel")],l:"COUPLET\nAm   F   C   G",g:"La mineur, case 5 ou 12"},
+ {n:"Néon",bpm:100,k:"Ré m",s:[S("oct"),S("clair")],l:"COUPLET\nDm   Bb   F   C",g:"Ré mineur, case 10"},
+ {n:"Marée basse",bpm:82,k:"Sol",s:[S("clair"),S("syn")],l:"INTRO\nG   Em   C   D",g:"Sol majeur, case 3"},
+ {n:"Minuit",bpm:132,k:"Mi m",s:[S("fuzz"),S("clair")],l:"INTRO\nEm   G   A   C",g:"Mi mineur, case 12"},
+ {n:"Rappel",bpm:110,k:"Do",s:[S("clair"),S("fuzz")],l:"REFRAIN\nC   G   Am   F",g:"Do majeur, case 8"}];
+const EQ=["À plat","PA répète"],BASS=["Basse 1","Fretless"];
+let s,c="C",m=0,n=0,t0=0,done=null,timers=[];
+const fresh=()=>({song:1,snd:0,songs:copy(SONGS),pre:copy(PRE),eq:0,bass:0,rev:[],aim:null,bank:null,tun:false,msg:"",room:0,cur:1,sub:null,lv:2,i:0,hand:null,tap:0});
+const cell=()=>s.songs[s.song].s[s.snd],pid=()=>s.bank||cell().p;
+const heard=()=>{const x=cell(),p=s.pre[pid()],own=!s.bank;return{p:pid(),v:p.v+(own?x.v:0),t:p.t+(own?x.t:0),d:p.d,o:p.o}};
+const uses=p=>s.songs.filter(x=>x.s.some(y=>y.p===p)).length;
+const sg=v=>(v>0?"+":"")+v+" dB".replace("-","−");
+/* ---- morceaux d'écran ---- */
+const music=()=>{const x=s.songs[s.song];return`<p class="ly">${x.l.replace("\n"," · ")}</p><p class="dim">Gamme : ${x.g}</p>`};
+const playing=(full=1)=>{const x=s.songs[s.song],nx=s.songs[s.song+1];
+ return`<p><span class="big">${x.n}</span> <span class="dim">joue · ${s.song+1}/6 · ${x.bpm} bpm</span></p>
+ <div class="snds">${x.s.map((y,i)=>`<span class="${i===s.snd&&!s.bank?"on":""}">${i+1} ${s.pre[y.p].n}</span>`).join("")}${s.bank?`<span class="on">${s.pre[s.bank].n}</span>`:""}</div>${music()}${full&&nx?`<p class="dim">Ensuite : ${nx.n}</p>`:""}`};
+const list=(a,cur,pl=-1)=>a.map((x,i)=>`<div class="li ${i===cur?"cur":""} ${i===pl?"play":""}"><span>${x[0]}</span><span>${x[1]??""}</span></div>`).join("");
+const songList=cur=>list(s.songs.map(x=>[x.n,x.s.map(y=>s.pre[y.p].n).join(" · ")]),cur,s.song);
+const tuner=()=>`<p class="big">Accordeur</p><p>La basse est coupée. N'importe quel appui rend le son.</p>`;
+const lab=(...a)=>a;
+/* ---- main vide : le jeu, commun à A et C ---- */
+const playPads=(four)=>{const x=s.songs[s.aim??s.song];
+ const q=i=>x.s[i]?(s.aim!==null?"jouer ":"son ")+(s.aim!==null?s.pre[x.s[i].p].n:i+1+" · "+s.pre[x.s[i].p].n):"—";
+ return[lab(q(0),"◀ viser"),lab(q(1),"viser ▶"),lab(q(2),"accordeur"),lab(s.aim!==null?"annuler":"tempo",four)]};
+const playOn=g=>{const x=s.songs[s.aim??s.song],i=+g[1]-1;
+ if(g==="h1"||g==="h2"){const a=(s.aim??s.song)+(g==="h1"?-1:1);if(a<0||a>5)s.msg="Bout de la liste.";else{s.aim=a===s.song?null:a;s.msg=s.aim===null?"":"Visé : "+s.songs[a].n+". Le son ne change pas."}return}
+ if(g==="h3"){s.tun=true;s.aim=null;return}
+ if(g==="t4"){if(s.aim!==null){s.aim=null;s.msg="Visée oubliée."}else s.msg="Tempo tapé.";return}
+ if(!x.s[i]){s.msg="Pas de son "+(i+1)+" dans "+x.n+".";return}
+ if(s.aim!==null){s.song=s.aim;s.aim=null}s.snd=i;s.bank=null;s.msg="Son : "+s.pre[pid()].n};
+const aimBox=()=>s.aim===null?"":`<div class="box hand"><p class="dim">Je vise</p><p class="val">${s.songs[s.aim].n}</p><p>${s.songs[s.aim].s.map((y,i)=>i+1+" "+s.pre[y.p].n).join(" · ")}</p></div>`;
+/* ---- réglages d'un preset, communs à A et B ---- */
+const PAR=[["Volume","v",-12,6],["Aigus","t",0,10],["Saturation","d",0,10]];
+const parList=cur=>list(PAR.map(([a,k])=>[a,k==="v"?sg(s.pre[pid()].v):s.pre[pid()][k]]),cur);
+const parSet=(i,d)=>{const[,k,a,b]=PAR[i],p=s.pre[pid()];p[k]=clamp(p[k]+d,a,b)};
+const parVal=i=>{const[a,k]=PAR[i],p=s.pre[pid()];return`<p class="dim">${a} du preset ${p.n} · ${uses(pid())} morceaux</p><p class="val">${k==="v"?sg(p.v):p[k]}</p>`};
+const ROOM=["Jouer","Répertoire","Sons","Branchements"];
+const L={
+A:{n:"Les pièces",r:"Je vais dans la bonne pièce, et elle a ses commandes.",
+ play:()=>s.room===0&&s.aim===null,
+ view(){const h=`<div class="snds">${ROOM.map((x,i)=>`<span class="${i===s.room?"on":""}">${x}</span>`).join("")}</div>`;
+  if(s.room===0)return h+aimBox()+playing(s.aim===null);
+  if(s.room===1)return h+songList(s.cur);
+  if(s.room===2)return h+(s.sub?(s.sub.ed?`<div class="box hand">${parVal(s.sub.i)}</div>`:`<p class="big">${s.pre[pid()].n}</p>`+parList(s.sub.i)):list(IDS.map(p=>[s.pre[p].n,uses(p)+" morceaux"]),IDS.indexOf(pid())));
+  const a=[["EQ de sortie",EQ[s.eq]],["Instrument",BASS[s.bass]]];
+  return h+(s.sub?.ed?`<div class="box hand"><p class="dim">${a[s.sub.i][0]}</p><p class="val">${a[s.sub.i][1]}</p></div>`:list(a,s.sub?.i??0))},
+ pads(){const f="pièce suivante";if(s.room===0)return playPads(f);const h=["","","accordeur",f];
+  const z=s.room===1?["◀ morceau","morceau ▶","jouer","retour au jeu"]:s.sub?.ed?["moins","plus","valider","annuler"]:s.room===2&&!s.sub?["◀ preset","preset ▶","régler","retour au jeu"]:["◀ ligne","ligne ▶","régler",s.room===2?"retour":"retour au jeu"];
+  return z.map((x,i)=>lab(x,h[i]))},
+ on(g){if(g==="h4"){s.room=(s.room+1)%4;s.aim=null;s.cur=s.song;s.sub=s.room===3?{i:0}:null;s.msg="Pièce : "+ROOM[s.room];return}
+  if(g==="h3"){s.tun=true;return}if(s.room===0)return playOn(g);if(g[0]==="h")return;
+  const d=g==="t1"?-1:g==="t2"?1:0,u=s.sub;
+  if(s.room===1){if(d)s.cur=clamp(s.cur+d,0,5);else{if(g==="t3"){s.song=s.cur;s.snd=0;s.bank=null}s.room=0}return}
+  if(s.room===2&&!u){if(d)s.bank=IDS[(IDS.indexOf(pid())+d+5)%5];else if(g==="t3")s.sub={i:0};else s.room=0;return}
+  if(u.ed){if(d){if(s.room===2)parSet(u.i,d);else if(u.i)s.bass=1-s.bass;else s.eq=1-s.eq}
+   else{if(g==="t4"){const o=JSON.parse(u.old);s.pre=o.pre;s.eq=o.eq;s.bass=o.bass}u.ed=false}return}
+  if(d)u.i=clamp(u.i+d,0,s.room===2?2:1);else if(g==="t3"){u.ed=true;u.old=JSON.stringify({pre:s.pre,eq:s.eq,bass:s.bass})}else if(s.room===2)s.sub=null;else s.room=0}},
+B:{n:"Le zoom",r:"À côté, dedans, dehors. Quatre appuis, aucun maintien.",
+ play:()=>s.lv===2,
+ view(){const p=["Setlist",s.songs[s.song].n,s.pre[pid()].n,PAR[s.i][0]].slice(0,s.lv);
+  return`<p class="dim">${p.join(" ▸ ")}</p>`+(s.lv===1?songList(s.cur):s.lv===2?playing():s.lv===3?`<p class="big">${s.pre[pid()].n}</p>`+parList(s.i):`<div class="box hand">${parVal(s.i)}</div>`)},
+ pads:()=>[[["◀ morceau"],["morceau ▶"],["dedans : jouer"],["—"]],[["◀ son"],["son ▶"],["dedans : réglages"],["dehors : morceaux"]],[["◀ réglage"],["réglage ▶"],["dedans : valeur"],["dehors : le son"]],[["moins"],["plus"],["—"],["dehors : réglages"]]][s.lv-1].map(x=>lab(x[0],"")),
+ on(g){if(g[0]==="h")return;const d=g==="t1"?-1:g==="t2"?1:0,q=s.songs[s.song].s.length;
+  if(s.lv===1){if(d)s.cur=clamp(s.cur+d,0,5);else if(g==="t3"){if(s.cur!==s.song){s.song=s.cur;s.snd=0}s.lv=2}else s.msg="Rien au-dessus."}
+  else if(s.lv===2){if(d)s.snd=(s.snd+d+q)%q;else if(g==="t3"){s.lv=3;s.i=0}else{s.lv=1;s.cur=s.song}}
+  else if(s.lv===3){if(d)s.i=clamp(s.i+d,0,2);else s.lv=g==="t3"?4:2}
+  else if(d)parSet(s.i,d);else if(g==="t4")s.lv=3}},
+C:{n:"La main",r:"Ce qui joue continue. Je prends une chose, je la change, je la garde ou je la lâche.",
+ play:()=>!s.hand&&s.aim===null,
+ items:()=>[["Volume du son",sg(cell().v)],["Le son lui-même",s.pre[cell().p].n],["Aigus du son",heard().t],["EQ de sortie",EQ[s.eq]],["Aller à un morceau","setlist"],["Noter « à revoir »",s.rev.length||""]],
+ view(){const h=s.hand;let o=aimBox()+playing(!h&&s.aim===null);if(!h)return o+(s.rev.length?`<p class="dim">À revoir à la maison : ${s.rev.join(" ; ")}</p>`:"");
+  if(!h.val)return`<div class="box hand"><p class="dim">Ma main est ouverte : que prendre ?</p>${list(this.items(),h.i)}</div>`+o;
+  if(h.i===4)return`<div class="box hand"><p class="dim">Je tiens la setlist · rien ne change avant de jouer</p>${songList(h.cur)}</div>`+o;
+  const own=s.songs.find((x,i)=>i!==s.song&&x.s.some(y=>y.p===cell().p));
+  return`<div class="box hand"><p class="dim">Je tiens : ${this.items()[h.i][0]} · vaut pour ${h.i===3?"tout ce qui sort":"ce morceau"}</p><p class="val">${this.items()[h.i][1]}</p>${h.i===1&&own?`<p class="dim">aussi joué dans ${own.n}</p>`:""}</div>`+o},
+ pads(){const h=s.hand;if(!h)return playPads("ouvrir la main");
+  const z=!h.val?["◀ choisir","choisir ▶","prendre","fermer"]:h.i===4?["◀ morceau","morceau ▶","jouer","lâcher"]:[h.i%2?"◀ autre":"moins",h.i%2?"autre ▶":"plus","garder","lâcher"];
+  return z.map((x,i)=>lab(x,["","","accordeur","retour au jeu"][i]))},
+ keep(){const h=s.hand;if(h.val&&h.i<3&&JSON.stringify(cell())!==h.old){s.rev.push(this.items()[h.i][0]+" · "+s.songs[s.song].n);s.msg="Gardé pour ce morceau, noté « à revoir ». Le preset est intact."}s.hand=null},
+ on(g){const h=s.hand;if(!h){if(g==="h4"){s.hand={i:0};s.aim=null;return}return playOn(g)}
+  if(g==="h4")return this.keep();if(g==="h3"){s.tun=true;return}if(g[0]==="h")return;
+  const d=g==="t1"?-1:g==="t2"?1:0,x=cell();
+  if(!h.val){if(d)h.i=(h.i+d+6)%6;else if(g==="t4")s.hand=null;else if(h.i===5){s.rev.push(s.pre[x.p].n+" · "+s.songs[s.song].n);s.msg="Noté « à revoir ».";s.hand=null}else{h.val=true;h.old=JSON.stringify(x);h.eq=s.eq;h.cur=s.song}return}
+  if(d){if(h.i===0)x.v=clamp(x.v+d,-12,6);if(h.i===1)x.p=IDS[(IDS.indexOf(x.p)+d+5)%5];if(h.i===2)x.t=clamp(x.t+d,-s.pre[x.p].t,10-s.pre[x.p].t);if(h.i===3)s.eq=1-s.eq;if(h.i===4)h.cur=clamp(h.cur+d,0,5);return}
+  if(g==="t4"){s.songs[s.song].s[s.snd]=JSON.parse(h.old);s.eq=h.eq;s.hand=null;s.msg="Lâché : comme avant.";return}
+  if(h.i===4){s.song=h.cur;s.snd=0;s.hand=null}else this.keep()}}
+};
+/* ---- situations ---- */
+const M=[
+ {t:"Le refrain arrive : passe au son 2, puis reviens au son 1.",ok(){if(s.song===1&&s.snd===1)s.f=1;return s.f&&s.song===1&&s.snd===0}},
+ {t:"Tu es trop fort : baisse le volume de 2 crans, garde-le, reviens au jeu.",ok:()=>heard().v===-2&&heard().p==="clair"},
+ {t:"Ton son ne va pas : joue avec le son « Octave » de Néon.",s:"Idéalement en gardant les accords du Phare sous les yeux.",ok:()=>heard().p==="oct",end:()=>s.song===1?c==="C"?"Tes accords sont restés à l'écran.":"Tes accords sont revenus, mais tu ne les voyais pas pendant l'essai.":"Tu as le son, mais plus tes accords : tu es dans Néon."},
+ {t:"Le chanteur annonce Minuit, le batteur va compter : vas-y !",ok:()=>s.song===4},
+ {t:"Répète : les aigus piquent dans la sono. Mets l'EQ de sortie sur « PA répète ».",no:"B",ok:()=>s.eq===1},
+ {t:"Baisse le volume. Dès que REFRAIN s'affiche, passe au son 2 le plus vite possible.",ok:()=>s.al&&s.song===1&&s.snd===1&&!s.bank},
+ {t:"Essai libre : fais ce que tu veux.",ok:()=>false}];
+let R={};try{R=JSON.parse(localStorage.getItem("namfoop-essai")||"{}")}catch{}
+R.g??="";R.r??={};
+const save=()=>{try{localStorage.setItem("namfoop-essai",JSON.stringify(R))}catch{}};
+const V=["Naturel","J'ai hésité","Perdu"];
+function reset(){timers.forEach(clearTimeout);timers=[];s=fresh();n=0;t0=0;done=null;$("alert").hidden=true;$("mis").hidden=false;draw()}
+function result(txt){done={n,t:((performance.now()-(s.al||t0))/1000).toFixed(1),x:txt||""}}
+function rate(v){const k=c+(m+1),o=R.r[k]||{};R.r[k]={...o,v,n:done?done.n:n,t:done?done.t:"",ok:!!done};save();draw()}
+function mission(){const q=M[m],k=c+(m+1),r=R.r[k],no=q.no===c;
+ $("mis").innerHTML=`<div class="nav"><button id="pv" aria-label="Situation précédente">◀</button><span>Situation ${m+1} sur ${M.length}</span>${done||no||m===6?"":`<button data-v="2" aria-pressed="${r?.v===2}">Perdu</button>`}<button id="nx" aria-label="Situation suivante">▶</button></div>
+ <p class="t">${q.t}</p>${q.s?`<p class="s">${q.s}</p>`:""}${no?`<p>Impossible dans cette logique : les sorties n'y ont pas de place.</p>`:""}${done?`<p>✓ Réussi en ${done.n} gestes et ${done.t} s. ${done.x}</p>`:""}
+ ${no||!done&&m!==6?"":`<div class="row" style="margin-top:6px">${V.map((v,i)=>`<button data-v="${i}" aria-pressed="${r?.v===i}" style="padding:4px">${v}</button>`).join("")}</div>`}`;
+ $("pv").onclick=()=>{m=(m+M.length-1)%M.length;reset()};$("nx").onclick=()=>{m=(m+1)%M.length;reset()};
+ $("mis").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>rate(+b.dataset.v))}
+function draw(){const l=L[c];
+ $("tabs").innerHTML=Object.keys(L).map(k=>`<button role="tab" data-c="${k}" aria-selected="${k===c}">${k} · ${L[k].n}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{c=b.dataset.c;reset()});
+ mission();$("scr").innerHTML=s.tun?tuner():l.view();$("msg").textContent=s.msg||(n?"":l.r);
+ const p=s.tun?Array(4).fill(["rendre le son",""]):l.pads();
+ [...$("pads").children].forEach((b,i)=>{b.querySelector(".a").textContent=p[i][0];b.querySelector(".h").textContent=p[i][1]?"tenu : "+p[i][1]:""});
+ $("pads").className=!s.tun&&l.play()?"":"full"}
+function gesture(g,rep){if(!t0)t0=performance.now();if(!rep)n++;s.msg="";const v=heard().v;
+ if(s.tun){s.tun=false;s.msg="Son rendu."}else L[c].on(g);
+ if(m===5&&!s.al&&!s.w&&heard().v!==v){s.w=1;timers.push(setTimeout(()=>{s.al=performance.now();n=0;$("alert").textContent="REFRAIN ! Son 2, vite";$("alert").hidden=false;$("mis").hidden=true},900))}
+ if(!done&&M[m].ok()&&L[c].play()&&!s.tun){result(M[m].end?.());$("alert").hidden=true;$("mis").hidden=false}
+ draw()}
+/* ---- les quatre switchs : doigt, clavier 1 à 4, pédalier MIDI ---- */
+$("pads").innerHTML=[1,2,3,4].map(i=>`<button class="pad" data-i="${i}" aria-label="Switch ${i}"><b>${i}</b><span class="a"></span><span class="h"></span><i></i></button>`).join("");
+const dn={};
+function down(i){if(dn[i])return;const b=$("pads").children[i-1],hold=c!=="B"&&!s.tun&&!!b.querySelector(".h").textContent;
+ b.classList.add("dn");b.classList.toggle("hh",hold);dn[i]={hold};
+ if(!hold){gesture("t"+i);dn[i].f=1;return}
+ const fire=r=>{dn[i].f=1;gesture("h"+i,r);if(i<3&&!L[c].play()&&!s.hand&&!s.room)dn[i].t=setTimeout(()=>fire(true),550)};
+ dn[i].t=setTimeout(()=>fire(false),600)}
+function up(i,cancel){const d=dn[i];if(!d)return;clearTimeout(d.t);delete dn[i];$("pads").children[i-1].classList.remove("dn","hh");if(!d.f&&!cancel)gesture("t"+i)}
+[...$("pads").children].forEach((b,k)=>{const i=k+1;
+ b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}down(i)};b.onpointerup=()=>up(i);b.onpointercancel=()=>up(i,true);b.oncontextmenu=e=>e.preventDefault()});
+const typing=e=>e.target.tagName==="TEXTAREA"||$("dlg").open;
+const kn=e=>/^(Digit|Numpad)[1-4]$/.test(e.code)?+e.code.slice(-1):/^[1-4]$/.test(e.key)?+e.key:0;
+addEventListener("keydown",e=>{const i=kn(e);if(i&&!e.repeat&&!typing(e)&&!e.ctrlKey&&!e.metaKey)down(i)});
+addEventListener("keyup",e=>{const i=kn(e);if(i)up(i)});
+addEventListener("blur",()=>[1,2,3,4].forEach(i=>up(i,true)));
+$("midi").onclick=async()=>{try{const a=await navigator.requestMIDIAccess(),bind=()=>a.inputs.forEach(x=>x.onmidimessage=e=>{const[q,k,v]=e.data;if((q&240)===176&&k>=105&&k<=108)v>=64?down(k-104):up(k-104)});
+  bind();a.onstatechange=bind;s.msg=a.inputs.size?"Pédalier écouté : CC 105 à 108.":"Aucun appareil MIDI branché.";$("midi").setAttribute("aria-pressed",a.inputs.size>0)}
+ catch{s.msg="Pas de MIDI ici. Au clavier : touches 1 à 4. Pour le pédalier, ouvre le fichier dans Chrome sur ton ordinateur."}draw()};
+$("rst").onclick=reset;
+/* ---- le son : une boucle de basse qui suit les réglages ---- */
+let ac=null,nd,step=0,lt=0,loop;
+const curve=d=>{const k=new Float32Array(512),g=1+d*3;for(let i=0;i<512;i++)k[i]=Math.tanh((i/256-1)*g)/Math.tanh(g);return k};
+function tick(){const x=s.songs[s.song],h=heard();if(nd.d!==h.d){nd.ws.curve=curve(h.d);nd.d=h.d}
+ const t=ac.currentTime;nd.lp.frequency.setTargetAtTime(350*1.42**h.t,t,.01);nd.g.gain.setTargetAtTime(s.tun?0:.3*10**(h.v*2/20)/(1+h.d*.12),t,.01);nd.eq.gain.setTargetAtTime(s.eq?-14:0,t,.01);
+ if(lt<t)lt=t+.05;const R0={"Mi m":82.4,"La m":110,"Ré m":146.8,"Sol":98,"Do":130.8}[x.k];
+ while(lt<t+.15){const f=R0*2**([0,0,7,0,3,0,7,10][step++%8]/12),d=30/x.bpm;[1,...(h.o?[h.o===1?2:h.o]:[])].forEach(r=>{const o=ac.createOscillator(),e=ac.createGain();o.type="sawtooth";o.frequency.value=f*r;e.gain.setValueAtTime(0,lt);e.gain.linearRampToValueAtTime(.5,lt+.008);e.gain.exponentialRampToValueAtTime(.02,lt+d*.92);o.connect(e).connect(nd.ws);o.start(lt);o.stop(lt+d*.95)});lt+=d}}
+$("snd").onclick=async()=>{const on=$("snd").getAttribute("aria-pressed")!=="true";try{
+ if(!ac){ac=new AudioContext();nd={ws:ac.createWaveShaper(),lp:ac.createBiquadFilter(),g:ac.createGain(),eq:ac.createBiquadFilter(),d:-1};nd.eq.type="highshelf";nd.eq.frequency.value=1200;nd.ws.connect(nd.lp).connect(nd.g).connect(nd.eq).connect(ac.destination)}
+ clearInterval(loop);if(on){await ac.resume();loop=setInterval(tick,40)}else await ac.suspend();$("snd").setAttribute("aria-pressed",on)}catch{s.msg="Le son ne démarre pas sur cet appareil.";draw()}};
+/* ---- retours ---- */
+function report(){let o="Essai des trois logiques\n";for(const k of"ABC"){o+=`\n${k} · ${L[k].n}\n`;M.forEach((q,i)=>{const r=R.r[k+(i+1)];if(r)o+=`${i+1}. ${V[r.v]} · ${r.ok?`${r.n} gestes, ${r.t} s`:"pas terminé"}\n`})}
+ return o+"\nEn général : "+(R.g||"—")}
+$("rep").onclick=()=>{$("gen").value=R.g;$("out").value=report();$("sum").textContent=Object.keys(R.r).length+" essais notés sur cet appareil.";$("cp").textContent="Copier";$("dlg").showModal()};
+$("gen").oninput=e=>{R.g=e.target.value;save();$("out").value=report()};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);$("cp").textContent="Copié"}catch{$("out").select();$("cp").textContent="Sélectionné : copie à la main"}};
+$("cl").onclick=()=>$("dlg").close();
+reset();
+}
+</script></body></html>
