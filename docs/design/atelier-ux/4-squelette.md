@@ -68,3 +68,32 @@ sans titre, pas un mode de plus.
 | Où s'ouvre namfoop ? | sur Jouer, là où l'on s'était arrêté ; sans question |
 | Les trois presets de la maison sont-ils choisis d'avance ? | oui, et ils se changent par le menu comme n'importe quel son |
 | Faut-il un contexte « Répéter » à part ? | non : répéter, c'est Jouer, avec « à revoir » dans les accès rapides |
+
+Ces trois réponses sont des **défauts** : l'utilisateur ne s'est pas prononcé.
+
+### L'essai
+
+Le prototype gris [`4-contextes.html`](4-contextes.html) fait manipuler les cinq contextes. **Il juge le
+rangement et les passages**, pas le dessin ; ses morceaux et ses sons sont fictifs.
+
+- Il s'ouvre dans un navigateur : au doigt, au clavier (touches 1 à 4, flèches, Entrée, Échap, `m` pour le
+  menu, `j` `p` `r` `b` `g` pour les contextes) ou au pédalier MIDI (CC 105 à 108). Un bouton passe à trois
+  switchs combinables.
+- Neuf situations, un verdict pour chacune :
+
+| | Situation | Ce qu'elle éprouve |
+|---|---|---|
+| 1 | baisser un volume en plein morceau | corriger sans quitter Jouer |
+| 2 | régler à fond le preset qu'on entend | arriver sur ce qui joue, revenir au même endroit |
+| 3 | le séquenceur change de morceau pendant un réglage | la ligne de ce qui joue suffit-elle ? |
+| 4 | changer l'ordre du concert en jouant | Jouer et Répertoire séparés |
+| 5 | essayer des captures | Bibliothèque et Presets séparés |
+| 6 | prendre l'autre basse, onglets cachés | passer d'un contexte à l'autre au pied |
+| 7 | jouer à la maison | Jouer sans morceau |
+| 8 | « Où irais-tu ? », huit envies à ranger | les noms, et leur nombre |
+| 9 | essai libre | le reste |
+
+- Trois choix du prototype, à juger aussi : en haut d'un contexte, ④ est « Retour à Jouer », plus court que le
+  menu ; un preset ouvert dans Presets s'entend « à l'essai », et le morceau garde le sien ; un preset
+  modifié le reste jusqu'à ce qu'on l'enregistre.
+- Limite : un doigt sur un téléphone n'est pas un pied, debout, une basse dans les mains.

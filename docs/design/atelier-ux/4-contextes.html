@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Essai des contextes</title>
+<meta name="claude:search" content="Prototype gris et jouable d'un multi-effet basse : cinq contextes en onglets (Jouer, Presets, Répertoire, Bibliothèque, Réglages), ce qui joue réduit à une ligne, un menu et quatre switchs. On joue neuf situations au doigt, au clavier ou au pédalier MIDI, on note chacune et on copie ses retours. Morceaux et sons fictifs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#1b1b1c;--p:#29292b;--p2:#38383b;--ink:#f2f2f0;--dim:#b4b4b2;--on:#f2f2f0;--h:#f0b04a;--hi:#4a3a1c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+#app{height:100%;min-height:560px;max-width:900px;margin:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+button{font:inherit;color:inherit;background:var(--p2);border:0;border-radius:8px;min-height:44px;padding:4px 12px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--on);color:#1b1b1c;font-weight:700}
+.row{display:flex;gap:6px}.row>*{flex:1}
+#tabs button,.util button{font-size:14px;padding:2px 4px}
+#mis{background:var(--p);border-radius:8px;padding:8px 12px}
+#mis p{margin:0}#mis .t{font-weight:700}#mis .s{font-size:14px;color:var(--dim)}
+#mis .nav{display:flex;align-items:center;gap:8px;margin-bottom:4px}#mis .nav span{flex:1;font-size:14px;color:var(--dim)}
+#mis .nav button{padding:0 14px}
+#alert{background:var(--on);color:#1b1b1c;font-weight:800;font-size:22px;text-align:center;border-radius:8px;padding:24px 8px}[hidden]{display:none!important}
+#scr{flex:1;min-height:210px;background:#101011;border-radius:8px;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#scr p{margin:0}.big{font-size:24px;font-weight:800;line-height:1.1}.dim{color:var(--dim);font-size:14px}
+.snds{display:flex;gap:6px}.snds span{flex:1;padding:6px 8px;border-radius:6px;background:var(--p);font-size:14px}.snds .on{background:var(--on);color:#1b1b1c;font-weight:700}
+.ly{font-size:20px;font-weight:700}
+.box{background:var(--p);border-radius:8px;padding:6px 10px}.hand{background:var(--hi);border:2px solid var(--h)}
+.li{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:1px 8px;border-radius:6px}.li.cur{background:var(--h);color:#1b1b1c;font-weight:700}
+.val{font-size:24px;font-weight:800;line-height:1.2}
+#msg{min-height:40px;font-size:14px;margin:0}
+#pads{display:flex;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad{flex:1;min-height:116px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none;line-height:1.15}
+.pad b{font-size:20px}.pad .a{font-size:15px;font-weight:700}.pad .h{font-size:13px;color:var(--dim);min-height:30px}
+.pad i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--h)}
+.pad.dn{background:#5a5a5e}.pad.dn.hh i{width:100%;transition:width .6s linear}
+#pads.full .pad{background:var(--hi)}#pads.full .pad.dn{background:#75592a}
+dialog{background:var(--p);color:var(--ink);border:0;border-radius:12px;width:min(92vw,560px);max-height:88vh;overflow:auto;padding:16px}
+dialog::backdrop{background:#000b}dialog h2{margin:0 0 8px;font-size:22px}
+textarea{width:100%;font:inherit;background:#101011;color:var(--ink);border:1px solid #77777a;border-radius:8px;padding:8px}
+label{display:block;margin:10px 0 4px}
+@media(max-height:740px){.pad{min-height:96px}.big{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.pad.dn.hh i{transition:none}}
+
+#app{gap:6px}
+#tabs{gap:3px}#tabs button{flex:1 1 auto;font-size:13px;padding:2px 4px;white-space:nowrap}
+.util{gap:4px}.util button{font-size:13px;padding:2px}
+#mis p{line-height:1.3}#mis .row{margin-top:6px}
+#scr{min-height:150px;overflow:hidden}
+#scr button{min-height:34px;text-align:left}
+.now{flex:none;display:flex;gap:8px;justify-content:space-between;align-items:center;width:100%;font-size:15px;background:var(--p2);padding:4px 10px}
+.now span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now span:last-child{flex:none;font-size:13px;color:var(--dim)}
+.now.new{background:var(--on);color:#1b1b1c;font-weight:700}.now.new span:last-child{color:#1b1b1c}
+.main,.menu{display:flex;flex-direction:column;gap:5px}.main{flex:none}.menu,.ctx .main{flex:1;min-height:0}
+.ctx.open .main{display:none}
+.rows{overflow:auto;display:flex;flex-direction:column;gap:2px;flex:1;min-height:0}
+button.li{flex:none;background:none;width:100%;align-items:center;padding:2px 8px}button.li.cur{background:var(--h)}.ctx .main button.li{background:var(--p)}.ctx .main button.li.cur{background:var(--h)}
+.li span:last-child{text-align:right}
+.snds button{flex:1;padding:4px 8px;border-radius:6px;background:var(--p);font-size:14px}.snds button.on{background:var(--on);color:#1b1b1c;font-weight:700}
+#body{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+#msg{min-height:20px;line-height:1.3}
+.pad{min-height:96px}.three .pad:last-child{display:none}
+#leg{margin:0;font-size:13px;color:var(--dim);text-align:center}
+@media(max-width:379px){#tabs{gap:2px}#tabs button{font-size:12px;padding:2px}#app{padding:8px 10px}}
+@media(min-width:700px){#body.open{flex-direction:row}#body.open .main{flex:3;display:flex}#body.open .menu{flex:2}#tabs button,.util button{font-size:15px}.big{font-size:32px}.ly{font-size:28px}}
+</style></head><body>
+<div id="app">
+ <div class="row" id="tabs" role="tablist" aria-label="Contextes"></div>
+ <div id="mis"></div>
+ <div id="scr"></div>
+ <p id="msg" aria-live="polite"></p>
+ <div id="pads"></div>
+ <p id="leg" hidden>1 et 2 ensemble : Annuler, Retour · 2 et 3 ensemble : Menu</p>
+ <div class="row util"><button id="snd" aria-pressed="false">Son</button><button id="midi" aria-pressed="false">Pédalier</button><button id="tri" aria-pressed="false">3 switchs</button><button id="rst">Rejouer</button><button id="rep">Retours</button></div>
+</div>
+<dialog id="dlg"><h2>Mes retours</h2><p id="sum"></p>
+ <label for="gen">Un contexte en trop ? Un qui manque ? Un nom qui ne va pas ?</label><textarea id="gen" rows="4"></textarea>
+ <label for="out">À copier dans la conversation</label><textarea id="out" rows="8" readonly></textarea>
+ <div class="row" style="margin-top:10px"><button id="cp">Copier</button><button id="cl">Fermer</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),copy=x=>JSON.parse(JSON.stringify(x)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),cyc=(v,d,n)=>(v+d+n)%n;
+/* ---- données fictives ---- */
+const CTX=["Jouer","Presets","Répertoire","Bibliothèque","Réglages"],KEYS="jprbg";
+const AMP=[{n:"Ampli clair",d:0,t:0},{n:"Ampli moderne",d:1,t:1},{n:"Ampli lampes",d:3,t:-1},{n:"Pédale fuzz",d:5,t:0}];
+const IR=[{n:"Baffle 4×10",t:0},{n:"Baffle 1×15",t:-2},{n:"Contrebasse",t:-3}];
+const T=(n,d,t,amp=0,ir=0,o=0)=>({n,v:0,t,d,c:3,r:0,amp,ir,o});
+const PRE={dir:T("Son direct",0,8),clair:T("Clair",1,5),fuzz:T("Fuzz",4,7,3),vel:T("Velours",2,2,2,1),oct:T("Octave",3,6,1,0,1),syn:T("Synthé",7,4,1,1,.5)},IDS=Object.keys(PRE);
+const S=p=>({p,v:0,t:0});
+const G=(n,bpm,k,ps,l,g)=>({n,bpm,k,s:ps.split(" ").map(S),l,g});
+const SONGS=[
+ G("Ouverture",96,82.4,"vel","INTRO · Em  C  G  D","Mi mineur pentatonique"),
+ G("Le Phare",124,110,"clair fuzz vel","COUPLET · Am  F  C  G","La mineur, case 5 ou 12"),
+ G("Néon",100,146.8,"oct clair","COUPLET · Dm  Bb  F  C","Ré mineur, case 10"),
+ G("Marée basse",82,98,"clair syn","INTRO · G  Em  C  D","Sol majeur, case 3"),
+ G("Minuit",132,82.4,"fuzz clair","INTRO · Em  G  A  C","Mi mineur, case 12"),
+ G("Rappel",110,130.8,"clair fuzz","REFRAIN · C  G  Am  F","Do majeur, case 8"),
+ G("Sans morceau",100,82.4,"dir oct syn","","")],HOME=6;
+let s,m=0,n=0,t0=0,done=null,timers=[],three=false;
+/* s.d : tout ce qu'Annuler sait remettre ; le reste dit ce qui joue et où l'on est */
+const fresh=()=>({d:{songs:copy(SONGS),pre:copy(PRE),set:[0,1,2,3,4,5],eq:0,x:{bass:0,card:0,gain:0,lum:5,lang:0,clic:0,bas:0,dir:0}},saved:copy(PRE),
+ ctx:0,song:1,snd:0,try:null,p:"clair",at:null,hand:null,aim:null,tun:false,rev:[],msg:"",path:[0],imp:-1});
+const song=()=>s.d.songs[s.song],cell=()=>song().s[s.snd],pid=()=>s.try||cell().p,P0=p=>s.d.pre[p];
+const heard=()=>{const p=P0(pid()),x=s.try?{v:0,t:0}:cell(),a=AMP[p.amp];return{p:pid(),v:p.v+x.v,t:clamp(p.t+x.t+a.t+IR[p.ir].t,0,10),d:p.d+a.d,o:p.o}};
+const uses=p=>{const k=s.d.songs.filter((x,i)=>i!==HOME&&x.s.some(y=>y.p===p)).length;return k+(k>1?" morceaux":" morceau")};
+const db=v=>((v>0?"+":"")+v+" dB").replace("-","−");
+const mod=p=>JSON.stringify(P0(p))!==JSON.stringify(s.saved[p]);
+/* ---- les listes : chaque ligne se change (set), s'ouvre (open) ou agit (act) ---- */
+const x=(n,k,sc,f,mx)=>({n,v:f(s.d.x[k]),sc,num:!mx,set(d){s.d.x[k]=mx?cyc(s.d.x[k],d,mx):s.d.x[k]+d}});
+const num=(n,k,a,b)=>({n,v:k==="v"?db(P0(s.p).v):P0(s.p)[k],num:1,sc:`preset ${P0(s.p).n} · ${uses(s.p)}`,set(d){const p=P0(s.p);p[k]=clamp(p[k]+d,a,b)}});
+const pick=(n,k,A)=>({n,v:A[P0(s.p)[k]].n,sc:`preset ${P0(s.p).n} · ${uses(s.p)}`,set(d){P0(s.p)[k]=cyc(P0(s.p)[k],d,A.length)}});
+const here=()=>s.song===HOME?"à la maison":"ce morceau";
+const Q={
+ vol:()=>({n:"Volume du son",v:db(cell().v),num:1,sc:here(),own:1,set(d){cell().v=clamp(cell().v+d,-12,6)}}),
+ pre:()=>({n:"Preset",v:P0(cell().p).n,sc:here(),own:1,set(d){cell().p=IDS[cyc(IDS.indexOf(cell().p),d,IDS.length)]}}),
+ aig:()=>({n:"Aigus",v:P0(cell().p).t+cell().t,num:1,sc:here(),own:1,set(d){const b=P0(cell().p).t;cell().t=clamp(cell().t+d,-b,10-b)}}),
+ eq:()=>({n:"EQ de sortie",v:["À plat","PA répète"][s.d.eq],sc:"toute la sortie",set(){s.d.eq=1-s.d.eq}}),
+ songs:()=>({n:"Aller à un morceau",v:"▸",open:"songs"}),
+ rev:()=>({n:"Noter « à revoir »",v:s.rev.length||"",act(){s.rev.push(P0(pid()).n+" · "+song().n);s.msg="Noté « à revoir »."}}),
+ plus:()=>({n:"Plus…",v:"▸",open:"plus"}),
+ back:()=>({n:"Jouer",v:song().n,act(){go(0)}})};
+const q=a=>a.split(" ").map(k=>Q[k]());
+const sel=()=>s.at.st.length>1?s.sid:s.d.set[s.at.st[0].i];
+const PAN={
+ menu0:()=>["Menu",q("vol pre aig eq songs rev plus")],
+ menu1:()=>["Menu",[Q.back(),{n:"Enregistrer le preset",v:mod(s.p)?"modifié":"",act(){s.saved[s.p]=copy(P0(s.p));s.msg="Preset "+P0(s.p).n+" enregistré."}},{n:"Revenir à l'enregistré",v:"",act(){s.d.pre[s.p]=copy(s.saved[s.p]);s.msg="Comme la dernière fois enregistré."}},...q("vol eq plus")]],
+ menu2:()=>["Menu",[Q.back(),{n:"Jouer « "+s.d.songs[sel()].n+" »",v:"",act(){const i=sel();s.song=i;s.snd=0;s.try=null;go(0)}},...q("vol plus")]],
+ menu3:()=>["Menu",q("back vol eq plus")],
+ menu4:()=>["Menu",q("back vol eq plus")],
+ plus:()=>["Plus",[{n:"Aller à",v:"▸",open:"goto"},{n:"Son",v:"▸",open:"son"},{n:"Sorties et AUX",v:"▸",open:"aux"}]],
+ goto:()=>["Aller à",CTX.map((c,i)=>({n:c,i,v:i===s.ctx?"ici":"",act(){go(i)}})).filter(r=>r.i!==s.ctx)],
+ son:()=>["Son",q("vol pre aig")],
+ aux:()=>["Sorties et AUX",[Q.eq(),x("Volume de ma basse","bas","sortie AUX",db),x("Son direct","dir","sortie AUX",db),x("Volume du clic","clic","sortie AUX",db)]],
+ songs:()=>["Aller à un morceau",s.d.set.map(i=>({n:s.d.songs[i].n,v:"",play:i===s.song,act(){s.song=i;s.snd=0;s.try=null;go(0)}}))],
+ chain:()=>[`Preset ${P0(s.p).n}`,[{n:"Preset",v:P0(s.p).n,sc:"on l'entend, le morceau garde le sien",set(d){s.p=IDS[cyc(IDS.indexOf(s.p),d,IDS.length)];s.try=s.p===cell().p?null:s.p}},
+  num("Compresseur","c",0,10),pick("Ampli","amp",AMP),num("Saturation","d",0,10),num("Aigus","t",0,10),pick("IR","ir",IR),num("Réverbe","r",0,10),num("Volume","v",-12,6)]],
+ set:()=>["Setlist du concert",s.d.set.map((i,k)=>({n:k+1+". "+s.d.songs[i].n,v:s.d.songs[i].bpm+" bpm",play:i===s.song,open:"song",pre(){s.sid=i}}))],
+ song:()=>{const g=s.d.songs[s.sid];return[g.n,[
+  {n:"Place dans la setlist",v:s.d.set.indexOf(s.sid)+1,num:1,sc:s.d.set.map(i=>s.d.songs[i].n).join(", "),set(d){const a=s.d.set,k=a.indexOf(s.sid),j=clamp(k+d,0,5);a.splice(k,1);a.splice(j,0,s.sid)}},
+  ...g.s.map((c,i)=>({n:"Son "+(i+1),v:P0(c.p).n,sc:g.n,set(d){c=s.d.songs[s.sid].s[i];c.p=IDS[cyc(IDS.indexOf(c.p),d,IDS.length)]}})),
+  {n:"Tempo",v:g.bpm+" bpm",num:1,sc:g.n,set(d){s.d.songs[s.sid].bpm+=d}}]]},
+ lib:()=>["Captures et IR",[...[["amp",AMP,"Capture"],["ir",IR,"IR"]].flatMap(([k,A,ty])=>A.map((a,i)=>({n:a.n,v:ty+(P0(s.p)[k]===i?" · dans "+P0(s.p).n:""),ti:ty,ev:A[P0(s.p)[k]].n,sc:`preset ${P0(s.p).n} · ${uses(s.p)}`,start(){P0(s.p)[k]=i},set(d){P0(s.p)[k]=cyc(P0(s.p)[k],d,A.length)}}))),
+  {n:"Importer 100 captures",id:"imp",v:impTxt(),act(){if(s.imp<0){s.imp=0;const t=setInterval(()=>{s.imp+=4;if(s.imp>=100){s.imp=100;clearInterval(t)}const e=$("imp");if(e)e.textContent=impTxt()},500);timers.push(t)}s.msg="L'import continue, même si tu vas jouer."}}]],
+ reg:()=>["Réglages",[x("Instrument","bass","change la calibration",v=>["Basse 1","Fretless"][v],2),x("Carte son","card","toute l'application",v=>["Carte 2 entrées","Carte de secours"][v],2),x("Gain d'entrée","gain","cet instrument",db),x("Luminosité","lum","l'écran",v=>v),x("Langue","lang","l'écran",v=>["Français","English"][v],2)]]};
+const impTxt=()=>s.imp<0?"":s.imp<100?s.imp+" sur 100":"ajoutées";
+const top=o=>o.st[o.st.length-1],pan=o=>PAN[top(o).k](),cur=o=>pan(o)[1][top(o).i];
+function go(k){if(k!==s.ctx)s.path.push(k);s.ctx=k;s.hand=null;s.aim=null;s.tun=false;
+ if(!k){s.try=null;s.at=null;return}
+ s.p=pid();const root=["","chain","set","lib","reg"][k];s.at={st:[{k:root,i:k===2?Math.max(0,s.d.set.indexOf(s.song)):k===3?P0(s.p).amp:0}],ed:null}}
+/* ---- jouer, menu fermé ---- */
+const playPads=()=>{const g=s.d.songs[s.aim??s.song],hm=s.song===HOME;
+ return[...[0,1,2].map(i=>[g.s[i]?(s.aim!==null?"Jouer ":"")+P0(g.s[i].p).n:"—",i===2?"accordeur":hm?"":i?"morceau ▶":"◀ morceau"]),[s.aim!==null?"Annuler":"Tempo","Menu"]]};
+function playOn(g){const i=+g[1]-1;
+ if(g==="h1"||g==="h2"){if(s.song===HOME)return;const a=s.d.set,k=a.indexOf(s.aim??s.song)+(i?1:-1);if(k<0||k>5)s.msg="Bout de la liste.";else s.aim=a[k]===s.song?null:a[k];return}
+ if(g==="t4"){if(s.aim!==null){s.aim=null;s.msg="Annulé."}else s.msg="Tempo tapé.";return}
+ if(!s.d.songs[s.aim??s.song].s[i]){s.msg="Pas de son "+(i+1)+" ici.";return}
+ if(s.aim!==null){s.song=s.aim;s.aim=null}s.snd=i}
+/* ---- les gestes, les mêmes partout ---- */
+function on(g){
+ if(s.tun){s.tun=false;s.msg="Le son est revenu.";return}
+ if(g==="h3"){s.tun=true;s.aim=null;return}
+ if(g==="h4"){if(s.hand){if(s.hand.ed)keep(s.hand);s.hand=null}else{s.hand={st:[{k:"menu"+s.ctx,i:0}],ed:null};s.aim=null}return}
+ const o=s.hand||s.at;if(!o)return playOn(g);if(g[0]==="h")return;
+ const d=g==="t1"?-1:g==="t2"?1:0,l=top(o),r=cur(o);
+ if(o.ed){if(d)r.set(d);else{if(g==="t4"){s.d=o.ed.d;s.p=o.ed.p;s.try=o.ed.try;s.msg="Annulé : comme avant."}else keep(o);o.ed=null;if(o===s.hand)s.hand=null}}
+ else if(d)l.i=cyc(l.i,d,pan(o)[1].length);
+ else if(g==="t4"){if(o.st.length>1)o.st.pop();else if(o===s.hand)s.hand=null;else go(0)}
+ else if(r.open){r.pre?.();o.st.push({k:r.open,i:r.open==="songs"?Math.max(0,s.d.set.indexOf(s.song)):0})}
+ else if(r.act){r.act();if(o===s.hand)s.hand=null}
+ else{o.ed=copy({d:s.d,p:s.p,try:s.try});r.start?.()}
+ if(s.ctx===2&&s.at?.st.length>1)s.at.st[0].i=s.d.set.indexOf(s.sid)}
+function keep(o){const r=cur(o);if(r.own&&s.song!==HOME&&JSON.stringify(o.ed.d)!==JSON.stringify(s.d)){s.rev.push(r.n+" · "+song().n);s.msg="Noté « à revoir ». Le preset est intact."}}
+function sequencer(i){if(s.hand?.ed&&cur(s.hand).own){keep(s.hand);s.hand=null}s.song=i;s.snd=0;s.try=null;s.aim=null;s.fl=1;s.msg="Le séquenceur passe à « "+song().n+" ».";
+ timers.push(setTimeout(()=>{s.fl=0;document.querySelector(".now")?.classList.remove("new")},5000));draw()}
+/* ---- écran ---- */
+const li=(r,i,c)=>`<button tabindex="-1" class="li ${i===c?"cur":""}" data-r="${i}"><span>${r.play?"▶ ":""}${r.n}</span><span ${r.id?`id="${r.id}"`:""}>${r.v}</span></button>`;
+function panel(o,menu){const[t,rows]=pan(o),l=top(o),r=rows[l.i];
+ if(o.ed)return`<div class="box hand"><p class="dim">${r.ti||r.n} · ${r.sc}</p><p class="val">${r.ev??r.v}</p></div>`;
+ return`<p class="${menu?"dim":""}"><b>${menu&&t!=="Menu"?"Menu ▸ ":""}${t}</b> <span class="dim">${l.i+1}/${rows.length}${menu||!info()?"":" · "+info()}</span></p><div class="rows">${rows.map((x,i)=>li(x,i,l.i)).join("")}</div>`}
+const info=()=>s.ctx===1?(s.p===pid()?uses(s.p):"ne joue pas")+(mod(s.p)?" · modifié":""):s.ctx===3&&s.p!==pid()?P0(s.p).n+" ne joue pas":"";
+function now(){const g=song();return`<button class="now ${s.fl?"new":""}" data-now aria-label="Revenir à Jouer"><span>▶ ${s.song===HOME?"":g.n+" · "}${s.try?"essai : "+P0(s.try).n:s.snd+1+" "+P0(cell().p).n} · ${g.bpm} bpm</span><span>Jouer</span></button>`}
+function stage(){const g=song(),k=s.d.set.indexOf(s.song),nx=s.d.songs[s.d.set[k+1]],hm=s.song===HOME,o=!!s.hand;
+ return`${s.aim!==null?`<div class="box hand"><p class="dim">Prochain morceau</p><p class="val">${s.d.songs[s.aim].n}</p></div>`:""}
+ <p><span class="big">${g.n}</span> <span class="dim">${hm?"":`${k+1}/6 · `}${g.bpm} bpm</span></p>
+ <div class="snds">${g.s.map((c,i)=>`<button tabindex="-1" data-s="${i+1}" class="${i===s.snd?"on":""}">${i+1} ${P0(c.p).n}</button>`).join("")}</div>
+ ${hm?`<p class="dim">Trois presets au choix, sans setlist.</p>`:`<p class="ly">${g.l}</p>`}
+ ${o||hm?"":`<p class="dim">Gamme : ${g.g}</p>${nx?`<p class="dim">Ensuite : ${nx.n}</p>`:""}`}
+ ${!o&&mod(cell().p)?`<p class="dim">Preset ${P0(cell().p).n} modifié, pas enregistré</p>`:""}${!o&&s.rev.length?`<p class="dim">À revoir : ${s.rev.join(" ; ")}</p>`:""}`}
+function screen(){if(s.tun)return`<p class="big">Accordeur</p><p>La basse est coupée. N'importe quel appui rend le son.</p>`;
+ return`${s.ctx?now():""}<div id="body" class="${s.ctx?"ctx":""} ${s.hand?"open":""}"><div class="main">${s.ctx?panel(s.at):stage()}</div>${s.hand?`<div class="menu ${s.hand.ed?"":"box hand"}">${panel(s.hand,1)}</div>`:""}</div>`}
+function pads(){if(s.tun)return Array(4).fill(["Fermer",""]);const o=s.hand||s.at;if(!o)return playPads();
+ const r=cur(o),h=["","","accordeur",s.hand?"Fermer":"Menu"];
+ return(o.ed?[r.num?"−":"◀",r.num?"+":"▶","OK","Annuler"]:["◀","▶","OK",o.st.length>1?"Retour":o===s.hand?"Fermer":"Retour à Jouer"]).map((x,i)=>[x,h[i]])}
+/* ---- situations ---- */
+const M=[
+ {t:"En plein morceau, tu es trop fort : baisse le volume de 2 crans, sans quitter Jouer.",ok:()=>heard().v===-2,end:()=>s.path.length>1?"Tu es passé par un autre contexte.":"Tu n'as pas quitté Jouer."},
+ {t:"Velours manque de grain. Va le régler à fond dans Presets : Saturation à 5, Aigus à 4. Puis reviens jouer.",init(){s.snd=2},ok:()=>P0("vel").d===5&&P0("vel").t===4,end:()=>s.song===1&&s.snd===2?"Tu es revenu au même endroit : Le Phare, son 3.":"Attention : ce n'est pas l'endroit d'où tu es parti."},
+ {t:"Le séquenceur pilote le spectacle. Dans Presets, mets la Saturation de Clair à 5, puis reviens jouer.",seq:1,ok:()=>s.sq===2&&P0("clair").d===5,end:()=>"Pendant ton réglage, le séquenceur est passé à Néon. L'avais-tu vu ?"},
+ {t:"Le groupe change l'ordre : « Minuit » viendra juste après « Le Phare », que tu joues. Prépare-le, puis reviens.",ok:()=>s.d.set[s.d.set.indexOf(1)+1]===4&&s.song===1},
+ {t:"Clair te lasse. Dans la Bibliothèque, essaie d'autres captures, garde « Ampli lampes », puis reviens.",ok:()=>P0("clair").amp===2},
+ {t:"En concert, les onglets sont cachés. Au pied : dis à namfoop que tu prends la Fretless, puis reviens jouer.",hide:1,ok:()=>s.d.x.bass===1},
+ {t:"À la maison, sans morceau : mets Velours à la place d'Octave sur le switch 2, puis joue avec.",init(){s.song=HOME},ok:()=>s.song===HOME&&s.snd===1&&cell().p==="vel"},
+ {t:"Où irais-tu ? Touche un onglet, sans réfléchir. Il n'y a pas de mauvaise réponse.",quiz:1},
+ {t:"Essai libre : promène-toi.",free:1,ok:()=>false}];
+const QZ=["Changer le tempo d'un morceau, chez toi","Ajouter des amplis que tu viens de télécharger","Rendre un son plus saturé, une fois pour toutes","Adoucir toute la sono en répétition","Dire que tu prends l'autre basse","Retrouver ce que tu avais noté « à revoir »","Écrire la gamme à lire pendant ton solo","Comparer deux baffles"];
+const KEY="namfoop-contextes-1";let R={};try{R=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{}
+R.g??="";R.r??={};R.q??=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(R))}catch{}};
+const V=["Naturel","J'ai hésité","Perdu"];
+function reset(){timers.forEach(clearTimeout);timers=[];s=fresh();n=0;t0=0;done=null;M[m].init?.();if(M[m].quiz)R.q=[];draw()}
+function rate(v){R.r[m+1]={v,n:done?done.n:n,t:done?done.t:"",ok:!!done,p:s.path.map(i=>CTX[i]).join(" → ")};save();draw()}
+function mission(){const z=M[m],r=R.r[m+1],qd=z.quiz&&R.q.length>=QZ.length,rt=done||z.free||qd;
+ $("mis").innerHTML=`<div class="nav"><button id="pv" aria-label="Situation précédente">◀</button><span style="white-space:nowrap">Situation ${m+1} sur ${M.length}</span>${z.free?`<button id="sq">Séquenceur ▶</button>`:""}${rt||z.quiz?"":`<button data-v="2" aria-pressed="${r?.v===2}">Perdu</button>`}<button id="nx" aria-label="Situation suivante">▶</button></div>
+ <p class="t">${z.t}</p>${done?`<p>✓ ${done.n} gestes, ${done.t} s. ${done.x}</p>`:""}
+ ${rt?`<div class="row">${V.map((v,i)=>`<button data-v="${i}" aria-pressed="${r?.v===i}" style="padding:4px">${v}</button>`).join("")}</div>`:""}`;
+ $("pv").onclick=()=>{m=cyc(m,-1,M.length);reset()};$("nx").onclick=()=>{m=cyc(m,1,M.length);reset()};
+ if(z.free)$("sq").onclick=()=>sequencer(s.d.set[cyc(s.d.set.indexOf(s.song),1,6)]);
+ $("mis").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>rate(+b.dataset.v))}
+function answer(i){if(R.q.length<QZ.length){R.q.push(i);save();draw()}}
+function draw(){const z=M[m];
+ $("tabs").hidden=!!z.hide;
+ $("tabs").innerHTML=CTX.map((c,i)=>`<button role="tab" data-c="${i}" aria-selected="${!z.quiz&&i===s.ctx}">${c}</button>`).join("");
+ mission();$("pads").hidden=!!z.quiz;$("leg").hidden=!three||!!z.quiz;
+ if(z.quiz){const k=R.q.length;$("scr").innerHTML=k<QZ.length?`<p class="dim">${k+1} sur ${QZ.length}</p><p class="big">${QZ[k]}</p><div><button data-c="-1" style="min-height:44px">Je ne sais pas</button></div>`:`<div class="rows">${QZ.map((x,i)=>`<p><b>${CTX[R.q[i]]||"Je ne sais pas"}</b> <span class="dim">${x}</span></p>`).join("")}</div>`;$("msg").textContent="";return}
+ $("scr").innerHTML=screen();$("scr").querySelectorAll(".cur").forEach(e=>{const b=e.parentElement;b.scrollTop=e.offsetTop-b.offsetTop-(b.clientHeight-e.offsetHeight)/2});
+ $("msg").textContent=s.msg||(n?"":z.hide?"Touche les switchs. Tenir le 4 ouvre le menu.":"Tenir le 4 ouvre le menu.");
+ const p=pads();[...$("pads").children].forEach((b,i)=>{b.querySelector(".a").textContent=p[i][0];b.querySelector(".h").textContent=p[i][1]?"tenu : "+p[i][1]:""});
+ $("pads").className=(!s.tun&&!s.hand&&!s.at&&s.aim===null?"":"full")+(three?" three":"")}
+/* tout geste passe par ici : compte, situation, écran */
+function act(f,rep){const z=M[m];if(z.quiz)return;if(!t0)t0=performance.now();if(!rep)n++;s.msg="";f();
+ if(z.seq&&!s.sq&&s.ctx&&P0("clair").d!==1){s.sq=1;timers.push(setTimeout(()=>{s.sq=2;sequencer(2)},900))}
+ if(!done&&!z.free&&!s.ctx&&!s.hand&&!s.tun&&s.aim===null&&z.ok())done={n,t:((performance.now()-t0)/1000).toFixed(1),x:z.end?.()||""};
+ draw()}
+const gesture=(g,rep)=>act(()=>on(g),rep);
+$("tabs").onclick=e=>{const b=e.target.closest("[data-c]");if(b)M[m].quiz?answer(+b.dataset.c):act(()=>go(+b.dataset.c))};
+$("scr").onclick=e=>{const c=e.target.closest("[data-c]"),r=e.target.closest("[data-r]"),k=e.target.closest("[data-s]");
+ if(c)return answer(+c.dataset.c);if(M[m].quiz)return;if(s.tun)return gesture("t1");
+ if(e.target.closest("[data-now]"))return act(()=>go(0));
+ if(r)return act(()=>{const inMenu=!!r.closest(".menu");if(!inMenu)s.hand=null;top(inMenu?s.hand:s.at).i=+r.dataset.r;on("t3")});
+ if(s.hand&&e.target.closest(".main"))return gesture("h4");
+ if(k)act(()=>{s.aim=null;s.snd=k.dataset.s-1})};
+/* ---- les switchs : doigt, clavier 1 à 4, pédalier MIDI ; à trois, deux ensemble font un geste ---- */
+$("pads").innerHTML=[1,2,3,4].map(i=>`<button class="pad" data-i="${i}" aria-label="Switch ${i}"><b>${i}</b><span class="a"></span><span class="h"></span><i></i></button>`).join("");
+const dn={};
+function down(i){if(dn[i]||M[m].quiz||three&&i===4)return;const b=$("pads").children[i-1],hold=!s.tun&&!!b.querySelector(".h").textContent;
+ b.classList.add("dn");
+ if(three){const j=[i-1,i+1].find(j=>dn[j]&&!dn[j].f);if(j){clearTimeout(dn[j].t);dn[j].f=1;$("pads").children[j-1].classList.remove("hh");dn[i]={f:1};gesture(i+j===3?"t4":"h4");return}}
+ b.classList.toggle("hh",hold);dn[i]={};
+ if(!hold){if(!three){dn[i].f=1;gesture("t"+i)}return}
+ const fire=r=>{if(!dn[i])return;dn[i].f=1;gesture("h"+i,r);if(i<3&&!s.hand&&!s.at&&dn[i])dn[i].t=setTimeout(()=>fire(true),550)};
+ dn[i].t=setTimeout(()=>fire(false),600)}
+function up(i,cancel){const d=dn[i];if(!d)return;clearTimeout(d.t);delete dn[i];$("pads").children[i-1].classList.remove("dn","hh");if(!d.f&&!cancel)gesture("t"+i)}
+[...$("pads").children].forEach((b,k)=>{const i=k+1;
+ b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}down(i)};b.onpointerup=()=>up(i);b.onpointercancel=()=>up(i,true);b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0)gesture("t"+i)}});
+const typing=e=>e.target.tagName==="TEXTAREA"||$("dlg").open;
+const kn=e=>/^(Digit|Numpad)[1-4]$/.test(e.code)?+e.code.slice(-1):/^[1-4]$/.test(e.key)?+e.key:0;
+addEventListener("keydown",e=>{if(typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;const i=kn(e);if(i){if(!e.repeat)down(i);return}
+ const c=KEYS.indexOf(e.key.toLowerCase()),o=s.hand||s.at;if(e.key.length===1&&c>=0){if(!e.repeat)M[m].quiz?answer(c):act(()=>go(c));return}
+ if(e.key.toLowerCase()==="m"){if(!e.repeat)gesture("h4");return}
+ if(e.key==="Enter"&&e.target.tagName==="BUTTON")return;
+ const ud=o?.ed?["t2","t1"]:["t1","t2"],k=o?{ArrowLeft:"t1",ArrowRight:"t2",ArrowUp:ud[0],ArrowDown:ud[1],Enter:"t3",Escape:"t4"}:{ArrowUp:"h1",ArrowDown:"h2",...(s.aim!==null?{Enter:"t1",Escape:"t4"}:{})};
+ if(k[e.key]){e.preventDefault();gesture(k[e.key],e.repeat)}});
+addEventListener("keyup",e=>{const i=kn(e);if(i)up(i)});
+addEventListener("blur",()=>[1,2,3,4].forEach(i=>up(i,true)));
+$("midi").onclick=async()=>{try{const a=await navigator.requestMIDIAccess(),bind=()=>a.inputs.forEach(x=>x.onmidimessage=e=>{const[q,k,v]=e.data;if((q&240)===176&&k>=105&&k<=108)v>=64?down(k-104):up(k-104)});
+  bind();a.onstatechange=bind;s.msg=a.inputs.size?"Pédalier écouté : CC 105 à 108.":"Aucun appareil MIDI branché.";$("midi").setAttribute("aria-pressed",a.inputs.size>0)}
+ catch{s.msg="Pas de MIDI ici. Au clavier : touches 1 à 4. Pour le pédalier, ouvre le fichier dans Chrome sur ton ordinateur."}draw()};
+$("rst").onclick=reset;
+$("tri").onclick=()=>{three=!three;$("tri").setAttribute("aria-pressed",three);s.msg=three?"Trois switchs : appuie sur deux à la fois.":"";draw()};
+/* ---- le son : une boucle de basse qui suit les réglages ---- */
+let ac=null,nd,step=0,lt=0,loop;
+const curve=d=>{const k=new Float32Array(512),g=1+d*3;for(let i=0;i<512;i++)k[i]=Math.tanh((i/256-1)*g)/Math.tanh(g);return k};
+function tick(){const x=song(),h=heard();if(nd.d!==h.d){nd.ws.curve=curve(h.d);nd.d=h.d}
+ const t=ac.currentTime;nd.lp.frequency.setTargetAtTime(350*1.42**h.t,t,.01);nd.g.gain.setTargetAtTime(s.tun?0:.3*10**(h.v*2/20)/(1+h.d*.12),t,.01);nd.eq.gain.setTargetAtTime(s.d.eq?-14:0,t,.01);
+ if(lt<t)lt=t+.05;const R0=x.k;
+ while(lt<t+.15){const f=R0*2**([0,0,7,0,3,0,7,10][step++%8]/12),d=30/x.bpm;[1,...(h.o?[h.o===1?2:h.o]:[])].forEach(r=>{const o=ac.createOscillator(),e=ac.createGain();o.type="sawtooth";o.frequency.value=f*r;e.gain.setValueAtTime(0,lt);e.gain.linearRampToValueAtTime(.5,lt+.008);e.gain.exponentialRampToValueAtTime(.02,lt+d*.92);o.connect(e).connect(nd.ws);o.start(lt);o.stop(lt+d*.95)});lt+=d}}
+$("snd").onclick=async()=>{const on=$("snd").getAttribute("aria-pressed")!=="true";try{
+ if(!ac){ac=new AudioContext();nd={ws:ac.createWaveShaper(),lp:ac.createBiquadFilter(),g:ac.createGain(),eq:ac.createBiquadFilter(),d:-1};nd.eq.type="highshelf";nd.eq.frequency.value=1200;nd.ws.connect(nd.lp).connect(nd.g).connect(nd.eq).connect(ac.destination)}
+ clearInterval(loop);if(on){await ac.resume();loop=setInterval(tick,40)}else await ac.suspend();$("snd").setAttribute("aria-pressed",on)}catch{s.msg="Le son ne démarre pas sur cet appareil.";draw()}};
+/* ---- retours ---- */
+function report(){let o="Essai des contextes\n";M.forEach((z,i)=>{const r=R.r[i+1];if(r)o+=`${i+1}. ${V[r.v]}${z.quiz||z.free?"":` · ${r.ok?`${r.n} gestes, ${r.t} s`:"pas terminé"} · ${r.p}`}\n`});
+ if(R.q.length)o+="\nOù irais-tu ?\n"+R.q.map((a,i)=>`- ${QZ[i]} : ${CTX[a]||"je ne sais pas"}`).join("\n")+"\n";
+ return o+"\nEn général : "+(R.g||"—")}
+$("rep").onclick=()=>{$("gen").value=R.g;$("out").value=report();$("sum").textContent=Object.keys(R.r).length+" sur 9 situations notées sur cet appareil.";$("cp").textContent="Copier";$("dlg").showModal()};
+$("gen").oninput=e=>{R.g=e.target.value;save();$("out").value=report()};
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value);$("cp").textContent="Copié"}catch{$("out").select();$("cp").textContent="Sélectionné : copie à la main"}};
+$("cl").onclick=()=>$("dlg").close();
+reset();
+}
+</script></body></html>
