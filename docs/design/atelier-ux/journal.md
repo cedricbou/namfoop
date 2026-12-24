@@ -26,6 +26,8 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Un [prototype gris](3-essai.html) jouable avant l'étape 5, pour comparer les logiques | l'utilisateur ne peut pas les imaginer sur description ; il juge les gestes, pas le dessin |
 | Logique retenue : **C, le menu**. Ce qui joue reste à l'écran, le menu change une chose à la fois | [premier essai](3-grammaire.md) § 8 ; reste à confirmer au pied |
 | Les mots de l'écran sont ceux que tout le monde connaît : Menu, OK, Annuler, Retour, Fermer, Jouer | les mots inventés ont été la première gêne de l'essai |
+| Un menu rangé : accès rapides selon le contexte, dans un ordre fixe, puis tout par familles | [deuxième essai](3-grammaire.md) § 8 |
+| Deux chemins : ce qui sert dans l'urgence garde un geste direct, même si le menu le propose aussi | sous stress, l'utilisateur prend l'appui tenu ; au calme, la setlist du menu |
 | L'ordre d'importance : jouer au pied, puis travailler à la maison, puis créer un son | choix de l'utilisateur |
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 
@@ -49,5 +51,5 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Quel geste du pied libérer pour ce qui manque ? | [`pilotage-au-pied.md`](../pilotage-au-pied.md) § 4 |
 | Le boucleur est-il dans un son, ou au-dessus ? | [objets](2-objets.md) § 8 |
 | Après un saut dans la setlist, que veut dire « suivant » ? | [objets](2-objets.md) § 3 |
-| Le menu se ferme-t-il seul sur scène ? Comment reste-t-il lisible quand il se remplit ? Où ranger le recalage sur une section et le boucleur ? | [grammaire](3-grammaire.md) § 7 |
+| Le menu se ferme-t-il seul sur scène ? Quelles lignes en premier, selon le contexte ? Où ranger le recalage sur une section et le boucleur ? | [grammaire](3-grammaire.md) § 7 |
 | Que montrer sur 600 pixels de haut, lu à 2 m ? | brief, § 3 |

@@ -115,6 +115,26 @@ valide une seule fois.
 - **Un bouton rotatif** change ce que le menu modifie. **Une pédale d'expression** reste attachée à une
   place, menu ouvert ou fermé.
 
+### Un menu rangé : l'essentiel d'abord
+
+- **Des accès rapides**, six lignes au plus, choisis selon le **contexte**.
+- **« Plus… »** contient tout, rangé par familles, pour les usages avancés.
+- **Le contexte, c'est ce qu'on fait** : jouer, régler une chaîne, chercher une capture. Dans un même
+  contexte, les lignes et leur ordre **ne bougent jamais**. namfoop ne les réarrange pas selon l'usage : le
+  pied retient une place, pas un mot.
+- Chacun peut choisir ses lignes ; namfoop en propose de bonnes.
+
+### Deux chemins : le réflexe et le calme
+
+| | Sous stress | Au calme |
+|---|---|---|
+| Le chemin | un geste direct, appui ou appui tenu | le menu |
+| Sa qualité | rien à lire, même s'il est plus long | on voit tout, on choisit |
+| Exemple | tenir 2 jusqu'au morceau | ouvrir la setlist |
+
+**Ce qui sert dans l'urgence garde donc un geste direct**, même quand le menu le propose aussi. Le menu
+s'ajoute, il ne remplace pas : un son, un morceau, couper.
+
 ### La portée se lit avant de changer
 
 Choisir une chose affiche jusqu'où elle porte : « volume du son 2 · **ce morceau** », « aigus du preset
@@ -209,10 +229,10 @@ ne donne pas le son attendu.
 | Question | Proposition |
 |---|---|
 | Le menu doit-il se fermer seul quand on l'oublie, sur scène ? | oui, après une dizaine de secondes sans geste, le changement allant dans « à revoir » ; à essayer |
-| Aller vite à un morceau lointain | garder 2 tenu fait défiler, sans relever le pied |
+| Aller vite à un morceau lointain | garder 2 tenu fait défiler, sans relever le pied ; ou la setlist, depuis le menu |
 | Se recaler sur une section | une commande à part ; quel geste, sur quatre switchs, reste à trouver |
 | Le boucleur | une commande qu'on attache à un switch, comme un son ; il survit au changement de son |
-| Que devient le menu quand il se remplit ? | six lignes au plus, dans un ordre **fixe** que chacun choisit, puis « Plus… » par familles ; à comparer avec une seule longue liste. Au clavier, taper quelques lettres |
+| Quelles lignes en premier, dans chaque contexte ? | à décider contexte par contexte, à partir de l'étape 4 |
 | Marquer « à revoir » sans rien changer | la première chose de cette liste, ou un geste à elle |
 | Comparer avant et après, au pied | au clavier et au doigt d'abord |
 
@@ -252,3 +272,11 @@ Les mots étaient alors « prendre, garder, lâcher, dedans, dehors ».
 - **Un biais** : comprendre B a aidé pour C.
 - **Le risque n'est pas levé** : la seule hésitation dans C est celle qu'on craignait. Elle se rejuge debout,
   au pied, la basse dans les mains.
+
+### Deuxième essai, au doigt : le menu bien rempli
+
+- **Le menu rangé est préféré** à la longue liste, bien qu'il ne demande pas moins de gestes : des accès
+  rapides d'abord, tout par familles ensuite.
+- **Pour changer de morceau, les deux chemins servent** : les appuis tenus sous stress, « plus long mais pas
+  besoin de réfléchir » ; la setlist du menu au calme.
+- **C reprend ce qui plaisait dans B** : la façon de choisir une valeur.
