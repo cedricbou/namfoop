@@ -1,0 +1,69 @@
+# Étape 4 · Le squelette
+
+Où vit chaque chose. La logique est celle de la [grammaire](3-grammaire.md) : ce qui joue reste à l'écran,
+le menu change une chose à la fois, l'urgence a ses gestes directs.
+
+## 1. Quatre sous-étapes
+
+Chacune finit par l'accord de l'utilisateur. Les trois dernières donnent un squelette gris à manipuler.
+
+| | Question | Ce qui en sort |
+|---|---|---|
+| **4.1 Les contextes** | combien de grands moments, et comment passe-t-on de l'un à l'autre ? | leur liste, leurs noms, leurs passages |
+| **4.2 Jouer** | que voit-on debout, à deux mètres ? | les zones, le menu, les alertes, les accès rapides |
+| **4.3 Préparer** | où règle-t-on, range-t-on, importe-t-on ? | un plan de travail par contexte, avec ses accès rapides |
+| **4.4 Tout assembler** | est-ce que ça tient sur un petit écran, et d'un bout à l'autre ? | les neuf parcours joués à la suite, en 1080, 768 et 600 pixels de haut |
+
+## 2. 4.1 · Les contextes
+
+### Cinq contextes
+
+Un contexte est **ce qu'on est en train de faire**. Il décide des accès rapides du menu.
+
+| Contexte | Anglais | On y vient pour | [Parcours](0-parcours.md) | Fréquence |
+|---|---|---|---|---|
+| **Jouer** | Play | jouer, avec ou sans morceau | D, E, F, H | tout le temps |
+| **Presets** | Presets | trouver un preset, régler sa chaîne | A | souvent |
+| **Répertoire** | Repertoire | écrire les morceaux, ordonner les setlists | C | avant une date |
+| **Bibliothèque** | Library | importer, écouter, comparer captures et IR | B | rare, mais long |
+| **Réglages** | Settings | carte son, instruments, pédalier, sauvegarde | G, I | rare |
+
+Ils sont rangés du plus fréquent au plus rare. namfoop a aujourd'hui trois espaces : Bibliothèque, Chaîne
+et Set. **Set se partage en deux**, Jouer et Répertoire : on ne modifie pas une setlist par erreur pendant
+qu'on la joue. **Réglages** accueille ce qui oblige aujourd'hui à revenir au terminal.
+
+### En quoi ce ne sont pas « les pièces »
+
+La logique A est écartée parce qu'il fallait changer de pièce pour tout. Ici, trois choses l'évitent :
+
+- **On ne quitte pas Jouer pour corriger.** Volume, preset, aigus et EQ de sortie se changent par le menu,
+  sur place. Les autres contextes servent à **préparer**.
+- **Ce qui joue reste visible et audible partout**, réduit à une ligne : morceau, son, tempo.
+- **Les gestes sont les mêmes partout** : ◀ ▶, OK, Annuler, Menu. Seules les lignes du menu changent.
+
+### Passer de l'un à l'autre
+
+| | Clavier | Pied | Doigt, souris |
+|---|---|---|---|
+| Aller dans un contexte | une touche par contexte | Menu, « Plus… », « Aller à » | cinq onglets, cachés en concert |
+| **Revenir à Jouer** | une touche, de partout | Menu, puis OK : « Jouer » y est **toujours** la première ligne | toucher la ligne de ce qui joue |
+
+- **On arrive sur ce qui joue.** Aller dans Presets ouvre le preset qu'on entend ; dans Répertoire, le
+  morceau en cours.
+- **On revient là où l'on était** : même morceau, même son, même section.
+- **Le séquenceur commande toujours ce qui joue.** S'il change de morceau pendant qu'on est ailleurs, la
+  ligne de ce qui joue change, et l'on reste où l'on est.
+
+### Jouer sans morceau
+
+À la maison, on part en son direct, sans setlist. Jouer marche donc **sans morceau** : ① ② ③ portent trois
+presets au choix, par exemple le son direct et deux textures. Rien d'autre ne change. C'est un morceau
+sans titre, pas un mode de plus.
+
+### À trancher
+
+| Question | Proposition |
+|---|---|
+| Où s'ouvre namfoop ? | sur Jouer, là où l'on s'était arrêté ; sans question |
+| Les trois presets de la maison sont-ils choisis d'avance ? | oui, et ils se changent par le menu comme n'importe quel son |
+| Faut-il un contexte « Répéter » à part ? | non : répéter, c'est Jouer, avec « à revoir » dans les accès rapides |

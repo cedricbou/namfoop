@@ -28,6 +28,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Les mots de l'écran sont ceux que tout le monde connaît : Menu, OK, Annuler, Retour, Fermer, Jouer | les mots inventés ont été la première gêne de l'essai |
 | Un menu rangé : accès rapides selon le contexte, dans un ordre fixe, puis tout par familles | [deuxième essai](3-grammaire.md) § 8 |
 | Deux chemins : ce qui sert dans l'urgence garde un geste direct, même si le menu le propose aussi | sous stress, l'utilisateur prend l'appui tenu ; au calme, la setlist du menu |
+| L'étape 4 se mène en quatre sous-étapes, avec un accord entre chacune | trop de décisions pour un seul accord ; [squelette](4-squelette.md) § 1 |
 | L'ordre d'importance : jouer au pied, puis travailler à la maison, puis créer un son | choix de l'utilisateur |
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 
@@ -40,6 +41,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Une EQ est un preset d'effet : copié dans une chaîne, relié à une sortie | [objets](2-objets.md) § 3 ; idée de l'utilisateur |
 | Au pied, OK vaut pour ce morceau et se range dans « à revoir » | corriger sans crainte, décider de la portée à la maison |
 | Faire jouer le prototype à d'autres musiciens avant l'étape 4 | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
+| Cinq contextes : Jouer, Presets, Répertoire, Bibliothèque, Réglages | [squelette](4-squelette.md) § 2 |
 
 ## Questions ouvertes
 
