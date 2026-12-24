@@ -75,3 +75,4 @@ Une seule session à la fois écrit dans ce dossier.
 | Après un saut dans la setlist, que veut dire « suivant » ? | [objets](2-objets.md) § 3 |
 | Le menu se ferme-t-il seul sur scène ? Quelles lignes en premier, selon le contexte ? Où ranger le recalage sur une section et le boucleur ? | [grammaire](3-grammaire.md) § 7 |
 | Que montrer sur 600 pixels de haut, lu à 2 m ? | brief, § 3 |
+| Au pied, changer de contexte est enfoui (Menu, « Plus… », « Aller à »). Faut-il une ligne rapide, ou éviter d'avoir à changer ? L'utilisateur est partagé : **l'usage tranchera**. À essayer en 4.2 : « Aller à » en dernière ligne du menu, à un ◀ de l'ouverture. À observer : si l'on quitte souvent Jouer pour la même chose, c'est peut-être elle qui manque au menu de Jouer | essai des contextes ; [squelette](4-squelette.md) § 2 |
