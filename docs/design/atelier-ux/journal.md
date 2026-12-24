@@ -63,6 +63,7 @@ Une seule session à la fois écrit dans ce dossier.
 | Faire jouer le prototype à d'autres musiciens avant l'étape 4 | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
 | namfoop s'ouvre sur Jouer, là où l'on s'était arrêté ; les trois presets de la maison sont choisis d'avance ; pas de contexte « Répéter » | réponses par défaut, sans avis de l'utilisateur ; [squelette](4-squelette.md) § 2 |
 | Dans un contexte, ④ ramène à Jouer quand il n'y a rien à remonter | le switch serait sans effet ; plus court que le menu |
+| Un sixième contexte, **Mix**, et un objet de plus, la **source** | usage oublié en 4.1, rapporté par l'utilisateur : « plus de moi » dans son retour, ambiance, plusieurs instruments ; à éprouver en 4.3 ; [squelette](4-squelette.md) § 4 |
 
 ## Questions ouvertes
 

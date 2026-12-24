@@ -166,3 +166,42 @@ suit les accords. Mêmes appareils que l'essai des contextes.
 - « Grand » ne laisse que l'écran de scène et les quatre switchs : c'est lui qu'on lit à deux mètres.
 - **À faire debout, au pied, la basse en main**, au moins les situations 1 à 4, avant de figer cet écran.
 - Biais : le morceau est le même partout, la troisième vue profite des deux premières.
+
+## 4. Le mix, à intégrer en 4.3
+
+**Proposition, sans accord de l'utilisateur à ce stade.** Il signale un usage oublié en 4.1 : namfoop reçoit
+des sources et les mélange vers ses sorties. Le cas principal est **« plus de moi »** (*more me*) : le mix de
+la console entre dans la carte, le musicien y ajoute sa basse, et l'ensemble part dans son retour. Viennent
+ensuite les micros d'ambiance, un traitement propre au retour, plusieurs instruments, la stéréo.
+
+### Ce qui tient sans rien changer
+
+| Besoin | Mécanisme existant |
+|---|---|
+| doser une source dans une sortie | une place et un nombre ; − +, OK, Annuler |
+| ajouter l'ambiance, le clic, un micro | une ligne de plus dans la sortie |
+| traiter le mix entrant, ou ma basse, pour mon seul retour | un preset d'effet sur une place, comme l'EQ de sortie ; sa portée se lit : « mon retour » |
+| « plus de moi » en jouant | une ligne du menu de Jouer, « Volume de ma basse (AUX) » |
+| changer de son ou de morceau | le mix appartient à la sortie : il ne bouge pas |
+
+### Ce qui manque
+
+- **Un objet : la source** (*source*). Le mix de la console, un micro ou un instrument y entrent au même
+  titre. La carte des [objets](2-objets.md) ne connaît que la carte son et ses sorties.
+- **Un endroit pour bâtir le mix.** Proposition : un sixième contexte, **Mix** (*Mix*), avec une page par
+  sortie et une ligne par source. Réglages garde le branchement : quelle prise est quoi. Mix garde le dosage.
+- **Deux instruments à la fois** : chacun veut sa chaîne, et il faut savoir lequel on règle. C'est le point
+  faible déjà relevé dans la [grammaire](3-grammaire.md) § 5 ; le mix ne le résout pas.
+- **La stéréo** : une source ou une sortie peut être une paire. L'écran ne doit pas supposer le contraire.
+
+### Ce qu'il faudra garantir
+
+- **S'accorder coupe ma basse, pas le groupe** dans mes oreilles.
+- **Ma basse en double** : si le mix de la console la contient déjà, les deux copies arrivent décalées et le son
+  peut se creuser **[supposé, à mesurer]**. Le plus sûr est de demander au sondier un mix sans elle.
+- **Si namfoop s'arrête, le retour s'arrête.** Il faut une parade, et un plafond de niveau pour les oreilles.
+
+### Ce que namfoop fait aujourd'hui
+
+Chaque sortie reçoit **une** source (son traité, son direct ou micro), plus le clic. Mélanger plusieurs
+sources avec chacune son niveau est à construire dans le moteur, qui est mono.
