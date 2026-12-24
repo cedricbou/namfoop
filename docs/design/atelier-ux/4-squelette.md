@@ -174,9 +174,12 @@ dans ce chantier. Il viendra après la refonte, comme une nouveauté, ou avec l'
 cela s'y prête : `namfoop setup` en couvre déjà une petite part, le rôle des entrées et des sorties. D'ici là,
 chaque étape vérifie qu'elle ne lui ferme pas la porte.
 
-L'usage : namfoop reçoit des sources et les mélange vers ses sorties. Le cas principal est **« plus de moi »** (*more me*) : le mix de
-la console entre dans la carte, le musicien y ajoute sa basse, et l'ensemble part dans son retour. Viennent
-ensuite les micros d'ambiance, un traitement propre au retour, plusieurs instruments, la stéréo.
+L'usage : namfoop reçoit des sources et les mélange vers ses sorties. Le cas principal est **« plus de moi »**
+(*more me*) : le mix de la console entre dans la carte, le musicien y ajoute sa basse, et l'ensemble part dans
+son retour. Viennent ensuite les micros d'ambiance, un traitement propre au retour, la stéréo.
+
+**La limite, fixée par l'utilisateur** : un seul instrument, mono, un jour stéréo. Lui seul a la chaîne, les
+presets et les sons. Les autres entrées se mélangent, avec quelques réglages de mix, sans chaîne d'effets.
 
 ### Ce qui tient sans rien changer
 
@@ -184,18 +187,16 @@ ensuite les micros d'ambiance, un traitement propre au retour, plusieurs instrum
 |---|---|
 | doser une source dans une sortie | une place et un nombre ; − +, OK, Annuler |
 | ajouter l'ambiance, le clic, un micro | une ligne de plus dans la sortie |
-| traiter le mix entrant, ou ma basse, pour mon seul retour | un preset d'effet sur une place, comme l'EQ de sortie ; sa portée se lit : « mon retour » |
+| corriger mon seul retour | l'EQ de cette sortie ; sa portée se lit : « mon retour » |
 | « plus de moi » en jouant | une ligne du menu de Jouer, « Volume de ma basse (AUX) » |
 | changer de son ou de morceau | le mix appartient à la sortie : il ne bouge pas |
 
 ### Ce qui manque
 
-- **Un objet : la source** (*source*). Le mix de la console, un micro ou un instrument y entrent au même
-  titre. La carte des [objets](2-objets.md) ne connaît que la carte son et ses sorties.
+- **Un objet : la source** (*source*). Le mix de la console ou un micro : un niveau, quelques réglages de mix,
+  pas de chaîne. L'instrument joué reste à part.
 - **Un endroit pour bâtir le mix.** Proposition : un sixième contexte, **Mix** (*Mix*), avec une page par
   sortie et une ligne par source. Réglages garde le branchement : quelle prise est quoi. Mix garde le dosage.
-- **Deux instruments à la fois** : chacun veut sa chaîne, et il faut savoir lequel on règle. C'est le point
-  faible déjà relevé dans la [grammaire](3-grammaire.md) § 5 ; le mix ne le résout pas.
 - **La stéréo** : une source ou une sortie peut être une paire. L'écran ne doit pas supposer le contraire.
 
 ### Ce qu'il faudra garantir
@@ -216,4 +217,6 @@ sources avec chacune son niveau est à construire dans le moteur, qui est mono.
 2. Une ligne « Volume de ma basse (AUX) » a sa place dans le menu de Jouer.
 3. Une sortie peut recevoir plusieurs sources : aucun écran ne suppose « une sortie, un son ».
 4. Une source ou une sortie peut être une paire stéréo.
-5. Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie.
+5. « Mon instrument » reste un, et se distingue des sources qu'on mélange : aucun écran ne demande lequel on
+   règle.
+6. Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie.

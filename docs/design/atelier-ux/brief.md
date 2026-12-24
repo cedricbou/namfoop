@@ -170,7 +170,6 @@ suivants servent à vérifier qu'elle peut grandir ; ils ne sont pas une liste d
 | **Mixer ses retours in-ear**, des entrées de la carte vers les sorties | plusieurs sources, plusieurs destinations, plusieurs niveaux |
 | Brancher une nouvelle carte juste avant de jouer | configurer sans quitter l'application |
 | **Pédale d'expression** | un geste continu |
-| **Deux instruments** joués en même temps | plusieurs signaux |
 | **Boucleur** | un état qui change avec le temps |
 | **Six switchs au lieu de quatre** | un autre matériel, la même logique |
 

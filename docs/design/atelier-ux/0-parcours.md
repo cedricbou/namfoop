@@ -75,7 +75,7 @@ ouverte. « Imaginé » : le carnet d'idées, le brief ou l'écoute.
 | **Prompteur** | paroles, accords, grilles, sections, cues, battue | lecture de loin | notes toujours visibles, gammes, manche | D, E, H |
 | **Jeu** | sons et morceaux au pied, morceau visé, outils, accordeur, tap, clic | pédale d'expression | six switchs | D, E |
 | **MIDI** | suivre un séquenceur, canaux, gabarits, fiche pour le groupe | annoncer ses changements au groupe | Open Sound Control | F, G |
-| **Matériel et niveaux** | carte, entrées, sorties, instruments, calibration, latence, charge | accompagnement du premier lancement | EQ de sortie, compensation de gain, deux instruments à la fois | G |
+| **Matériel et niveaux** | carte, entrées, sorties, instruments, calibration, latence, charge | accompagnement du premier lancement | EQ de sortie, compensation de gain, d'autres entrées à mélanger | G |
 | **Sorties et AUX** | son traité, son direct, micro brut et clic vers chaque sortie | micro traité | mix de retour | G, E |
 | **Machine** | export et import de la bibliothèque | démarrage seul sur le Pi, mise à jour | sauvegarde complète, pilotage à distance | I, G |
 

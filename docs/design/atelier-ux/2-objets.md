@@ -237,7 +237,7 @@ Vérification de faisabilité, **pas une proposition de réglage** : l'étape 3 
 | Manche et improvisation | une note de section, affichée autrement | non |
 | Pédale d'expression | une façon de régler une valeur | non |
 | Mix des retours, micro traité | le mix d'une sortie | non |
-| Deux instruments à la fois | deux entrées, une chaîne chacune | non, mais le morceau devra le dire |
+| D'autres entrées à mélanger (console, micro d'ambiance) | des sources dans le mix d'une sortie, sans chaîne | oui, la source ; [squelette](4-squelette.md) § 4 |
 | Chaîne écrite avec une IA | un preset qui entre dans la bibliothèque | non |
 | Morceau préparé dans un autre logiciel | un morceau qui entre dans un répertoire | non |
 | Son « à revoir » | une marque posée sur un preset, un morceau ou une section | non |

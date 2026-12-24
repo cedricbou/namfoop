@@ -182,7 +182,6 @@ reste ouvert.
 | Corriger les aigus pour la sono | ◐ | ○ | ● | B ne descend que vers les réglages d'un son |
 | Nouvelle carte juste avant de jouer | ● | ○ | ◐ | un vrai parcours guidé reste nécessaire dans C |
 | Pédale d'expression | ● | ● | ● | attachée à une place |
-| Deux instruments à la fois | ◐ | ◐ | ◐ | savoir lequel on règle |
 | Boucleur | ○ | ○ | ○ | il veut un switch à lui, en rythme |
 | Six switchs | ● | ◐ | ● | B ne sait qu'en faire |
 | Le groupe saute ou répète une partie | ◐ | ● | ◐ | il manque un geste pour la section |
