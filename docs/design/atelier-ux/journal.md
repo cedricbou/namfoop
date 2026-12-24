@@ -3,6 +3,24 @@
 Décisions, raisons et questions ouvertes. Une session neuve commence par le lire, après le
 [brief](brief.md).
 
+## Reprendre dans une session neuve
+
+À lire, dans l'ordre : le [brief](brief.md), ce journal, les [objets](2-objets.md), la
+[grammaire](3-grammaire.md), le [squelette](4-squelette.md). Le reste au besoin.
+
+Ce que les premières étapes ont appris sur la façon de travailler :
+
+- **Faire manipuler, pas décrire.** Un schéma ou un texte ne suffit pas à l'utilisateur pour juger. Le
+  [prototype gris](3-essai.html) l'a permis : des situations à jouer, un verdict par situation, des retours
+  à copier. Le reprendre comme base.
+- **N'inventer aucun mot**, y compris pour nommer une idée. Prendre celui des musiciens ou des interfaces
+  courantes, en français et en anglais.
+- **Montrer à quoi sert chaque question** pour l'ensemble de l'application, pas pour un détail.
+- **Proposer une réponse par défaut**, trois questions au plus, et des messages lisibles sur un téléphone.
+- **Tester à 390 × 660** : ce qui joue, accords compris, doit rester visible menu ouvert.
+
+Une seule session à la fois écrit dans ce dossier.
+
 ## Décisions
 
 | Décision | Raison |
@@ -41,7 +59,7 @@ Décisions, raisons et questions ouvertes. Une session neuve commence par le lir
 | Une EQ est un preset d'effet : copié dans une chaîne, relié à une sortie | [objets](2-objets.md) § 3 ; idée de l'utilisateur |
 | Au pied, OK vaut pour ce morceau et se range dans « à revoir » | corriger sans crainte, décider de la portée à la maison |
 | Faire jouer le prototype à d'autres musiciens avant l'étape 4 | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
-| Cinq contextes : Jouer, Presets, Répertoire, Bibliothèque, Réglages | [squelette](4-squelette.md) § 2 |
+| Cinq contextes : Jouer, Presets, Répertoire, Bibliothèque, Réglages | d'accord sur le principe ; trop abstrait pour s'engager, à faire manipuler ; [squelette](4-squelette.md) § 2 |
 
 ## Questions ouvertes
 

@@ -5,7 +5,8 @@ le menu change une chose à la fois, l'urgence a ses gestes directs.
 
 ## 1. Quatre sous-étapes
 
-Chacune finit par l'accord de l'utilisateur. Les trois dernières donnent un squelette gris à manipuler.
+Chacune finit par l'accord de l'utilisateur. Chacune donne un squelette gris à manipuler,
+y compris la première : les contextes se jugent en s'y déplaçant, pas en les lisant.
 
 | | Question | Ce qui en sort |
 |---|---|---|
