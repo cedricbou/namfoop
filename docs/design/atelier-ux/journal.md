@@ -49,6 +49,8 @@ Une seule session à la fois écrit dans ce dossier.
 | L'étape 4 se mène en quatre sous-étapes, avec un accord entre chacune | trop de décisions pour un seul accord ; [squelette](4-squelette.md) § 1 |
 | L'ordre d'importance : jouer au pied, puis travailler à la maison, puis créer un son | choix de l'utilisateur |
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
+| Cinq contextes, dans cet ordre : Jouer, Presets, Répertoire, Bibliothèque, Réglages | validé après le [prototype](4-contextes.html) ; leur contenu se travaille en 4.3 ; [squelette](4-squelette.md) § 2 |
+| « Aller à » reste dans « Plus… » | au pied, changer de contexte doit être rare ; le tactile apporte le confort ; facile à revoir si l'usage le demande |
 
 ## Propositions en attente de l'utilisateur
 
@@ -59,7 +61,6 @@ Une seule session à la fois écrit dans ce dossier.
 | Une EQ est un preset d'effet : copié dans une chaîne, relié à une sortie | [objets](2-objets.md) § 3 ; idée de l'utilisateur |
 | Au pied, OK vaut pour ce morceau et se range dans « à revoir » | corriger sans crainte, décider de la portée à la maison |
 | Faire jouer le prototype à d'autres musiciens avant l'étape 4 | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
-| Cinq contextes : Jouer, Presets, Répertoire, Bibliothèque, Réglages | après le [prototype](4-contextes.html), plutôt d'accord avec les onglets et leur ordre, sous réserve de leur contenu, à travailler en 4.3 ; [squelette](4-squelette.md) § 2 |
 | namfoop s'ouvre sur Jouer, là où l'on s'était arrêté ; les trois presets de la maison sont choisis d'avance ; pas de contexte « Répéter » | réponses par défaut, sans avis de l'utilisateur ; [squelette](4-squelette.md) § 2 |
 | Dans un contexte, ④ ramène à Jouer quand il n'y a rien à remonter | le switch serait sans effet ; plus court que le menu |
 
@@ -75,4 +76,5 @@ Une seule session à la fois écrit dans ce dossier.
 | Après un saut dans la setlist, que veut dire « suivant » ? | [objets](2-objets.md) § 3 |
 | Le menu se ferme-t-il seul sur scène ? Quelles lignes en premier, selon le contexte ? Où ranger le recalage sur une section et le boucleur ? | [grammaire](3-grammaire.md) § 7 |
 | Que montrer sur 600 pixels de haut, lu à 2 m ? | brief, § 3 |
-| Au pied, changer de contexte est enfoui (Menu, « Plus… », « Aller à »). Faut-il une ligne rapide, ou éviter d'avoir à changer ? L'utilisateur est partagé : **l'usage tranchera**. À essayer en 4.2 : « Aller à » en dernière ligne du menu, à un ◀ de l'ouverture. À observer : si l'on quitte souvent Jouer pour la même chose, c'est peut-être elle qui manque au menu de Jouer | essai des contextes ; [squelette](4-squelette.md) § 2 |
+| Quitte-t-on souvent Jouer au pied, et pour quoi ? Si c'est toujours pour la même chose, elle manque peut-être au menu de Jouer | essai des contextes ; [squelette](4-squelette.md) § 2 |
+| Quelle vue pour Jouer, et comment se recaler sur une section ? | [prototype](4-jouer.html) à essayer ; [squelette](4-squelette.md) § 3 |

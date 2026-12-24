@@ -71,6 +71,9 @@ sans titre, pas un mode de plus.
 
 Ces trois réponses sont des **défauts** : l'utilisateur ne s'est pas prononcé.
 
+**Retenu par l'utilisateur** : les cinq contextes et leur ordre, sous réserve de leur contenu ; et « Aller à » reste
+dans « Plus… ». Au pied, changer de contexte doit être rare ; le tactile apporte le confort à qui en change souvent.
+
 ### L'essai
 
 Le prototype gris [`4-contextes.html`](4-contextes.html) fait manipuler les cinq contextes. **Il juge le
@@ -111,3 +114,55 @@ Ce que la 4.3 doit donc résoudre :
 | **Presets** | régler le preset du morceau en cours est bien, mais on ne peut ni en créer, ni en chercher | on arrive sur le preset qu'on entend ; Retour remonte à la liste de tous : chercher, créer, dupliquer |
 | **Bibliothèque** | captures et IR sont mélangées | deux listes séparées, chacune avec sa recherche |
 | **Bibliothèque** | « Importer 100 captures » n'a pas de sens : parfois un seul fichier, parfois un pack énorme | une seule ligne « Importer », pour un fichier, plusieurs ou un pack |
+
+## 3. 4.2 · Jouer
+
+L'écran de scène répond à deux questions de même rang : « où suis-je ? » et « que dois-je jouer ? ».
+
+### Les zones
+
+| Zone | Ce qu'elle porte | Règle |
+|---|---|---|
+| **En-tête** | morceau, place dans la setlist, tempo, temps de la mesure | toujours en haut |
+| **États et alertes** | l'EQ de sortie si elle n'est pas à plat, le nombre de « à revoir », ou une alerte | une seule ligne, place réservée : une alerte n'y déplace rien et ne cache jamais les accords |
+| **Ce qu'on joue** | section, accords, gamme, et dans combien de mesures vient la suite | la plus grande ; sa forme se choisit parmi trois vues |
+| **Les sons** | les sons du morceau, chacun au-dessus de son switch | même ordre à l'écran et sous le pied |
+
+Menu ouvert, un écran large le met à droite. Un écran étroit garde l'en-tête, la section et les accords
+en haut, et le menu dessous.
+
+### Trois vues à comparer
+
+| Vue | En grand | Son pari |
+|---|---|---|
+| **Accords** | les quatre accords de la section, la mesure en cours allumée | on lit surtout ce qu'il faut jouer |
+| **Sons** | le nom du son qui joue | on doute surtout de son son |
+| **Structure** | la section en cours, entourée de celles qui suivent | on doute surtout de l'endroit où l'on est |
+
+### Le menu et les gestes à trancher
+
+| Question | Proposition, à essayer |
+|---|---|
+| Les lignes du menu | volume, preset, section, morceau, EQ de sortie, « à revoir », puis « Plus… » ; l'utilisateur donne les siennes dans l'essai |
+| Le menu oublié | il se ferme seul après six secondes sans geste, et le changement est conservé ; risque : il se ferme juste avant un appui |
+| Se recaler sur une section | deux chemins comparés : par le menu, ou l'appui sur ④ qui passe à la section suivante à la place du tempo |
+| Le boucleur | pas dans cet essai |
+
+### L'essai
+
+Le prototype gris [`4-jouer.html`](4-jouer.html) fait avancer un morceau fictif en temps réel ; la basse
+suit les accords. Mêmes appareils que l'essai des contextes.
+
+| | Situation | Ce qu'elle éprouve |
+|---|---|---|
+| 1 à 3 | suivre le morceau et changer de son au refrain, dans chaque vue | quelle vue annonce le mieux la suite ; le retard se mesure |
+| 4 | le refrain arrive pendant un réglage | le plus grand risque de la logique du menu |
+| 5 | le menu oublié ouvert | la fermeture seule |
+| 6, 7 | le groupe saute une partie | les deux chemins vers une section |
+| 8 | une alerte pendant qu'on lit les accords | la place des alertes |
+| 9 | choisir ses six lignes | l'ordre du menu |
+| 10 | essai libre | le reste |
+
+- « Grand » ne laisse que l'écran de scène et les quatre switchs : c'est lui qu'on lit à deux mètres.
+- **À faire debout, au pied, la basse en main**, au moins les situations 1 à 4, avant de figer cet écran.
+- Biais : le morceau est le même partout, la troisième vue profite des deux premières.
