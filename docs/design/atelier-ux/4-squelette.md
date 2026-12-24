@@ -178,8 +178,8 @@ L'usage : namfoop reçoit des sources et les mélange vers ses sorties. Le cas p
 (*more me*) : le mix de la console entre dans la carte, le musicien y ajoute sa basse, et l'ensemble part dans
 son retour. Viennent ensuite les micros d'ambiance, un traitement propre au retour, la stéréo.
 
-**La limite, fixée par l'utilisateur** : un seul instrument, mono, un jour stéréo. Lui seul a la chaîne, les
-presets et les sons. Les autres entrées se mélangent, avec quelques réglages de mix, sans chaîne d'effets.
+namfoop joue un instrument à la fois, et l'on passe de l'un à l'autre comme aujourd'hui. Les autres entrées se
+mélangent, sans chaîne d'effets ; leurs réglages se choisiront le moment venu.
 
 ### Ce qui tient sans rien changer
 
@@ -193,8 +193,7 @@ presets et les sons. Les autres entrées se mélangent, avec quelques réglages 
 
 ### Ce qui manque
 
-- **Un objet : la source** (*source*). Le mix de la console ou un micro : un niveau, quelques réglages de mix,
-  pas de chaîne. L'instrument joué reste à part.
+- **Un objet : la source** (*source*). Le mix de la console, un micro d'ambiance.
 - **Un endroit pour bâtir le mix.** Proposition : un sixième contexte, **Mix** (*Mix*), avec une page par
   sortie et une ligne par source. Réglages garde le branchement : quelle prise est quoi. Mix garde le dosage.
 - **La stéréo** : une source ou une sortie peut être une paire. L'écran ne doit pas supposer le contraire.
@@ -217,6 +216,4 @@ sources avec chacune son niveau est à construire dans le moteur, qui est mono.
 2. Une ligne « Volume de ma basse (AUX) » a sa place dans le menu de Jouer.
 3. Une sortie peut recevoir plusieurs sources : aucun écran ne suppose « une sortie, un son ».
 4. Une source ou une sortie peut être une paire stéréo.
-5. « Mon instrument » reste un, et se distingue des sources qu'on mélange : aucun écran ne demande lequel on
-   règle.
-6. Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie.
+5. Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie.

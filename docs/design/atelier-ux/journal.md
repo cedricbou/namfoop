@@ -54,7 +54,7 @@ Une seule session à la fois écrit dans ce dossier.
 | Cinq contextes, dans cet ordre : Jouer, Presets, Répertoire, Bibliothèque, Réglages | validé après le [prototype](4-contextes.html) ; leur contenu se travaille en 4.3 ; [squelette](4-squelette.md) § 2 |
 | « Aller à » reste dans « Plus… » | au pied, changer de contexte doit être rare ; le tactile apporte le confort ; facile à revoir si l'usage le demande |
 | Le mix aura sa place, sans doute un sixième contexte, mais se conçoit après la refonte, ou avec la configuration si cela s'y prête. D'ici là, **chaque étape vérifie qu'il pourra s'intégrer** | choix de l'utilisateur ; ces fonctions n'existent qu'en partie ; liste à vérifier : [squelette](4-squelette.md) § 4 |
-| **Un seul instrument**, mono, un jour stéréo : lui seul a la chaîne et les presets. Les autres entrées se mélangent, sans chaîne d'effets. « Deux instruments à la fois » sort du banc d'épreuve | choix de l'utilisateur, pour ne pas complexifier ; [squelette](4-squelette.md) § 4 |
+| **Un instrument à la fois**, mono, un jour stéréo ; on passe de l'un à l'autre comme aujourd'hui. Les autres entrées se mélangent, sans chaîne d'effets | choix de l'utilisateur, pour ne pas complexifier ; [squelette](4-squelette.md) § 4 |
 
 ## Propositions en attente de l'utilisateur
 
