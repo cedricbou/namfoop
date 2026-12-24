@@ -18,6 +18,8 @@ Ce que les premières étapes ont appris sur la façon de travailler :
 - **Montrer à quoi sert chaque question** pour l'ensemble de l'application, pas pour un détail.
 - **Proposer une réponse par défaut**, trois questions au plus, et des messages lisibles sur un téléphone.
 - **Tester à 390 × 660** : ce qui joue, accords compris, doit rester visible menu ouvert.
+- **Garder la place du mix** : passer la liste du [squelette](4-squelette.md) § 4 à chaque étape, sans le
+  concevoir.
 
 Une seule session à la fois écrit dans ce dossier.
 
@@ -51,6 +53,7 @@ Une seule session à la fois écrit dans ce dossier.
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 | Cinq contextes, dans cet ordre : Jouer, Presets, Répertoire, Bibliothèque, Réglages | validé après le [prototype](4-contextes.html) ; leur contenu se travaille en 4.3 ; [squelette](4-squelette.md) § 2 |
 | « Aller à » reste dans « Plus… » | au pied, changer de contexte doit être rare ; le tactile apporte le confort ; facile à revoir si l'usage le demande |
+| Le mix aura sa place, sans doute un sixième contexte, mais se conçoit après la refonte, ou avec la configuration si cela s'y prête. D'ici là, **chaque étape vérifie qu'il pourra s'intégrer** | choix de l'utilisateur ; ces fonctions n'existent qu'en partie ; liste à vérifier : [squelette](4-squelette.md) § 4 |
 
 ## Propositions en attente de l'utilisateur
 
@@ -63,7 +66,6 @@ Une seule session à la fois écrit dans ce dossier.
 | Faire jouer le prototype à d'autres musiciens avant l'étape 4 | l'étape 6 arrive après dix ateliers, trop tard pour changer la logique |
 | namfoop s'ouvre sur Jouer, là où l'on s'était arrêté ; les trois presets de la maison sont choisis d'avance ; pas de contexte « Répéter » | réponses par défaut, sans avis de l'utilisateur ; [squelette](4-squelette.md) § 2 |
 | Dans un contexte, ④ ramène à Jouer quand il n'y a rien à remonter | le switch serait sans effet ; plus court que le menu |
-| Un sixième contexte, **Mix**, et un objet de plus, la **source** | usage oublié en 4.1, rapporté par l'utilisateur : « plus de moi » dans son retour, ambiance, plusieurs instruments ; à éprouver en 4.3 ; [squelette](4-squelette.md) § 4 |
 
 ## Questions ouvertes
 

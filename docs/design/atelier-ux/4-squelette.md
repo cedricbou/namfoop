@@ -167,10 +167,14 @@ suit les accords. Mêmes appareils que l'essai des contextes.
 - **À faire debout, au pied, la basse en main**, au moins les situations 1 à 4, avant de figer cet écran.
 - Biais : le morceau est le même partout, la troisième vue profite des deux premières.
 
-## 4. Le mix, à intégrer en 4.3
+## 4. Le mix : lui garder sa place
 
-**Proposition, sans accord de l'utilisateur à ce stade.** Il signale un usage oublié en 4.1 : namfoop reçoit
-des sources et les mélange vers ses sorties. Le cas principal est **« plus de moi »** (*more me*) : le mix de
+**Retenu par l'utilisateur** : le mix aura sa place, sans doute un sixième contexte, mais il ne se conçoit pas
+dans ce chantier. Il viendra après la refonte, comme une nouveauté, ou avec l'atelier de la configuration si
+cela s'y prête : `namfoop setup` en couvre déjà une petite part, le rôle des entrées et des sorties. D'ici là,
+chaque étape vérifie qu'elle ne lui ferme pas la porte.
+
+L'usage : namfoop reçoit des sources et les mélange vers ses sorties. Le cas principal est **« plus de moi »** (*more me*) : le mix de
 la console entre dans la carte, le musicien y ajoute sa basse, et l'ensemble part dans son retour. Viennent
 ensuite les micros d'ambiance, un traitement propre au retour, plusieurs instruments, la stéréo.
 
@@ -205,3 +209,11 @@ ensuite les micros d'ambiance, un traitement propre au retour, plusieurs instrum
 
 Chaque sortie reçoit **une** source (son traité, son direct ou micro), plus le clic. Mélanger plusieurs
 sources avec chacune son niveau est à construire dans le moteur, qui est mono.
+
+### À vérifier à chaque étape
+
+1. Un sixième contexte entre sans rien déplacer : ni les onglets, ni « Aller à », ni les touches.
+2. Une ligne « Volume de ma basse (AUX) » a sa place dans le menu de Jouer.
+3. Une sortie peut recevoir plusieurs sources : aucun écran ne suppose « une sortie, un son ».
+4. Une source ou une sortie peut être une paire stéréo.
+5. Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie.
