@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Essai des trois logiques</title>
-<meta name="claude:search" content="Prototype gris et jouable d'un pédalier à quatre switchs. On y essaie trois logiques d'interaction (les pièces, le zoom, la main) sur six situations de concert, avec appuis brefs et maintiens, un son qui réagit, puis on note chaque essai et on copie ses retours. Morceaux et sons fictifs.">
+<meta name="claude:search" content="Prototype gris et jouable d'un pédalier à quatre switchs. On y essaie trois logiques d'interaction (les pièces, le zoom, le menu) sur huit situations de concert, avec appuis brefs et maintiens, un son qui réagit, puis on note chaque essai et on copie ses retours. Morceaux et sons fictifs.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:dark;--bg:#1b1b1c;--p:#29292b;--p2:#38383b;--ink:#f2f2f0;--dim:#b4b4b2;--on:#f2f2f0;--h:#f0b04a;--hi:#4a3a1c}
@@ -68,7 +68,7 @@ const SONGS=[
  {n:"Rappel",bpm:110,k:"Do",s:[S("clair"),S("fuzz")],l:"REFRAIN\nC   G   Am   F",g:"Do majeur, case 8"}];
 const EQ=["À plat","PA répète"],BASS=["Basse 1","Fretless"];
 let s,c="C",m=0,n=0,t0=0,done=null,timers=[];
-const fresh=()=>({song:1,snd:0,songs:copy(SONGS),pre:copy(PRE),eq:0,bass:0,rev:[],aim:null,bank:null,tun:false,msg:"",room:0,cur:1,sub:null,lv:2,i:0,hand:null,tap:0});
+const fresh=()=>({song:1,snd:0,songs:copy(SONGS),pre:copy(PRE),eq:0,bass:0,rev:[],aim:null,bank:null,tun:false,msg:"",room:0,cur:1,sub:null,lv:2,i:0,hand:null,x:{}});
 const cell=()=>s.songs[s.song].s[s.snd],pid=()=>s.bank||cell().p;
 const heard=()=>{const x=cell(),p=s.pre[pid()],own=!s.bank;return{p:pid(),v:p.v+(own?x.v:0),t:p.t+(own?x.t:0),d:p.d,o:p.o}};
 const uses=p=>s.songs.filter(x=>x.s.some(y=>y.p===p)).length;
@@ -84,15 +84,15 @@ const tuner=()=>`<p class="big">Accordeur</p><p>La basse est coupée. N'importe 
 const lab=(...a)=>a;
 /* ---- main vide : le jeu, commun à A et C ---- */
 const playPads=(four)=>{const x=s.songs[s.aim??s.song];
- const q=i=>x.s[i]?(s.aim!==null?"jouer ":"son ")+(s.aim!==null?s.pre[x.s[i].p].n:i+1+" · "+s.pre[x.s[i].p].n):"—";
- return[lab(q(0),"◀ viser"),lab(q(1),"viser ▶"),lab(q(2),"accordeur"),lab(s.aim!==null?"annuler":"tempo",four)]};
+ const q=i=>x.s[i]?(s.aim!==null?"Jouer ":"Son ")+(s.aim!==null?s.pre[x.s[i].p].n:i+1+" · "+s.pre[x.s[i].p].n):"—";
+ return[lab(q(0),"◀ morceau"),lab(q(1),"morceau ▶"),lab(q(2),"accordeur"),lab(s.aim!==null?"Annuler":"Tempo",four)]};
 const playOn=g=>{const x=s.songs[s.aim??s.song],i=+g[1]-1;
- if(g==="h1"||g==="h2"){const a=(s.aim??s.song)+(g==="h1"?-1:1);if(a<0||a>5)s.msg="Bout de la liste.";else{s.aim=a===s.song?null:a;s.msg=s.aim===null?"":"Visé : "+s.songs[a].n+". Le son ne change pas."}return}
+ if(g==="h1"||g==="h2"){const a=(s.aim??s.song)+(g==="h1"?-1:1);if(a<0||a>5)s.msg="Bout de la liste.";else{s.aim=a===s.song?null:a;s.msg=s.aim===null?"":"Prochain morceau : "+s.songs[a].n+". Le son ne change pas."}return}
  if(g==="h3"){s.tun=true;s.aim=null;return}
- if(g==="t4"){if(s.aim!==null){s.aim=null;s.msg="Visée oubliée."}else s.msg="Tempo tapé.";return}
+ if(g==="t4"){if(s.aim!==null){s.aim=null;s.msg="Annulé."}else s.msg="Tempo tapé.";return}
  if(!x.s[i]){s.msg="Pas de son "+(i+1)+" dans "+x.n+".";return}
  if(s.aim!==null){s.song=s.aim;s.aim=null}s.snd=i;s.bank=null;s.msg="Son : "+s.pre[pid()].n};
-const aimBox=()=>s.aim===null?"":`<div class="box hand"><p class="dim">Je vise</p><p class="val">${s.songs[s.aim].n}</p><p>${s.songs[s.aim].s.map((y,i)=>i+1+" "+s.pre[y.p].n).join(" · ")}</p></div>`;
+const aimBox=()=>s.aim===null?"":`<div class="box hand"><p class="dim">Prochain morceau</p><p class="val">${s.songs[s.aim].n}</p><p>${s.songs[s.aim].s.map((y,i)=>i+1+" "+s.pre[y.p].n).join(" · ")}</p></div>`;
 /* ---- réglages d'un preset, communs à A et B ---- */
 const PAR=[["Volume","v",-12,6],["Aigus","t",0,10],["Saturation","d",0,10]];
 const parList=cur=>list(PAR.map(([a,k])=>[a,k==="v"?sg(s.pre[pid()].v):s.pre[pid()][k]]),cur);
@@ -109,7 +109,7 @@ A:{n:"Les pièces",r:"Je vais dans la bonne pièce, et elle a ses commandes.",
   const a=[["EQ de sortie",EQ[s.eq]],["Instrument",BASS[s.bass]]];
   return h+(s.sub?.ed?`<div class="box hand"><p class="dim">${a[s.sub.i][0]}</p><p class="val">${a[s.sub.i][1]}</p></div>`:list(a,s.sub?.i??0))},
  pads(){const f="pièce suivante";if(s.room===0)return playPads(f);const h=["","","accordeur",f];
-  const z=s.room===1?["◀ morceau","morceau ▶","jouer","retour au jeu"]:s.sub?.ed?["moins","plus","valider","annuler"]:s.room===2&&!s.sub?["◀ preset","preset ▶","régler","retour au jeu"]:["◀ ligne","ligne ▶","régler",s.room===2?"retour":"retour au jeu"];
+  const z=s.room===1?["◀ morceau","morceau ▶","Jouer","Fermer"]:s.sub?.ed?["−","+","OK","Annuler"]:s.room===2&&!s.sub?["◀ preset","preset ▶","Modifier","Fermer"]:["◀","▶","OK",s.room===2?"Retour":"Fermer"];
   return z.map((x,i)=>lab(x,h[i]))},
  on(g){if(g==="h4"){s.room=(s.room+1)%4;s.aim=null;s.cur=s.song;s.sub=s.room===3?{i:0}:null;s.msg="Pièce : "+ROOM[s.room];return}
   if(g==="h3"){s.tun=true;return}if(s.room===0)return playOn(g);if(g[0]==="h")return;
@@ -119,35 +119,49 @@ A:{n:"Les pièces",r:"Je vais dans la bonne pièce, et elle a ses commandes.",
   if(u.ed){if(d){if(s.room===2)parSet(u.i,d);else if(u.i)s.bass=1-s.bass;else s.eq=1-s.eq}
    else{if(g==="t4"){const o=JSON.parse(u.old);s.pre=o.pre;s.eq=o.eq;s.bass=o.bass}u.ed=false}return}
   if(d)u.i=clamp(u.i+d,0,s.room===2?2:1);else if(g==="t3"){u.ed=true;u.old=JSON.stringify({pre:s.pre,eq:s.eq,bass:s.bass})}else if(s.room===2)s.sub=null;else s.room=0}},
-B:{n:"Le zoom",r:"À côté, dedans, dehors. Quatre appuis, aucun maintien.",
+B:{n:"Le zoom",r:"Précédent, suivant, OK, retour. Quatre appuis, aucun maintien.",
  play:()=>s.lv===2,
  view(){const p=["Setlist",s.songs[s.song].n,s.pre[pid()].n,PAR[s.i][0]].slice(0,s.lv);
   return`<p class="dim">${p.join(" ▸ ")}</p>`+(s.lv===1?songList(s.cur):s.lv===2?playing():s.lv===3?`<p class="big">${s.pre[pid()].n}</p>`+parList(s.i):`<div class="box hand">${parVal(s.i)}</div>`)},
- pads:()=>[[["◀ morceau"],["morceau ▶"],["dedans : jouer"],["—"]],[["◀ son"],["son ▶"],["dedans : réglages"],["dehors : morceaux"]],[["◀ réglage"],["réglage ▶"],["dedans : valeur"],["dehors : le son"]],[["moins"],["plus"],["—"],["dehors : réglages"]]][s.lv-1].map(x=>lab(x[0],"")),
+ pads:()=>[[["◀ morceau"],["morceau ▶"],["Jouer"],["—"]],[["◀ son"],["son ▶"],["Modifier"],["Retour (morceaux)"]],[["◀"],["▶"],["OK"],["Retour (son)"]],[["−"],["+"],["—"],["Retour (réglages)"]]][s.lv-1].map(x=>lab(x[0],"")),
  on(g){if(g[0]==="h")return;const d=g==="t1"?-1:g==="t2"?1:0,q=s.songs[s.song].s.length;
   if(s.lv===1){if(d)s.cur=clamp(s.cur+d,0,5);else if(g==="t3"){if(s.cur!==s.song){s.song=s.cur;s.snd=0}s.lv=2}else s.msg="Rien au-dessus."}
   else if(s.lv===2){if(d)s.snd=(s.snd+d+q)%q;else if(g==="t3"){s.lv=3;s.i=0}else{s.lv=1;s.cur=s.song}}
   else if(s.lv===3){if(d)s.i=clamp(s.i+d,0,2);else s.lv=g==="t3"?4:2}
   else if(d)parSet(s.i,d);else if(g==="t4")s.lv=3}},
-C:{n:"La main",r:"Ce qui joue continue. Je prends une chose, je la change, je la garde ou je la lâche.",
+C:{n:"Le menu",r:"Le morceau joue toujours. Le menu change une chose à la fois, sans le quitter.",
  play:()=>!s.hand&&s.aim===null,
- items:()=>[["Volume du son",sg(cell().v)],["Le son lui-même",s.pre[cell().p].n],["Aigus du son",heard().t],["EQ de sortie",EQ[s.eq]],["Aller à un morceau","setlist"],["Noter « à revoir »",s.rev.length||""]],
+ /* chaque entrée : nom, valeur affichée, changement, portée */
+ it:{vol:["Volume du son",()=>sg(cell().v),d=>{const x=cell();x.v=clamp(x.v+d,-12,6)},"ce morceau"],
+  pre:["Preset",()=>s.pre[cell().p].n,d=>{const x=cell();x.p=IDS[(IDS.indexOf(x.p)+d+5)%5]},"ce morceau"],
+  aig:["Aigus",()=>heard().t,d=>{const x=cell(),b=s.pre[x.p].t;x.t=clamp(x.t+d,-b,10-b)},"ce morceau"],
+  eq:["EQ de sortie",()=>EQ[s.eq],()=>{s.eq=1-s.eq},"toute la sortie"],
+  song:["Aller à un morceau",()=>""],rev:["Noter « à revoir »",()=>s.rev.length||""],
+  ...Object.fromEntries([["sat","Saturation","ce morceau",1],["del","Delay","ce morceau",0],["clic","Volume du clic","la sortie AUX",0],["bas","Volume de ma basse (AUX)","la sortie AUX",0],["dir","Son direct (AUX)","la sortie AUX",0],["cal","Gain d'entrée","cet instrument",0],["lum","Luminosité","l'écran",5],["tr","Transposition","ce morceau",0]].map(([k,n,o,v])=>[k,[n,()=>s.x[k]??v,d=>{s.x[k]=(s.x[k]??v)+d},o]]))},
+ fam:[["Son",["vol","pre","aig","sat","del"]],["Morceau",["song","tr","rev"]],["Sorties et AUX",["eq","bas","dir","clic"]],["Réglages",["cal","lum"]]],
+ rows(h){if(m===6)return["vol","pre","aig","sat","del","song","tr","rev","eq","bas","dir","clic","cal","lum"];
+  const top=["vol","pre","aig","eq","song","rev"];if(m<6)return top;return h.f==="f"?this.fam.map((x,i)=>"f"+i):h.f!==undefined?this.fam[h.f][1]:[...top,"plus"]},
+ row(k){return k==="plus"?["Plus…","▸"]:/^f\d/.test(k)?[this.fam[k[1]][0],"▸"]:[this.it[k][0],this.it[k][1]()]},
  view(){const h=s.hand;let o=aimBox()+playing(!h&&s.aim===null);if(!h)return o+(s.rev.length?`<p class="dim">À revoir à la maison : ${s.rev.join(" ; ")}</p>`:"");
-  if(!h.val)return`<div class="box hand"><p class="dim">Ma main est ouverte : que prendre ?</p>${list(this.items(),h.i)}</div>`+o;
-  if(h.i===4)return`<div class="box hand"><p class="dim">Je tiens la setlist · rien ne change avant de jouer</p>${songList(h.cur)}</div>`+o;
+  if(!h.k){const a=this.rows(h),z=clamp(h.i-3,0,Math.max(0,a.length-7));return`<div class="box hand"><p class="dim">Menu${h.f==="f"?" ▸ Plus":h.f!==undefined?" ▸ "+this.fam[h.f][0]:""} · ${h.i+1}/${a.length}</p>${list(a.slice(z,z+7).map(k=>this.row(k)),h.i-z)}</div>`+o}
+  if(h.k==="song")return`<div class="box hand"><p class="dim">Aller à un morceau · rien ne change avant Jouer</p>${songList(h.cur)}</div>`+o;
   const own=s.songs.find((x,i)=>i!==s.song&&x.s.some(y=>y.p===cell().p));
-  return`<div class="box hand"><p class="dim">Je tiens : ${this.items()[h.i][0]} · vaut pour ${h.i===3?"tout ce qui sort":"ce morceau"}</p><p class="val">${this.items()[h.i][1]}</p>${h.i===1&&own?`<p class="dim">aussi joué dans ${own.n}</p>`:""}</div>`+o},
- pads(){const h=s.hand;if(!h)return playPads("ouvrir la main");
-  const z=!h.val?["◀ choisir","choisir ▶","prendre","fermer"]:h.i===4?["◀ morceau","morceau ▶","jouer","lâcher"]:[h.i%2?"◀ autre":"moins",h.i%2?"autre ▶":"plus","garder","lâcher"];
-  return z.map((x,i)=>lab(x,["","","accordeur","retour au jeu"][i]))},
- keep(){const h=s.hand;if(h.val&&h.i<3&&JSON.stringify(cell())!==h.old){s.rev.push(this.items()[h.i][0]+" · "+s.songs[s.song].n);s.msg="Gardé pour ce morceau, noté « à revoir ». Le preset est intact."}s.hand=null},
+  return`<div class="box hand"><p class="dim">${this.it[h.k][0]} · pour ${this.it[h.k][3]}</p><p class="val">${this.it[h.k][1]()}</p>${h.k==="pre"&&own?`<p class="dim">aussi joué dans ${own.n}</p>`:""}</div>`+o},
+ pads(){const h=s.hand;if(!h)return playPads("Menu");const w=h.k==="pre"||h.k==="eq";
+  const z=!h.k?["◀","▶","OK",h.f!==undefined?"Retour":"Fermer"]:h.k==="song"?["◀ morceau","morceau ▶","Jouer","Annuler"]:[w?"◀":"−",w?"▶":"+","OK","Annuler"];
+  return z.map((x,i)=>lab(x,["","","accordeur","Fermer"][i]))},
+ keep(){const h=s.hand;if(["vol","pre","aig","sat"].includes(h.k)&&JSON.stringify([s.songs,s.x])!==JSON.stringify([h.old.songs,h.old.x])){s.rev.push(this.it[h.k][0]+" · "+s.songs[s.song].n);s.msg="Changé pour ce morceau, noté « à revoir ». Le preset est intact."}s.hand=null},
  on(g){const h=s.hand;if(!h){if(g==="h4"){s.hand={i:0};s.aim=null;return}return playOn(g)}
   if(g==="h4")return this.keep();if(g==="h3"){s.tun=true;return}if(g[0]==="h")return;
-  const d=g==="t1"?-1:g==="t2"?1:0,x=cell();
-  if(!h.val){if(d)h.i=(h.i+d+6)%6;else if(g==="t4")s.hand=null;else if(h.i===5){s.rev.push(s.pre[x.p].n+" · "+s.songs[s.song].n);s.msg="Noté « à revoir ».";s.hand=null}else{h.val=true;h.old=JSON.stringify(x);h.eq=s.eq;h.cur=s.song}return}
-  if(d){if(h.i===0)x.v=clamp(x.v+d,-12,6);if(h.i===1)x.p=IDS[(IDS.indexOf(x.p)+d+5)%5];if(h.i===2)x.t=clamp(x.t+d,-s.pre[x.p].t,10-s.pre[x.p].t);if(h.i===3)s.eq=1-s.eq;if(h.i===4)h.cur=clamp(h.cur+d,0,5);return}
-  if(g==="t4"){s.songs[s.song].s[s.snd]=JSON.parse(h.old);s.eq=h.eq;s.hand=null;s.msg="Lâché : comme avant.";return}
-  if(h.i===4){s.song=h.cur;s.snd=0;s.hand=null}else this.keep()}}
+  const d=g==="t1"?-1:g==="t2"?1:0,a=this.rows(h);
+  if(!h.k){const k=a[h.i];if(d)h.i=(h.i+d+a.length)%a.length;
+   else if(g==="t4"){if(h.f===undefined)s.hand=null;else s.hand=h.f==="f"?{i:6}:{f:"f",i:h.f}}
+   else if(k==="plus")s.hand={f:"f",i:0};else if(/^f\d/.test(k))s.hand={f:+k[1],i:0};
+   else if(k==="rev"){s.rev.push(s.pre[cell().p].n+" · "+s.songs[s.song].n);s.msg="Noté « à revoir ».";s.hand=null}
+   else{h.k=k;h.old=copy({songs:s.songs,eq:s.eq,x:s.x});h.cur=s.song}return}
+  if(d){if(h.k==="song")h.cur=clamp(h.cur+d,0,5);else this.it[h.k][2](d);return}
+  if(g==="t4"){Object.assign(s,h.old);s.hand=null;s.msg="Annulé : comme avant.";return}
+  if(h.k==="song"){s.song=h.cur;s.snd=0;s.hand=null}else this.keep()}}
 };
 /* ---- situations ---- */
 const M=[
@@ -157,29 +171,31 @@ const M=[
  {t:"Le chanteur annonce Minuit, le batteur va compter : vas-y !",ok:()=>s.song===4},
  {t:"Répète : les aigus piquent dans la sono. Mets l'EQ de sortie sur « PA répète ».",no:"B",ok:()=>s.eq===1},
  {t:"Baisse le volume. Dès que REFRAIN s'affiche, passe au son 2 le plus vite possible.",ok:()=>s.al&&s.song===1&&s.snd===1&&!s.bank},
+ {t:"Le menu a grandi, une seule longue liste : monte « Volume de ma basse (AUX) » de 2.",no:"AB",ok:()=>s.x.bas===2},
+ {t:"Même but, menu rangé : l'essentiel d'abord, le reste sous « Plus… ».",no:"AB",ok:()=>s.x.bas===2},
  {t:"Essai libre : fais ce que tu veux.",ok:()=>false}];
-let R={};try{R=JSON.parse(localStorage.getItem("namfoop-essai")||"{}")}catch{}
+let R={};try{R=JSON.parse(localStorage.getItem("namfoop-essai-2")||"{}")}catch{}
 R.g??="";R.r??={};
-const save=()=>{try{localStorage.setItem("namfoop-essai",JSON.stringify(R))}catch{}};
+const save=()=>{try{localStorage.setItem("namfoop-essai-2",JSON.stringify(R))}catch{}};
 const V=["Naturel","J'ai hésité","Perdu"];
 function reset(){timers.forEach(clearTimeout);timers=[];s=fresh();n=0;t0=0;done=null;$("alert").hidden=true;$("mis").hidden=false;draw()}
 function result(txt){done={n,t:((performance.now()-(s.al||t0))/1000).toFixed(1),x:txt||""}}
 function rate(v){const k=c+(m+1),o=R.r[k]||{};R.r[k]={...o,v,n:done?done.n:n,t:done?done.t:"",ok:!!done};save();draw()}
-function mission(){const q=M[m],k=c+(m+1),r=R.r[k],no=q.no===c;
- $("mis").innerHTML=`<div class="nav"><button id="pv" aria-label="Situation précédente">◀</button><span>Situation ${m+1} sur ${M.length}</span>${done||no||m===6?"":`<button data-v="2" aria-pressed="${r?.v===2}">Perdu</button>`}<button id="nx" aria-label="Situation suivante">▶</button></div>
- <p class="t">${q.t}</p>${q.s?`<p class="s">${q.s}</p>`:""}${no?`<p>Impossible dans cette logique : les sorties n'y ont pas de place.</p>`:""}${done?`<p>✓ Réussi en ${done.n} gestes et ${done.t} s. ${done.x}</p>`:""}
- ${no||!done&&m!==6?"":`<div class="row" style="margin-top:6px">${V.map((v,i)=>`<button data-v="${i}" aria-pressed="${r?.v===i}" style="padding:4px">${v}</button>`).join("")}</div>`}`;
+function mission(){const q=M[m],k=c+(m+1),r=R.r[k],no=q.no?.includes(c);
+ $("mis").innerHTML=`<div class="nav"><button id="pv" aria-label="Situation précédente">◀</button><span>Situation ${m+1} sur ${M.length}</span>${done||no||m===M.length-1?"":`<button data-v="2" aria-pressed="${r?.v===2}">Perdu</button>`}<button id="nx" aria-label="Situation suivante">▶</button></div>
+ <p class="t">${q.t}</p>${q.s?`<p class="s">${q.s}</p>`:""}${no?`<p>${m===4?"Impossible dans cette logique : les sorties n'y ont pas de place.":"Cette situation ne se joue que dans C."}</p>`:""}${done?`<p>✓ Réussi en ${done.n} gestes et ${done.t} s. ${done.x}</p>`:""}
+ ${no||!done&&m!==M.length-1?"":`<div class="row" style="margin-top:6px">${V.map((v,i)=>`<button data-v="${i}" aria-pressed="${r?.v===i}" style="padding:4px">${v}</button>`).join("")}</div>`}`;
  $("pv").onclick=()=>{m=(m+M.length-1)%M.length;reset()};$("nx").onclick=()=>{m=(m+1)%M.length;reset()};
  $("mis").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>rate(+b.dataset.v))}
 function draw(){const l=L[c];
  $("tabs").innerHTML=Object.keys(L).map(k=>`<button role="tab" data-c="${k}" aria-selected="${k===c}">${k} · ${L[k].n}</button>`).join("");
  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{c=b.dataset.c;reset()});
  mission();$("scr").innerHTML=s.tun?tuner():l.view();$("msg").textContent=s.msg||(n?"":l.r);
- const p=s.tun?Array(4).fill(["rendre le son",""]):l.pads();
+ const p=s.tun?Array(4).fill(["Fermer",""]):l.pads();
  [...$("pads").children].forEach((b,i)=>{b.querySelector(".a").textContent=p[i][0];b.querySelector(".h").textContent=p[i][1]?"tenu : "+p[i][1]:""});
  $("pads").className=!s.tun&&l.play()?"":"full"}
 function gesture(g,rep){if(!t0)t0=performance.now();if(!rep)n++;s.msg="";const v=heard().v;
- if(s.tun){s.tun=false;s.msg="Son rendu."}else L[c].on(g);
+ if(s.tun){s.tun=false;s.msg="Le son est revenu."}else L[c].on(g);
  if(m===5&&!s.al&&!s.w&&heard().v!==v){s.w=1;timers.push(setTimeout(()=>{s.al=performance.now();n=0;$("alert").textContent="REFRAIN ! Son 2, vite";$("alert").hidden=false;$("mis").hidden=true},900))}
  if(!done&&M[m].ok()&&L[c].play()&&!s.tun){result(M[m].end?.());$("alert").hidden=true;$("mis").hidden=false}
  draw()}
@@ -214,7 +230,7 @@ $("snd").onclick=async()=>{const on=$("snd").getAttribute("aria-pressed")!=="tru
  if(!ac){ac=new AudioContext();nd={ws:ac.createWaveShaper(),lp:ac.createBiquadFilter(),g:ac.createGain(),eq:ac.createBiquadFilter(),d:-1};nd.eq.type="highshelf";nd.eq.frequency.value=1200;nd.ws.connect(nd.lp).connect(nd.g).connect(nd.eq).connect(ac.destination)}
  clearInterval(loop);if(on){await ac.resume();loop=setInterval(tick,40)}else await ac.suspend();$("snd").setAttribute("aria-pressed",on)}catch{s.msg="Le son ne démarre pas sur cet appareil.";draw()}};
 /* ---- retours ---- */
-function report(){let o="Essai des trois logiques\n";for(const k of"ABC"){o+=`\n${k} · ${L[k].n}\n`;M.forEach((q,i)=>{const r=R.r[k+(i+1)];if(r)o+=`${i+1}. ${V[r.v]} · ${r.ok?`${r.n} gestes, ${r.t} s`:"pas terminé"}\n`})}
+function report(){let o="Essai des trois logiques, avec les nouveaux mots\n";for(const k of"ABC"){o+=`\n${k} · ${L[k].n}\n`;M.forEach((q,i)=>{const r=R.r[k+(i+1)];if(r)o+=`${i+1}. ${V[r.v]} · ${r.ok?`${r.n} gestes, ${r.t} s`:"pas terminé"}\n`})}
  return o+"\nEn général : "+(R.g||"—")}
 $("rep").onclick=()=>{$("gen").value=R.g;$("out").value=report();$("sum").textContent=Object.keys(R.r).length+" essais notés sur cet appareil.";$("cp").textContent="Copier";$("dlg").showModal()};
 $("gen").oninput=e=>{R.g=e.target.value;save();$("out").value=report()};

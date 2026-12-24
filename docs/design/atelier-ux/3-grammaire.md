@@ -1,17 +1,17 @@
 # Étape 3 · Trois logiques, une recommandée
 
 Trois façons **différentes** de conduire toute l'application, passées sur les mêmes situations. Les
-mots sont ceux du [lexique](2-objets.md). Tout ici est raisonné sur le papier : rien n'a encore été
-essayé avec le pied.
+mots sont ceux du [lexique](2-objets.md). Le premier essai, au doigt, est au § 8 ; rien n'a
+encore été essayé avec le pied.
 
 Dans ce fichier, ① ② ③ ④ sont les appuis brefs, « 4 tenu » un maintien.
 
 ## 1. Les trois en un coup d'œil
 
-| | **A · Les pièces** | **B · Le zoom** | **C · La main** |
+| | **A · Les pièces** | **B · Le zoom** | **C · Le menu** |
 |---|---|---|---|
-| La règle | je vais dans la bonne pièce, elle a ses commandes | à côté, dedans, dehors | ce qui joue continue ; je prends une chose, je la change, je la garde ou je la lâche |
-| La question qu'elle pose | où suis-je ? | à quel étage suis-je ? | qu'est-ce que je tiens ? |
+| La règle | je vais dans la bonne pièce, elle a ses commandes | précédent, suivant, OK, retour | ce qui joue continue ; le menu change une chose à la fois, sans quitter le morceau |
+| La question qu'elle pose | où suis-je ? | à quel étage suis-je ? | qu'est-ce que je modifie ? |
 | Ce qui est toujours pareil | la carte des pièces | les quatre gestes | ce qui joue, et la façon de changer une chose |
 | Elle ressemble à | un appareil avec des modes | un plan qu'on agrandit | une table de mixage : je choisis une voie, mes boutons la règlent |
 
@@ -36,7 +36,7 @@ Tout est emboîté, et l'on se déplace dans un seul plan :
  Setlist ▸ Morceau ▸ Son ▸ Effet ▸ Réglage
 ```
 
-- **Pied** : ① à côté, avant · ② à côté, après · ③ dedans · ④ dehors. **Rien d'autre**, aucun maintien.
+- **Pied** : ① précédent · ② suivant · ③ OK · ④ retour. **Rien d'autre**, aucun maintien.
 - **Clavier** : les quatre flèches.
 - **Doigt** : toucher pour entrer, un bouton pour ressortir.
 - **Facile** : s'apprend en dix secondes, tient sur n'importe quel pédalier, et tout part à l'appui.
@@ -44,22 +44,27 @@ Tout est emboîté, et l'on se déplace dans un seul plan :
   change de morceau. Aller du son 1 au son 3 fait entendre le son 2. Les sorties et l'import n'ont pas de
   place naturelle dans l'emboîtement.
 
-## 4. C · La main
+## 4. C · Le menu
 
-**Ce qui joue continue, et reste à l'écran.** À côté, une main : vide, ou qui tient **une** chose.
+**Ce qui joue continue, et reste à l'écran.** À côté, un menu : fermé, ou ouvert sur **une** chose à
+modifier.
 
 ```
- main vide                              main pleine
+ menu fermé                             menu ouvert
 ┌──────────────────────────────┐       ┌───────────────────┬──────────┐
-│  CE QUI JOUE                 │       │  CE QUI JOUE      │ JE TIENS │
+│  CE QUI JOUE                 │       │  CE QUI JOUE      │ MODIFIER │
 │  morceau, son, ce qui vient  │ ◀───▶ │  toujours lisible │ une chose│
 │                              │       │                   │ sa portée│
 └──────────────────────────────┘       └───────────────────┴──────────┘
 ```
 
+C'est la couche d'outils actuelle, poussée plus loin : elle modifie tout, et le morceau ne quitte jamais
+l'écran.
+
 ### Une seule idée : une place, et ce qu'elle contient
 
-Partout dans namfoop, il y a des **places**, et l'on change ce qu'elles contiennent.
+Partout dans namfoop, il y a des **places**, et l'on change ce qu'elles contiennent. C'est la règle de
+celui qui conçoit ; celui qui joue n'a pas à la connaître.
 
 | La place | Ce qu'elle contient | La changer, c'est… |
 |---|---|---|
@@ -71,50 +76,54 @@ Partout dans namfoop, il y a des **places**, et l'on change ce qu'elles contienn
 
 Choisir un ampli et tourner un bouton deviennent donc **le même geste**.
 
-### Les cinq verbes
+### Les mots à l'écran
 
-| Verbe | Ce qu'il fait | S'entend ? |
-|---|---|---|
-| **Choisir** | passer à la chose d'à côté | non |
-| **Prendre** | la mettre dans la main | non |
-| **Changer** | modifier ce qu'elle contient | **oui, tout de suite** |
-| **Garder** | conserver le changement ; la main se vide | — |
-| **Lâcher** | rendre la valeur d'avant ; la main se vide | oui |
+Ceux que tout le monde connaît déjà. Le Helix écrit OK, Cancel, Save et Edit ; le Stadium, Cancel et Play
+([manuel 1.5](https://manuals.line6.com/en/helix-stadium/v1.5/performing-songs), lu).
 
-**Garder ou lâcher ramène donc au jeu**, d'un seul appui : la main reste pleine le moins longtemps
-possible, car c'est là qu'est le risque. « 4 tenu » garde aussi : seul « lâcher » défait.
+| Français | Anglais | Ce qu'il fait | S'entend ? |
+|---|---|---|---|
+| **Menu** | Menu | ouvrir le menu | non |
+| **◀ ▶** | ◀ ▶ | passer à la ligne ou à la valeur voisine | une valeur : **oui, tout de suite** |
+| **− +** | − + | baisser, monter une valeur | **oui, tout de suite** |
+| **OK** | OK | entrer dans la ligne ; sur une valeur, la conserver et fermer | — |
+| **Annuler** | Cancel | remettre la valeur d'avant, et fermer | oui |
+| **Retour** | Back | remonter d'un niveau dans le menu | non |
+| **Fermer** | Close | refermer le menu ; le changement est conservé | — |
+| **Jouer** | Play | lancer le morceau ou le son choisi | oui |
+| **Prochain morceau** | Next song | le morceau choisi, pas encore joué | non |
 
-On tient une petite chose, un volume, ou une grande, une chaîne entière. **Garder et lâcher valent pour
-tout ce qu'on tient** : à la maison, on tourne dix boutons d'une chaîne et l'on garde une seule fois.
+**OK et Annuler ramènent au jeu**, d'un seul appui : le menu reste ouvert le moins longtemps possible, car
+c'est là qu'est le risque. À la maison, on modifie une chaîne entière, on tourne dix boutons, et l'on
+valide une seule fois.
 
 ### Les gestes
 
 | | Clavier | 4 switchs | 3 switchs combinables | Doigt, souris |
 |---|---|---|---|---|
-| **Main vide** : jouer un son | une touche par son | ① ② ③ | ① ② ③ | le toucher |
-| viser un morceau | ↑ ↓, puis Entrée | 1 tenu, 2 tenu, puis son switch | pareil | toucher, puis jouer |
+| **Menu fermé** : jouer un son | une touche par son | ① ② ③ | ① ② ③ | le toucher |
+| choisir le prochain morceau | ↑ ↓, puis Entrée | 1 tenu, 2 tenu, puis son switch | pareil | toucher, puis Jouer |
 | s'accorder, couper | une touche | 3 tenu | 3 tenu | un bouton |
-| taper le tempo | une touche | ④ | dans la main | un bouton |
-| ouvrir la main | une touche, ou directement la chose | 4 tenu | ② et ③ ensemble | toucher la chose |
-| **Main pleine** : choisir, changer | flèches | ① ② | ① ② | glisser |
-| prendre, garder | Entrée | ③ | ③ | toucher, « Garder » |
-| lâcher | Échap | ④ | ① et ② ensemble | « Lâcher » |
-| revenir au jeu, de partout | une touche | 4 tenu | ② et ③ ensemble | toucher ce qui joue |
+| taper le tempo | une touche | ④ | dans le menu | un bouton |
+| ouvrir le menu | une touche, ou directement la chose | 4 tenu | ② et ③ ensemble | toucher la chose |
+| **Menu ouvert** : ◀ ▶, − + | flèches | ① ② | ① ② | glisser |
+| OK | Entrée | ③ | ③ | OK |
+| Annuler, Retour | Échap | ④ | ① et ② ensemble | un bouton |
+| Fermer, de partout | une touche | 4 tenu | ② et ③ ensemble | toucher ce qui joue |
 
-- **4 tenu n'a qu'un sens** : passer du jeu à la main, et de la main au jeu. Le défaut des outils qui
-  tournent la page disparaît, avec les outils eux-mêmes.
-- **Un bouton rotatif** change ce que la main tient. **Une pédale d'expression** reste attachée à une place,
-  main vide ou pleine.
+- **4 tenu n'a qu'un sens** : ouvrir ou fermer le menu. Le défaut de la page qui tourne disparaît.
+- **Un bouton rotatif** change ce que le menu modifie. **Une pédale d'expression** reste attachée à une
+  place, menu ouvert ou fermé.
 
 ### La portée se lit avant de changer
 
-Prendre une chose affiche jusqu'où elle porte : « volume du son 2 · **ce morceau** », « aigus du preset
-Fuzz · **6 morceaux** » à la maison, « EQ de la façade · **tout ce qui sort** ». Pour porter plus ou moins loin, on prend
-une autre place.
+Choisir une chose affiche jusqu'où elle porte : « volume du son 2 · **ce morceau** », « aigus du preset
+Fuzz · **6 morceaux** » à la maison, « EQ de la façade · **tout ce qui sort** ». Pour porter plus ou moins loin, on choisit
+une autre ligne.
 
-### Au pied, garder ne détruit rien
+### Au pied, OK ne détruit rien
 
-- Ce qu'on garde **au pied** vaut **pour ce morceau**, et se range dans **« à revoir »**. Le preset
+- Ce qu'on change **au pied** vaut **pour ce morceau**, et se range dans **« à revoir »**. Le preset
   d'origine reste intact.
 - **À la maison**, la liste « à revoir » attend : garder pour ce morceau, pour tous, ou jeter.
 - Une correction posée sur une **sortie** reste sur cette sortie.
@@ -123,16 +132,15 @@ C'est la réponse à « et après j'oublie de faire les ajustements ».
 
 ### Quand le séquenceur, ou le pied, change de son
 
-**Il change ce qui joue, toujours.** Si la main tenait une chose qui ne joue plus, elle s'ouvre, et le
-changement en cours va dans « à revoir ». Rien n'est perdu, rien ne bloque. Si elle tenait une sortie, elle
-la tient encore.
+**Il change ce qui joue, toujours.** Si le menu modifiait une chose qui ne joue plus, il se ferme, et
+le changement en cours va dans « à revoir ». Rien n'est perdu, rien ne bloque. S'il modifiait une sortie, il
+reste ouvert.
 
 ### Ce qu'elle rend pénible
 
-- **Main pleine, ① ② ③ ne jouent plus les sons.** Il faut 4 tenu, puis le son : un geste de trop au pire
+- **Menu ouvert, ① ② ③ ne jouent plus les sons.** Il faut 4 tenu, puis le son : un geste de trop au pire
   moment. C'est son plus grand risque.
-- **Le mot « main » s'apprend**, alors que des pièces se comprennent sans explication.
-- **Les grands travaux** (importer cent captures) ne ressemblent pas à une chose qu'on tient. Il leur faut
+- **Les grands travaux** (importer cent captures) ne tiennent pas dans un menu. Il leur faut
   toute la largeur, avec ce qui joue réduit à une ligne.
 
 ## 5. Le banc d'épreuve
@@ -172,43 +180,41 @@ la tient encore.
 
 Le compte de A et de B dépend du rangement choisi : l'ordre de grandeur seul est utile.
 
-## 6. Recommandation : C, la main
+## 6. Logique retenue : C, le menu
 
 **Pourquoi.** C'est la seule qui passe les deux irritants racontés à l'[écoute](0-ecoute.md) : prendre un son
 ailleurs sans perdre ses accords, et ne pas oublier ce qu'on a corrigé en répétition. Elle garde les
 gestes de jeu actuels. Une fonction nouvelle n'y demande que deux réponses : quelle est sa place, et que
 contient-elle ?
 
-**Ce qu'elle emprunte.** À B, le déplacement main pleine : à côté, dedans, dehors. À A, un plan de travail
-large pour les travaux longs, qui s'ouvre comme une grande chose qu'on tient.
+**Ce qu'elle emprunte.** À B, le déplacement : précédent, suivant, OK, retour. À A, un plan de travail
+large pour les travaux longs.
 
-**Expliquée en une minute** : « Ce qui joue est toujours là. Tiens le switch 4 : tu ouvres la main. Choisis
-une chose, prends-la, change-la en l'entendant. Tu la gardes ou tu la lâches. Tiens encore le 4 : tu es
-revenu au jeu. »
+**Expliquée en une minute** : « Ce qui joue est toujours là. Tiens le switch 4 : le menu s'ouvre. Choisis une
+ligne, OK, change-la en l'entendant. OK pour conserver, Annuler pour revenir. »
 
-**Ce qui la ferait abandonner** : si, à l'essai, on oublie que la main est pleine et qu'un appui ne donne pas
-le son attendu.
+**Ce qui la ferait abandonner** : si, au pied et en jouant, on oublie que le menu est ouvert et qu'un appui
+ne donne pas le son attendu.
 
 ### Les hypothèses de l'étape 0
 
 | Hypothèse | Avec C |
 |---|---|
-| Plusieurs points de départ, un seul langage | tient : on prend une chaîne, un répertoire, une sortie ou une pile de fichiers de la même façon |
+| Plusieurs points de départ, un seul langage | tient : on modifie une chaîne, un répertoire ou une sortie de la même façon ; une pile de fichiers reste à éprouver |
 | Prendre là-bas, poser ici | tient, en mieux : on ne va plus là-bas, on essaie ici ce qui vient de là-bas |
-| Tout réglage a une portée | tient : la portée est celle de la place qu'on tient |
+| Tout réglage a une portée | tient : la portée est celle de la ligne choisie |
 
 ## 7. Ce qui reste ouvert
 
 | Question | Proposition |
 |---|---|
-| La main doit-elle s'ouvrir seule quand on l'oublie, sur scène ? | oui, après une dizaine de secondes sans geste, le changement allant dans « à revoir » ; à essayer |
+| Le menu doit-il se fermer seul quand on l'oublie, sur scène ? | oui, après une dizaine de secondes sans geste, le changement allant dans « à revoir » ; à essayer |
 | Aller vite à un morceau lointain | garder 2 tenu fait défiler, sans relever le pied |
 | Se recaler sur une section | une commande à part ; quel geste, sur quatre switchs, reste à trouver |
 | Le boucleur | une commande qu'on attache à un switch, comme un son ; il survit au changement de son |
-| Que trouve-t-on dans la main au pied, et dans quel ordre ? | un ordre **fixe**, pour la mémoire du pied : volume du son, le son lui-même, EQ de sortie, tempo et clic, instrument, setlist |
+| Que devient le menu quand il se remplit ? | six lignes au plus, dans un ordre **fixe** que chacun choisit, puis « Plus… » par familles ; à comparer avec une seule longue liste. Au clavier, taper quelques lettres |
 | Marquer « à revoir » sans rien changer | la première chose de cette liste, ou un geste à elle |
 | Comparer avant et après, au pied | au clavier et au doigt d'abord |
-| Les mots anglais | *pick up, change, keep, let go* ; à faire relire |
 
 ## 8. L'essai
 
@@ -218,10 +224,31 @@ l'écran final, et ses morceaux sont fictifs.
 
 - On l'ouvre dans un navigateur. Les switchs se pressent au doigt, avec les touches 1 à 4, ou avec un
   pédalier MIDI (CC 105 à 108, 127 à l'appui, 0 au relâcher) quand le navigateur le permet.
-- Six situations : changer de son au refrain, baisser un volume, prendre un son d'un autre morceau,
-  sauter à un morceau, adoucir les aigus de la sono, et un refrain qui arrive **pendant** un réglage. La
-  dernière éprouve le plus grand risque de C.
+- Huit situations : changer de son au refrain, baisser un volume, prendre un son d'un autre morceau,
+  sauter à un morceau, adoucir les aigus de la sono, et un refrain qui arrive **pendant** un réglage. Celle-ci
+  éprouve le plus grand risque de C. Les deux dernières comparent deux menus bien remplis.
 - Chaque essai se note : naturel, hésité, perdu. **Une hésitation est un défaut de la logique, pas de
   celui qui joue.**
 - Limites : A et B n'y sont qu'une version plausible de leur règle ; un doigt sur un téléphone n'est pas
   un pied, debout, une basse dans les mains.
+
+### Premier essai, au doigt, par l'utilisateur
+
+Les mots étaient alors « prendre, garder, lâcher, dedans, dehors ».
+
+| Situation | A | B | C |
+|---|---|---|---|
+| Changer de son | naturel | hésité | naturel |
+| Baisser un volume | perdu | hésité, 21 gestes | naturel, 9 gestes |
+| Prendre un son d'un autre morceau | naturel, 10 gestes | hésité, son morceau quitté | naturel, 8 gestes |
+| Sauter à un morceau | naturel | naturel | naturel |
+| Adoucir les aigus de la sono | perdu | impossible | naturel |
+| Le refrain pendant un réglage | perdu | hésité, 2,3 s | **hésité**, 2,3 s |
+
+- **C l'emporte** : cinq situations naturelles sur six, aucune perdue. Son avis : « clairement le plus gros
+  potentiel », et déjà dans l'esprit de namfoop.
+- **Les mots ont le plus gêné**, dans les trois logiques : ils ne correspondaient à aucun usage connu. D'où
+  ceux du § 4. Une part des échecs de A et de B vient peut-être de là.
+- **Un biais** : comprendre B a aidé pour C.
+- **Le risque n'est pas levé** : la seule hésitation dans C est celle qu'on craignait. Elle se rejuge debout,
+  au pied, la basse dans les mains.
