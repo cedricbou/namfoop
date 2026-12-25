@@ -1,0 +1,48 @@
+# La chaîne : la corde, la tranche, la carte et le contrôle
+
+Maquette à manipuler : [`5-horizon.html`](5-horizon.html) ; l'adresse suivie de `#controle` ou `#long` ouvre un état. Les raisons sont
+dans l'[étude](5-paralleles.md), les pièces dans le [socle](socle.md). La basse et les niveaux y sont simulés.
+
+## 1. Ce qui est validé par l'utilisateur
+
+- **La corde** va de gauche à droite, sans jamais revenir au début. Une branche sans effet est une corde nue, sans texte.
+- **La tranche** : au repos, l'horizon est une bande fine, comme la tranche du boîtier de CD. Deux à quatre couches, l'aigu en haut, le
+  grave en bas, la fréquence écrite à chaque coupure. On la touche pour ouvrir le paysage et tirer les lignes.
+- **Ajouter une bande** la crée vide ; seule une bande vide se retire, pour ne jamais perdre un effet.
+- **Le nom de la bande** reste au bord gauche quand la chaîne défile.
+- **La carte** : la même chaîne en petit, seulement si elle dépasse l'écran. Toucher saute à l'effet, glisser fait défiler. Elle sert
+  à se repérer ; elle n'a pas à se lire à deux mètres.
+- **Glisser la chaîne ne déplace jamais un effet.** Sur l'Anagram, un essai raconte des déplacements involontaires en faisant
+  défiler ([Guitar World](https://www.guitarworld.com/gear/multi-effect-pedals/darkglass-anagram-review), lu, un auteur).
+
+## 2. Le contrôle des niveaux (proposé)
+
+**Le besoin** [rapporté] : des vumètres de niveau et de compression pour régler un seuil, un gain, une saturation ; rien
+de cela en jeu, sauf un contrôle rapide en cas de doute.
+
+**Ailleurs** : le Fractal FM3 a une vue des niveaux de chaque bloc, à part (lu, manuel). Chez Neural DSP, une demande décrit la même
+chose : niveaux verticaux entre les blocs, affichés à la demande, alerte de saturation toujours là
+([fil](https://unity.neuraldsp.com/t/mode-for-monitoring-input-and-output-levels-for-each-block/3817), lu). Deux réponses y tempèrent : dans la
+chaîne, rien ne sature vraiment ; ce qui compte est l'entrée, la sortie et ce que retiennent compresseur et gate.
+
+| Règle | Pourquoi |
+|---|---|
+| **Un seul bouton, Contrôle** (touche V), ajoute les mesures ; rien ne bouge de place dans la chaîne | on garde ses repères ; en jeu, l'écran reste calme |
+| **Entre les effets, une colonne dorée** : le niveau qui sort de chacun | on voit où le son monte ou s'effondre |
+| **Sous le gate, le comp et le limiteur, une barre crème depuis la droite** : ce qu'il retient | un même signe pour les trois ; l'autre sens évite de le lire comme un niveau |
+| **La lune** : un point doré tourne sur l'anneau du seuil avec ta basse. Quand elle dépasse la valeur, l'effet agit | le seuil se règle en jouant, sans changer l'anneau, qui porte toujours la valeur |
+| **Le seuil se tire aussi sur le vumètre d'entrée** | le geste est là où l'on regarde |
+| **Le maximum reste marqué** jusqu'à « À zéro » | les deux mains sont sur la basse : on joue, puis on regarde |
+| **« ✕ Entrée saturée » s'affiche même sans contrôle** | c'est la seule saturation que rien ne rattrape ensuite |
+| **Les mesures ne s'animent que pendant le contrôle** | aucune animation permanente ; vieux portable et Raspberry Pi |
+
+**Acquis dans namfoop** (lu dans `crates/dsp/src/meter.rs` et `crates/engine/src/meters.rs`) : le niveau après chaque bloc et chaque branche, ce que
+retiennent le compresseur, le gate et le limiteur, l'entrée, la sortie et le compte des saturations.
+
+**À étudier** : le niveau à l'entrée d'une bande, juste après la coupure ; la lune compare une crête au seuil, alors que le
+compresseur suit sa propre mesure du niveau ; entendre le seuil **pendant** qu'on le tire, car la chaîne se reconstruit à chaque changement.
+
+## 3. Reste à faire
+
+- Les six gestes de répétition, en commençant par ajouter un effet en parallèle.
+- La place du panneau sur 1024 × 600 : une longue chaîne à quatre rangs le pousse sous le bord. À voir avec l'atelier UX.

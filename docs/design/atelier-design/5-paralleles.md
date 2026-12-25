@@ -149,7 +149,7 @@ son direct », « deux amplis ». Le détail vient après.
 
 - **L'émotion** : *je peux tout essayer, mon son est encore là.* La sécurité, puis l'audace.
 - **L'image** : la corde se sépare en brins, puis se renoue ; un brin peut se dédoubler à son tour, une fois. Son
-  **épaisseur** dit son niveau, avec le nombre écrit. Un brin sans effet porte « son direct » ; un brin coupé est rompu.
+  **épaisseur** dit son niveau, avec le nombre écrit. Un brin sans effet est une corde nue ; un brin coupé est rompu.
 - **Les six gestes** : toucher la corde ajoute à cet endroit ; glisser un effet dessous crée le brin ; le vider le défait.
 - **Sur le cas réel** : tout y est, dans l'ordre, sans retour en arrière.
 
@@ -170,17 +170,7 @@ son direct », « deux amplis ». Le détail vient après.
 Maquette à manipuler : [`5-horizon.html`](5-horizon.html). L'utilisateur trouve A et B plus faciles à comprendre ; il découpe souvent en
 trois, et trouve le bloc du paysage trop gros sur une longue chaîne.
 
-- **La tranche** : au repos, l'horizon est une bande fine, comme la tranche du boîtier de CD. Deux à quatre couches, l'aigu
-  en haut, le grave en bas, la fréquence écrite à chaque coupure. La corde sort de chaque couche.
-- **Le paysage ne s'ouvre que pour régler** : toucher la tranche, tirer une ligne ou presser − et +. Ajouter une bande la crée vide
-  (« son direct ») ; seule une bande vide se retire, pour ne jamais perdre un effet.
-- **Le nom de la bande reste au bord gauche** quand la chaîne défile : on sait toujours si l'on est dans le grave ou l'aigu.
-- **La carte** : la même chaîne en petit, au-dessus, avec un cadre sur la partie visible. Toucher saute à l'effet ; glisser
-  fait défiler. Elle n'apparaît que si la chaîne dépasse l'écran : le cas réel tient en entier, même sur téléphone.
-- **Glisser la chaîne ne déplace jamais un effet**. Sur l'Anagram, un essai raconte des déplacements involontaires en faisant défiler
-  ([Guitar World](https://www.guitarworld.com/gear/multi-effect-pedals/darkglass-anagram-review), lu, un auteur).
-
-**Reste à dessiner** : les six gestes. **À éprouver** : la carte à deux mètres, où elle montre la forme et pas les noms.
+Le dessin retenu et ses règles sont dans [`5-maquette.md`](5-maquette.md) : la tranche, la carte et le contrôle des niveaux.
 
 **Ce qui demanderait un changement de namfoop** : un parallèle dans une branche, deux niveaux au plus ; entendre un réglage pendant
 qu'on le tourne ; couper ou doser une branche au pied ; un niveau de sortie, après la mesure du § 1.
@@ -196,4 +186,4 @@ qu'on le tourne ; couper ou doser une branche au pied ; un niveau de sortie, apr
 
 - **Cas réel et six gestes** : donnés par l'utilisateur ; ils servent de banc d'essai.
 - **Tactile, souris et clavier** à égalité de simplicité ; le pied sans écran tactile passe après. Demande de l'utilisateur.
-- **A et B** retenues, trois bandes au moins, pas de gros bloc : demande de l'utilisateur. **La tranche et la carte** : proposées, à valider.
+- **A et B** retenues, trois bandes au moins, pas de gros bloc : demande de l'utilisateur. **La tranche et la carte** : validées par l'utilisateur, sans le mot « son direct », que le dessin dit déjà.
