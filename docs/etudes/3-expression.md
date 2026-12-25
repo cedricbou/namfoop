@@ -5,11 +5,12 @@ et sans configuration pénible ? S'appuie sur les études [1](1-stereo-mix.md) e
 
 ## 1. La recommandation
 
-**La pédale tient un réglage à la fois. Sans rien configurer, c'est le volume de ma basse. Un preset peut la
-prendre pour autre chose.** C'est l'option B du § 5, livrée par étapes utiles seules.
+**Comme sur le Quad Cortex, avec un volume prêt d'avance.** Sans rien configurer, la pédale est le volume de ma basse. Un
+preset peut la prendre pour un ou plusieurs de ses réglages. C'est l'option B du § 5, livrée par étapes utiles seules.
+Le Quad Cortex est la référence choisie par l'utilisateur, pour rester facile à utiliser.
 
-- **Je bouge ma pédale, namfoop la reconnaît.** Je choisis ce qu'elle tient, avec une valeur **talon** et une valeur
-  **pointe**. Rien d'autre à régler.
+- **Je bouge ma pédale, namfoop la reconnaît.** Je choisis ce qu'elle tient ; chaque réglage a sa valeur **talon** et
+  sa valeur **pointe**. Rien d'autre à régler.
 - **Le son suit toujours le pied.** Au changement de son, la pédale donne la valeur de là où elle est.
 - **Pédale muette, valeur enregistrée.** Tant que namfoop n'a rien reçu d'elle, le réglage garde sa valeur. Un son ne
   démarre donc jamais coupé à cause d'une pédale absente.
@@ -45,6 +46,8 @@ Statuts : **lu**, **extrait**, **mesuré**, **calculé**, **supposé** ([cadre](
 | Appareil | Ce qu'il fait | Statut |
 |---|---|---|
 | **Quad Cortex** | Presque tout réglage, avec un minimum et un maximum ; on les croise pour inverser. **Au chargement d'un preset, la position actuelle de la pédale est gardée**, elle ne s'enregistre pas. Un réglage tenu par la pédale sort des scènes. Calibration commune à tous les presets | [lu](https://neuraldsp.com/manual/quad-cortex) |
+| | Une pédale déplace plusieurs réglages à la fois | extrait ([notice 3.1](https://downloads.neuraldsp.com/file/quad-cortex/Quad%20Cortex%20User%20Manual%20v3.1.0.pdf)) |
+| | Pas de volume commun à tous les presets en 2023 : un utilisateur le demande, on lui répond de poser un bloc volume dans chaque preset. La notice lue n'en décrit pas | [lu, forum](https://unity.neuraldsp.com/t/volume-pedal-for-all-presets/12410) |
 | **Helix Stadium** | Valeurs talon et pointe, apprentissage en bougeant la pédale, ou un CC. Ajouter un bloc wah ou volume l'affecte tout seul | [lu](https://manuals.line6.com/en/helix-stadium/v1.5/bypass-and-controller-assign) |
 | | Position **par preset** (défaut) ou **globale**, conseillée pour un volume ou un wah | [lu](https://manuals.line6.com/en/helix-stadium/v1.5/global-settings) |
 | **Fractal** | Le plus complet : minimum, maximum, courbe, lissage (environ 5 ms conseillés pour une pédale), effet qui s'allume quand la pédale bouge | [lu, p. 58 à 60](https://www.fractalaudio.com/downloads/manuals/axe-fx-3/Axe-Fx-III-Owners-Manual.pdf) |
@@ -60,6 +63,10 @@ Statuts : **lu**, **extrait**, **mesuré**, **calculé**, **supposé** ([cadre](
 [Helix Stadium](https://line6.com/support/topic/71029-snapshots-don%E2%80%99t-honor-volume-pedal-position%E2%80%A6) la
 décrivent dans les mêmes termes : plus de son, jusqu'à ce qu'on bouge la pédale (lu, forums). C'est elle que namfoop doit
 rendre impossible.
+
+**Ce qu'on reprend du Quad Cortex** : talon et pointe par réglage, plusieurs réglages d'un geste, position gardée au
+changement de son, calibration faite une fois. **Ce qu'on fait autrement** : un volume sans bloc à poser, comme Fractal, et
+la valeur enregistrée tant que la pédale n'a rien envoyé.
 
 ### Les domaines voisins
 
@@ -78,7 +85,10 @@ rendre impossible.
   ([extrait](https://missionengineering.com/understanding-expression-pedals/)). Le Helix a un réglage de
   polarité ; la [Boss EV-30](https://www.boss.info/us/products/ev-30/) a un interrupteur (lu).
 - **Une Boss FV-500 demande une vérification.** Sa notice la destine à la prise EV-5 de Roland et Boss, et prévient que la
-  brancher **ailleurs peut abîmer l'appareil** ([lu](https://static.roland.com/assets/media/pdf/FV-500L_eng06_W.pdf)).
+  brancher **ailleurs peut abîmer l'appareil** ([lu](https://static.roland.com/assets/media/pdf/FV-500L_eng06_W.pdf)). Des
+  utilisateurs s'en servent avec d'autres marques, parfois en croisant deux fils du câble
+  ([extrait](https://forum.fractalaudio.com/threads/ax-fx-iii-fc-12-boss-fv-500l-expression-pedal.151376/)).
+- **Sur cette pédale, la molette MINIMUM VOLUME se met à zéro** avant de calibrer (lu, même notice).
 - **La calibration se fait dans le pédalier** quand il sait la faire. namfoop rattrape le reste.
 
 ## 4. Dans namfoop
@@ -167,23 +177,24 @@ Quatre pièges relevés dans le code :
 
 ## 5. Les trois options
 
-| | A. Une pédale de volume | **B. Un réglage au choix** | C. Des modulations complètes |
+| | A. Une pédale de volume | **B. Des réglages au choix, comme le Quad Cortex** | C. Des modulations complètes |
 |---|---|---|---|
-| Ce que j'y gagne | le volume de ma basse, partout, sans rien régler | A, plus un réglage du preset ou un niveau du mix, talon et pointe | B, plus plusieurs réglages à la fois, courbes, effet qui s'allume seul |
-| Ce qui manque | filtre, dose d'effet, « plus de moi » | déplacer deux réglages d'un geste | rien |
+| Ce que j'y gagne | le volume de ma basse, partout, sans rien régler | A, plus un ou plusieurs réglages du preset, ou un niveau du mix, talon et pointe | B, plus des courbes, un effet qui s'allume seul, d'autres sources qu'une pédale |
+| Ce qui manque | filtre, dose d'effet, « plus de moi » | dessiner sa réponse | rien |
 | Dépend de | rien | réglages vivants ; mix de l'étude 1 | B |
 | À apprendre | rien | choisir une ligne, deux valeurs | un écran de plus par réglage |
 | Verdict | **première étape** | **recommandée** | si l'usage le réclame |
 
-Le fichier du preset écrit l'affectation comme une **liste** d'un seul élément : C reste possible sans convertir les presets.
+Le fichier du preset écrit les affectations comme une **liste**, un réglage par ligne.
 
 ## 6. Les réponses au brief
 
 1. **Que pilote-t-elle d'abord ?** Le volume de **ma basse** : talon, silence ; pointe, volume normal. Il agit après la chaîne
    et ses queues, et **sur le son traité comme sur le direct**, sinon le DI continuerait d'arriver à la console pédale au
    talon. Il ne monte jamais au-dessus du volume réglé, et ne touche ni l'AUX ni le clic.
-2. **Où vit l'affectation ?** Avec ce qu'elle vise. **Une seule est active** : celle du preset s'il en a une, sinon celle du
-   branchement, sinon le volume. En attendant les branchements, la dernière vit dans les réglages.
+2. **Où vit l'affectation ?** Avec ce qu'elle vise. **Un seul propriétaire à la fois** : le preset s'il s'en sert, sinon le
+   branchement, sinon le volume. En attendant les branchements, le choix commun vit dans les réglages. Dans un preset, elle
+   peut tenir plusieurs réglages.
 
    | La pédale tient… | Enregistré avec | Changer talon ou pointe marque |
    |---|---|---|
@@ -228,7 +239,7 @@ pédale »**, qui rend toutes les valeurs enregistrées.
 | 1 | Rien d'audible : la position d'une pédale rejoint le son sans attendre l'écran (atelier) | `midi-io`, `engine` |
 | 2 | Je bouge ma pédale, elle devient mon volume | `namfoop`, `model` |
 | 3 | J'entends la dose, le gain et le filtre pendant que je les tourne | `dsp`, `namfoop` |
-| 4 | Un preset donne ma pédale à un de ses réglages, avec talon et pointe | `dsp`, `namfoop` |
+| 4 | Un preset donne ma pédale à un ou plusieurs de ses réglages, avec talon et pointe | `dsp`, `namfoop` |
 | 5 | « Plus de moi » et le blend traité / DI au pied | `engine`, `model` |
 | 6 | Un wah qui s'efface au talon | `dsp` |
 
@@ -242,8 +253,9 @@ par une place**, elle ne déclenche pas une commande. Le [0011](../adr/0011-midi
 
 Au développement, avec des versions de test, chez soi :
 
-1. **D'abord, le modèle de la pédale Boss.** Si c'est une FV-500, demander à Hotone si sa prise EXP l'accepte avant de brancher.
-2. **Pédale Boss sur l'Ampero Control**, calibrée, puis `namfoop midi` : va-t-elle de 0 à 127, dans le bon sens, sans
+1. **La Boss FV-500L de l'utilisateur** (modèle à confirmer sous la pédale) : demander à Hotone si la prise EXP de l'Ampero
+   Control l'accepte, avant de brancher.
+2. **La même sur l'Ampero Control**, câble TRS, MINIMUM VOLUME à zéro, calibrée, puis `namfoop midi` : va-t-elle de 0 à 127, dans le bon sens, sans
    trembler pied posé ? À quel rythme envoie-t-elle ?
 3. **La même en USB, puis en DIN** par l'iTwo, avec l'horloge d'Ableton : le tempo reste-t-il stable ?
 4. **Débrancher la pédale du pédalier** : que reçoit namfoop ?
@@ -264,10 +276,11 @@ Au développement, avec des versions de test, chez soi :
 |---|---|
 | La pédale arrive en MIDI ; chacun a son matériel ; un HAT reste possible | **prise** |
 | Une pédale reste attachée à une place, menu ouvert ou fermé | **prise**, ateliers UX |
-| Sans réglage, la pédale est le volume de ma basse, silence au talon, traité et direct ensemble | ouverte ; par défaut oui |
-| Au changement de son, on suit le pied | ouverte ; par défaut oui |
+| Sans réglage, la pédale est le volume de ma basse, silence au talon, traité et direct ensemble | **prise** |
+| Au changement de son, on suit le pied | **prise** |
+| Le Quad Cortex sert de référence, pour rester facile à utiliser | **prise** |
 | « Plus de moi » : du niveau de mon mix à 6 dB de plus, jamais coupé | ouverte ; par défaut oui |
-| Un seul réglage à la fois | proposée ; plusieurs restent possibles dans le fichier |
+| Plusieurs réglages à la fois dans un preset | **prise**, par la référence au Quad Cortex |
 
 ### Ce qui n'a pas pu être lu
 
