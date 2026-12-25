@@ -47,6 +47,19 @@ Tiré de l'[étude 2](2-more-me.md). Six points :
    médiums », sans prétendre savoir quel instrument déborde. Recevoir un instrument à part est un bonus, proposé au
    branchement ; sa source porte alors son nom.
 
+## La pédale d'expression : à retenir dès le squelette
+
+Tiré de l'[étude 3](3-expression.md). Cinq points :
+
+1. **Bouger la pédale ne marque jamais « modifié ».** Changer ce qu'elle tient, son talon ou sa pointe marque le preset
+   **ou** le mix, selon ce qu'elle vise : l'écran dit lequel.
+2. **Un réglage tenu a deux valeurs à montrer** : celle qu'on entend, et celle qui est enregistrée.
+3. **La pédale tient une seule chose à la fois**, et l'écran la nomme : « Pédale : volume de ma basse ». Un preset peut la
+   prendre ; elle revient ensuite au réglage commun.
+4. **Trois états** : elle tient un réglage, elle n'a encore rien envoyé, ou on l'ignore. Les deux derniers se voient, sans alerte.
+5. **Se déclarer en bougeant** : « Balance ta pédale du talon à la pointe ». Ni numéro ni courbe à saisir. Cela se fait dans
+   Réglages ; choisir ce qu'elle tient se fait sur la ligne du réglage.
+
 ## Structure
 
 | À prévoir | Statut | Étude |
@@ -85,8 +98,10 @@ Tiré de l'[étude 2](2-more-me.md). Six points :
 | Une source qui sature, disparaît ou change brusquement de niveau se voit, et se distingue de ma basse ; trop forte, elle est ramenée ; trop faible, un peu relevée ; disparue, signalée | posé | 2 |
 | Le son monte doucement au démarrage et au retour de la carte : l'écran le montre, pour qu'on ne monte pas l'ampli casque pendant ce temps | étudié | 2 |
 | Couper d'un geste tout ce qui arrive dans mes oreilles, sans toucher à la façade | étudié | 2 |
-| Un réglage tenu par une pédale se reconnaît : il porte une marque, et sa valeur bouge seule | supposé | 3 |
-| Une pédale reste attachée à une place, menu ouvert ou fermé, avec une valeur talon et une valeur pointe | posé pour l'attache, supposé pour les valeurs | 3 |
+| Une pédale reste attachée à une place, menu ouvert ou fermé | posé | 3 |
+| Elle a une valeur talon et une valeur pointe : sur ce que la pédale tient, la ligne propose ces deux valeurs au lieu de − + | étudié | 3 |
+| Un réglage tenu par une pédale porte une marque, et sa valeur bouge seule ; l'écran suit, il ne commande pas | étudié | 3 |
+| « Ignorer la pédale » a sa ligne dans le menu de Jouer : toutes les valeurs enregistrées reviennent | étudié | 3 |
 | Le looper a un état toujours visible, et survit au changement de son | supposé | 4 |
 | **Un geste de looper agit à l'appui, pas au lever du pied** : un switch qui porte aussi un maintien ne convient pas sans précaution | supposé | 4 |
 
