@@ -18,8 +18,9 @@ Elle repose sur quatre choses :
 - **Une tranche de console sur chaque entrée et chaque sortie**, pour sculpter le son sans chaîne d'effets.
 - **Un démarrage doux et un plafond** sur la sortie des oreilles.
 
-**Ce qu'elle peut faire dépend de ce qu'elle reçoit.** Avec un seul AUX, elle me garde devant, mais baisse tout le
-groupe avec la guitare. Avec la guitare sur une entrée à part, elle ne baisse presque que la guitare (§ 4).
+**Le cas nominal est un seul retour déjà mélangé.** Sur 18 extraits de vrais morceaux, quand un instrument monte de
+10 dB, ma basse reste aussi lisible qu'avant et le volume dans mes oreilles ne bouge presque pas (§ 4). Ce qu'un tel
+traitement ne sait pas faire : dégager la voix que la guitare couvre. Recevoir la guitare à part reste un bonus.
 
 **Une carte 2 × 2 suffit au cas A** : basse et AUX en entrée, console et ears en sortie. En mono.
 
@@ -110,8 +111,8 @@ Mieux s'entendre sert donc à **baisser**.
 
 ## 4. Ce que j'ai mesuré
 
-Prototype jetable en Rust sur les filtres, le compresseur et le limiteur de `crates/dsp`, à 48 kHz. Basse et
-groupe **synthétiques** : cela compare des solutions, cela ne remplace pas l'oreille.
+Prototypes jetables en Rust sur les filtres, le compresseur et le limiteur de `crates/dsp`, à 48 kHz. Sons
+**synthétiques**, sauf mention contraire : cela compare des solutions, cela ne remplace pas l'oreille.
 
 ### Ma basse en double (cas C)
 
@@ -157,37 +158,63 @@ Le vécu de l'utilisateur : un guitariste ou un clavieriste change de son ou act
 de bus et monte son niveau sur le mien. Il souffre tout le morceau, corrige entre deux morceaux, puis n'entend plus
 la guitare quand elle revient à la normale.
 
-**Le principe** : namfoop retient le niveau habituel de chaque source quand je dis « ce mix me va ». Ensuite :
+**Un autre métier que la console.** Une console vise un mix beau et fidèle pour un auditeur. Ici, un seul auditeur
+compte, il joue, et il accepte un mix déformé. Le problème ressemble à celui de deux autres domaines :
 
-1. **Il ramène ce qui déborde**, en laissant 2 à 3 dB de liberté : un solo ressort, il n'écrase pas.
-2. **Il me garde devant** : si le reste empiète sur ma basse, il baisse le reste. **Il ne me monte jamais**, donc le
-   volume total ne grimpe pas.
-3. **Il relâche en une demi-seconde environ** quand tout revient à la normale.
-4. **Il relève un peu une source devenue trop faible**, de 4 dB au plus, et jamais pendant un silence.
+- **La radio.** Un processeur d'antenne suit le niveau par bandes et rattrape jusqu'à 25 dB d'erreurs de l'opérateur,
+  pour garder un son constant ([lu, Orban](https://www.orban.com/keyfeatures-optimod6300)).
+- **La prothèse auditive.** Elle comprime par bandes un son déjà mélangé pour tout rendre audible. En musique, dans
+  une étude, la compression **rapide** était la moins aimée, et pour le rock on préférait même s'en passer
+  ([lu](https://pmc.ncbi.nlm.nih.gov/articles/PMC4753356/)). D'où un traitement **lent**, qui n'agit que si quelque
+  chose déborde. Ce sont des personnes malentendantes : une indication, pas une preuve pour nous.
 
-Guitare, clavier, voix et batterie synthétiques ; écarts par rapport au mix réglé, en sonie approchée.
+**Le principe**, en trois étages, sur le retour mélangé :
 
-| La guitare booste de 10 dB | Guitare | Voix | Batterie | Ma basse face au reste | Volume total |
-|---|---|---|---|---|---|
-| aujourd'hui | +10 | 0 | 0 | **couverte de 5 dB de plus** | +3,3 |
-| « Moi devant », un seul AUX | +5 | **−5** | −3 | inchangée | +0,3 |
-| « Moi devant », guitare sur une entrée à part | **+2,5** | −1 | −1 | inchangée | +0,2 |
+1. **Un volume automatique lent, en 12 bandes.** « Ce mix me va » mémorise le niveau habituel de chaque bande.
+   namfoop laisse 2 dB de liberté, puis ramène ce qui déborde. Il ne touche pas aux autres bandes.
+2. **Moi devant.** Si le reste empiète encore, tout le retour baisse. **Il ne me monte jamais** : le volume total ne
+   grimpe pas.
+3. **Le plafond**, en dernier rempart.
 
-Dans les trois cas, la guitare retrouve son niveau d'origine après le boost, sans que je touche à rien.
+Tout se relâche en une demi-seconde environ. Quand la guitare revient à la normale, je la réentends sans rien toucher.
 
-| Autre situation, un seul AUX | Aujourd'hui | Avec « Moi devant » |
+**Mesuré sur 18 extraits de 7 secondes de vrais morceaux**, par pistes
+([MUSDB18](https://zenodo.org/records/3270814)), basse réglée 3 dB au-dessus du retour. Valeurs médianes. « Ma basse
+lisible » est la part de ses notes, en temps et en fréquence, qui ressort du reste : une mesure maison, pas une écoute.
+
+| Les guitares et claviers montent de 10 dB | Boost entendu | Voix | Volume total | Ma basse lisible (80 % avant) |
+|---|---|---|---|---|
+| aujourd'hui | +10 dB | 0 | +3,5 dB | **62 %** |
+| compresseur de console, 4:1 | +5,6 | −3,7 | +0,7 | 77 % |
+| volume automatique simple | +5,3 | −4,8 | +0,6 | 76 % |
+| 5 bandes | +5,0 | −3,8 | +0,7 | 75 % |
+| **12 bandes + moi devant** | **+3,7** | −4,4 | **+0,3** | **78 %** |
+| 24 bandes + moi devant | +3,4 | −4,5 | +0,2 | 79 % |
+
+| Autre erreur | Aujourd'hui | 12 bandes + moi devant |
 |---|---|---|
-| tout le retour monte de 12 dB | total +9,3 dB | total +0,2 dB |
-| refrain, tout le monde +4 dB | total +2,4 dB | total +0,2 dB : **le refrain est aplati** si je ne joue pas plus fort aussi |
-| le clavier monte de 12 dB | me couvre de 4 dB de plus | je reste devant ; clavier +7, voix −4 |
+| la voix monte de 10 dB | total +3,8 dB ; moi 68 % | total +0,2 dB ; moi 82 % |
+| tout le retour monte de 12 dB | total +7,8 dB ; moi **44 %** | total +0,1 dB ; moi **82 %** |
+| rien ne déborde | le mix réglé | presque le même : le retour baisse de 0,3 dB |
 
-- **Un seul AUX : je suis protégé, le mix non.** namfoop agit par bandes de fréquences, mais la guitare et la voix
-  partagent les mêmes : il baisse forcément un peu les deux.
-- **Une entrée par gêneur suffit** : c'est l'instrument qui déborde le plus qu'il faut demander à part.
-- **Séparer les instruments d'un mix par IA** ajoute environ 23 ms dans la recherche actuelle
-  ([extrait](https://arxiv.org/abs/2402.17701)) : trop pour jouer dedans.
-- **Aucun retard ajouté** : des filtres et des volumes, pour 5 µs par bloc de 64, soit 0,4 %, par source en bandes.
-- **Pas encore testé** : le clic, qui suivra la même règle que ma basse, et surtout de la vraie musique.
+- **Le compresseur ordinaire fait déjà une bonne partie du travail.** Les bandes ajoutent surtout de quoi ramener
+  davantage le boost. Douze suffisent : vingt-quatre n'apportent presque rien.
+- **La voix couverte le reste** : lisible à 61 % avant, 26 % sous le boost, 28 % avec le traitement. Aucun volume ne peut
+  séparer deux instruments qui occupent la même bande au même instant. Je ne souffre plus et je m'entends, mais
+  j'entends moins bien les autres le temps du boost.
+- **Un refrain est un peu aplati** s'il monte sans moi. La liberté laissée se règle à l'oreille.
+- **Aucun retard ajouté**, et moins de 1 % du temps disponible **[estimé]** d'après un prototype voisin.
+- **Pas encore testé** : le clic, qui suivra la règle de ma basse ; un concert, avec ses fuites dans les micros ; une
+  écoute humaine.
+
+**Pour dégager aussi la voix**, du plus simple au plus lointain :
+
+1. **La guitare sur une entrée à part**, dès 3 entrées. Sur sons synthétiques, le boost tombe à +2,5 dB et la voix ne
+   perd que 1 dB.
+2. **Un AUX stéréo**, avec la guitare d'un côté et la voix au centre : namfoop traiterait chaque côté à part **[supposé]**.
+3. **La séparation par IA**, en retard d'environ 23 ms dans la recherche actuelle
+   ([extrait](https://arxiv.org/abs/2402.17701)). Ma basse resterait directe, mais le groupe arriverait en retard comme
+   à 8 m de moi. À suivre, pas à promettre.
 
 **Ce qui existe.** Des plugins de studio tiennent une voix au niveau du morceau
 ([Vocal Rider](https://www.soundonsound.com/reviews/waves-vocal-rider), extrait) ou creusent un mix sous une piste
@@ -221,7 +248,7 @@ ma basse directe. Il a deux effets à connaître :
 - **Mélanger le DI à un son passé par un baffle peut le colorer.** À écouter avant de choisir un réglage de départ.
 
 **Le coût** reste sous 1 % du temps disponible sur le PC de mesure, d'après les mesures de l'étude 1 et en
-comptant « Moi devant » sur une ou deux sources **[estimé]**. Le vieux portable et le Pi 5 restent à mesurer.
+comptant « Moi devant » sur le retour **[estimé]**. Le vieux portable et le Pi 5 restent à mesurer.
 
 **Aucun ADR de plus.** Celui que propose l'étude 1, « Le mix appartient à la sortie », dira aussi que
 chaque source et chaque sortie a sa tranche.
@@ -318,8 +345,8 @@ n'ont pas de chaîne d'effets.
 2. **iTwo, bouton Mixer** : fait-il passer l'AUX quand namfoop est arrêté, et dans quelle sortie ?
 3. **Arrêter namfoop, puis débrancher la carte**, ears posés sur la table : silence, claquement ou bruit ?
 4. **Le vrai retard de la copie**, avec la console du groupe.
-5. **Une répétition enregistrée voie par voie avec la MTK**, boosts et refrains compris. C'est l'essai qui compte le
-   plus : il permet de régler « Moi devant » sur le vrai groupe, sans carte ni concert, et d'entendre avant et après.
+5. **Un vrai retour de répétition enregistré**, l'AUX sur une piste et la basse sur l'autre : c'est exactement ce que
+   recevra namfoop, et l'iTwo suffit. Avec des boosts et des refrains. C'est l'essai qui compte le plus.
 6. **À l'oreille, à bas volume** : EQ des ears et blend wet / DI, sur une répétition entière.
 
 ### Ce qu'on ne fera pas
@@ -338,7 +365,8 @@ n'ont pas de chaîne d'effets.
 | L'autre côté du blend : le DI brut, ou mon son sans réverbe, delay ni chorus | ouverte ; par défaut le DI brut |
 | namfoop baisse seul ce qui déborde | **prise** : c'est l'enjeu de More me |
 | Moi et le clic toujours au-dessus, les autres toujours audibles, sans fatigue ; tant pis si le mix ne plairait pas à un auditeur | **prise** |
-| Combien un solo peut dépasser avant d'être ramené | ouverte ; par défaut 2 à 3 dB, à régler à l'oreille |
+| Le cas nominal est un seul retour mélangé ; recevoir un instrument à part est un bonus | **prise** |
+| Combien un solo peut dépasser avant d'être ramené | ouverte ; par défaut 2 dB par bande, à régler à l'oreille |
 
 ### Ce qui n'a pas pu être lu
 
