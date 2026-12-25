@@ -37,9 +37,9 @@ Tiré de l'[étude 2](2-more-me.md). Six points :
    blend entre le son traité (*wet*) et le DI. L'écran dit « mes ears », jamais « mon son » : la façade ne change pas.
 2. **Chaque entrée et chaque sortie a une tranche**, comme sur une console : coupe-bas, gate (entrées seulement), EQ,
    compresseur. Toujours les mêmes réglages, dans le même ordre, éteints au départ. Ce n'est pas une chaîne.
-3. **« Moi devant » est la fonction phare**, et tient en un geste : « ce mix me va ». namfoop défend ensuite ce mix.
-   Prévoir ce geste en jouant, un état marche ou arrêt, et une trace discrète de ce qu'il fait.
-   Bouger un niveau à la main doit rester possible : le nouveau réglage devient la référence.
+3. **« Moi devant » est la fonction phare.** Le geste qui fixe la référence, « ce mix me va » ou autre, se choisira à la
+   conception, après une étude du marché. Garder la place d'un état marche ou arrêt, d'une intensité, et d'une trace
+   discrète qui dit si namfoop agit ou attend. Bouger un niveau à la main reste toujours possible.
 4. **Aucun mot ne promet la sécurité.** On écrit « plafond » et « 3 dB de plus qu'au début », jamais « sans danger ».
 5. **Un modèle de branchement porte un guide** : les câbles, la phrase à dire au sondier, quoi faire si namfoop
    s'arrête. Il se relit à l'installation, pas sur scène.

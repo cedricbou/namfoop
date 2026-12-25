@@ -207,7 +207,28 @@ lisible » est la part de ses notes, en temps et en fréquence, qui ressort du r
 - **Pas encore testé** : le clic, qui suivra la règle de ma basse ; un concert, avec ses fuites dans les micros ; une
   écoute humaine.
 
-**Pour dégager aussi la voix**, du plus simple au plus lointain :
+**Une compression par bandes aide-t-elle la voix ?** Un peu, à condition de ne pas la laisser agir tout le temps. Mêmes
+morceaux, mais une mesure plus proche de l'oreille : elle compte ce qu'un son fort masque dans les bandes voisines et
+juste après lui. Ses pourcentages ne se comparent pas à ceux du tableau précédent.
+
+| Guitares et claviers +10 dB | Voix audible, sans boost | Voix audible, pendant le boost | Ma basse, pendant (57 % avant) |
+|---|---|---|---|
+| aujourd'hui | 53 % | 20 % | 39 % |
+| auto-gain lent, 12 bandes | 53 % | 21 % | 54 % |
+| compression rapide seule, permanente | **48 %** | 25 % | 59 % |
+| **auto-gain, plus compression rapide pendant le débordement** | 52 % | **25 %** | 57 % |
+| la même, plus appuyée | 52 % | 29 % | 61 % |
+
+- **Permanente, elle dégrade le mix réglé** : la voix y perd 5 points quand rien ne déborde.
+- **Enclenchée par le débordement, elle aide sans ce défaut.** Elle baisse les coups de guitare et relève un peu ce qui
+  passe entre eux.
+- **Appuyée, elle efface le solo** : le boost disparaît entièrement. À éviter par défaut.
+- **Le gain reste modeste.** La voix ne retrouve pas ses 53 %.
+
+Le traitement retenu devient : auto-gain lent, compression rapide seulement dans les bandes qui débordent, moi devant,
+plafond. La couleur que donne la compression reste à juger à l'oreille.
+
+**Pour dégager davantage la voix**, du plus simple au plus lointain :
 
 1. **La guitare sur une entrée à part**, dès 3 entrées. Sur sons synthétiques, le boost tombe à +2,5 dB et la voix ne
    perd que 1 dB.
@@ -221,6 +242,17 @@ lisible » est la part de ses notes, en temps et en fréquence, qui ressort du r
 ([Trackspacer](https://www.pluginboutique.com/products/3259-Trackspacer), extrait). Le mixage automatique en concert,
 piste par piste, est étudié depuis 2009 ([extrait](https://ieeexplore.ieee.org/document/5346498)). Je n'ai trouvé **aucun
 pédalier ni mélangeur personnel** qui le fasse pour le retour d'un musicien ; ma recherche n'est pas exhaustive.
+
+**Premier regard sur le marché**, à approfondir au moment de concevoir l'écran :
+
+- **La gêne est connue.** Un guitariste trouve son propre boost de solo « bien trop fort » dans ses ears, et 85 % de ses
+  concerts se font sans sondier. Les réponses lui disent de refaire son équilibre ; personne ne cite un outil qui s'en
+  charge ([lu, forum](https://forum.kemper-amps.com/forum/thread/58931-guitar-getting-to-darn-loud-at-solos-using-in-ear-monitoring/)).
+- **« More me » désigne un bouton, pas un automatisme** : tous les autres d'un côté, soi de l'autre
+  ([lu](https://www.soundonsound.com/reviews/hear-technologies-switch-back-plus)). Les applications de mix personnel
+  trouvées règlent toutes à la main (extrait).
+- **Vocal Rider donne trois idées d'écran** ([lu](https://www.soundonsound.com/reviews/waves-vocal-rider)) : une cible, des
+  bornes à ne pas dépasser, et un curseur qui bouge sous les yeux, avec un voyant qui dit s'il agit ou attend.
 
 ### Pourquoi un plafond ne suffit pas
 
@@ -366,6 +398,8 @@ n'ont pas de chaîne d'effets.
 | namfoop baisse seul ce qui déborde | **prise** : c'est l'enjeu de More me |
 | Moi et le clic toujours au-dessus, les autres toujours audibles, sans fatigue ; tant pis si le mix ne plairait pas à un auditeur | **prise** |
 | Le cas nominal est un seul retour mélangé ; recevoir un instrument à part est un bonus | **prise** |
+| « Moi devant » vaut la peine d'aller au bout ; l'extrait écouté correspond à l'idée | **prise** |
+| Le geste qui fixe le niveau de référence, « ce mix me va » ou autre | à la conception, après une étude du marché et de son UX |
 | Combien un solo peut dépasser avant d'être ramené | ouverte ; par défaut 2 dB par bande, à régler à l'oreille |
 
 ### Ce qui n'a pas pu être lu
