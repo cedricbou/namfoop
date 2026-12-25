@@ -5,25 +5,29 @@ d'enregistrement ? S'appuie sur les études [1](1-stereo-mix.md), [2](2-more-me.
 
 ## 1. La recommandation
 
-**Une seule boucle, très simple, au-dessus des sons, et rien de plus tant que l'usage ne le demande pas.** C'est
-l'option A du § 5. Elle vient après le mix de l'étude 1, dont elle est une source.
+**Ne pas le développer pour l'instant : une petite pédale de boucle, branchée après la carte son, rend déjà cet usage.** C'est l'option A du
+§ 5.
 
-- **Je joue, j'appuie, ça tourne.** J'enregistre une boucle, je la rejoue, je l'arrête, je joue par-dessus.
-- **Elle survit au changement de son.** La boucle garde le son avec lequel je l'ai jouée ; je passe à un autre pour jouer
-  par-dessus. Le Darkglass Anagram, un pédalier pour basse, et le Kemper font exactement cela.
-- **C'est une source du mix** : son niveau se règle sortie par sortie, comme le clic ou un micro.
-- **Elle a sa page, ouverte par le menu**, où ses deux switchs **partent à l'appui**. Les switchs de Jouer ne changent pas.
-- **Rien ne se garde.** Une boucle naît et meurt pendant qu'on joue.
+**L'usage réel, raconté par l'utilisateur** : à la maison, une petite pédale Boss. Il lance sa boîte à rythmes, empile des
+couches, et **change son son entre chaque couche**. Il va rarement plus loin.
 
-**Le conflit de geste a une solution, et elle tient en une règle : sur la page du looper, les switchs qui comptent ne portent
-aucun maintien.** Partir au lever du pied ferait perdre environ 180 ms à chaque reprise (§ 4). Sur le
-Quad Cortex Mini, un utilisateur juge le looper « inutilisable » pour cette seule raison.
+- **La même pédale se branche derrière namfoop** : sortie de la carte, pédale, ampli ou casque. Chaque couche garde le son avec lequel elle est
+  jouée, puisque la boucle est après. Le rythme et la boucle viennent du même appareil : rien ne glisse.
+- **Un looper sans couches ferait moins bien qu'elle.** La plus petite version qui serve dans namfoop est donc déjà une vraie fonction :
+  boucler, superposer, annuler la dernière couche, sur un rythme (option B).
+- **Ce que namfoop y ajouterait** : un appareil de moins, le son suivant au pied sans quitter la boucle, un niveau à part dans mes oreilles.
+  C'est du confort, à rouvrir après le mix si l'envie est là.
 
-**Ne pas le faire du tout reste raisonnable.** Une pédale de boucle branchée entre la sortie de la carte et la console rend le
-premier usage aujourd'hui, sans une ligne de code, et survit aussi au changement de son. namfoop y ajouterait un
-niveau à part dans mes oreilles, un appareil de moins et, plus tard, le calage sur l'horloge.
+**Ce que la refonte doit quand même permettre**, car le rattraper coûterait cher : **une page dont les switchs partent à l'appui, sans aucun maintien.**
+Partir au lever du pied ferait perdre environ 180 ms à chaque reprise (§ 4). Sur le Quad Cortex Mini, un utilisateur juge le
+looper « inutilisable » pour cette seule raison.
+
+**S'il se fait un jour**, la boucle est au-dessus des sons, comme sur le Darkglass Anagram et le Kemper : elle survit au changement de son, et c'est une
+source du mix. Rien ne se garde.
 
 ## 2. Ce que je peux faire avec ma carte
+
+Avec une pédale de boucle derrière une sortie, toutes les cartes suffisent. Avec un looper **dans** namfoop :
 
 | Carte | Ce que je peux faire | Ce que je ne peux pas faire |
 |---|---|---|
@@ -186,26 +190,32 @@ Le vrai arbitre de tempo de namfoop, nourri d'une horloge qui tremble de 1,5 ms 
 
 ## 5. Les trois options
 
-| | **A. Une boucle** | B. Des couches, calées sur l'horloge | C. Plusieurs boucles |
+| | **A. Ma pédale, derrière namfoop** | B. Des couches dans namfoop | C. Plusieurs boucles |
 |---|---|---|---|
-| Ce que j'y gagne | boucler, changer de son, jouer par-dessus | A, plus superposer, annuler la dernière couche, et tenir avec une boîte à rythmes | un couplet et un refrain, le rêve à la El Ten Eleven |
-| Ce qui manque | superposer ; le calage sur l'horloge | une deuxième boucle | rien |
-| Dépend de | mix par sortie | A, la mesure transmise au son, la latence de la carte | B, et plus de switchs |
-| À apprendre | deux switchs | un maintien de plus | un appareil dans l'appareil |
-| Verdict | **recommandée, et l'on s'arrête là** | **si A sert vraiment**, le calage d'abord | un autre produit |
+| Ce que j'y gagne | rythmes, couches, un son différent par couche, dès aujourd'hui | un appareil de moins, le son suivant au pied, un niveau par sortie | un couplet et un refrain, le rêve à la El Ten Eleven |
+| Ce qui manque | un niveau de boucle à part dans mes oreilles | une boîte à rythmes : namfoop n'a que son clic, ou une horloge MIDI externe | rien |
+| Dépend de | rien | mix par sortie, latence de la carte | B, et plus de switchs |
+| À apprendre | un branchement | trois switchs et un maintien | un appareil dans l'appareil |
+| Verdict | **recommandée** | **après le mix, si l'envie est là** | un autre produit |
 
-**A sert le premier usage seulement.** Le second, improviser avec une boîte à rythmes, commence avec le calage de B.
+**Une boucle sans couches est écartée** : elle ne sert ni l'usage raconté, ni mieux que la pédale.
 
-**Ce que A doit laisser possible** : une boucle est **une source parmi d'autres**, donc une liste et non une case unique ; une commande dit
+**Sur le clic de namfoop, une boucle ne glisse pas** : les deux comptent les mêmes échantillons. C'est le premier calage à faire ; l'horloge d'une
+boîte à rythmes externe vient ensuite. Le clic remplace mal un vrai rythme, et c'est la meilleure raison de garder la Boss.
+
+**Brancher la Boss** : l'entrée d'une RC-5 est prévue pour un niveau d'instrument (−20 dBu, [lu](https://www.boss.info/us/products/rc-5/)), une sortie
+de carte est plus forte. Baisser la sortie jusqu'à ce que la pédale ne sature pas ; modèle de l'utilisateur à confirmer.
+
+**Ce que B doit laisser possible** : une boucle est **une source parmi d'autres**, donc une liste et non une case unique ; une commande dit
 **quelle** boucle elle vise ; la page du looper n'est pas écrite pour un nombre fixe de switchs.
 
 ## 6. Les réponses au brief
 
-1. **La plus petite version utile ?** Enregistrer, jouer, arrêter. Superposer attend B.
+1. **La plus petite version utile ?** Enregistrer, superposer, annuler la dernière couche, jouer, arrêter. Sans les couches, elle ne sert pas.
 2. **Où prend-elle le son ?** Après la chaîne et après le volume de ma pédale d'expression : la boucle garde ce que j'ai joué, et la pédale
    n'agit plus sur elle. Elle rejoint les sorties par le mix. « Moi devant » ne la baisse pas : son niveau est celui que j'ai choisi.
    Avant la chaîne, c'est l'autre usage, **« rejouer ma phrase »** pour régler un son les mains libres : une étape à part.
-3. **Libre ou calée ?** Libre dans A. Dans B, **calée dès qu'une horloge bat ou que le clic est allumé**, libre sinon, et
+3. **Libre ou calée ?** **Calée dès qu'une horloge bat ou que le clic est allumé**, libre sinon, et
    l'écran le dit. La boucle ne donne jamais le tempo : c'est la boîte à rythmes qui mène. L'appui se rattache à la mesure la plus proche, même
    s'il arrive un peu après.
    namfoop ne sait où est le premier temps que si la boîte envoie **Start** ; sinon, taper le tempo une fois sur le 1 suffit.
@@ -229,15 +239,15 @@ seule.
 |---|---|---|---|---|
 | **Enregistrer**, puis fermer la boucle, qui joue | ① | ① | une touche | **à l'appui** |
 | **Jouer / Arrêter** | ② | ② | une touche | **à l'appui** ; à trois switchs, 50 ms après **[supposé]** |
-| **Son suivant** du morceau | ③ | ③ | la touche habituelle | au lever dans B, sans gêne |
+| **Son suivant** du morceau | ③ | ③ | la touche habituelle | au lever, sans gêne |
 | **Retour** à Jouer, la boucle continue | ④ | ② et ③ ensemble | Échap | au lever |
 | Menu | 4 tenu | par Retour | une touche | maintien |
-| *Dans B* : **superposer** | ① pendant qu'elle joue | ① | la même | **à l'appui** |
-| *Dans B* : **annuler la couche** | 3 tenu | 3 tenu | une touche | maintien, sans urgence |
+| **Superposer** | ① pendant qu'elle joue | ① | la même | **à l'appui** |
+| **Annuler la couche** | 3 tenu | 3 tenu | une touche | maintien, sans urgence |
 
-- **① ne détruit rien.** Pendant que la boucle joue, dans A, il ne fait rien. À l'arrêt, il commence une nouvelle prise ; l'ancienne reste
+- **① ne détruit rien.** Pendant que la boucle joue, il superpose. À l'arrêt, il commence une nouvelle prise ; l'ancienne reste
   jusqu'à ce que la nouvelle soit fermée.
-- **« Son suivant » est là pour ne pas sortir** : boucler, changer de son, jouer par-dessus, c'est ① ① ③.
+- **« Son suivant » est là pour ne pas sortir** : boucler, changer de son, ajouter une couche, c'est ① ① ③ ①. C'est l'usage raconté.
 - **Pas de double appui**, ni de maintien sur ① et ②.
 - **À trois switchs**, ② attend un instant pour savoir si ③ vient avec lui. C'est le coût connu des combinaisons
   ([ADR 0014](../adr/0014-commandes-gestes-liaisons.md)) ; ① n'en fait pas partie, et c'est lui qui compte.
@@ -256,22 +266,23 @@ le morceau y perdrait un son. **Écarté aussi : un geste de plus dans Jouer** ;
 
 ### Le découpage pressenti
 
+Seulement si l'option B est retenue un jour, après l'étape 1 de l'étude 1. Rien n'attend le looper.
+
 | | Ce que le bassiste y gagne | Crates |
 |---|---|---|
 | 1 | Rien d'audible : une boucle sait tourner sans clic, et un geste daté retrouve sa place dans le son (atelier) | `dsp`, `engine` |
-| 2 | Je boucle ma basse, je change de son, je joue par-dessus | `namfoop`, `engine` |
-| 3 | *Si l'envie est là* : je rejoue ma phrase dans la chaîne pour régler un son les mains libres | `engine`, `namfoop` |
-| 4 | *Si A sert* : ma boucle reste avec la boîte à rythmes | `engine`, `namfoop` |
-| 5 | *Si A sert* : je superpose, et j'annule la dernière couche | `dsp`, `namfoop` |
-
-**Tout attend l'étape 1 de l'étude 1**, le mix par sortie et son plafond. Rien d'autre n'attend le looper.
+| 2 | J'empile des couches, j'annule la dernière, je change de son entre deux, calé sur le clic si je l'allume | `namfoop`, `engine` |
+| 3 | Ma boucle reste avec une boîte à rythmes en MIDI | `engine`, `namfoop` |
+| 4 | *À part* : je rejoue ma phrase dans la chaîne pour régler un son les mains libres | `engine`, `namfoop` |
 
 **Les ADR.** Le [0014](../adr/0014-commandes-gestes-liaisons.md) gagne une règle : une commande qui se joue en rythme et s'entend tout de suite ne partage
 pas son switch avec un maintien. Le [0011](../adr/0011-midi-conventions-fractal.md) reçoit deux messages directs. Le
-[0008](../adr/0008-tempo-et-divisions.md) dira, pour l'étape 4, que le fil audio connaît aussi la mesure du morceau. La source « boucle »
+[0008](../adr/0008-tempo-et-divisions.md) dira, pour l'étape 3, que le fil audio connaît aussi la mesure du morceau. La source « boucle »
 entre dans l'ADR du mix annoncé par l'étude 1.
 
 ### Les essais matériels à demander
+
+**Sans attendre** : la Boss derrière la carte son, trois couches avec trois sons. Le niveau convient-il ? Que manque-t-il ?
 
 Au développement, avec des versions de test :
 
@@ -294,9 +305,10 @@ Au développement, avec des versions de test :
 | Sujet | Décision |
 |---|---|
 | C'est un nice to have ; le rêve ne dimensionne pas la première version | **prise** |
-| Le faire en petit (option A), après le mix, et s'arrêter là | ouverte ; par défaut oui |
+| L'usage à servir : des couches sur un rythme, un son différent par couche, à la maison | **posé** par l'utilisateur |
+| Garder la pédale derrière namfoop, et ne rien développer pour l'instant | ouverte ; par défaut oui |
 | Au morceau suivant, la boucle s'éteint ; au changement de son, elle continue | ouverte ; par défaut oui |
-| « Rejouer ma phrase » pour régler un son les mains libres | ouverte ; par défaut une étape à part, après la boucle |
+| « Rejouer ma phrase » pour régler un son les mains libres | ouverte ; par défaut une étape à part |
 
 ### Ce qui n'a pas pu être lu
 

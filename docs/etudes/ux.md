@@ -62,14 +62,14 @@ Tiré de l'[étude 3](3-expression.md). Cinq points :
 
 ## Le looper : à retenir dès le squelette
 
-Tiré de l'[étude 4](4-looper.md). Cinq points, dont le premier compte pour toute l'interface :
+Tiré de l'[étude 4](4-looper.md), qui conseille de **ne pas le développer pour l'instant**. Il s'agit de garder sa place. Cinq points, dont le premier compte pour toute l'interface :
 
 1. **Une page peut prendre les switchs, et y supprimer les maintiens.** Un switch qui porte un maintien part au lever : pour une boucle,
    c'est environ 180 ms de trou. La refonte garde donc la possibilité d'une page où ① et ② **partent à l'appui**, sans maintien,
    sans double appui et sans combinaison sur ①. Les switchs de Jouer, eux, ne changent pas.
 2. **Le looper est au-dessus des sons**, ni dans une chaîne ni dans un preset. C'est une source du mix.
-3. **Une ligne « Looper » dans le menu** ouvre sa page, qui ne se ferme pas seule : ① enregistrer et fermer la boucle, ② jouer et
-   arrêter, ③ son suivant, ④ retour à Jouer, 4 tenu le menu.
+3. **Une ligne « Looper » dans le menu** ouvre sa page, qui ne se ferme pas seule : ① enregistrer, fermer la boucle, puis superposer, ② jouer et
+   arrêter, ③ son suivant, 3 tenu annuler la couche, ④ retour à Jouer, 4 tenu le menu.
 4. **Une boucle qui tourne se voit partout**, sur la ligne des états de Jouer et pendant l'accordeur, sans prendre la place d'une alerte.
 5. **Changer de son ne l'arrête pas ; changer de morceau l'éteint**, d'où que vienne le changement.
 

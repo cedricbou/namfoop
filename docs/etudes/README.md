@@ -26,8 +26,7 @@ Ordre de réalisation proposé après les études 1 à 4 :
 2. le mix par sortie, puis More me, et « plus de moi » au pied ;
 3. les réglages d'effet vivants, puis la pédale sur un réglage du preset ; indépendants du mix, ils peuvent passer avant ;
 4. la stéréo de la chaîne ;
-5. le looper, en petit et si l'envie est toujours là ; il n'attend que le mix par sortie ;
-6. le reste.
+5. le reste. Le looper n'est pas prévu : une pédale de boucle derrière la carte son suffit ; à rouvrir après le mix.
 
 ## Le cadre commun
 
