@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Des lunes pour réglages</title>
+<meta name="claude:search" content="Maquette interactive de la chaîne d'effets de namfoop, un multi-effet de scène. Chaque effet est une capsule de plastique teinté, chaque réglage un orbe dont le remplissage donne la valeur. On tourne un réglage, on le relie au tempo ou à une pédale, on ajoute, déplace et range des effets, on compare lunes, planètes et billes. Ciel bleu nuit et couleurs franches, inspiré des emplacements reliés des jeux de rôle des années 90.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Rubik:wght@700;900&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--ttl:Rubik,system-ui,sans-serif;--ser:"Young Serif",Georgia,serif;--bg:hsl(233 76% 17%);--deep:hsl(233 76% 10%);--up:hsl(233 76% 29%);--ink:#fdf6e6;--soft:#d3d9f5}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font:400 clamp(32px,8.6vw,52px)/1.06 var(--ser);text-wrap:balance}h2{font:400 25px/1.2 var(--ser);margin-bottom:6px}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);padding:8px max(4vw,12px)}nav div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:1040px;margin:auto}
+section{padding:26px max(4vw,16px)}section>*{max-width:1040px;margin-inline:auto}.alt{background:var(--deep)}
+.hz{background:linear-gradient(hsl(var(--z) 24%),hsl(var(--z) 25%) 260px,var(--deep) 660px)}
+.lead{font-size:17px;margin-top:10px;padding-right:max(0px,100% - 62ch)}.say{color:var(--soft);margin-bottom:14px;padding-right:max(0px,100% - 62ch)}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--up);border:0;border-radius:14px;min-height:48px;padding:8px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[aria-pressed=true]{background:var(--key);color:#1a1008}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 90px}.row [data-mv]{flex:1 1 48px}.row [data-cut],.row [data-out]{flex:2 1 80px}.main{background:var(--ink);color:#1a1008}
+svg{display:block;width:100%;height:auto}
+.pl{background:linear-gradient(115deg,#fff4,#fff0 22%),color-mix(in srgb,var(--t) 80%,transparent);box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--k) 85%,#fff),inset -2px -2px 0 #0004;color:var(--ink)}
+.song{width:100%;display:grid;grid-template-columns:86px 1fr auto;gap:12px;align-items:center;text-align:left;padding:0 14px 0 0;overflow:hidden;font:900 18px/1.2 var(--ttl);border-radius:9px;margin-bottom:8px}.song svg{height:54px;-webkit-mask:linear-gradient(90deg,#000 62%,#0000);mask:linear-gradient(90deg,#000 62%,#0000)}
+.snd{margin-bottom:20px}
+/* la chaîne : une corde traverse les capsules */
+.ends{display:flex;justify-content:space-between;font-weight:600;color:var(--soft);margin-bottom:6px}
+.chain{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px 7px}.chain li{position:relative}.chain li:before{content:"";position:absolute;left:-8px;right:-8px;top:55px;height:4px;background:var(--ink)}
+.cap{position:relative;width:100%;height:122px;border-radius:13px;padding:9px 4px 7px;display:grid;justify-items:center;align-content:space-between;grid-template-rows:1fr auto;font-size:14px;overflow:hidden}
+.cap .in{display:grid;gap:3px;align-content:center;justify-items:center}.cap .in i{width:25px}.cap .in i.b{width:33px}
+.cap[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:0;color:var(--ink);font-weight:800}
+.off{background:repeating-linear-gradient(135deg,var(--up) 0 5px,var(--deep) 5px 11px);box-shadow:none;border:2px dashed var(--soft);color:var(--ink)}.off .in{opacity:.45}.cap u{text-decoration:none;background:var(--deep);border-radius:5px;padding:1px 4px}
+.open{margin-top:16px;border-radius:16px;padding:16px;position:relative}.open.off .orbs{opacity:.6}
+.top{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px}.top h3{font:400 29px/1.1 var(--ser)}.top span{font-weight:600}.open.off .top span{background:var(--deep);border-radius:6px;padding:0 8px}
+.orbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:460px}
+.orbs li{display:grid;justify-items:center;text-align:center}
+.orb{width:100%;max-width:108px;aspect-ratio:1;padding:7%;border-radius:50%;background:#0a0d2b!important;box-shadow:inset 0 4px 7px #000a,0 2px 0 #fff4;touch-action:pan-y;cursor:ew-resize}.orb[aria-pressed=true]{outline:4px solid var(--ink)}
+.orb i,.in i{display:block}.orb i{pointer-events:none}
+.lk{width:44px;min-height:0;height:58px;padding:0;background:none!important;display:grid;justify-items:center;grid-template-rows:14px 44px}.lk:before{content:"";width:8px;height:100%;background:#0a0d2b}.lk i{width:44px;height:44px;border-radius:50%;background:#0a0d2b;padding:6px;box-shadow:inset 0 3px 5px #000a,0 2px 0 #fff4}.lk.full:before{background:var(--ink)}
+.orbs strong{font-weight:600;line-height:1.2;margin-top:4px}.orbs b{font:900 19px/1.25 var(--ttl)}
+.win{margin-top:16px;padding:14px;border-radius:11px;background:var(--bg);display:grid;gap:12px}
+.win p{color:var(--soft)}.now{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font:900 32px/1.1 var(--ttl)}.now s:empty{display:none}.now s{text-decoration:none;font-size:20px;color:var(--soft)}.now small{font:600 16px Figtree,sans-serif;margin-left:auto}
+.turn{display:grid;grid-template-columns:54px 1fr 54px;gap:10px;align-items:center}.turn button{font-size:26px;padding:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:14px;border-radius:9px;background:linear-gradient(90deg,var(--key) var(--v),var(--deep) var(--v))}input::-moz-range-track{height:14px;border-radius:9px;background:linear-gradient(90deg,var(--key) var(--v),var(--deep) var(--v))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:var(--ink);border:0}input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--ink);border:0}
+.foot{background:#0a5d9900}.lab{font-weight:600;margin-bottom:6px}
+.res{display:flex;gap:8px;flex-wrap:wrap}.res button{display:flex;align-items:center;gap:8px;padding:8px 14px}.res .in{display:flex;gap:3px}.res .in i{width:20px}
+.far{aspect-ratio:16/9;max-width:560px;margin-left:0;padding:4%;border:8px solid #0b0b0d;border-radius:8px;display:grid;align-content:space-evenly;background:linear-gradient(100deg,hsl(var(--z) 30%),var(--bg) 80%)}.far .chain{gap:3%;grid-template-columns:repeat(var(--m),1fr)}.far li:before{top:46%;left:-12%;right:-12%}.far .cap{height:auto;aspect-ratio:3/5;border-radius:9px;padding:0;grid-template-rows:1fr;outline-width:3px}.far .in{width:100%;gap:2px}.far .in i{width:48%}.far .in i.b{width:66%}.far .chain{max-width:calc(var(--m)*78px)}.far strong{font:400 clamp(26px,7vw,42px)/1 var(--ser)}
+.rules{display:grid;gap:14px}.rules b{display:block;font:400 21px/1.25 var(--ser);color:var(--key)}
+footer{background:var(--deep);padding:22px max(4vw,16px) 40px;color:var(--soft);font-size:15px}footer p{max-width:1040px;margin:auto}
+@media(min-width:760px){.chain{grid-template-columns:repeat(var(--m),1fr)}.panel{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.win{margin-top:0}.rules{grid-template-columns:repeat(3,1fr);gap:28px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:p .3s ease-out}@keyframes p{from{transform:translateY(40px) scale(.9)}}.full.drop i{animation:d .25s ease-out}@keyframes d{from{transform:translateY(26px)}}}
+</style></head><body><nav aria-label="Déclinaisons"><div id="n"></div></nav>
+<main><section><h1>Tes réglages sont des lunes</h1><p class="lead" id="lead"></p></section>
+<section class="hz"><button class="song pl" data-song id="song"></button><div class="row snd" id="snd"></div>
+<div class="ends"><span>Ta basse ▸</span><span>▸ La sono</span></div><ul class="chain" id="chain"></ul><div id="open"></div></section>
+<section class="alt"><h2>La réserve</h2><p class="say">Un effet s'ajoute après celui qui est ouvert. Ranger le remet ici.</p><div class="res" id="res"></div></section>
+<section><h2>Vu de loin</h2><p class="say">Téléphone tenu à 40 cm : à peu près un écran de 15 pouces à 2 mètres.</p><div class="far"><strong id="fn"></strong><ul class="chain" id="far"></ul></div></section>
+<section class="alt"><h2>Du jeu à la scène</h2><p class="say">Ce qui vient de Final Fantasy VII, et ce que namfoop en fait.</p><ul class="rules"><li><b>Un orbe, un réglage</b>Dans le jeu, l'orbe donne un pouvoir. Ici il montre une valeur : plus il est plein, plus il y en a.</li><li><b>Deux places reliées</b>Dans le jeu, un orbe en transforme un autre. Ici le tempo ou ton pied prend la main sur un réglage.</li><li><b>Avant, après</b>Le jeu compare avant d'équiper. Ici l'ancienne valeur reste en pointillé jusqu'à OK.</li></ul></section></main>
+<footer><p>Morceaux, effets et valeurs inventés. Ce sont des fragments : la place des choses à l'écran se décide dans les ateliers UX. La pédale d'expression n'existe pas encore dans namfoop.</p></footer>
+<script>{
+// heure : nom, teinte et saturation du fond, teinte, couleur vive, haut et bas du ciel, sol, sol lointain
+const H=[['Aube','345 50%',345,'#ffb585','#6b4a9c','#ffb08a','#5a2350','#8a3a63'],['Plein jour','203 85%',203,'#7fd6ff','#2f8fe0','#c9efff','#2f9a5c','#58bd6f'],['Soir','305 46%',305,'#ff9fc8','#4a1f78','#ff8a8a','#2b0f45','#5a2270'],['Nuit','233 76%',233,'#f3c969','#0b1560','#3a6fb0','#060d3d','#16206e'],['Aurore','174 62%',174,'#8df2c4','#04263a','#1f9c86','#02181f','#0a4048']];
+const A=['Soleil','Lune','Planète','Comète','Étoile'],G=['Collines','Mer','Nuages'];
+const S=[{t:'Marée basse',h:1,a:0,g:2,b:88},{t:'Néon',h:2,a:2,g:0,b:112},{t:'Dernier métro',h:4,a:3,g:1,b:140},{t:'Ouverture',h:0,a:0,g:0,b:96},{t:'Le Phare',h:3,a:1,g:1,b:124}];
+let uid=0;
+const star=(x,y,R,r,n)=>Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n-Math.PI/2,k=i%2?r:R;return (x+k*Math.cos(a)).toFixed(1)+','+(y+k*Math.sin(a)).toFixed(1)}).join(' ');
+const cloud=(x,y,z,o=1)=>`<path transform="translate(${x} ${y}) scale(${z})" d="M0 20a13 13 0 0 1 9-24A20 20 0 0 1 46-9 15 15 0 0 1 60 20Z" fill="#fff" opacity="${o}"/>`;
+function sky(o){const h=H[o.h],u='u'+(++uid),v='v'+uid,day=o.h==1,L=day?'#fff3b8':'#fff0c4',D=day?'#ffc93c':o.h==4?'#8df2c4':o.h==2?'#ff9fa8':'#e9a848',f=`fill="url(#${v})"`;
+ const back=day?cloud(12,46,.7,.9)+cloud(140,30,.6,.8):Array.from({length:o.h==0?10:28},(_,i)=>`<circle cx="${(i*73+o.a*31)%197}" cy="${(i*41+o.a*57)%112}" r="${.6+(i%3)*.5}" fill="#fff6dc" opacity=".85"/>`).join('');
+ const veil=o.h==4?`<path d="M0 84Q46 18 96 64T200 26V70Q150 62 104 104T0 128Z" fill="#8df2c4" opacity=".35"/><path d="M0 60Q60 6 112 44T200 6V30Q150 34 110 74T0 90Z" fill="#b69cff" opacity=".35"/>`:'';
+ const low=o.g==1?112:o.a==0?122:74;
+ const astre=[`<circle cx="100" cy="${low}" r="40" ${f}/>${[...Array(9)].map((_,k)=>{const a=Math.PI+Math.PI*k/8,q=k%2?66:78;return `<path d="M${100+50*Math.cos(a)} ${low+50*Math.sin(a)}L${100+q*Math.cos(a)} ${low+q*Math.sin(a)}" stroke="${D}" stroke-width="5" stroke-linecap="round"/>`}).join('')}`,
+ `<circle cx="112" cy="70" r="42" ${f}/><g fill="${D}" opacity=".5"><circle cx="99" cy="60" r="8"/><circle cx="124" cy="82" r="11"/><circle cx="122" cy="54" r="5"/></g>`,
+ `<g transform="rotate(-18 100 76)"><circle cx="100" cy="76" r="37" ${f}/><path d="M37 70C10 84 40 94 100 92S190 84 163 70" fill="none" stroke="${L}" stroke-width="7" stroke-linecap="round"/></g>`,
+ `<path d="M36 128Q90 104 146 46L158 62Q112 118 36 128Z" fill="${L}" opacity=".55"/><circle cx="151" cy="54" r="18" ${f}/>`,
+ `<polygon points="${star(100,72,56,13,4)}" ${f}/><polygon points="${star(100,72,26,9,8)}" fill="${L}"/>`][o.a];
+ const sol=o.g==0?`<path d="M0 152Q50 118 104 146T200 132V200H0Z" fill="${h[7]}"/><path d="M0 174Q60 144 120 168T200 158V200H0Z" fill="${h[6]}"/>`
+ :o.g==1?`<path d="M0 138H200V200H0Z" fill="${day?'#1b6fb8':h[6]}"/>${[...Array(6)].map((_,k)=>`<path d="M${(o.a==3?125:o.a==1?86:74)+k*2} ${147+k*8}h${52-k*4}" stroke="${D}" stroke-width="3.4" stroke-linecap="round" opacity="${.95-k*.12}"/>`).join('')}`
+ :`<path d="M0 158Q50 146 100 156T200 150V200H0Z" fill="${h[6]}"/>`+(day?cloud(-6,146,1.15)+cloud(66,152,1.3)+cloud(140,144,1.2):`<g fill="${h[7]}">${cloud(-6,146,1.15).replace('#fff',h[7])+cloud(66,152,1.3).replace('#fff',h[7])+cloud(140,144,1.2).replace('#fff',h[7])}</g>`);
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="Pochette : ${A[o.a]}, ${H[o.h][0]}"><defs><linearGradient id="${u}" x2="0" y2="1"><stop stop-color="${h[4]}"/><stop offset=".74" stop-color="${h[5]}"/></linearGradient><linearGradient id="${v}" x2="1" y2="1"><stop stop-color="${L}"/><stop offset="1" stop-color="${D}"/></linearGradient></defs><rect width="200" height="200" fill="url(#${u})"/>${back}${veil}${astre}${sol}</svg>`}
+// plastique teinté de chaque heure
+const T=['#b5502c','#1a79ae','#b03a7a','#97650a','#157a66'],plc=o=>`--k:${H[o.h][3]};--t:${T[o.h]}`;
+const strip=o=>sky(o).replace('<svg','<svg preserveAspectRatio="xMidYMid slice"');
+const M=[['Lunes',"La phase donne la valeur : nouvelle lune à zéro, pleine lune au maximum."],['Planètes',"Un anneau donne la valeur, et la couleur dit la famille : force, grain, timbre, temps."],['Billes',"Du verre coloré qui se remplit. C'est la plus proche du jeu."]];
+const lin=(a,b,d,u)=>v=>(a+(b-a)*v).toFixed(d).replace('.',',').replace('-','−')+(u?' '+u:''),pc=lin(0,100,0,'%'),DIV=['1/16','1/8','1/8.','1/4','1/2'];
+// réglage : nom, écriture, valeur de 0 à 1, famille (0 force, 1 grain, 2 timbre, 3 temps), rôle, suit le tempo
+const K={gate:['Gate','Coupe le souffle entre les notes',[['Seuil',lin(-80,-20,0,'dB'),.46,0,'Plus il monte, plus il coupe tôt.'],['Relâche',lin(20,420,0,'ms'),.25,3,'Le temps que met la note à se fermer.']]],
+comp:['Comp','Rapproche les notes fortes des douces',[['Seuil',lin(-60,0,0,'dB'),.6,0,'Plus il descend, plus il agit.'],['Taux',lin(1,10,1,''),.33,1,'La fermeté : doux à gauche, serré à droite.'],['Mélange',pc,.7,0,'La part du son compressé.']]],
+fuzz:['Fuzz','Écrase et fait gronder',[['Grain',lin(0,10,1,''),.78,1,'Plus il monte, plus ça gronde.'],['Timbre',lin(0,10,1,''),.45,2,'Sombre à gauche, brillant à droite.'],['Mélange',pc,.6,0,'Garde du son clair pour ne pas perdre les graves.']]],
+amp:['Ampli','Donne le corps du son',[['Gain',lin(0,10,1,''),.62,1,"Plus il monte, plus l'ampli sature."],['Volume',lin(-12,12,0,'dB'),.38,0,'Le niveau à la sortie de l\'ampli.']]],
+cab:['Baffle','Le haut-parleur et son micro',[['Graves',lin(20,140,0,'Hz'),.2,2,'Retire ce qui est plus grave.'],['Aigus',lin(2,10,1,'kHz'),.5,2,'Retire ce qui est plus aigu.']]],
+cho:['Chorus','Dédouble et fait flotter',[['Vitesse',lin(.1,5,1,'Hz'),.16,3,'La vitesse du balancement.'],['Ampleur',pc,.4,1,"L'ampleur du balancement."],['Mélange',pc,.35,0,"La part de l'effet."]]],
+del:['Delay','Répète ce que tu joues',[['Temps',lin(50,1050,0,'ms'),.3,3,"L'écart entre deux répétitions.",1],['Retours',pc,.35,1,'Combien de fois ça se répète.'],['Mélange',pc,.18,0,'La part des répétitions.']]],
+rev:['Reverb','Place le son dans un lieu',[['Durée',lin(.2,8.2,1,'s'),.25,3,"Petite pièce à gauche, cathédrale à droite."],['Aigus',pc,.5,2,'La brillance du lieu.'],['Mélange',pc,.2,0,'La part du lieu.']]]};
+const mk=(id,on=[1,1,1])=>({id,on:[...on],v:K[id][2].map(p=>p[2]),l:K[id][2].map(()=>'')});
+let chain=[mk('gate'),mk('fuzz',[0,1,0]),mk('amp'),mk('cab'),mk('del')],mode=0,s=0,snd=1,i=2,j=0,foot=.7,pop=-1,drop=false;chain[4].l[0]='tempo';
+let kept=JSON.stringify(chain);
+const $=q=>document.querySelector(q),SN=['Clair','Fuzz','Velours'],on=e=>e.on[snd];
+// valeur entendue : la pédale balaie de 0 à la valeur réglée
+const live=(e,k)=>e.l[k]=='pied'?e.v[k]*foot:e.v[k];
+const say=(e,k,v)=>e.l[k]=='tempo'?DIV[Math.round(v*4)]:K[e.id][2][k][1](v);
+const old=(e,k)=>{const o=JSON.parse(kept).find(x=>x.id==e.id);return o&&o.l[k]==e.l[k]&&Math.abs(o.v[k]-e.v[k])>.004?o.v[k]:null};
+const FC=[['#ffe08a','#e09a1f'],['#ffb0a0','#e0567a'],['#a5e4ff','#2f86dd'],['#b4f7d2','#1f9f7c']];
+const term=(v,back)=>`A${(44*Math.abs(1-2*v)).toFixed(1)} 44 0 0 ${v<.5?1:0} 50 6`;
+function orb(e,k,big){const v=live(e,k),o=big?old(e,k):null,[c,d]=FC[K[e.id][2][k][3]],u='o'+(++uid),gr=(a,b)=>`<defs><radialGradient id="${u}" cx=".34" cy=".3" r=".85"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient><clipPath id="${u}c"><circle cx="50" cy="50" r="44"/></clipPath></defs>`;let m;
+if(mode==0)m=gr('#fffbe9','#f1d493')+`<circle cx="50" cy="50" r="44" fill="#3a4486"/><g clip-path="url(#${u}c)">${v>.985?`<circle cx="50" cy="50" r="44" fill="url(#${u})"/>`:v>.015?`<path d="M50 6A44 44 0 0 0 50 94${term(v)}Z" fill="url(#${u})"/>`:''}<g fill="#7a6a4a" opacity=".24"><circle cx="30" cy="38" r="9"/><circle cx="46" cy="66" r="12"/><circle cx="66" cy="34" r="7"/><circle cx="73" cy="62" r="6"/><circle cx="24" cy="62" r="5"/></g></g><circle cx="50" cy="50" r="44" fill="none" stroke="#aab4ee" stroke-width="${big?2:5}"/>${o==null?'':`<path d="M50 94${term(o)}" fill="none" stroke="#fff" stroke-width="7"/><path d="M50 94${term(o)}" fill="none" stroke="#15102c" stroke-width="4" stroke-dasharray="7 5"/>`}`;
+else if(mode==1){const A=x=>{const a=(135+270*x)*Math.PI/180;return (50+43*Math.cos(a)).toFixed(1)+' '+(50+43*Math.sin(a)).toFixed(1)},w=big?9:13;m=gr(c,d)+`<circle cx="50" cy="50" r="30" fill="url(#${u})"/><g clip-path="url(#${u}c)" fill="none" stroke="#fff" opacity=".35" stroke-width="5" stroke-linecap="round"><path d="M27 40Q46 48 66 39M31 62Q52 70 72 58"/></g><path d="M${A(0)}A43 43 0 1 1 ${A(1)}" fill="none" stroke="#3a4486" stroke-width="${w}" stroke-linecap="round"/>${v>.01?`<path d="M${A(0)}A43 43 0 ${v>.667?1:0} 1 ${A(v)}" fill="none" stroke="#fdf6e6" stroke-width="${w}" stroke-linecap="round"/>`:''}${o==null?'':`<circle cx="${A(o).split(' ')[0]}" cy="${A(o).split(' ')[1]}" r="5" fill="#15102c" stroke="#fff" stroke-width="2.5"/>`}`}
+else{const y=x=>94-88*x;m=gr(c,d)+`<circle cx="50" cy="50" r="44" fill="${d}" opacity=".3"/><g clip-path="url(#${u}c)"><path d="M0 ${y(v)}Q25 ${y(v)-(v>.02&&v<.98?6:0)} 50 ${y(v)}T100 ${y(v)}V100H0Z" fill="url(#${u})"/>${o==null?'':`<path d="M0 ${y(o)}H100" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/>`}</g><circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="${big?2.5:5}"/><path d="M20 40Q25 21 44 16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><circle cx="19" cy="52" r="3.6" fill="#fff" opacity=".85"/>`}
+return `<svg viewBox="0 0 100 100" aria-hidden="true">${m}</svg>`}
+const bead=l=>`<svg viewBox="0 0 32 32" aria-hidden="true">${l?`<circle cx="16" cy="16" r="15" fill="var(--key)"/>`:''}${l=='tempo'?'<path d="M19 6V21" stroke="#1a1008" stroke-width="3" stroke-linecap="round"/><ellipse cx="15.5" cy="22" rx="5" ry="3.8" fill="#1a1008"/>':l=='pied'?'<path d="M6 23H26L25 10 6 19Z" fill="#1a1008"/>':'<path d="M16 10V22M10 16H22" stroke="#d3d9f5" stroke-width="2.6" stroke-linecap="round"/>'}</svg>`;
+const caps=(far)=>chain.map((e,x)=>{const o=on(e),nm=K[e.id][0],inn=`<span class="in">${e.v.map((_,k)=>`<i class="${e.v.length<3?'b':''}" data-o="${x},${k}">${orb(e,k)}</i>`).join('')}</span>`;return far?`<li><div class="cap ${o?'pl':'off'}" ${x==i?'aria-pressed="true"':''}>${inn}</div></li>`:`<li class="${x==pop?'pop':''}"><button class="cap ${o?'pl':'off'}" data-i="${x}" aria-pressed="${x==i}" aria-label="${x+1}, ${nm}${o?'':', coupé'}">${inn}<span>${o?nm:`<u>${nm}</u>`}</span></button></li>`}).join('');
+function head(){const e=chain[i];$('#fn').textContent=K[e.id][2][j][0]+' '+say(e,j,live(e,j))}
+function win(){const e=chain[i],p=K[e.id][2][j],o=old(e,j),l=e.l[j],dirty=JSON.stringify(chain)!=kept;
+$('#win').innerHTML=`<div><h3 style="font:900 21px/1.2 var(--ttl)">${p[0]}</h3><p>${p[4]}</p></div><div class="now"><s id="was"></s><span id="is"></span><small id="how"></small></div>
+<div class="turn"><button data-step="-1" aria-label="Baisser">−</button><input id="val" type="range" min="0" max="100" aria-label="${p[0]}" value="${e.v[j]*100}"><button data-step="1" aria-label="Monter">+</button></div>
+<div><div class="lab">Relier à</div><div class="row">${[['','Rien'],...(p[5]?[['tempo','Tempo']]:[]),['pied','Pédale']].map(q=>`<button data-l="${q[0]}" aria-pressed="${l==q[0]}">${q[1]}</button>`).join('')}</div></div>
+${l=='pied'?`<label class="foot"><span class="lab">Essaie avec ton pied : talon à gauche, pointe à droite</span><input id="ped" type="range" min="0" max="100" value="${foot*100}"></label>`:''}
+<div class="row"><button data-undo ${dirty?'':'disabled'}>Annuler</button><button class="main" data-ok ${dirty?'':'disabled'}>OK</button></div>`;vals()}
+// met à jour orbes et valeurs sans refaire les boutons : un glissement n'est pas interrompu
+function vals(){const e=chain[i],o=old(e,j),l=e.l[j];document.querySelectorAll('[data-o]').forEach(n=>{const [x,k,b]=n.dataset.o.split(',');n.innerHTML=orb(chain[x],+k,b)});
+document.querySelectorAll('[data-t]').forEach(n=>{n.textContent=say(e,+n.dataset.t,live(e,+n.dataset.t))});
+$('#was').textContent=o==null?'':say(e,j,o)+' →';$('#is').textContent=say(e,j,live(e,j));$('#how').textContent=l=='pied'?'de '+say(e,j,0)+' à '+say(e,j,e.v[j]):l=='tempo'?'suit '+S[s].b+' à la minute':o==null?'':e.v[j]>o?'▲ plus':'▼ moins';
+const r=$('#val');r.value=e.v[j]*100;r.style.setProperty('--v',e.v[j]*100+'%');r.setAttribute('aria-valuetext',say(e,j,e.v[j]));const q=$('#ped');q?.style.setProperty('--v',foot*100+'%');
+const d=JSON.stringify(chain)!=kept;$('[data-undo]').disabled=!d;$('[data-ok]').disabled=!d;head()}
+function draw(){uid=0;i=Math.min(i,chain.length-1);const e=chain[i],q=K[e.id];j=Math.min(j,q[2].length-1);const o=S[s],R=document.documentElement.style;R.setProperty('--z',H[o.h][1]);R.setProperty('--key',H[o.h][3]);R.setProperty('--k',H[o.h][3]);R.setProperty('--t',T[o.h]);
+$('#n').innerHTML=M.map((x,k)=>`<button data-v="${k}" aria-pressed="${k==mode}">${x[0]}</button>`).join('');$('#lead').innerHTML=`<b>${M[mode][0]}.</b> ${M[mode][1]} Glisse un orbe de gauche à droite pour le tourner.`;
+$('#song').innerHTML=strip(o)+`<span>${o.t}</span><span aria-label="Morceau suivant">▲</span>`;$('#snd').innerHTML=SN.map((x,k)=>`<button data-snd="${k}" aria-pressed="${k==snd}">${k+1} ${x}</button>`).join('');
+const n=chain.length;for(const c of ['#chain','#far']){$(c).style.setProperty('--n',n<6?n:Math.ceil(n/2));$(c).style.setProperty('--m',n)}
+$('#chain').innerHTML=caps();$('#far').innerHTML=caps(1);
+$('#open').innerHTML=`<div class="open ${on(e)?'pl':'off'}"><div class="top"><h3>${q[0]}</h3><span>${on(e)?q[1]:'Coupé dans le son '+SN[snd]}</span></div><div class="panel"><div><ul class="orbs">${q[2].map((p,k)=>`<li><button class="orb" data-j="${k}" aria-pressed="${k==j}" aria-label="${p[0]}"><i data-o="${i},${k},1"></i></button><button class="lk${e.l[k]?' full':''}${drop&&k==j?' drop':''}" data-lk="${k}" aria-label="${p[0]} : ${e.l[k]=='pied'?'relié à la pédale':e.l[k]?'relié au tempo':'emplacement libre'}"><i>${bead(e.l[k])}</i></button><strong>${p[0]}</strong><b data-t="${k}"></b></li>`).join('')}</ul></div><div class="win" id="win"></div></div>
+<div class="row" style="margin-top:14px"><button data-mv="-1" ${i?'':'disabled'} aria-label="Avancer dans la chaîne">◀</button><button data-mv="1" ${i<n-1?'':'disabled'} aria-label="Reculer dans la chaîne">▶</button><button data-cut>${on(e)?'Couper':'Allumer'}</button><button data-out ${n>1?'':'disabled'}>Ranger</button></div></div>`;
+const rest=Object.keys(K).filter(k=>!chain.some(c=>c.id==k));$('#res').innerHTML=rest.map(k=>{const c=mk(k);return `<button class="pl" data-add="${k}"><span class="in">${c.v.map((_,z)=>`<i>${orb(c,z)}</i>`).join('')}</span>+ ${K[k][0]}</button>`}).join('')||'<p>Tout est dans la chaîne.</p>';
+win();pop=-1;drop=false}
+let drag=null,moved=false;const clamp=v=>Math.max(0,Math.min(1,v));
+document.addEventListener('pointerdown',ev=>{moved=false;const b=ev.target.closest('.orb');if(!b)return;j=+b.dataset.j;document.querySelectorAll('.orb').forEach((n,k)=>n.setAttribute('aria-pressed',k==j));win();drag={x:ev.clientX,v:chain[i].v[j]}});
+document.addEventListener('pointermove',ev=>{if(!drag)return;const d=ev.clientX-drag.x;if(!moved&&Math.abs(d)<5)return;moved=true;chain[i].v[j]=clamp(drag.v+d/200);vals()});
+for(const n of ['pointerup','pointercancel'])document.addEventListener(n,()=>{drag=null});
+document.addEventListener('input',ev=>{const x=ev.target;if(x.id=='val')chain[i].v[j]=x.value/100;else if(x.id=='ped')foot=x.value/100;vals()});
+document.addEventListener('keydown',ev=>{const b=ev.target.closest?.('.orb');if(b&&/^Arrow/.test(ev.key)){ev.preventDefault();j=+b.dataset.j;chain[i].v[j]=clamp(chain[i].v[j]+(/Right|Up/.test(ev.key)?.02:-.02));vals()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const [k,v]=Object.entries(b.dataset)[0],e=chain[i];if(k=='j'&&moved)return;
+if(k=='step'){e.v[j]=clamp(e.v[j]+v*(e.l[j]=='tempo'?.25:.02));return vals()}
+({v(){mode=+v},song(){s=(s+1)%S.length},snd(){snd=+v},i(){i=+v;j=0},j(){j=+v},lk(){j=+v;const p=K[e.id][2][j],o=['',...(p[5]?['tempo']:[]),'pied'];link(o[(o.indexOf(e.l[j])+1)%o.length])},l(){link(v)},
+mv(){const t=i+ +v;[chain[i],chain[t]]=[chain[t],chain[i]];i=t},cut(){e.on[snd]=e.on[snd]?0:1},out(){chain.splice(i,1);i=Math.max(0,i-1);j=0},add(){chain.splice(i+1,0,mk(v));i++;j=0;pop=i},undo(){const id=e.id;chain=JSON.parse(kept);i=Math.max(0,chain.findIndex(c=>c.id==id))},ok(){kept=JSON.stringify(chain)}})[k]?.();
+draw();document.querySelector(`[data-${k}${v?`="${v}"`:''}]`)?.focus({preventScroll:true})});
+// une seule pédale : la brancher ici la débranche ailleurs
+function link(l){if(l=='pied')for(const c of chain)c.l=c.l.map(x=>x=='pied'?'':x);chain[i].l[j]=l;drop=!!l}
+draw()
+}</script></body></html>
