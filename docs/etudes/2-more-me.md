@@ -3,6 +3,8 @@
 **La question.** Comment un musicien s'entend-il bien, longtemps et sans danger, en recevant le mix de la
 console et en y ajoutant lui-même sa basse ? S'appuie sur l'[étude 1](1-stereo-mix.md).
 
+**Étude validée.** Les essais en vrai se feront pendant le développement, avec des versions de test de namfoop.
+
 ## 1. La recommandation
 
 **Un mix qui se tient tout seul : moi et le clic toujours devant, les autres toujours audibles, sans que le niveau
@@ -233,6 +235,20 @@ plafond.
 aussi tranché environ 2 fois sur 100. Portée du test : une personne, deux morceaux, le passage boosté seulement, sans
 jouer en même temps.
 
+**Les réglages de la version choisie**, point de départ du développement, sur des blocs de 64 échantillons à 48 kHz :
+
+| Étage | Bandes | Mesure | Baisse / remontée | Liberté | Ratio | Relève au plus |
+|---|---|---|---|---|---|---|
+| Auto-gain lent | 12, de 60 Hz à 10 kHz, espacées régulièrement en octaves | 300 ms | 50 / 600 ms | 2 dB | 6:1 | 0 |
+| Compression rapide | les mêmes | 6 ms | 3 / 60 ms | 0 dB | 4:1 | 6 dB |
+| Moi devant | tout le retour | 400 ms, basse 1,5 s | 50 / 600 ms | 1 dB | | 0, et 9 dB de baisse au plus |
+
+- Le niveau habituel de chaque bande est sa puissance moyenne pendant le mix réglé, ici 7 secondes.
+- L'action de la compression rapide suit la baisse de l'auto-gain dans la même bande : nulle à 0 dB, entière à partir
+  de 4 dB.
+- Les gains passent par des filtres en cloche en série, neutres au repos, donc sans retard.
+- Pour « Moi devant », le niveau de ma basse est gardé en mémoire quand elle se tait.
+
 **Pour dégager davantage la voix**, du plus simple au plus lointain :
 
 1. **La guitare sur une entrée à part**, dès 3 entrées. Sur sons synthétiques, le boost tombe à +2,5 dB et la voix ne
@@ -382,8 +398,9 @@ n'ont pas de chaîne d'effets.
 2. **iTwo, bouton Mixer** : fait-il passer l'AUX quand namfoop est arrêté, et dans quelle sortie ?
 3. **Arrêter namfoop, puis débrancher la carte**, ears posés sur la table : silence, claquement ou bruit ?
 4. **Le vrai retard de la copie**, avec la console du groupe.
-5. **Un vrai retour de répétition enregistré**, l'AUX sur une piste et la basse sur l'autre : c'est exactement ce que
-   recevra namfoop, et l'iTwo suffit. Avec des boosts et des refrains. C'est l'essai qui compte le plus.
+5. **« Moi devant » en répétition, avec une version de test de namfoop.** C'est l'essai qui compte le plus. Les
+   répétitions sont courtes : la version de test doit se comparer d'un geste, avec et sans traitement, et pouvoir
+   enregistrer le retour et la basse tels qu'ils entrent, pour régler ensuite à la maison.
 6. **À l'oreille, à bas volume** : EQ des ears et blend wet / DI, sur une répétition entière.
 
 ### Ce qu'on ne fera pas
@@ -405,6 +422,7 @@ n'ont pas de chaîne d'effets.
 | Le cas nominal est un seul retour mélangé ; recevoir un instrument à part est un bonus | **prise** |
 | « Moi devant » vaut la peine d'aller au bout ; l'extrait écouté correspond à l'idée | **prise** |
 | Auto-gain lent, plus compression par bandes pendant le débordement | **prise**, sur mesure et écoute à l'aveugle |
+| Les essais en vrai se font pendant le développement, avec des versions de test | **prise** |
 | Le geste qui fixe le niveau de référence, « ce mix me va » ou autre | à la conception, après une étude du marché et de son UX |
 | Combien un solo peut dépasser avant d'être ramené | ouverte ; par défaut 2 dB par bande, à régler à l'oreille |
 
