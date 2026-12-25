@@ -20,13 +20,14 @@ L'ordre suit l'influence sur l'interface, pas l'ordre de réalisation.
 | 5 | [Captures IR et NAM](5-captures.md) | faible, un parcours à part | bienvenu, faible priorité |
 | 6 | [Banc d'essai et DSL d'effets](6-banc-dsl.md) | presque nulle | atelier |
 
-Ordre de réalisation proposé après les études 1 à 3 :
+Ordre de réalisation proposé après les études 1 à 4 :
 
 1. la pédale de volume, qui ne dépend de rien ;
 2. le mix par sortie, puis More me, et « plus de moi » au pied ;
 3. les réglages d'effet vivants, puis la pédale sur un réglage du preset ; indépendants du mix, ils peuvent passer avant ;
 4. la stéréo de la chaîne ;
-5. le reste.
+5. le looper, en petit et si l'envie est toujours là ; il n'attend que le mix par sortie ;
+6. le reste.
 
 ## Le cadre commun
 

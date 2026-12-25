@@ -60,6 +60,19 @@ Tiré de l'[étude 3](3-expression.md). Cinq points :
 5. **Se déclarer en bougeant** : « Balance ta pédale du talon à la pointe ». Ni numéro ni courbe à saisir. Cela se fait dans
    Réglages ; choisir ce qu'elle tient se fait sur la ligne du réglage.
 
+## Le looper : à retenir dès le squelette
+
+Tiré de l'[étude 4](4-looper.md). Cinq points, dont le premier compte pour toute l'interface :
+
+1. **Une page peut prendre les switchs, et y supprimer les maintiens.** Un switch qui porte un maintien part au lever : pour une boucle,
+   c'est environ 180 ms de trou. La refonte garde donc la possibilité d'une page où ① et ② **partent à l'appui**, sans maintien,
+   sans double appui et sans combinaison sur ①. Les switchs de Jouer, eux, ne changent pas.
+2. **Le looper est au-dessus des sons**, ni dans une chaîne ni dans un preset. C'est une source du mix.
+3. **Une ligne « Looper » dans le menu** ouvre sa page, qui ne se ferme pas seule : ① enregistrer et fermer la boucle, ② jouer et
+   arrêter, ③ son suivant, ④ retour à Jouer, 4 tenu le menu.
+4. **Une boucle qui tourne se voit partout**, sur la ligne des états de Jouer et pendant l'accordeur, sans prendre la place d'une alerte.
+5. **Changer de son ne l'arrête pas ; changer de morceau l'éteint**, d'où que vienne le changement.
+
 ## Structure
 
 | À prévoir | Statut | Étude |
@@ -102,8 +115,12 @@ Tiré de l'[étude 3](3-expression.md). Cinq points :
 | Elle a une valeur talon et une valeur pointe : sur ce que la pédale tient, la ligne propose ces deux valeurs au lieu de − + | étudié | 3 |
 | Un réglage tenu par une pédale porte une marque, et sa valeur bouge seule ; l'écran suit, il ne commande pas | étudié | 3 |
 | « Ignorer la pédale » a sa ligne dans le menu de Jouer : toutes les valeurs enregistrées reviennent | étudié | 3 |
-| Le looper a un état toujours visible, et survit au changement de son | supposé | 4 |
-| **Un geste de looper agit à l'appui, pas au lever du pied** : un switch qui porte aussi un maintien ne convient pas sans précaution | supposé | 4 |
+| Le looper est au-dessus des sons : une boucle continue au changement de son, et s'éteint au changement de morceau | étudié | 4 |
+| Le looper a un état toujours visible : vide, enregistre, joue, arrêté ; avec la durée ou le nombre de mesures | étudié | 4 |
+| **Une commande jouée en rythme, qui s'entend aussitôt, part à l'appui** : sa page ne lui donne ni maintien, ni double appui | étudié | 4 |
+| Sa page se joue à quatre switchs, à trois combinables, ou au clavier seul ; un pédalier plus grand déclenche ses commandes sans l'ouvrir | étudié | 4 |
+| Le son suivant du morceau se joue depuis la page du looper, sans en sortir | étudié | 4 |
+| L'écran dit si la boucle est libre ou calée sur l'horloge, et si elle ne l'est plus | étudié, pour plus tard | 4 |
 
 ## Les parcours à part
 
