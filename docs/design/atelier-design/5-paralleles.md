@@ -9,7 +9,7 @@ Comment montrer et construire un son qui passe par plusieurs chemins à la fois 
 2. **Une chaîne se comprend d'un coup d'œil** si elle va toujours de gauche à droite, sans jamais revenir au début.
 3. **À la basse, un besoin domine** : garder le grave intact pendant qu'on traite l'aigu. C'est le cas réel.
 4. **On se perd surtout après avoir construit** : le volume saute, un effet coupé laisse passer le son direct.
-5. **Recommandation** : la corde qui se dédouble, et l'horizon pour séparer le grave de l'aigu. Le duo ne tient pas sur le cas réel.
+5. **Retenu** : la corde, avec l'horizon réduit à une fine tranche, et une carte de toute la chaîne (§ 7). Le duo est écarté.
 
 **Poids des preuves.** **[lu]** : page ouverte. **[extrait]** : résumé de moteur de recherche, page non
 ouverte. **[rapporté]** : dit par l'utilisateur. **[supposé]** : notre lecture. Les nombres comptent des
@@ -46,7 +46,7 @@ contraire, l'alignement sur la basse en direct devrait l'annuler [supposé, d'ap
 |---|---|---|---|---|---|
 | **Quad Cortex** [lu, [manuel](https://neuraldsp.com/manual/quad-cortex)] | glisser un bloc vers la rangée du dessous, ou appui long sur une case vide | deux jetons, S et M : balance, A/B ou crossover ; niveau de chaque chemin, phase, niveau de sortie | grille de 4 rangées ; un seul parallèle par paire de rangées | réglages sur la moitié basse de l'écran | pas tel quel : une séparation par paire de rangées |
 | **Helix Stadium** [lu, [manuel](https://manuals.line6.com/en/helix-stadium/v1.5/signal-path-routing)] | glisser un bloc vers le bas ; vider la branche la fait disparaître | un rond à la séparation, un rond à la jonction, qu'on touche ou qu'on déplace | ligne qui descend et remonte ; plusieurs parallèles à la suite | sur un Helix, on confie à un switch le niveau de la branche [lu, [forum](https://line6.com/support/topic/61924-hx-stomp-xl-issue-with-parallel-mode)] | parallèles à la suite, oui ; l'un dans l'autre, non trouvé |
-| **Darkglass Anagram** (basse) [lu, [manuel](https://api.darkglass.com/static/Anagram-Manual.pdf)] | poser un bloc *Split*, puis un bloc *Merge* | *1 Lo / 2 Hi* et une fréquence ; *Blend* et niveau de sortie | deux rangées de 12 blocs | écran en bandeau : on ne voit pas toute la chaîne [extrait, TalkBass] | non : une seule séparation [extrait] |
+| **Darkglass Anagram** (basse) [lu, [manuel](https://api.darkglass.com/static/Anagram-Manual.pdf)] | poser un bloc *Split*, puis un bloc *Merge* | *1 Lo / 2 Hi* et une fréquence ; *Blend* et niveau de sortie | deux rangées de 12 blocs, de gauche à droite, sans retour ; on fait défiler au doigt | écran en bandeau : on ne voit pas toute la chaîne [extrait, TalkBass] ; aucune vue d'ensemble trouvée dans le manuel | non : une seule séparation [extrait] |
 | **Fractal FM3** [lu, [manuel](https://www.fractalaudio.com/downloads/manuals/FM3/FM3-Owners-Manual.pdf)] | tirer des câbles virtuels de case en case, remplir les vides | un niveau par entrée d'un bloc *Mixer* [extrait] | grille libre ; une vue *Zoom* pour la voir en entier | se règle aux boutons, case par case | oui, la grille est libre |
 | **Boss GX-100** [lu, [guide](https://static.roland.com/manuals/gx-100_parameter_v200/en-US/9138023596031115.html)] | glisser une icône : séparation et jonction arrivent ensemble | balance A/B ; filtre ou **force du jeu** par chemin | deux chemins, A et B | un switch peut choisir A ou B [supposé] | non ; oui sur le GT-1000, une séparation dans une autre [lu, [essai](https://www.guitarworld.com/gear/review-boss-gt-1000-guitar-effects-processor)] |
 | **Kemper** [lu, [article](https://www.kemper-amps.com/news/18/KEMPER_PROFILER_is_hitting_rock_bottom_for_that_perfect_bass_Rig)] | allumer *Parallel Path*, fait pour la basse | un seul réglage de mélange | rien à dessiner : la place est fixe | aucun chemin à lire | non |
@@ -152,7 +152,6 @@ son direct », « deux amplis ». Le détail vient après.
   **épaisseur** dit son niveau, avec le nombre écrit. Un brin sans effet porte « son direct » ; un brin coupé est rompu.
 - **Les six gestes** : toucher la corde ajoute à cet endroit ; glisser un effet dessous crée le brin ; le vider le défait.
 - **Sur le cas réel** : tout y est, dans l'ordre, sans retour en arrière.
-- **Contre** : la plus proche du marché ; trois ou quatre brins seront serrés sur un téléphone ; ne montre pas le grave et l'aigu.
 
 ### B · L'horizon
 
@@ -160,26 +159,28 @@ son direct », « deux amplis ». Le détail vient après.
 - **L'image** : le ciel du morceau, coupé par son horizon. Dessous, la terre : le grave. Dessus, le ciel : l'aigu. On **monte ou descend
   l'horizon** pour choisir où couper. Trois ou quatre bandes font des couches : terre, mer, nuages, ciel.
 - **Sur le cas réel** : le grave et l'aigu se voient avant de lire, mais il faut la corde de A dans le ciel pour les deux effets.
-- **Contre** : ne vaut que pour les bandes. Le mot et la fréquence restent écrits, car le ciel change avec le morceau.
-- **Pourquoi pas la lumière du disque** : il marque ce qui joue, et rien d'autre ; et des couleurs par bande se
-  confondraient avec les familles de réglages.
 
 ### C · Le duo
 
 - **L'émotion** : *je suis seul, et nous sonnons à deux.*
-- **L'image** : un panneau par chemin, côte à côte, avec un nom, un niveau et un bouton Couper.
-- **Sur le cas réel** : elle casse. L'EQ commune aux deux effets n'a pas de place naturelle, et l'ordre se perd.
-- **Pour** : les niveaux ensemble, lisibles de loin. À garder comme **vue de dosage**, pas comme vue de la chaîne.
+- Un panneau par chemin. **Écarté** : l'EQ commune aux deux effets n'y a pas de place, et l'ordre se perd.
 
-**Écarté : les matérias reliées.** Dans la démo, un emplacement relié veut dire « confié au tempo ou à la pédale » ;
-le même signe pour « en parallèle » aurait deux sens.
+## 7. La corde, la tranche et la carte
 
-## 7. Recommandation
+Maquette à manipuler : [`5-horizon.html`](5-horizon.html). L'utilisateur trouve A et B plus faciles à comprendre ; il découpe souvent en
+trois, et trouve le bloc du paysage trop gros sur une longue chaîne.
 
-**A pour toute la chaîne, B pour la séparation du grave et de l'aigu.** Le cas réel a besoin des deux : le ciel et la terre
-donnent le coup d'œil, la corde donne l'ordre et les gestes. De C, garder les niveaux côte à côte.
+- **La tranche** : au repos, l'horizon est une bande fine, comme la tranche du boîtier de CD. Deux à quatre couches, l'aigu
+  en haut, le grave en bas, la fréquence écrite à chaque coupure. La corde sort de chaque couche.
+- **Le paysage ne s'ouvre que pour régler** : toucher la tranche, tirer une ligne ou presser − et +. Ajouter une bande la crée vide
+  (« son direct ») ; seule une bande vide se retire, pour ne jamais perdre un effet.
+- **Le nom de la bande reste au bord gauche** quand la chaîne défile : on sait toujours si l'on est dans le grave ou l'aigu.
+- **La carte** : la même chaîne en petit, au-dessus, avec un cadre sur la partie visible. Toucher saute à l'effet ; glisser
+  fait défiler. Elle n'apparaît que si la chaîne dépasse l'écran : le cas réel tient en entier, même sur téléphone.
+- **Glisser la chaîne ne déplace jamais un effet**. Sur l'Anagram, un essai raconte des déplacements involontaires en faisant défiler
+  ([Guitar World](https://www.guitarworld.com/gear/multi-effect-pedals/darkglass-anagram-review), lu, un auteur).
 
-**À éprouver en premier** : le cas réel sur téléphone et en 1024 × 600, compris sans explication ; puis les six gestes, chronométrés.
+**Reste à dessiner** : les six gestes. **À éprouver** : la carte à deux mètres, où elle montre la forme et pas les noms.
 
 **Ce qui demanderait un changement de namfoop** : un parallèle dans une branche, deux niveaux au plus ; entendre un réglage pendant
 qu'on le tourne ; couper ou doser une branche au pied ; un niveau de sortie, après la mesure du § 1.
@@ -195,4 +196,4 @@ qu'on le tourne ; couper ou doser une branche au pied ; un niveau de sortie, apr
 
 - **Cas réel et six gestes** : donnés par l'utilisateur ; ils servent de banc d'essai.
 - **Tactile, souris et clavier** à égalité de simplicité ; le pied sans écran tactile passe après. Demande de l'utilisateur.
-- **Le choix entre les trois idées** : en attente.
+- **A et B** retenues, trois bandes au moins, pas de gros bloc : demande de l'utilisateur. **La tranche et la carte** : proposées, à valider.
