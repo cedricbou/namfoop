@@ -36,6 +36,7 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Une chaîne à plusieurs chemins est une **corde** qui se dédouble et se rejoint, de gauche à droite ; l'**horizon** y devient une fine tranche de 2 à 4 bandes, qui s'ouvre pour régler : [`5-horizon.html`](5-horizon.html), étude dans [`5-paralleles.md`](5-paralleles.md) | choix de l'utilisateur ; le grand paysage était trop lourd |
 | Les blocs restent debout ; une carte apparaît si la chaîne dépasse l'écran ; les niveaux s'allument au bord des blocs pendant un contrôle : [`5-maquette.md`](5-maquette.md) | choix de l'utilisateur ; une lumière dans tout le bloc était trop vive |
 | Les six gestes de répétition se font en deux ou trois actions, avec Annuler ; on ajoute par le « + » de la branche touchée | l'utilisateur modifie ses chaînes en répétition, et vise la simplicité d'une grille tactile |
+| Déplacer un effet : maintenir puis glisser au doigt, glisser à la souris, ou « Déplacer » puis toucher une place ; faire défiler ne déplace rien | choix de l'utilisateur ; évite les déplacements involontaires |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
@@ -49,7 +50,7 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Que change un thème : les images et les couleurs seulement, ou aussi les icônes ? | étape 5 |
 | La « Grille » reste-t-elle au choix, à côté d'Horizon et du Livret ? | étape 4, avec l'UX |
 | Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
-| Déplacer un effet, doser les voies, choisir dans une grande bibliothèque : quels gestes ? | version finale, avec l'UX |
+| Doser les voies, choisir dans une grande bibliothèque : quels gestes ? | version finale, avec l'UX |
 | Un parallèle dans une branche : demande un changement du moteur, refusé par l'[ADR 0006](../../adr/0006-chaine-en-blocs-et-parallele.md) | avant de construire la fenêtre |
 | La lumière de scène suffit-elle dans une salle noire, et à deux mètres ? | étape 4, sur un vrai écran |
 | Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
