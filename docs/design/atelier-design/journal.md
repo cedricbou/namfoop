@@ -17,6 +17,8 @@ journal.
 | La chaîne vue comme un équipement qu'on compose reste une idée de second plan | la signature doit montrer le geste central, passer d'un morceau au suivant |
 | Trois directions dessinées sur le même contenu : [`2-territoires.html`](2-territoires.html), « Grand ciel », « Étagère », « Façade » | comparer les idées, pas les habillages ; le choix revient à l'utilisateur |
 | Partir de **« Grand ciel »** et y intégrer la couleur par morceau de l'« Étagère » : [`3-signature.html`](3-signature.html) | choix de l'utilisateur ; ses proches mettent les deux à égalité |
+| Dose de couleur retenue pour les ciels : **Horizon** | choix de l'utilisateur |
+| Travailler l'« Étagère » autant que les ciels avant de choisir : [`3-etagere.html`](3-etagere.html) | demande de l'utilisateur ; elle n'avait qu'un premier jet |
 | La couleur ne laisse pas indifférent : la garder, sans qu'elle fasse fuir au premier abord | constat de l'utilisateur, d'abord surpris et plutôt contre, puis convaincu |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
@@ -25,7 +27,8 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
-| Comment la couleur arrive-t-elle : dans la pochette, en horizon, ou sur tout l'écran ? Proposition : l'horizon au départ, la dose au choix | étape 3 |
+| Les ciels, les boîtiers, ou un mélange des deux ? | étape 3 |
+| Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
 | Que montre-t-on quand on joue sans morceau ? | étape 2 |
 | Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
 | Quelle place pour l'onirique (« Children », *Mellon Collie*) dans un futur joyeux ? | étape 2 |
