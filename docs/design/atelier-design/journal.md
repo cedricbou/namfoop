@@ -24,6 +24,7 @@ journal.
 | Plastique **teinté** | choix de l'utilisateur |
 | La chaîne d'effets reprend les emplacements reliés de *Final Fantasy VII*, réinventés dans l'univers des ciels : [`3-chaine.html`](3-chaine.html). Un effet est une capsule, un réglage est un orbe, et un emplacement relié le confie au tempo ou à la pédale d'expression | choix de l'utilisateur ; les ateliers UX attachent déjà la pédale à une place |
 | Un réglage est une **planète entourée d'un anneau**. L'anneau porte la valeur et ne change jamais ; le centre est un thème, remplaçable par un autre ou par des icônes | choix de l'utilisateur, qui la trouve très compréhensible |
+| Une démo réunit le lancement, le morceau et sa chaîne : [`4-demo.html`](4-demo.html). Sa disposition est **provisoire**, elle sert à juger l'univers en vrai ; les places à l'écran restent décidées par les ateliers UX. L'adresse suivie de `#image` retire les commandes de démonstration, pour les captures | demande de l'utilisateur, pour la montrer à ses proches |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
 ## Questions ouvertes
