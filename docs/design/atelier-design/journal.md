@@ -16,6 +16,8 @@ journal.
 | namfoop crée la pochette d'un morceau, et l'on peut la remplacer par son image | choix de l'utilisateur ; personnaliser sans corvée |
 | La chaîne vue comme un équipement qu'on compose reste une idée de second plan | la signature doit montrer le geste central, passer d'un morceau au suivant |
 | Trois directions dessinées sur le même contenu : [`2-territoires.html`](2-territoires.html), « Grand ciel », « Étagère », « Façade » | comparer les idées, pas les habillages ; le choix revient à l'utilisateur |
+| Partir de **« Grand ciel »** et y intégrer la couleur par morceau de l'« Étagère » : [`3-signature.html`](3-signature.html) | choix de l'utilisateur ; ses proches mettent les deux à égalité |
+| La couleur ne laisse pas indifférent : la garder, sans qu'elle fasse fuir au premier abord | constat de l'utilisateur, d'abord surpris et plutôt contre, puis convaincu |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
 ## Questions ouvertes
@@ -23,6 +25,7 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
+| Comment la couleur arrive-t-elle : dans la pochette, en horizon, ou sur tout l'écran ? Proposition : l'horizon au départ, la dose au choix | étape 3 |
 | Que montre-t-on quand on joue sans morceau ? | étape 2 |
 | Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
 | Quelle place pour l'onirique (« Children », *Mellon Collie*) dans un futur joyeux ? | étape 2 |
@@ -30,9 +33,9 @@ journal.
 
 ## Retours de proches
 
-**[rapporté]** par l'utilisateur, sans le nombre de personnes ni leur âge : l'auto-reverse, Windows XP, les
-premiers portables, les baladeurs CD. Réponses comprises comme celles à « quel appareil t'a fait rêver
-ado ? », à confirmer.
+**[rapporté]** par l'utilisateur, sans le nombre de personnes ni leur âge. « Quel appareil t'a fait rêver
+ado ? » : l'auto-reverse, Windows XP, les premiers téléphones portables (Nokia), les baladeurs CD. Devant les
+trois directions : « Grand ciel » et « Étagère » à égalité.
 
 Ce que l'atelier y lit, **[supposé]** :
 
