@@ -37,6 +37,8 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Les blocs restent debout ; une carte apparaît si la chaîne dépasse l'écran ; les niveaux s'allument au bord des blocs pendant un contrôle : [`5-maquette.md`](5-maquette.md) | choix de l'utilisateur ; une lumière dans tout le bloc était trop vive |
 | Les six gestes de répétition se font en deux ou trois actions, avec Annuler ; on ajoute par le « + » de la branche touchée | l'utilisateur modifie ses chaînes en répétition, et vise la simplicité d'une grille tactile |
 | Déplacer un effet : maintenir puis glisser au doigt, glisser à la souris, ou « Déplacer » puis toucher une place ; faire défiler ne déplace rien | choix de l'utilisateur ; évite les déplacements involontaires |
+| Tout est réuni dans une seule démo, [`6-demo.html`](6-demo.html) : Concert, Jouer, Chaîne. Relier un réglage à la pédale ou au tempo y revient, à côté de la valeur ; à la fin d'un morceau, le boîtier suivant arrive | demande de l'utilisateur ; juger un logiciel, pas des écrans séparés |
+| Quatre thèmes proposés : Ciels, Fonds marins, Espace, Soirée ; à valider | demande de l'utilisateur, dans l'esprit des thèmes de bureau des années 90 |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
