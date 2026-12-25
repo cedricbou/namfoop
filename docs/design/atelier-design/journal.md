@@ -20,6 +20,7 @@ journal.
 | Dose de couleur retenue pour les ciels : **Horizon** | choix de l'utilisateur |
 | Travailler l'« Étagère » autant que les ciels avant de choisir : [`3-etagere.html`](3-etagere.html) | demande de l'utilisateur ; elle n'avait qu'un premier jet |
 | La couleur ne laisse pas indifférent : la garder, sans qu'elle fasse fuir au premier abord | constat de l'utilisateur, d'abord surpris et plutôt contre, puis convaincu |
+| Marier les deux, **des ciels sur des boîtiers** : [`3-mariage.html`](3-mariage.html). Le ciel donne l'image et la couleur, le boîtier l'avancement, le suivant et la pile, le disque marque ce qui joue | choix de l'utilisateur |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
 ## Questions ouvertes
@@ -27,7 +28,7 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
-| Les ciels, les boîtiers, ou un mélange des deux ? | étape 3 |
+| Quel plastique : cristal, teinté ou plein ? Proposition : teinté | étape 3 |
 | Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
 | Que montre-t-on quand on joue sans morceau ? | étape 2 |
 | Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
