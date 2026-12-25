@@ -1,0 +1,58 @@
+# L'identité · l'essence et les pistes de logo
+
+Ce que le logo de namfoop doit porter, les signes essayés et ceux qui restent. À voir avec
+[`7-pistes.html`](7-pistes.html), qui montre chaque piste en situation. Ce sont des propositions :
+[`charte.md`](../../identite/charte.md) reste en vigueur jusqu'au choix de l'utilisateur.
+
+## 1. L'essence
+
+**Tu joues. namfoop porte le reste.** Tout le concert tient dans une machine, rien ne coupe, le pied suffit.
+L'émotion à laisser est celle de l'instant juste avant le premier morceau : la salle est sombre, une lumière
+monte, on a envie d'y aller.
+
+**Ce qui reste namfoop quand le thème et le morceau changent** : une forme fixe, crème sur bleu nuit, et une
+seule place où l'image et la couleur changent.
+
+| De la charte | Choix proposé | Raison |
+|---|---|---|
+| Nom en minuscules, sérieux de scène, polices libres, images dans le dépôt | garder | rien ne les contredit |
+| Noir, magenta et cyan au néon, lettres anguleuses | quitter | leur accumulation évoque les années 80 |
+| Onde | quitter | très courante dans le domaine |
+| Chevrons, « ligne de commande » | quitter | ils parlent de l'outil, pas du concert |
+
+## 2. Les logos du domaine
+
+- **[vu]**, dessins ouverts : Audacity, Ardour, SoundCloud et Audiomack ont une onde ; Neural DSP un tracé ;
+  Steinberg un triangle de lecture dans un rond ; TONE3000 de grosses lettres jaunes, rouges et bleues sur une
+  page noire ; Bitwig une grille de points ; LMMS une maison dans un carré.
+- **Non vu** : Line 6, Kemper, Fractal, Guitarix. Aucune recherche de marque n'est faite ; elle est à faire sur
+  la piste retenue, avant de l'adopter.
+- **[supposé]** : un signe sans onde, sans casque et sans triangle se remarque.
+
+## 3. Les trois pistes
+
+| Piste | Idée | Ce qui reste | Ce qui change | Risque |
+|---|---|---|---|---|
+| **Le lever**, une lettre | le « n » est une arche de scène, un astre s'y lève | l'arche | l'astre : soleil, méduse, planète, boule à facettes | parle de lumière, pas de musique |
+| **Le boîtier**, un objet | le boîtier de CD de l'application, le disque sort | le boîtier et sa tranche | l'image et la couleur | dessin simplifié obligatoire à 32 et 16 px ; objet peu connu des jeunes ; le disque marque déjà ce qui joue |
+| **La veilleuse**, un personnage | les deux « o » sont les yeux d'une lune | les yeux | le corps | peut paraître enfantin |
+
+**Recommandation : Le lever.** Le mot et le signe ne font qu'un, et le dessin est le même de 16 à 512 px.
+Ce que l'on voit dans chaque signe est **[supposé]** : à vérifier sur quelqu'un, sans explication.
+
+## 4. Les pistes écartées
+
+| Essai | Pourquoi |
+|---|---|
+| Deux « o » dessinés par une corde qui vibre | on y voit de l'ADN |
+| Une corde qui s'ouvre autour d'un son | on y voit un panneau de métro |
+| Un astre se couche, le suivant se lève | devient un nuage à 16 px et en une couleur |
+| Un astre sur ses reflets | proche d'une ampoule, et des soleils rayés des années 80 ; écarté sans dessin |
+
+## 5. Questions ouvertes
+
+| Question | Réponse par défaut |
+|---|---|
+| Quelle piste affiner ? | Le lever |
+| Le logo garde-t-il le même astre hors de l'application ? | oui, un soleil doré ; il ne change que dans namfoop |
+| Que voient des proches, sans explication ? | si l'un dit « minitel » ou « années 80 », on reprend |
