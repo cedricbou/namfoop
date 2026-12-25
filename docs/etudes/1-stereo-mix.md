@@ -16,6 +16,7 @@ propre mix.** C'est l'option C du § 5, livrée par étapes utiles seules : le m
 - **Une basse reste mono jusqu'au premier effet stéréo.** Rien n'est calculé en double avant.
 - **namfoop prévient, il n'interdit pas.** Une capture jouée des deux côtés compte double : l'écran le dit,
   montre où passe la charge et propose de quoi l'alléger.
+- **Le mix s'enregistre comme un preset** : modifié, enregistré, ou rendu à ce qu'il était.
 - **Une sortie seule reçoit les deux côtés mélangés.** Un preset stéréo se joue donc partout.
 - **Un plafond par sortie, après le mix.** Il corrige aussi le dépassement connu pendant un changement de son.
 - **Qui ne change rien entend exactement la même chose**, et ne voit rien de nouveau à régler.
@@ -79,6 +80,20 @@ d'abord une grande grille à qui veut seulement un retour.
 **La WING tranche entre deux écoles.** Sur la X32 on lie deux tranches après coup ; sur la WING on déclare la
 source une fois. namfoop suit la WING, y compris pour réunir deux prises qui ne se suivent pas, avec un
 petit rattrapage de niveau entre les deux côtés.
+
+### Garder et rappeler toute une installation
+
+Le concept est courant ; son nom varie :
+
+| Où | Le mot | Statut |
+|---|---|---|
+| Consoles | *scene* ou *snapshot*, employés l'un pour l'autre ; un filtre dit ce qui est rappelé ou protégé | extrait ([WING](https://drewbrashler.com/?p=43975), [Yamaha](https://manual.yamaha.com/pa/mixers/dm3/rm/en-US/6296221195.html)) |
+| **Quad Cortex** | **les réglages d'entrées et de sorties s'enregistrent comme des presets**, avec le même geste que ceux d'un effet | [lu](https://neuraldsp.com/manual/quad-cortex) |
+| Helix Stadium | *template* : un modèle de routage livré, d'où part un nouveau preset | [lu](https://manuals.line6.com/en/helix-stadium/v1.5/presets) |
+
+« Scène » est à éviter : en français c'est aussi le lieu, et chez Neural DSP c'est une variante **dans** un
+preset. Proposition : un **branchement** (*I/O preset*), déjà le nom de cette famille dans les ateliers, et des
+**modèles** livrés pour partir de quelque chose. Les ateliers trancheront le mot.
 
 ### Prévenir quand la machine fatigue
 
@@ -209,11 +224,15 @@ Un nouvel ADR « Le mix appartient à la sortie » portera les trois amendements
    à la basse.
 4. **Le modèle du mix ?** Par source : un niveau, un muet, et une balance si la sortie est une paire. EQ,
    polarité et retard appartiennent à l'étude 2.
-5. **Où vivent les réglages ?** Dans la **carte**, jamais dans le preset ni l'instrument : la calibration
-   met déjà les basses au même niveau. Une autre carte a son propre mix ; namfoop ne devine pas une
-   correspondance entre leurs prises. **Une même carte sert à plusieurs endroits** : stéréo à la maison,
-   façade et retour sur scène. Elle doit donc pouvoir garder plusieurs **branchements** nommés, chacun avec
-   ses paires et ses mix.
+5. **Où vivent les réglages ?** Dans un **branchement**, rangé avec la carte ; jamais dans le preset ni
+   l'instrument, car la calibration met déjà les basses au même niveau. Un branchement dit quelles prises
+   servent, seules ou en paire, et porte le mix de chaque sortie.
+   - Une carte peut en avoir plusieurs, comme « Maison » et « Concert ». Des **modèles** donnent le départ :
+     façade et in-ears, stéréo, traité et direct. namfoop ne propose que ceux que la carte permet.
+   - **Il s'enregistre comme un preset**, avec les mêmes mécanismes : « modifié », enregistrer, revenir à
+     l'enregistré, et le rappel en quittant. Changer de preset ou de morceau ne perd pas un mix modifié.
+   - Une autre carte a ses propres branchements ; namfoop ne devine pas une correspondance entre les prises.
+   - En changer peut envoyer un son ailleurs : cela se fait hors du jeu, avec un fondu.
 6. **Dire « il te faudrait une sortie de plus » ?** Au moment où l'on essaie, avec le compte : « Une façade
    stéréo et un retour demandent 3 sorties. Ta carte en a 2. Tu peux garder la façade en mono. »
 7. **L'existant ?** Un profil d'avant se lit comme un mix d'une seule source à 0 dB. Une basse sous le
@@ -237,13 +256,13 @@ Au plus deux crates par étape ; chacune se joue seule.
 | | Ce que le bassiste y gagne | Crates |
 |---|---|---|
 | 1 | Chaque sortie a son mix : basse, direct, micro, clic, avec leur niveau et un plafond | `engine`, `model` |
-| 2 | Je règle ce mix en jouant, et je le retrouve le lendemain | `namfoop`, `engine` |
+| 2 | Je règle ce mix en jouant, et je l'enregistre comme un preset | `namfoop`, `engine` |
 | 3 | Toutes mes entrées se mélangent, seules ou en paire ; mes sorties aussi | `model`, `engine` |
 | 4 | Rien d'audible : la chaîne accepte un ou deux côtés (atelier) | `dsp`, `engine` |
 | 5 | Réverbe, delay et chorus stéréo | `dsp` |
 | 6 | Je joue mon clavier stéréo dans sa chaîne, captures comprises | `dsp`, `engine` |
 | 7 | Je vois où mon son est stéréo, ce que chaque bloc coûte, et comment alléger | `namfoop`, `dsp` |
-| 8 | Mes branchements « Maison » et « Scène », et ce que ma carte permet | `namfoop`, `model` |
+| 8 | Mes branchements « Maison » et « Concert », leurs modèles, et ce que ma carte permet | `namfoop`, `model` |
 
 **Les étapes 1 à 3 suffisent à lancer « More me ».** L'ordre supposé par le cadre, stéréo puis mix, gagne
 donc à être inversé.
@@ -268,13 +287,14 @@ donc à être inversé.
 - Une chaîne d'effets sur les autres entrées, ni deux instruments à la fois.
 - Une réserve de puissance annoncée pour le Pi 5 avant de l'avoir mesurée.
 
-### Les décisions attendues
+### Les décisions prises
 
-| Situation | Question | Réponse par défaut |
-|---|---|---|
-| Une carte 2 × 2, sortie 1 à la console, sortie 2 dans les ears | Régler mes ears sans changer la console passe-t-il avant une réverbe large à la maison ? | oui |
-| En répétition, je baisse le micro dans mes ears, puis j'éteins | Demain, le micro est-il encore baissé, sans que j'aie rien enregistré ? | oui, comme les niveaux de sortie de l'Anagram |
-| Même carte : à la maison, deux enceintes ; en concert, console et ears | namfoop garde-t-il les deux installations, « Maison » et « Scène », pour passer de l'une à l'autre ? | oui |
+| Décision de l'utilisateur | Conséquence |
+|---|---|
+| La stéréo doit être possible de bout en bout, clavier compris ; namfoop prévient et aide à optimiser | option C |
+| « Façade et in-ears » est le scénario de départ ; le routage et le mix sont le vrai travail, et se règlent dans namfoop, sans assistant à part | étapes 1 et 2 d'abord, sur une carte 2 × 2 |
+| Le mix s'enregistre comme les presets, pour rester cohérent et réutiliser les mêmes mécanismes | pas d'enregistrement automatique |
+| Des modèles de branchement sont intéressants | étape 8 ; le nom reste ouvert |
 
 ### Ce qui n'a pas pu être lu
 

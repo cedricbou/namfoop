@@ -17,8 +17,9 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
    muet ou une EQ nomme la sortie concernée.
 3. **Trois niveaux à ne pas confondre**, chacun avec sa portée écrite : volume du preset (partout où il
    joue), volume du son dans le morceau (ce morceau), niveau dans le mix (cette sortie).
-4. **Le mix se règle sans quitter Jouer** par une ligne du menu, et ne passe jamais par « enregistrer le
-   preset ».
+4. **Le mix se règle sans quitter Jouer** par une ligne du menu, et **s'enregistre comme un preset**, avec les
+   mêmes gestes et la même marque « modifié ». L'écran dit toujours **lequel des deux** est modifié et ce
+   qu'on enregistre : le preset, ou le mix.
 5. **Réglages dit quelle prise est quoi, seule ou en paire ; Mix dose.** Une prise non branchée n'apparaît
    pas dans Mix.
 6. **La chaîne peut être stéréo dès l'entrée, ou se dédoubler en cours de route** : prévoir la place d'une
@@ -46,9 +47,11 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
 | **La charge s'explique** : quels blocs la prennent, ce que donnera un changement de son, et comment alléger. namfoop prévient, ne refuse rien, ne coupe rien seul | besoin | 1 |
 | Un effet a une version mono et une version stéréo : on passe de l'une à l'autre en gardant ses réglages | étudié | 1 |
 | Une source porte un nom, un niveau, un muet, et une balance **seulement** si la sortie est une paire | étudié | 1 |
-| Le mix se garde tout seul, comme sur une console ; il n'est jamais « modifié » au sens d'un preset | étudié | 1 |
-| Une carte peut garder plusieurs **branchements** nommés (« Maison » en stéréo, « Scène » en façade et retour) ; le nom n'apparaît qu'à partir du deuxième | étudié | 1 |
-| Une autre carte arrive avec son propre mix : l'écran dit lequel est en service | étudié | 1 |
+| Le mix s'enregistre comme un preset : « modifié », enregistrer, revenir à l'enregistré ; un mix modifié survit au changement de preset ou de morceau | posé | 1 |
+| Les prises, les paires et le mix se règlent dans namfoop, sans assistant à part ; « façade et in-ears » est le premier scénario à servir | posé | 1 |
+| Une carte peut garder plusieurs **branchements** (« Maison », « Concert »), créés à partir de **modèles** ; seuls ceux que la carte permet sont proposés | posé pour le besoin, nom ouvert | 1 |
+| Un seul branchement : l'écran n'en parle pas ; en changer se fait hors du jeu | étudié | 1 |
+| Une autre carte arrive avec ses propres branchements : l'écran dit lequel est en service | étudié | 1 |
 | Le clic est une source comme une autre, mais aucune sortie ne le reçoit sans qu'on l'ait demandé | posé | 1 |
 
 ## En jouant
