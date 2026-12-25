@@ -33,11 +33,11 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
 
 Tiré de l'[étude 2](2-more-me.md). Cinq points :
 
-1. **Une sortie a ses propres réglages de son**, en plus de son mix : une EQ, un plafond, et la part des effets
-   (pleins, en retrait, aucun). L'écran dit « mes ears », jamais « mon son », car la façade ne change pas.
-2. **Une source a un petit traitement fixe**, comme une tranche de console : coupe-bas, EQ, garde ; gate et
-   compresseur pour un micro. Ce n'est pas une chaîne : aucun bloc à ajouter ni à déplacer.
-3. **« Retour retenu » est une alerte à part.** Elle nomme la source et dit de combien. Elle ne se confond ni avec
+1. **Une sortie a ses propres réglages de son**, en plus de son mix : une tranche, un plafond, et pour ma basse un
+   blend entre le son traité (*wet*) et le DI. L'écran dit « mes ears », jamais « mon son » : la façade ne change pas.
+2. **Chaque entrée et chaque sortie a une tranche**, comme sur une console : coupe-bas, gate (entrées seulement), EQ,
+   compresseur. Toujours les mêmes réglages, dans le même ordre, éteints au départ. Ce n'est pas une chaîne.
+3. **« Retour trop fort, baissé de 9 dB » est une alerte à part.** Elle nomme la source. Elle ne se confond ni avec
    le plafond, ni avec une saturation d'entrée, ni avec un retour qui a disparu.
 4. **Aucun mot ne promet la sécurité.** On écrit « plafond » et « 3 dB de plus qu'au début », jamais « sans danger ».
 5. **Un modèle de branchement porte un guide** : les câbles, la phrase à dire au sondier, quoi faire si namfoop
@@ -51,7 +51,8 @@ Tiré de l'[étude 2](2-more-me.md). Cinq points :
 | Une sortie peut recevoir plusieurs sources | posé | 1 |
 | Une source ou une sortie peut être une paire stéréo | posé | 1 |
 | Le mix appartient à la sortie : changer de son ou de morceau ne le bouge pas | posé | 1 |
-| **Ma basse dans mes oreilles n'est pas forcément celle de la façade** : même preset, autre EQ, effets pleins, en retrait ou absents ; réglé avec le branchement | étudié | 2 |
+| **Ma basse dans mes oreilles n'est pas forcément celle de la façade** : même preset, autre EQ, et un blend entre le son traité et le DI ; réglé avec le branchement | posé | 2 |
+| Une tranche de base sculpte chaque entrée et chaque sortie, sans la complexité d'une chaîne d'effets | posé | 2 |
 | Le cas 1 × 1 ou 2 × 2 ne montre aucune complexité de mix inutile | besoin | 1 |
 | Un endroit dit ce que la carte permet, et ce qu'il faudrait pour aller plus loin | besoin | 1 |
 | Ce manque se dit **au moment où l'on essaie**, avec le compte et une solution de repli : « Une façade stéréo et un retour demandent 3 sorties. Ta carte en a 2. » | étudié | 1 |
@@ -77,7 +78,7 @@ Tiré de l'[étude 2](2-more-me.md). Cinq points :
 | Chaque sortie a son vumètre et son alerte de plafond ; l'écran de scène ne montre que celles qui posent problème | étudié | 1 |
 | Écouter en mono un son stéréo, pour vérifier ce que donnera une façade mono : un geste de réglage, pas de scène | étudié | 1 |
 | Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie | posé | 2 |
-| Une source qui sature, disparaît ou change brusquement de niveau se voit, et se distingue de ma basse ; une hausse est retenue, une baisse seulement signalée | étudié | 2 |
+| Une source qui sature, disparaît ou change brusquement de niveau se voit, et se distingue de ma basse ; trop fort, il est baissé ; trop faible, il est seulement signalé | étudié | 2 |
 | Le son monte doucement au démarrage et au retour de la carte : l'écran le montre, pour qu'on ne monte pas l'ampli casque pendant ce temps | étudié | 2 |
 | Couper d'un geste tout ce qui arrive dans mes oreilles, sans toucher à la façade | étudié | 2 |
 | Un réglage tenu par une pédale se reconnaît : il porte une marque, et sa valeur bouge seule | supposé | 3 |

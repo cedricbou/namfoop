@@ -240,9 +240,8 @@ Un nouvel ADR « Le mix appartient à la sortie » portera les trois amendements
    directe ou micro seule reste sans plafond, comme aujourd'hui. Seule différence voulue : là où le clic
    s'ajoute à une basse déjà au plafond, la somme est retenue au lieu d'écrêter. Les rendus de référence ne changent pas.
 
-**Une tension à lever.** La story du micro chant demande un gate, une EQ et un compresseur sur le micro. La
-décision des ateliers dit : pas de chaîne d'effets sur les autres entrées. Proposition : laisser cette story
-en attente, et décider dans l'étude 2 si une source a droit à un petit traitement fixe.
+**Le micro chant.** Sa story demande un gate, une EQ et un compresseur. L'[étude 2](2-more-me.md) y répond par une
+tranche de console, fixe, sur chaque entrée et chaque sortie : ce n'est pas une chaîne d'effets.
 
 **Une porte laissée ouverte.** « Ma basse sans le baffle », pour un ampli de scène pendant que la façade a
 l'IR, serait une source de plus. L'étude 2 dira si elle sert.

@@ -8,10 +8,12 @@ console et en y ajoutant lui-même sa basse ? S'appuie sur l'[étude 1](1-stereo
 **Demander à la console un retour sans ma basse, et ajouter la mienne dans namfoop.** C'est la solution que
 les musiciens recommandent, et la seule qui sonne juste sans réglage délicat. namfoop y apporte quatre choses :
 
-- **Mon son pour mes oreilles** : le même preset que la façade, avec une EQ pour mes ears, et mes effets
-  pleins, en retrait ou absents. La façade n'en sait rien.
-- **Une place pour ma basse** : un coupe-bas et une EQ sur le retour reçu.
-- **Une garde sur le retour** : si la console monte d'un coup, namfoop retient le retour, pas ma basse, et le dit.
+- **Mon son pour mes oreilles** : le même preset que la façade, avec une EQ pour mes ears et un
+  **blend** entre le son traité (*wet*) et le DI. La façade n'en sait rien.
+- **Une tranche de console sur chaque entrée et chaque sortie** : de quoi sculpter le son, sans chaîne d'effets.
+  Un coupe-bas et une EQ sur le retour reçu font déjà de la place à ma basse.
+- **Une garde sur le retour** : si la console l'envoie soudain beaucoup plus fort, namfoop baisse aussitôt son
+  volume, pas celui de ma basse, et l'affiche.
 - **Un démarrage doux et un plafond** sur la sortie des oreilles.
 
 **Une carte 2 × 2 suffit au cas A** : basse et AUX en entrée, console et ears en sortie. En mono.
@@ -164,20 +166,38 @@ l'écraserait. **La marge se règle à l'oreille** ; je propose de partir de 6 d
 |---|---|---|
 | L'AUX avec ma basse | une source par sortie (`crates/engine/src/router.rs`) | le mix de l'étude 1 |
 | EQ des ears, EQ du retour, garde | filtres, gate, compresseur et limiteur existent (`crates/dsp`) | les poser sur une source ou une sortie, pas seulement dans la chaîne |
-| Effets en retrait | la chaîne donne un seul son | une deuxième prise, juste avant chorus, delay et réverbe |
+| Blend wet / DI par sortie | une sortie reçoit l'un **ou** l'autre | un dosage entre les deux, que le mix de l'étude 1 sait déjà faire |
 | Démarrage doux | le son part à plein niveau à l'ouverture (`crates/engine/src/lib.rs`) | une montée, comme la rampe de l'accordeur |
 | Arrêt | le flux s'arrête net (`crates/audio-io/src/alsa.rs`) | une descente avant de rendre la carte |
 
-**Les effets en retrait ne coûtent rien à calculer** : les deux sons existent déjà dans la chaîne. Passer de l'un
-à l'autre dose les effets sans changer le niveau de la note ni ajouter de retard.
+**Le blend ne coûte presque rien** : les deux sons existent déjà. À 100 %, j'entends le son de la façade ; à 0 %,
+ma basse directe. Il a deux effets à connaître :
 
-Mélanger le signal **direct** à un son passé par un baffle peut le colorer : à proposer, pas à régler d'office.
+- **Le DI enlève aussi l'ampli et le baffle**, pas seulement la réverbe. Pour garder son ampli avec moins de
+  réverbe, il faudrait doser contre le son pris juste avant chorus, delay et réverbe. C'est possible au même
+  prix : une deuxième prise dans la chaîne.
+- **Mélanger le DI à un son passé par un baffle peut le colorer.** À écouter avant de choisir un réglage de départ.
 
 **Le coût** reste sous 1 % du temps disponible sur le PC de mesure, d'après les mesures de l'étude 1 et en
 comptant la garde **[estimé]**. Le vieux portable et le Pi 5 restent à mesurer.
 
-**Aucun ADR de plus.** Celui que propose l'étude 1, « Le mix appartient à la sortie », dira aussi qu'une source a
-un petit traitement fixe, et qu'une sortie a son EQ.
+**Aucun ADR de plus.** Celui que propose l'étude 1, « Le mix appartient à la sortie », dira aussi que
+chaque source et chaque sortie a sa tranche.
+
+### La tranche, le package de base
+
+Décision de l'utilisateur : pouvoir sculpter le son des entrées et des sorties comme sur une console.
+
+| | Coupe-bas | Gate | EQ | Compresseur | Protection |
+|---|---|---|---|---|---|
+| Une entrée (AUX, micro, ambiance, clavier) | oui | oui | oui | oui | la garde |
+| Une sortie (console, ears) | oui | non | oui | oui | le plafond |
+
+- **Les mêmes réglages partout, dans un ordre fixe**, tous éteints au départ : aucun bloc à ajouter ni à déplacer.
+- **Elle s'enregistre avec le branchement** ; un changement de preset n'y touche pas.
+- **Ma basse garde sa chaîne.** Sa tranche est celle des sorties où elle va.
+- **Des points de départ livrés** : « micro chant », « retour sans ma basse », « ears », « ambiance ».
+- Gate, EQ et compresseur existent déjà pour la chaîne : rien à inventer côté son.
 
 ### Ce que namfoop peut promettre
 
@@ -185,7 +205,7 @@ un petit traitement fixe, et qu'une sortie a son EQ.
 |---|---|
 | ne jamais dépasser le plafond choisi pour mes oreilles | que ce plafond soit sans danger |
 | monter doucement au démarrage, au changement de branchement, au retour de la carte | éviter le claquement d'un câble ou d'un ampli allumé trop tôt |
-| retenir un retour qui monte d'un coup, et le dire | protéger d'un volume trop fort toute la soirée |
+| baisser un retour qui arrive soudain beaucoup plus fort, et le dire | protéger d'un volume trop fort toute la soirée |
 | dire de combien c'est plus fort qu'au début | donner un niveau en décibels dans l'oreille |
 
 La dernière ligne est utile et honnête : « **3 dB de plus qu'au début : la durée sans risque est divisée par deux** ».
@@ -208,7 +228,7 @@ Le retour passe par lui : tout se tait. Trois parades, de la plus sûre à la pl
 
 | | A. Un mix, rien de plus | **B. Un retour soigné** | C. Une chaîne pour mes oreilles |
 |---|---|---|---|
-| Ce que j'y gagne | l'AUX et ma basse, dosés dans mes ears | A, plus l'EQ des ears, la place dans le retour, la garde, les effets en retrait | un preset à part pour les oreilles |
+| Ce que j'y gagne | l'AUX et ma basse, dosés dans mes ears | A, plus la tranche de chaque entrée et sortie, le blend wet / DI et la garde | un preset à part pour les oreilles |
 | Ce qui manque | une hausse de la console passe ; ma basse reste celle de la façade | un ampli ou une capture différents | rien |
 | Coût | presque nul | moins de 1 % | la chaîne en double, à chaque changement de son aussi |
 | Entretien | aucun | réglé une fois par branchement | **deux sons à tenir pour chaque morceau** |
@@ -217,11 +237,10 @@ Le retour passe par lui : tout se tait. Trois parades, de la plus sûre à la pl
 ## 7. Les réponses au brief
 
 1. **La version la plus simple, en 2 × 2 ?** Oui, elle suffit au cas A, en mono, avec un démarrage doux et un plafond.
-2. **Deux sons de ma basse ?** Un seul preset, une EQ par sortie, et un dosage des effets : pleins, en retrait,
-   aucun. Le direct reste une source que l'on peut ajouter.
+2. **Deux sons de ma basse ?** Un seul preset, une EQ par sortie, et un blend entre le son traité et le DI.
 3. **Quels traitements pour faire de la place ?** Un coupe-bas et une EQ fixes sur le retour. Un effacement quand
    je joue fait bouger le groupe à chaque note, donc risque de fatiguer **[supposé]** : pas par défaut, à essayer après.
-4. **Un gain changé à la console ?** La garde retient les hausses. Les baisses se signalent, sans compenser.
+4. **Un gain changé à la console ?** namfoop baisse un retour devenu trop fort. S'il devient trop faible, il le signale sans compenser.
 5. **La sécurité des oreilles ?** Le tableau des promesses, au § 5.
 6. **Si namfoop s'arrête ?** Trois parades, au § 5 ; le petit mélangeur est la seule qui agisse sans un geste.
 7. **Un guide de branchement ?** Oui, attaché aux modèles de l'étude 1 : « Ears, retour sans ma basse », « Ears et
@@ -234,8 +253,8 @@ volumes de la façade ? »
 **Des bains de pied au lieu des ears** : le mix, l'EQ, la garde et le plafond servent autant. Le coupe-bas du retour
 aussi, mais un micro d'ambiance envoyé dans un bain de pied peut partir en larsen : à déconseiller.
 
-**Le micro chant.** Il a droit à un gate, une EQ et un compresseur, **fixes** : comme la tranche d'une console, sans
-preset ni bloc à déplacer. La décision des ateliers tient : les autres entrées n'ont pas de chaîne d'effets.
+**Le micro chant.** Il se règle avec la tranche de son entrée. La décision des ateliers tient : les autres entrées
+n'ont pas de chaîne d'effets.
 
 ## 8. La suite
 
@@ -245,10 +264,10 @@ preset ni bloc à déplacer. La décision des ateliers tient : les autres entré
 |---|---|---|
 | 1 | Mes oreilles sont ménagées : montée douce, plafond par sortie, descente à l'arrêt | `engine`, `audio-io` |
 | 2 | L'AUX et ma basse, dosés dans mes ears (étapes 1 et 2 de l'étude 1) | `engine`, `model` |
-| 3 | Une EQ pour mes ears, que la façade n'entend pas | `engine`, `namfoop` |
-| 4 | Un retour qui laisse la place à ma basse, et un micro chant propre | `engine`, `model` |
-| 5 | Un retour qui monte d'un coup est retenu, et je le vois | `dsp`, `engine` |
-| 6 | Mes effets pleins, en retrait ou absents dans mes oreilles | `dsp`, `engine` |
+| 3 | La tranche des sorties : une EQ pour mes ears, que la façade n'entend pas | `engine`, `model` |
+| 4 | La tranche des entrées : un retour qui laisse la place à ma basse, un micro chant propre | `engine`, `model` |
+| 5 | Un retour soudain trop fort est baissé aussitôt, et je le vois | `dsp`, `engine` |
+| 6 | Le blend entre mon son traité et le DI, dans mes oreilles seulement | `engine`, `namfoop` |
 | 7 | Un guide par situation : câbles, phrase au sondier, parade | `namfoop`, `model` |
 
 ### Les essais matériels à demander
@@ -258,7 +277,7 @@ preset ni bloc à déplacer. La décision des ateliers tient : les autres entré
 3. **Arrêter namfoop, puis débrancher la carte**, ears posés sur la table : silence, claquement ou bruit ?
 4. **Le vrai retard de la copie**, avec la console du groupe.
 5. **La garde** sur un enregistrement du groupe, couplets et refrains : quelle marge ne s'entend pas ?
-6. **À l'oreille, à bas volume** : EQ des ears et effets en retrait, sur une répétition entière.
+6. **À l'oreille, à bas volume** : EQ des ears et blend wet / DI, sur une répétition entière.
 
 ### Ce qu'on ne fera pas
 
@@ -267,13 +286,14 @@ preset ni bloc à déplacer. La décision des ateliers tient : les autres entré
 - Retirer automatiquement ma basse du retour, tant que le groupe la ramène à 10 dB.
 - Un second preset à tenir pour les oreilles.
 
-### Les décisions attendues
+### Les décisions
 
-| Situation | Question | Réponse par défaut |
-|---|---|---|
-| En plein morceau, le sondier monte l'AUX d'un coup | namfoop le retient-il tout seul, en l'affichant ? | oui, avec un réglage pour l'éteindre |
-| Un preset a beaucoup de réverbe, et elle gêne dans les ears | « Effets en retrait » vaut-il pour tous mes sons, réglé une fois avec le branchement ? | oui |
-| Je chante dans un micro branché à la carte | A-t-il son gate, son EQ et son compresseur, réglés une fois et jamais changés par un preset ? | oui |
+| Sujet | Décision |
+|---|---|
+| Une tranche de base sur les entrées et les sorties, plus simple qu'une chaîne d'effets | **prise** : nécessaire |
+| Un blend entre le son traité et le DI, plutôt qu'un réglage « en retrait » | **prise** pour le principe |
+| L'autre côté du blend : le DI brut, ou mon son sans réverbe, delay ni chorus | ouverte ; par défaut le DI brut |
+| Le retour arrive soudain beaucoup plus fort : namfoop baisse-t-il son volume tout seul ? | ouverte ; par défaut oui, avec un réglage pour l'éteindre |
 
 ### Ce qui n'a pas pu être lu
 
