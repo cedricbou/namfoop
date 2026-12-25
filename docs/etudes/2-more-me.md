@@ -205,7 +205,7 @@ lisible » est la part de ses notes, en temps et en fréquence, qui ressort du r
 - **Un refrain est un peu aplati** s'il monte sans moi. La liberté laissée se règle à l'oreille.
 - **Aucun retard ajouté**, et moins de 1 % du temps disponible **[estimé]** d'après un prototype voisin.
 - **Pas encore testé** : le clic, qui suivra la règle de ma basse ; un concert, avec ses fuites dans les micros ; une
-  écoute humaine.
+  écoute en jouant.
 
 **Une compression par bandes aide-t-elle la voix ?** Un peu, à condition de ne pas la laisser agir tout le temps. Mêmes
 morceaux, mais une mesure plus proche de l'oreille : elle compte ce qu'un son fort masque dans les bandes voisines et
@@ -226,7 +226,12 @@ juste après lui. Ses pourcentages ne se comparent pas à ceux du tableau préc�
 - **Le gain reste modeste.** La voix ne retrouve pas ses 53 %.
 
 Le traitement retenu devient : auto-gain lent, compression rapide seulement dans les bandes qui débordent, moi devant,
-plafond. La couleur que donne la compression reste à juger à l'oreille.
+plafond.
+
+**L'oreille confirme.** À l'aveugle, à volume égalisé, le bassiste a choisi la version avec compression **9 fois sur
+10** face à l'auto-gain seul : 5 sur 5 sur un morceau de métal, 4 sur 5 sur un morceau pop. Le hasard donnerait un choix
+aussi tranché environ 2 fois sur 100. Portée du test : une personne, deux morceaux, le passage boosté seulement, sans
+jouer en même temps.
 
 **Pour dégager davantage la voix**, du plus simple au plus lointain :
 
@@ -399,6 +404,7 @@ n'ont pas de chaîne d'effets.
 | Moi et le clic toujours au-dessus, les autres toujours audibles, sans fatigue ; tant pis si le mix ne plairait pas à un auditeur | **prise** |
 | Le cas nominal est un seul retour mélangé ; recevoir un instrument à part est un bonus | **prise** |
 | « Moi devant » vaut la peine d'aller au bout ; l'extrait écouté correspond à l'idée | **prise** |
+| Auto-gain lent, plus compression par bandes pendant le débordement | **prise**, sur mesure et écoute à l'aveugle |
 | Le geste qui fixe le niveau de référence, « ce mix me va » ou autre | à la conception, après une étude du marché et de son UX |
 | Combien un solo peut dépasser avant d'être ramené | ouverte ; par défaut 2 dB par bande, à régler à l'oreille |
 
