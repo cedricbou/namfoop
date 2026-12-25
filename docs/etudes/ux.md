@@ -4,7 +4,27 @@ Ce que les futures fonctions demandent à l'interface, à garder sous les yeux p
 Il s'agit de **ne pas fermer de porte**, pas de dessiner ces fonctions maintenant.
 
 Chaque ligne porte un statut : **posé** (décidé par l'utilisateur ou les ateliers), **besoin**
-(rapporté par l'utilisateur, forme ouverte), **supposé** (à confirmer par l'étude citée).
+(rapporté par l'utilisateur, forme ouverte), **étudié** (recommandé par l'étude citée, à valider par
+l'utilisateur), **supposé** (à confirmer par l'étude citée).
+
+## Le mix : à retenir dès le squelette
+
+Tiré de l'[étude 1](1-stereo-mix.md). Sept points qui coûteraient cher à rattraper :
+
+1. **On part de la sortie.** Le contexte Mix a une page par sortie, une ligne par source. Une paire stéréo
+   compte pour une seule page ou une seule ligne. Pas de grille.
+2. **Aucun écran ne dit « la sortie » ou « le niveau de sortie » au singulier** : un vumètre, une alerte, un
+   muet ou une EQ nomme la sortie concernée.
+3. **Trois niveaux à ne pas confondre**, chacun avec sa portée écrite : volume du preset (partout où il
+   joue), volume du son dans le morceau (ce morceau), niveau dans le mix (cette sortie).
+4. **Le mix se règle sans quitter Jouer** par une ligne du menu, et ne passe jamais par « enregistrer le
+   preset ».
+5. **Réglages dit quelle prise est quoi, seule ou en paire ; Mix dose.** Une prise non branchée n'apparaît
+   pas dans Mix.
+6. **La chaîne peut se dédoubler en cours de route** : prévoir la place d'une marque mono ou stéréo sur un
+   bloc, et d'un trait simple qui devient double.
+7. **Avec une seule sortie et une seule entrée, Mix tient en une page de trois lignes** : ma basse, ma basse
+   directe, le clic. Rien ne parle de paire ni de balance.
 
 ## Structure
 
@@ -17,13 +37,23 @@ Chaque ligne porte un statut : **posé** (décidé par l'utilisateur ou les atel
 | **Ma basse dans mes oreilles n'est pas forcément celle de la façade** : autre dosage du direct et des effets, autre EQ | besoin | 2 |
 | Le cas 1 × 1 ou 2 × 2 ne montre aucune complexité de mix inutile | besoin | 1 |
 | Un endroit dit ce que la carte permet, et ce qu'il faudrait pour aller plus loin | besoin | 1 |
-| La chaîne peut commencer mono et finir stéréo ; le point de passage se lit | supposé | 1 |
+| Ce manque se dit **au moment où l'on essaie**, avec le compte et une solution de repli : « Une façade stéréo et un retour demandent 3 sorties. Ta carte en a 2. » | étudié | 1 |
+| La chaîne commence mono et devient stéréo au premier effet stéréo ; une capture placée après remet en mono, et cela se voit | étudié | 1 |
+| Un effet a une version mono et une version stéréo : on passe de l'une à l'autre en gardant ses réglages | étudié | 1 |
+| Une source porte un nom, un niveau, un muet, et une balance **seulement** si la sortie est une paire | étudié | 1 |
+| Le mix se garde tout seul, comme sur une console ; il n'est jamais « modifié » au sens d'un preset | étudié | 1 |
+| Une carte peut garder plusieurs **branchements** nommés (« Maison » en stéréo, « Scène » en façade et retour) ; le nom n'apparaît qu'à partir du deuxième | étudié | 1 |
+| Une autre carte arrive avec son propre mix : l'écran dit lequel est en service | étudié | 1 |
+| Le clic est une source comme une autre, mais aucune sortie ne le reçoit sans qu'on l'ait demandé | posé | 1 |
 
 ## En jouant
 
 | À prévoir | Statut | Étude |
 |---|---|---|
 | « Volume de ma basse (AUX) » a sa place dans le menu de Jouer | posé | 2 |
+| Cette ligne vise la sortie déclarée comme AUX ; sans AUX elle n'apparaît pas, avec plusieurs elle nomme celle qu'elle règle | étudié | 1 |
+| Chaque sortie a son vumètre et son alerte de plafond ; l'écran de scène ne montre que celles qui posent problème | étudié | 1 |
+| Écouter en mono un son stéréo, pour vérifier ce que donnera une façade mono : un geste de réglage, pas de scène | étudié | 1 |
 | Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie | posé | 2 |
 | Une source qui sature ou change brusquement de niveau se voit, et se distingue de ma basse | besoin | 2 |
 | Un réglage tenu par une pédale se reconnaît : il porte une marque, et sa valeur bouge seule | supposé | 3 |

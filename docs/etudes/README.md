@@ -21,7 +21,7 @@ L'ordre suit l'influence sur l'interface, pas l'ordre de réalisation.
 | 6 | [Banc d'essai et DSL d'effets](6-banc-dsl.md) | presque nulle | atelier |
 
 Ordre de réalisation supposé, à revoir après les études 1 à 3 : expression, stéréo, mix libre,
-More me, puis le reste.
+More me, puis le reste. L'étude 1 propose le mix avant la stéréo.
 
 ## Le cadre commun
 
