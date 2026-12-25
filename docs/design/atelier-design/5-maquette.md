@@ -65,7 +65,11 @@ Compté sur la maquette, au doigt comme à la souris, quand l'effet est visible.
 - **Annuler** défait chaque geste, en une action, sans question avant. C'est ce qui permet d'oser en répétition.
 - **« Corde nue »** ajoute une voie sans effet, pour mélanger le son direct.
 - **Retirer le dernier effet d'une voie retire la voie** ; une bande, elle, reste. Au plus quatre voies et deux étages.
-- **Au clavier** : A après, P en parallèle, R remplacer, B couper, Suppr retirer, Ctrl+Z annuler.
+- **Déplacer** (proposé) : au doigt, maintenir le bloc un instant puis le glisser ; à la souris, le glisser tout de suite. Les places
+  possibles s'allument, rondes sur la corde, carrées sous un effet pour jouer en parallèle ; la plus proche grossit et se nomme (« Après EQ »).
+  Rien ne change avant de lâcher ; lâcher sur sa place d'origine, ou Échap, renonce. Défiler ne déplace jamais rien : c'est le reproche fait à l'Anagram.
+  Sans glisser : « Déplacer », puis toucher un point.
+- **Au clavier** : A après, P en parallèle, D déplacer, R remplacer, B couper, Suppr retirer, Ctrl+Z annuler.
 - **Demande un changement de namfoop** : un parallèle dans une branche. Le reste existe déjà dans l'éditeur du terminal, sauf Annuler, que le guide ne mentionne pas.
 
 ## 4. Laissé à la version finale
@@ -75,6 +79,6 @@ L'utilisateur juge que les clés du design et de l'univers sont là. Ces points 
 - **Choisir dans la bibliothèque** : la réserve montre douze effets d'un coup ; une vraie bibliothèque de captures en compte bien plus.
 - **Le détail d'un effet** : où il s'affiche, et combien de réglages au-delà des trois planètes. Sur 1024 × 600, une chaîne à quatre rangs pousse
   le panneau en partie sous le bord.
-- **Déplacer un effet, doser les voies entre elles** : pas dessinés.
+- **Doser les voies entre elles** : pas dessiné.
 - **À éprouver** sur un vrai écran tactile, à côté d'un Quad Cortex ; et l'animation du contrôle sur un Raspberry Pi.
 - **L'intégration dans la démo** [`4-demo.html`](4-demo.html) : pas faite.
