@@ -11,12 +11,18 @@ journal.
 | Il dessine des fragments, pas d'écran complet | le squelette UX n'est pas validé |
 | Famille retenue : le **futur joyeux** | choix de l'utilisateur ; elle porte l'espoir de ces années |
 | Les études de l'étape 1 se mènent dans des sous-sessions, lancées par l'agent | l'utilisateur lui laisse ce choix |
+| Du CD, garder **l'objet** : pochette, livret, numéro. Le disque irisé ne sert qu'au lancement et à marquer ce qui joue, sans tourner | choix de l'utilisateur ; le livret et le numéro servent, un disque qui tourne décore (étude **1-instruments**) |
+| Un fond sombre mais **coloré**, pas noir | choix de l'utilisateur ; lisible sur scène, et les pédaliers étudiés sont tous sur fond noir |
+| namfoop crée la pochette d'un morceau, et l'on peut la remplacer par son image | choix de l'utilisateur ; personnaliser sans corvée |
+| La chaîne vue comme un équipement qu'on compose reste une idée de second plan | la signature doit montrer le geste central, passer d'un morceau au suivant |
+| Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
 ## Questions ouvertes
 
 | Question | À résoudre |
 |---|---|
-| Le CD est-il la bonne image, et de quoi : un morceau, une setlist, un son ? | étapes 1 et 2 |
+| Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
+| Que montre-t-on quand on joue sans morceau ? | étape 2 |
 | Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
 | Quelle place pour l'onirique (« Children », *Mellon Collie*) dans un futur joyeux ? | étape 2 |
 | Les plus jeunes reconnaissent-ils ces objets, ou seulement leur style ? | étude **1-epoque**, puis étape 4 |

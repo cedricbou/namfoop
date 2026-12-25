@@ -18,6 +18,7 @@ l'AS400 », « ton truc des années 80 ». L'écran marque, mais n'attire pas.
 **Un futur joyeux**, celui des années 90 et 2000, quand la technique promettait quelque chose. Pour deux
 publics : ceux qui ont vécu ces années, et les jeunes qui les explorent à leur façon.
 
+- **Pour la basse et la guitare au même rang**, et le clavier dans une moindre mesure.
 - **Pas un objet rétro.** namfoop est un outil de scène actuel, avec des touches de cette époque.
 - **Le design sert la fonction.** Une forme qui ne fait rien comprendre se retire.
 - **Une famille domine.** Rock, MTV et club peuvent colorer, pas diriger.
