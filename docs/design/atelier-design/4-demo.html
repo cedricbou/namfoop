@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>namfoop, la démo</title>
-<meta name="claude:search" content="Démo interactive de l'identité visuelle de namfoop, un multi-effet de scène. Au lancement le jour se lève, puis un morceau s'affiche comme un ciel imprimé sur un boîtier de CD teinté, avec ses accords, ses paroles et ses sons. On ouvre la chaîne d'effets sans quitter le morceau et on tourne des réglages dessinés en planètes. Bleu nuit et couleurs franches, plein écran, clavier ou doigt.">
+<meta name="claude:search" content="Démo interactive de l'identité visuelle de namfoop, un multi-effet de scène. Au lancement le jour se lève, puis un morceau s'affiche comme un ciel imprimé sur un boîtier de CD teinté, avec ses accords, ses paroles et ses sons. On ouvre la chaîne d'effets sans quitter le morceau et on tourne des réglages dessinés en icônes. Bleu nuit et couleurs franches, plein écran, clavier ou doigt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Rubik:wght@700;900&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:dark;--ttl:Rubik,system-ui,sans-serif;--ser:"Young Serif",Georgia,serif;--txt:Figtree,system-ui,sans-serif;--bg:hsl(233 76% 17%);--deep:hsl(233 76% 10%);--up:hsl(233 76% 29%);--ink:#fdf6e6;--soft:#dcdff3}
@@ -41,6 +41,7 @@ input{-webkit-appearance:none;appearance:none;width:100%;height:2.4rem;margin:0;
 .demo{background:var(--deep);padding:.6rem 1rem;color:var(--soft);display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;font-size:.95rem}.demo button{flex:1 1 7rem}.demo p{flex:1 1 100%}
 #boot{position:fixed;inset:0;z-index:9;background:var(--deep);display:grid;place-content:center;justify-items:center;gap:1.4rem;text-align:center;border-radius:0;color:var(--ink);width:100%}#boot[hidden]{display:none}#boot .box{width:min(74vw,22rem)}#boot strong{font:400 2.4rem/1.1 var(--ser)}#boot ul{display:flex;gap:1.2rem;font-size:1.05rem;color:var(--soft)}#boot .ok{color:var(--ink);font-weight:800}
 .nu .demo{display:none}
+.dim{--ink:#ddd5c2}.dim #hz{background:linear-gradient(hsl(var(--z) 13%),hsl(var(--z) 12%) 30%,hsl(233 76% 6%) 88%)}.dim :is(.next svg,.play){filter:brightness(.55) saturate(1.7)}.dim .art{position:relative;isolation:isolate}.dim .art:after{content:"";position:absolute;inset:.7rem;border-radius:.3rem;background:#5a68b0;mix-blend-mode:multiply}.dim .side .art:after{inset:.45rem}.dim .pl{background:color-mix(in srgb,var(--t) 52%,#05081f)}.dim [aria-pressed=true]:not(.orb,.cap){background:color-mix(in srgb,var(--key) 68%,#000)}.dim button:not(.pl,.main,[aria-pressed=true]),.dim .chords span:not(:first-child){background-color:hsl(233 70% 20%)}.dim .win{background:hsl(233 76% 10%)}.dim .chords span:first-child,.dim .main{background:#b9b19c!important}.dim .orb i,.dim .cap i{opacity:.8}
 @media(max-width:759px){header{gap:.6rem}header li{width:1.1rem}.alert.on{font-size:1rem;padding:.4rem .7rem}.ends{flex-wrap:wrap;gap:0 1rem}.ends b{order:-1;flex:1 1 100%}.side .sounds small{margin-right:.35rem}.side{grid-template-columns:5.5rem 1fr;align-items:center}.side .sounds,.side .shut{grid-column:1/-1}.side .box{width:100%}.side .case{grid-template-columns:.8rem 1fr}.side .rib{padding:.2rem .15rem;gap:.1rem}.side .rib i{border-width:1px}.side .rib .on{margin-right:-.15rem}.side .art{padding:.2rem}.side .sounds button{min-height:3rem}.side .sounds small{display:inline}}
 @media(min-width:760px){html{font-size:max(12.5px,min(calc(100vh/47.5),calc(100vw/80)))}
 #app{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}header{padding:1rem 2.5rem 0}main{padding:.6rem 2.5rem 1.4rem;gap:1.6rem 3.4rem}
@@ -50,7 +51,7 @@ input{-webkit-appearance:none;appearance:none;width:100%;height:2.4rem;margin:0;
 .demo{padding:.5rem 2.5rem}.demo p{flex:1 1 20rem}.demo button{flex:0 0 auto;min-height:2.6rem}}
 @media(prefers-reduced-motion:no-preference){.fade{animation:h .6s .15s backwards}@keyframes h{from{opacity:0}}.flip{animation:f .3s ease-out}.flip .play{animation:o .35s .25s ease-out backwards}@keyframes f{from{transform:translateY(4rem) scale(.94)}to{transform:none}}@keyframes o{from{transform:translateX(-17%)}}.pop{animation:p .3s ease-out}@keyframes p{from{transform:translateY(2.5rem) scale(.9)}}.full.drop i{animation:d .25s ease-out}@keyframes d{from{transform:translateY(1.6rem)}}}
 </style></head><body><div id="hz"></div><div id="app"><header id="hd"></header><main id="m"></main>
-<div class="demo"><button class="main" data-go id="go">Avancer</button><button data-bad id="bad">Alerte</button><button data-home id="home">Sans morceau</button><button data-boot>Relancer</button><p>Démo : contenu inventé, disposition provisoire. Au clavier : espace, 1 2 3, C pour la chaîne, Échap pour fermer.</p></div></div>
+<div class="demo"><button class="main" data-go id="go">Avancer</button><button data-bad id="bad">Alerte</button><button data-dim id="dim">Lumière de scène</button><button data-home id="home">Sans morceau</button><button data-boot>Relancer</button><p>Démo : contenu inventé, disposition provisoire. Au clavier : espace, 1 2 3, C pour la chaîne, Échap pour fermer.</p></div></div>
 <button id="boot" data-skip hidden aria-label="Passer le lancement"></button>
 <script>{
 // heure : nom, teinte et saturation du fond, teinte, couleur vive, haut et bas du ciel, sol, sol lointain
@@ -79,18 +80,16 @@ const strip=o=>sky(o).replace('<svg','<svg preserveAspectRatio="xMidYMid slice"'
 // un boîtier : tranche (partie en cours, -1 si aucune), ciel, disque sorti ou non
 const box=(o,at,disc,anim)=>`<div class="box${anim?' flip':''}">${disc?'<span class="play"></span>':''}<div class="case pl" style="${plc(o)}"><div class="rib" role="img" aria-label="Avancement : partie ${at+1} sur 6" style="grid-template-rows:${at<0?'1fr':P.map(x=>x[1]+'fr').join(' ')}">${at<0?'<i></i>':P.map((x,k)=>`<i class="${k==at?'on':k<at?'past':''}"></i>`).join('')}</div><div class="art">${sky(o)}</div></div></div>`;
 const DAWN=[{h:3,a:1,g:0},{h:4,a:3,g:0},{h:0,a:0,g:0},{h:1,a:0,g:0}];
-// planète de chaque famille, dans un disque de rayon 30
-const PL=['<g stroke="#ffe08a" stroke-width="5" stroke-linecap="round"><path d="M50 21V25M50 75V79M21 50H25M75 50H79M29.500 29.500L32 32M68 68L70.500 70.500M29.500 70.500L32 68M68 32L70.500 29.500"/></g><circle cx="50" cy="50" r="19" fill="URL"/>','<circle cx="50" cy="50" r="29" fill="URL"/><g fill="#7a1f48" opacity=".45"><circle cx="40" cy="42" r="7"/><circle cx="60" cy="57" r="9"/><circle cx="60" cy="34" r="4.500"/><circle cx="41" cy="64" r="4"/></g>','<circle cx="50" cy="50" r="29" fill="URL"/><path d="M25 41Q46 50 73 38M22 55Q50 67 78 53M34 72Q50 77 66 70" fill="none" stroke="#fff" opacity=".6" stroke-width="5" stroke-linecap="round"/>','<circle cx="50" cy="50" r="19" fill="URL"/><path d="M35 41C15 52 22 64 50 57S84 36 66 38" fill="none" stroke="#eafff3" stroke-width="5" stroke-linecap="round"/>'];
 const lin=(a,b,d,u)=>v=>(a+(b-a)*v).toFixed(d).replace('.',',').replace('-','−')+(u?' '+u:''),pc=lin(0,100,0,'%'),DIV=['1/16','1/8','1/8.','1/4','1/2'];
 // réglage : nom, écriture, valeur de 0 à 1, famille (0 force, 1 grain, 2 timbre, 3 temps), rôle, suit le tempo
 const K={gate:['Gate','Coupe le souffle entre les notes',[['Seuil',lin(-80,-20,0,'dB'),.46,0,'Plus il monte, plus il coupe tôt.'],['Relâche',lin(20,420,0,'ms'),.25,3,'Le temps que met la note à se fermer.']]],
 comp:['Comp','Rapproche les notes fortes des douces',[['Seuil',lin(-60,0,0,'dB'),.6,0,'Plus il descend, plus il agit.'],['Taux',lin(1,10,1,''),.33,1,'La fermeté : doux à gauche, serré à droite.'],['Mélange',pc,.7,0,'La part du son compressé.']]],
-fuzz:['Fuzz','Écrase et fait gronder',[['Grain',lin(0,10,1,''),.78,1,'Plus il monte, plus ça gronde.'],['Timbre',lin(0,10,1,''),.45,2,'Sombre à gauche, brillant à droite.'],['Mélange',pc,.6,0,'Garde du son clair pour ne pas perdre les graves.']]],
+fuzz:['Fuzz','Écrase et fait gronder',[['Fuzz',lin(0,10,1,''),.78,1,'Plus il monte, plus ça gronde.'],['Tonalité',lin(0,10,1,''),.45,2,'Sombre à gauche, brillant à droite.'],['Mélange',pc,.6,0,'Garde du son clair pour ne pas perdre les graves.']]],
 amp:['Ampli','Donne le corps du son',[['Gain',lin(0,10,1,''),.62,1,"Plus il monte, plus l'ampli sature."],['Volume',lin(-12,12,0,'dB'),.38,0,"Le niveau à la sortie de l'ampli. Zéro est en haut de l'anneau.",0,1]]],
-cab:['Baffle','Le haut-parleur et son micro',[['Graves',lin(20,140,0,'Hz'),.2,2,'Retire ce qui est plus grave.'],['Aigus',lin(2,10,1,'kHz'),.5,2,'Retire ce qui est plus aigu.']]],
-cho:['Chorus','Dédouble et fait flotter',[['Vitesse',lin(.1,5,1,'Hz'),.16,3,'La vitesse du balancement.'],['Ampleur',pc,.4,1,"L'ampleur du balancement."],['Mélange',pc,.35,0,"La part de l'effet."]]],
+cab:['Baffle','Le haut-parleur et son micro',[['Coupe-grave',lin(20,140,0,'Hz'),.2,2,'Retire ce qui est plus grave.'],['Coupe-aigu',lin(2,10,1,'kHz'),.5,2,'Retire ce qui est plus aigu.']]],
+cho:['Chorus','Dédouble et fait flotter',[['Vitesse',lin(.1,5,1,'Hz'),.16,3,'La vitesse du balancement.'],['Profondeur',pc,.4,1,"L'ampleur du balancement."],['Mélange',pc,.35,0,"La part de l'effet."]]],
 del:['Delay','Répète ce que tu joues',[['Temps',lin(50,1050,0,'ms'),.3,3,"L'écart entre deux répétitions.",1],['Retours',pc,.35,1,'Combien de fois ça se répète.'],['Mélange',pc,.18,0,'La part des répétitions.']]],
-rev:['Reverb','Place le son dans un lieu',[['Durée',lin(.2,8.2,1,'s'),.25,3,"Petite pièce à gauche, cathédrale à droite."],['Aigus',pc,.5,2,'La brillance du lieu.'],['Mélange',pc,.2,0,'La part du lieu.']]]};
+rev:['Reverb','Place le son dans un lieu',[['Durée',lin(.2,8.2,1,'s'),.25,3,"Petite pièce à gauche, cathédrale à droite."],['Amorti',pc,.5,3,'Lieu clair à gauche, feutré à droite.'],['Mélange',pc,.2,0,'La part du lieu.']]]};
 const mk=(id,on=[1,1,1])=>({id,on:[...on],v:K[id][2].map(p=>p[2]),l:K[id][2].map(()=>'')});
 let chain=[mk('gate'),mk('fuzz',[0,1,0]),mk('amp'),mk('cab'),mk('del')];chain[4].l[0]='tempo';
 let mode=0,s=2,part=1,snd=0,i=2,j=0,foot=.7,pop=-1,drop=false,view='jouer',home=false,bad=false,flip=false,adding=false,boot=3,tm;
@@ -100,11 +99,52 @@ const $=q=>document.querySelector(q),cur=()=>home?HOME:S[s],SN=['Clair','Fuzz','
 const live=(e,k)=>e.l[k]=='pied'?e.v[k]*foot:e.v[k];
 const say=(e,k,v)=>e.l[k]=='tempo'?DIV[Math.round(v*4)]:K[e.id][2][k][1](v);
 const old=(e,k)=>{const o=JSON.parse(kept).find(x=>x.id==e.id);return o&&o.l[k]==e.l[k]&&Math.abs(o.v[k]-e.v[k])>.004?o.v[k]:null};
-const FC=[['#ffe08a','#e09a1f'],['#ffb0a0','#e0567a'],['#a5e4ff','#2f86dd'],['#b4f7d2','#1f9f7c']];
+// icône : famille, trait, surface, rôle, où on la trouve, dans une case de 24
+const IC={"Volume":[0, "M4 9.5H8L13 5V19L8 14.5H4ZM17 8Q20 12 17 16", "M4 9.5H8L13 5V19L8 14.5H4Z", "Le niveau de sortie.", "toutes les pédales"],
+"Niveau":[0, "M12 3V21M6.5 8H17.5V13H6.5Z", "M6.5 8H17.5V13H6.5Z", "Le niveau d'un élément, comme un curseur de table.", "EQ, mixage"],
+"Mélange":[0, "M9 6A6 6 0 1 0 9 18A6 6 0 1 0 9 6M15 6A6 6 0 1 0 15 18A6 6 0 1 0 15 6", "M12 6.800A6 6 0 0 1 12 17.200A6 6 0 0 1 12 6.800", "La part d'effet dans le son direct.", "delay, reverb, fuzz basse"],
+"Seuil":[0, "M3 10H21M6 20V14.5M12 20V4M18 20V14.5", "", "Le niveau à partir duquel l'effet agit.", "gate, compresseur"],
+"Taux":[0, "M4 12H20M12 2V8M9 5.5L12 8.5L15 5.5M12 22V16M9 18.5L12 15.5L15 18.5", "", "La force avec laquelle le son est serré.", "compresseur"],
+"Douceur":[0, "M4 20L10 12Q12.5 8.5 20 8", "M4 20L10 12Q12.5 8.5 20 8V20Z", "Une action franche ou progressive.", "compresseur"],
+"Rattrapage":[0, "M4 20H20M12 16V4M7 9L12 4L17 9", "", "Le niveau rendu après compression.", "compresseur"],
+"Réduction":[0, "M4 20H20M12 4V15.5M7 10.5L12 15.5L17 10.5", "", "De combien le son baisse quand il se ferme.", "gate, ducking"],
+"Gain":[1, "M12 3C13 8 18 9.5 18 15A6 6 0 0 1 6 15C6 12 8 11 8.5 8Q10.5 9 10.5 11Q12.5 8 12 3Z", "M12 3C13 8 18 9.5 18 15A6 6 0 0 1 6 15C6 12 8 11 8.5 8Q10.5 9 10.5 11Q12.5 8 12 3Z", "La chauffe : du son clair à la saturation.", "overdrive, ampli"],
+"Fuzz":[1, "M2.5 12L6 5L10 19L14 5L18 19L21.5 12", "", "La dureté du son écrasé.", "fuzz, distorsion"],
+"Bias":[1, "M3 18H21M3 12Q6 0 10 11T17 11T21 9", "M3 18V12Q6 0 10 11T17 11T21 9V18Z", "Le caractère du circuit, sain ou essoufflé.", "fuzz, ampli à lampes"],
+"Octave":[1, "M9 4A3.5 3.5 0 1 0 9 11A3.5 3.5 0 1 0 9 4M9 11A4.5 4.5 0 1 0 9 20A4.5 4.5 0 1 0 9 11M18.5 5V19M15.5 16L18.5 19L21.5 16", "", "La note doublée plus bas.", "octaver"],
+"Graves":[2, "M4 5H9V20H4ZM13 20V15M19 20V15", "M4 5H9V20H4Z", "Le bas du son.", "préampli, EQ"],
+"Médiums":[2, "M9.5 5H14.5V20H9.5ZM5 20V15M19 20V15", "M9.5 5H14.5V20H9.5Z", "Le milieu, là où la basse perce.", "préampli, EQ"],
+"Aigus":[2, "M15 5H20V20H15ZM5 20V15M11 20V15", "M15 5H20V20H15Z", "Le haut du son.", "préampli, EQ"],
+"Tonalité":[2, "M12 3.5A8.5 8.5 0 1 0 12 20.5A8.5 8.5 0 1 0 12 3.5ZM12 3.5V20.5", "M12 3.5A8.5 8.5 0 0 0 12 20.5Z", "De sombre à brillant, d'un seul bouton.", "overdrive, fuzz"],
+"Présence":[2, "M12 2.5L14.5 9.5L21.5 12L14.5 14.5L12 21.5L9.5 14.5L2.5 12L9.5 9.5Z", "M12 2.5L14.5 9.5L21.5 12L14.5 14.5L12 21.5L9.5 14.5L2.5 12L9.5 9.5Z", "L'éclat tout en haut du son.", "ampli"],
+"Coupe-grave":[2, "M3 19Q6 7 11 7H21", "M3 19Q6 7 11 7H21V19Z", "Retire ce qui est plus grave.", "baffle, EQ, reverb"],
+"Coupe-aigu":[2, "M3 7H13Q18 7 21 19", "M3 7H13Q18 7 21 19H3Z", "Retire ce qui est plus aigu.", "baffle, delay"],
+"Fréquence":[2, "M3 17H5Q9.5 17 12 5Q14.5 17 19 17H21M12 21V20", "M5 17Q9.5 17 12 5Q14.5 17 19 17Z", "L'endroit du son où l'on agit.", "EQ, wah"],
+"Largeur":[2, "M3 12H21M6.5 8L2.5 12L6.5 16M17.5 8L21.5 12L17.5 16", "", "Une zone étroite ou large.", "EQ"],
+"Hauteur":[2, "M8 3V9Q8 13 12 13T16 9V3M12 13V21", "", "Monter ou descendre la note.", "accordage, harmoniseur"],
+"Temps":[3, "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 7V12L15.5 14.5", "", "L'écart entre deux répétitions.", "delay"],
+"Division":[3, "M9 18V5L19 3V15.5M9 18A2.800 2.5 0 1 1 3.5 18A2.800 2.5 0 1 1 9 18M19 15.5A2.800 2.5 0 1 1 13.5 15.5A2.800 2.5 0 1 1 19 15.5", "M9 18A2.800 2.5 0 1 1 3.5 18A2.800 2.5 0 1 1 9 18M19 15.5A2.800 2.5 0 1 1 13.5 15.5A2.800 2.5 0 1 1 19 15.5", "L'écart en notes, calé sur le tempo.", "delay au tempo"],
+"Retours":[3, "M4 19V4M9.5 19V9M15 19V13M20 19V16.5", "", "Combien de fois ça se répète.", "delay"],
+"Vitesse":[3, "M5 18.5A9 9 0 1 1 19 18.5M12 13L16.5 7.5", "M12 11.5A1.5 1.5 0 1 0 12 14.5A1.5 1.5 0 1 0 12 11.5", "La vitesse du mouvement.", "chorus, tremolo, phaser"],
+"Profondeur":[3, "M12 3V21M8 7L12 3L16 7M8 17L12 21L16 17", "", "L'ampleur du mouvement.", "chorus, vibrato"],
+"Attaque":[3, "M4 20L12 5M15 9L16 11M18.5 15.5L19.5 17.5", "M4 20L12 5V20Z", "Le temps que met l'effet à agir.", "compresseur, gate"],
+"Maintien":[3, "M7 6H17M4.5 11L4 13M3 17.5L2.700 19M19.5 11L20 13M21 17.5L21.300 19", "M7 6H17V20H7Z", "Le temps pendant lequel il reste ouvert.", "gate"],
+"Relâche":[3, "M12 5L20 20M9 9L8 11M5.5 15.5L4.5 17.5", "M12 5L20 20H12Z", "Le temps que met l'effet à s'arrêter.", "compresseur, gate"],
+"Durée":[3, "M6 3H18M6 21H18M7.5 3Q7.5 9 12 12Q16.5 9 16.5 3M7.5 21Q7.5 15 12 12Q16.5 15 16.5 21", "M8.5 20.5Q9 17 12 16Q15 17 15.5 20.5Z", "Le temps que met le son à s'éteindre.", "reverb"],
+"Pré-délai":[3, "M4 5V19M20 5V19M8 12H16M13 9L16 12L13 15", "", "L'attente avant que le lieu réponde.", "reverb"],
+"Amorti":[3, "M18.5 15A8.300 8.300 0 1 1 10 4A7 7 0 0 0 18.5 15Z", "M18.5 15A8.300 8.300 0 1 1 10 4A7 7 0 0 0 18.5 15Z", "Un lieu clair ou feutré.", "reverb"],
+"Stéréo":[3, "M8 5Q3 12 8 19M16 5Q21 12 16 19", "M12 9.5A2.5 2.5 0 1 0 12 14.5A2.5 2.5 0 1 0 12 9.5", "L'étalement entre gauche et droite.", "chorus, reverb, delay"],
+"Bouton":[4, "M12 3.5A8.5 8.5 0 1 0 12 20.5A8.5 8.5 0 1 0 12 3.5M12 12L16 7", "", "Une valeur continue, sans dessin à elle.", "réglage très spécifique"],
+"Nombre":[4, "M9 4L7 20M17 4L15 20M4 9H20.5M3.5 15H20", "", "Une valeur par pas entiers.", "réglage très spécifique"],
+"Choix":[4, "M10 6H20M10 12H20M10 18H20M4.5 6H4.600M4.5 12H4.600M4.5 18H4.600", "", "Une option dans une liste.", "mode, modèle"],
+"Marche":[4, "M12 3V11M7 6A8 8 0 1 0 17 6", "", "Allumé ou éteint.", "options"]};
+const FC=[['#ffe08a','#e09a1f'],['#ffb0a0','#e0567a'],['#a5e4ff','#2f86dd'],['#b4f7d2','#1f9f7c'],['#d8d2ff','#8f86d8']];
+// dessin au centre de l'anneau : pastille (encre sur couleur) ou trait clair (couleur sur sombre)
+const icon=(n,c,big,line)=>{const q=IC[n],k=line?2:1.85,o=50-12*k,i=line?c:'#15102c';return `${line?'':`<circle cx="50" cy="50" r="31" fill="${c}"/>`}<g transform="translate(${o} ${o}) scale(${k})" stroke-linecap="round" stroke-linejoin="round">${q[2]?`<path d="${q[2]}" fill="${i}" opacity="${line?.38:.32}"/>`:''}<path d="${q[1]}" fill="none" stroke="${i}" stroke-width="${big?2.1:2.7}"/></g>`};
 // l'anneau porte la valeur, le centre n'est qu'un thème ; un réglage à zéro central part du haut
 function orb(e,k,big){const v=live(e,k),o=big?old(e,k):null,q=K[e.id][2][k],[c,d]=FC[q[3]],u='o'+(++uid),w=big?9:13,z=q[6]?.5:0,
 P=x=>{const a=(135+270*x)*Math.PI/180;return [(50+43*Math.cos(a)).toFixed(1),(50+43*Math.sin(a)).toFixed(1)]},lo=Math.min(z,v),hi=Math.max(z,v);
-return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${u}" cx=".34" cy=".3" r=".85"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>${PL[q[3]].replaceAll('URL',`url(#${u})`)}
+return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${u}" cx=".34" cy=".3" r=".85"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>${icon(e.l[k]=="tempo"?"Division":q[7]||q[0],c,big)}
 <path d="M${P(0)}A43 43 0 1 1 ${P(1)}" fill="none" stroke="#3a4486" stroke-width="${w}" stroke-linecap="round"/>${hi-lo>.01?`<path d="M${P(lo)}A43 43 0 ${hi-lo>.667?1:0} 1 ${P(hi)}" fill="none" stroke="#fdf6e6" stroke-width="${w}" stroke-linecap="round"/>`:''}${z?`<path d="M50 ${7-w/2-1}V${7+w/2+1}" stroke="#fdf6e6" stroke-width="4"/>`:''}${o==null?'':`<circle cx="${P(o)[0]}" cy="${P(o)[1]}" r="5" fill="#15102c" stroke="#fff" stroke-width="2.500"/>`}</svg>`}
 const bead=l=>`<svg viewBox="0 0 32 32" aria-hidden="true">${l?`<circle cx="16" cy="16" r="15" fill="var(--key)"/>`:''}${l=='tempo'?'<path d="M19 6V21" stroke="#1a1008" stroke-width="3" stroke-linecap="round"/><ellipse cx="15.5" cy="22" rx="5" ry="3.8" fill="#1a1008"/>':l=='pied'?'<g fill="#1a1008"><path d="M12 14Q11 10 16 10Q22 10 21.500 16Q21 20 20 23Q19 28 15.500 27.500Q12.500 27 13.500 22Q14 19 12 14Z"/><circle cx="11.500" cy="7.500" r="2.600"/><circle cx="16" cy="6" r="1.900"/><circle cx="19.600" cy="6.800" r="1.600"/><circle cx="22.300" cy="8.800" r="1.400"/><circle cx="24" cy="11.500" r="1.200"/></g>':'<path d="M16 10V22M10 16H22" stroke="#d3d9f5" stroke-width="2.6" stroke-linecap="round"/>'}</svg>`;
 const caps=play=>chain.map((e,x)=>{const o=on(e),nm=K[e.id][0],inn=`<span class="in">${e.v.map((_,k)=>`<i class="${e.v.length<3?'b':''}" data-o="${x},${k}">${orb(e,k)}</i>`).join('')}</span><span>${o?nm:`<u>${nm}</u>`}</span>`;return `<li class="${x==pop?'pop':''}"><button class="cap ${o?'pl':'off'}" data-i="${x}" ${play?'':`aria-pressed="${x==i&&!adding}"`} aria-label="${x+1}, ${nm}${o?'':', coupé'}">${inn}</button></li>`}).join('');
@@ -117,14 +157,14 @@ w.innerHTML=`<div><h3>${p[0]}</h3><p>${p[4]}</p></div><div class="now"><s id="wa
 <div><span class="lab">Relier à</span><div class="row">${[['','Rien'],...(p[5]?[['tempo','Tempo']]:[]),['pied','Pédale']].map(q=>`<button data-l="${q[0]}" aria-pressed="${l==q[0]}">${q[1]}</button>`).join('')}</div></div>
 ${l=='pied'?`<label><span class="lab">Essaie avec ton pied</span><input id="ped" type="range" min="0" max="100" value="${foot*100}"></label>`:''}
 <div class="row"><button data-undo>Annuler</button><button class="main" data-ok>OK</button></div>`;vals()}
-// met à jour planètes et valeurs sans refaire les boutons : un glissement n'est pas interrompu
+// met à jour icônes et valeurs sans refaire les boutons : un glissement n'est pas interrompu
 function vals(){const e=chain[i],o=old(e,j),l=e.l[j];document.querySelectorAll('[data-o]').forEach(n=>{const [x,k,b]=n.dataset.o.split(',');n.innerHTML=orb(chain[x],+k,b)});document.querySelectorAll('[data-t]').forEach(n=>{n.textContent=say(e,+n.dataset.t,live(e,+n.dataset.t))});
 const r=$('#val');if(!r)return;$('#was').textContent=o==null?'':say(e,j,o)+' →';$('#is').textContent=say(e,j,live(e,j));$('#how').textContent=l=='pied'?'de '+say(e,j,0)+' à '+say(e,j,e.v[j]):l=='tempo'?'suit '+cur().b+' à la minute':o==null?'':e.v[j]>o?'▲ plus':'▼ moins';
 r.value=e.v[j]*100;r.style.setProperty('--v',e.v[j]*100+'%');r.setAttribute('aria-valuetext',say(e,j,e.v[j]));$('#ped')?.style.setProperty('--v',foot*100+'%');const d=JSON.stringify(chain)!=kept;$('[data-undo]').disabled=!d;$('[data-ok]').disabled=!d}
 function draw(){uid=0;i=Math.min(i,chain.length-1);const e=chain[i],q=K[e.id];j=Math.min(j,q[2].length-1);const c=cur(),R=document.documentElement.style,p=P[part],nx=P[part+1],z=H[c.h][1];
 if(R.getPropertyValue('--z')!=z){R.setProperty('--z',z);R.setProperty('--key',H[c.h][3]);R.setProperty('--k',H[c.h][3]);R.setProperty('--t',T[c.h]);const n=$('#hz').cloneNode();n.className='fade';$('#hz').replaceWith(n)}
 $('#hd').innerHTML=`<ol aria-label="Concert">${S.map((x,k)=>`<li style="--c:${H[x.h][3]}" class="${!home&&k==s?'on':''}"></li>`).join('')}</ol><span>${home?'Maison':`${s+1} sur ${S.length}`}</span><span class="alert${bad?' on':''}" role="status">${bad?'✕ Entrée saturée':'Tout va bien'}</span>`;
-$('#go').textContent=home?'Retour au concert':part<5?'Avancer':'Morceau suivant';$('#bad').setAttribute('aria-pressed',bad);$('#home').setAttribute('aria-pressed',home);
+$('#go').textContent=home?'Retour au concert':part<5?'Avancer':'Morceau suivant';$('#bad').setAttribute('aria-pressed',bad);$('#dim').setAttribute('aria-pressed',document.body.classList.contains('dim'));$('#home').setAttribute('aria-pressed',home);
 const n=chain.length,bx=box(c,home?-1:part,!home,flip),M=$('#m');M.className=view;
 M.innerHTML=view=='jouer'?`<div class="pile">${bx}${!home&&s<4?`<button class="next pl" data-next style="${plc(S[s+1])}" aria-label="Passer à ${S[s+1].t}">${strip(S[s+1])}<span>${s+2} ${S[s+1].t}</span><span>▲</span></button>`:''}</div>
 <div class="info"><div class="name">${home?'':`<b>${s+1}</b>`}<div><h1>${c.t}</h1><p class="meta">${home?'Trois sons au choix':`${c.b} · ${s<4?'ensuite <b>'+S[s+1].t+'</b>':'dernier morceau'}`}</p></div></div>
@@ -137,7 +177,7 @@ ${home?'':`<div class="book"><p class="meta"><b>${p[0]}</b> · ${nx?nx[0].toLowe
 win();vals();pop=-1;drop=false;flip=false}
 const song=k=>{s=k;home=false;part=0;snd=0;flip=true};
 function link(l){if(l=='pied')for(const c of chain)c.l=c.l.map(x=>x=='pied'?'':x);chain[i].l[j]=l;drop=!!l}
-const A_={snd(v){snd=+v},go(){if(home){home=false;flip=true}else if(part<5){part++;snd=P[part][0]=='Refrain'?1:0}else song((s+1)%5)},next(){song(s+1)},bad(){bad=!bad},home(){home=!home;snd=0;flip=true},i(v){i=+v;j=0;adding=false;view='chaine'},shut(){view='jouer';adding=false},j(v){j=+v;adding=false},plus(){adding=!adding},
+const A_={snd(v){snd=+v},go(){if(home){home=false;flip=true}else if(part<5){part++;snd=P[part][0]=='Refrain'?1:0}else song((s+1)%5)},next(){song(s+1)},bad(){bad=!bad},dim(){document.body.classList.toggle('dim')},home(){home=!home;snd=0;flip=true},i(v){i=+v;j=0;adding=false;view='chaine'},shut(){view='jouer';adding=false},j(v){j=+v;adding=false},plus(){adding=!adding},
 lk(v){j=+v;adding=false;const e=chain[i],o=['',...(K[e.id][2][j][5]?['tempo']:[]),'pied'];link(o[(o.indexOf(e.l[j])+1)%o.length])},l(v){link(v)},mv(v){const t=i+ +v;[chain[i],chain[t]]=[chain[t],chain[i]];i=t},cut(){chain[i].on[snd]=chain[i].on[snd]?0:1},out(){chain.splice(i,1);i=Math.max(0,i-1);j=0},add(v){chain.push(mk(v));i=pop=chain.length-1;j=0;adding=false},undo(){const id=chain[i].id;chain=JSON.parse(kept);i=Math.max(0,chain.findIndex(c=>c.id==id))},ok(){kept=JSON.stringify(chain)}};
 // lancement : le jour se lève à mesure que les choses sont prêtes ; un appui le passe
 function sun(){const B=$('#boot');B.hidden=false;B.innerHTML=`${box(DAWN[boot],-1,boot>2)}<strong>${boot>2?'Prêt à jouer':'namfoop'}</strong><ul>${['Carte son','Pédalier','Setlist'].map((x,k)=>`<li class="${boot>k?'ok':''}">${boot>k?'●':'○'} ${x}</li>`).join('')}</ul>`}
@@ -154,5 +194,5 @@ A_[k](v);draw();if(k=='i'||k=='shut')scrollTo(0,0);document.querySelector(`[data
 document.addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;if(!$('#boot').hidden){skip();ev.preventDefault();return}const b=ev.target.closest?.('.orb'),k=ev.key;
 if(b&&/^Arrow/.test(k)){ev.preventDefault();j=+b.dataset.j;chain[i].v[j]=clamp(chain[i].v[j]+(/Right|Up/.test(k)?.02:-.02));return vals()}
 const a=k==' '&&!ev.target.closest('button')?['go']:/^[123]$/.test(k)?['snd',k-1]:k=='c'||k=='C'?(view=='jouer'?['i',i]:['shut']):k=='Escape'&&view!='jouer'?['shut']:null;if(a){ev.preventDefault();A_[a[0]](a[1]);draw()}});
-draw();if(location.hash=='#image')document.body.className='nu';else start();
+draw();if(location.hash.includes('image'))document.body.className='nu'+(location.hash.includes('scene')?' dim':'');else start();
 }</script></body></html>

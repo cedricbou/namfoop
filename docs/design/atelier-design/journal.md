@@ -25,6 +25,9 @@ journal.
 | La chaîne d'effets reprend les emplacements reliés de *Final Fantasy VII*, réinventés dans l'univers des ciels : [`3-chaine.html`](3-chaine.html). Un effet est une capsule, un réglage est un orbe, et un emplacement relié le confie au tempo ou à la pédale d'expression | choix de l'utilisateur ; les ateliers UX attachent déjà la pédale à une place |
 | Un réglage est une **planète entourée d'un anneau**. L'anneau porte la valeur et ne change jamais ; le centre est un thème, remplaçable par un autre ou par des icônes | choix de l'utilisateur, qui la trouve très compréhensible |
 | Une démo réunit le lancement, le morceau et sa chaîne : [`4-demo.html`](4-demo.html). Sa disposition est **provisoire**, elle sert à juger l'univers en vrai ; les places à l'écran restent décidées par les ateliers UX. L'adresse suivie de `#image` retire les commandes de démonstration, pour les captures | demande de l'utilisateur, pour la montrer à ses proches |
+| Dans l'anneau, **une icône par réglage** plutôt qu'une planète : [`3-icones.html`](3-icones.html). Quatre familles de couleur, 34 dessins et 4 génériques | choix de l'utilisateur : plus explicite, plus professionnel ; l'émotion est déjà dans le ciel et le disque |
+| Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
+| namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
 ## Questions ouvertes
@@ -32,12 +35,25 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
-| namfoop propose-t-il plusieurs thèmes de réglages, ou un seul bien fait ? | étape 5 |
+| Que change un thème : les images et les couleurs seulement, ou aussi les icônes ? | étape 5 |
+| Le prompteur : quelle taille de paroles, quelle place, sans perdre l'univers ? | étape 4, avec l'UX |
+| Les effets en parallèle : comment la corde se sépare-t-elle, et se rejoint-elle ? | étape 4, avec l'UX |
+| La lumière de scène suffit-elle dans une salle noire, et à deux mètres ? | étape 4, sur un vrai écran |
 | Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
 | Que montre-t-on quand on joue sans morceau ? | étape 2 |
 | Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
 | Quelle place pour l'onirique (« Children », *Mellon Collie*) dans un futur joyeux ? | étape 2 |
 | Les plus jeunes reconnaissent-ils ces objets, ou seulement leur style ? | étude **1-epoque**, puis étape 4 |
+
+## Lumière de l'écran
+
+**[mesuré]** sur les captures 1920 × 1080 de [`4-demo.html`](4-demo.html) : lumière moyenne émise, en part d'un
+écran entièrement blanc, selon le morceau. Le calcul ne dit rien de l'éblouissement réel.
+
+| | De jour | Lumière de scène |
+|---|---|---|
+| Le plus clair, « Marée basse » | 18 % | 6 % |
+| Les quatre autres morceaux | 10 à 13 % | 4 à 5 % |
 
 ## Retours de l'utilisateur sur les maquettes
 

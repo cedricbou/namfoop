@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les icônes des réglages</title>
+<meta name="claude:search" content="Planche d'icônes pour les réglages d'un multi-effet : volume, gain, graves, temps, retours, vitesse et une trentaine d'autres, chacune dans un anneau qui donne sa valeur. On change de style, on touche une icône pour lire son rôle, et un jeu de devinettes montre lesquelles se comprennent sans leur nom. Fond bleu nuit, quatre couleurs de familles.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Rubik:wght@900&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--bg:hsl(233 76% 17%);--deep:hsl(233 76% 10%);--up:hsl(233 76% 29%);--ink:#fdf6e6;--soft:#d3d9f5;--key:#7fd6ff;--ser:"Young Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}h1{font:400 clamp(32px,8.6vw,52px)/1.06 var(--ser);text-wrap:balance}h2{font:400 26px/1.2 var(--ser);margin-bottom:6px}h3{font:400 21px/1.2 var(--ser);margin:22px 0 10px}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);padding:8px max(4vw,12px)}nav div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:1040px;margin:auto}
+section{padding:26px max(4vw,16px)}section>*{max-width:1040px;margin-inline:auto}.alt{background:var(--deep)}.lead{font-size:17px;margin-top:10px;padding-right:max(0px,100% - 62ch)}.say{color:var(--soft);padding-right:max(0px,100% - 62ch)}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--up);border:0;border-radius:14px;min-height:48px;padding:8px 12px;cursor:pointer}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[aria-pressed=true]{background:var(--key);color:#1a1008}
+svg{display:block;width:100%}.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:12px 6px}.set button{background:none;color:var(--ink);padding:4px 0;font-size:14px;width:100%;display:grid;justify-items:center;gap:4px;align-content:start}.set i,#q i{display:block;border-radius:50%;background:#0a0d2b;padding:5px;box-shadow:inset 0 3px 6px #000a,0 2px 0 #fff3}.set i{width:74px}.set [aria-pressed=true]{color:var(--key);font-weight:800}.set [aria-pressed=true] i{outline:4px solid var(--ink)}
+#one{position:sticky;bottom:0;z-index:4;background:hsl(202 78% 26%);padding:10px max(4vw,16px);box-shadow:0 -4px 16px #0007}#one>div{max-width:1040px;margin:auto;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}#one b{font:900 19px/1.2 Rubik,sans-serif}#one p{font-size:15px;line-height:1.35}
+.minis{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.minis i{width:26px}
+#q{max-width:460px;margin-left:0;display:grid;gap:12px;margin-top:14px}#q i{width:132px;padding:9px;margin:auto}.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}.good{background:#7fe3b0;color:#0d2a1c}.bad{background:var(--deep);outline:3px dashed var(--soft);outline-offset:-3px}#q strong{font:400 24px/1.2 var(--ser)}.main{background:var(--ink);color:#1a1008}#q li{padding:4px 0}
+footer{background:var(--deep);padding:22px max(4vw,16px) 40px;color:var(--soft);font-size:15px}footer p{max-width:1040px;margin:auto}
+</style></head><body><nav aria-label="Styles"><div id="n"></div></nav>
+<main><div><section><h1>Une icône par réglage</h1><p class="lead" id="lead"></p></section>
+<section class="alt" id="q0"><h2>Devine</h2><p class="say">Dix icônes sans leur nom. Celles que l'on rate sont à redessiner. À faire faire à d'autres musiciens aussi.</p><div id="q" aria-live="polite"></div></section>
+<section><h2>La planche</h2><p class="say">L'anneau donne la valeur, la couleur la famille, le dessin le réglage. Touche une icône pour lire son rôle.</p><div id="set"></div></section>
+<section class="alt"><h2>En tout petit</h2><p class="say">La taille qu'elles ont dans la chaîne, sur téléphone.</p><div class="minis" id="minis"></div></section></div>
+<div id="one"></div></main>
+<footer><p>Le nom reste toujours écrit sous l'icône : elle aide à repérer, elle ne remplace pas le mot.</p></footer>
+<script>{
+// icône : famille, trait, surface, rôle, où on la trouve, dans une case de 24
+const IC={"Volume":[0, "M4 9.5H8L13 5V19L8 14.5H4ZM17 8Q20 12 17 16", "M4 9.5H8L13 5V19L8 14.5H4Z", "Le niveau de sortie.", "toutes les pédales"],
+"Niveau":[0, "M12 3V21M6.5 8H17.5V13H6.5Z", "M6.5 8H17.5V13H6.5Z", "Le niveau d'un élément, comme un curseur de table.", "EQ, mixage"],
+"Mélange":[0, "M9 6A6 6 0 1 0 9 18A6 6 0 1 0 9 6M15 6A6 6 0 1 0 15 18A6 6 0 1 0 15 6", "M12 6.800A6 6 0 0 1 12 17.200A6 6 0 0 1 12 6.800", "La part d'effet dans le son direct.", "delay, reverb, fuzz basse"],
+"Seuil":[0, "M3 10H21M6 20V14.5M12 20V4M18 20V14.5", "", "Le niveau à partir duquel l'effet agit.", "gate, compresseur"],
+"Taux":[0, "M4 12H20M12 2V8M9 5.5L12 8.5L15 5.5M12 22V16M9 18.5L12 15.5L15 18.5", "", "La force avec laquelle le son est serré.", "compresseur"],
+"Douceur":[0, "M4 20L10 12Q12.5 8.5 20 8", "M4 20L10 12Q12.5 8.5 20 8V20Z", "Une action franche ou progressive.", "compresseur"],
+"Rattrapage":[0, "M4 20H20M12 16V4M7 9L12 4L17 9", "", "Le niveau rendu après compression.", "compresseur"],
+"Réduction":[0, "M4 20H20M12 4V15.5M7 10.5L12 15.5L17 10.5", "", "De combien le son baisse quand il se ferme.", "gate, ducking"],
+"Gain":[1, "M12 3C13 8 18 9.5 18 15A6 6 0 0 1 6 15C6 12 8 11 8.5 8Q10.5 9 10.5 11Q12.5 8 12 3Z", "M12 3C13 8 18 9.5 18 15A6 6 0 0 1 6 15C6 12 8 11 8.5 8Q10.5 9 10.5 11Q12.5 8 12 3Z", "La chauffe : du son clair à la saturation.", "overdrive, ampli"],
+"Fuzz":[1, "M2.5 12L6 5L10 19L14 5L18 19L21.5 12", "", "La dureté du son écrasé.", "fuzz, distorsion"],
+"Bias":[1, "M3 18H21M3 12Q6 0 10 11T17 11T21 9", "M3 18V12Q6 0 10 11T17 11T21 9V18Z", "Le caractère du circuit, sain ou essoufflé.", "fuzz, ampli à lampes"],
+"Octave":[1, "M9 4A3.5 3.5 0 1 0 9 11A3.5 3.5 0 1 0 9 4M9 11A4.5 4.5 0 1 0 9 20A4.5 4.5 0 1 0 9 11M18.5 5V19M15.5 16L18.5 19L21.5 16", "", "La note doublée plus bas.", "octaver"],
+"Graves":[2, "M4 5H9V20H4ZM13 20V15M19 20V15", "M4 5H9V20H4Z", "Le bas du son.", "préampli, EQ"],
+"Médiums":[2, "M9.5 5H14.5V20H9.5ZM5 20V15M19 20V15", "M9.5 5H14.5V20H9.5Z", "Le milieu, là où la basse perce.", "préampli, EQ"],
+"Aigus":[2, "M15 5H20V20H15ZM5 20V15M11 20V15", "M15 5H20V20H15Z", "Le haut du son.", "préampli, EQ"],
+"Tonalité":[2, "M12 3.5A8.5 8.5 0 1 0 12 20.5A8.5 8.5 0 1 0 12 3.5ZM12 3.5V20.5", "M12 3.5A8.5 8.5 0 0 0 12 20.5Z", "De sombre à brillant, d'un seul bouton.", "overdrive, fuzz"],
+"Présence":[2, "M12 2.5L14.5 9.5L21.5 12L14.5 14.5L12 21.5L9.5 14.5L2.5 12L9.5 9.5Z", "M12 2.5L14.5 9.5L21.5 12L14.5 14.5L12 21.5L9.5 14.5L2.5 12L9.5 9.5Z", "L'éclat tout en haut du son.", "ampli"],
+"Coupe-grave":[2, "M3 19Q6 7 11 7H21", "M3 19Q6 7 11 7H21V19Z", "Retire ce qui est plus grave.", "baffle, EQ, reverb"],
+"Coupe-aigu":[2, "M3 7H13Q18 7 21 19", "M3 7H13Q18 7 21 19H3Z", "Retire ce qui est plus aigu.", "baffle, delay"],
+"Fréquence":[2, "M3 17H5Q9.5 17 12 5Q14.5 17 19 17H21M12 21V20", "M5 17Q9.5 17 12 5Q14.5 17 19 17Z", "L'endroit du son où l'on agit.", "EQ, wah"],
+"Largeur":[2, "M3 12H21M6.5 8L2.5 12L6.5 16M17.5 8L21.5 12L17.5 16", "", "Une zone étroite ou large.", "EQ"],
+"Hauteur":[2, "M8 3V9Q8 13 12 13T16 9V3M12 13V21", "", "Monter ou descendre la note.", "accordage, harmoniseur"],
+"Temps":[3, "M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 7V12L15.5 14.5", "", "L'écart entre deux répétitions.", "delay"],
+"Division":[3, "M9 18V5L19 3V15.5M9 18A2.800 2.5 0 1 1 3.5 18A2.800 2.5 0 1 1 9 18M19 15.5A2.800 2.5 0 1 1 13.5 15.5A2.800 2.5 0 1 1 19 15.5", "M9 18A2.800 2.5 0 1 1 3.5 18A2.800 2.5 0 1 1 9 18M19 15.5A2.800 2.5 0 1 1 13.5 15.5A2.800 2.5 0 1 1 19 15.5", "L'écart en notes, calé sur le tempo.", "delay au tempo"],
+"Retours":[3, "M4 19V4M9.5 19V9M15 19V13M20 19V16.5", "", "Combien de fois ça se répète.", "delay"],
+"Vitesse":[3, "M5 18.5A9 9 0 1 1 19 18.5M12 13L16.5 7.5", "M12 11.5A1.5 1.5 0 1 0 12 14.5A1.5 1.5 0 1 0 12 11.5", "La vitesse du mouvement.", "chorus, tremolo, phaser"],
+"Profondeur":[3, "M12 3V21M8 7L12 3L16 7M8 17L12 21L16 17", "", "L'ampleur du mouvement.", "chorus, vibrato"],
+"Attaque":[3, "M4 20L12 5M15 9L16 11M18.5 15.5L19.5 17.5", "M4 20L12 5V20Z", "Le temps que met l'effet à agir.", "compresseur, gate"],
+"Maintien":[3, "M7 6H17M4.5 11L4 13M3 17.5L2.700 19M19.5 11L20 13M21 17.5L21.300 19", "M7 6H17V20H7Z", "Le temps pendant lequel il reste ouvert.", "gate"],
+"Relâche":[3, "M12 5L20 20M9 9L8 11M5.5 15.5L4.5 17.5", "M12 5L20 20H12Z", "Le temps que met l'effet à s'arrêter.", "compresseur, gate"],
+"Durée":[3, "M6 3H18M6 21H18M7.5 3Q7.5 9 12 12Q16.5 9 16.5 3M7.5 21Q7.5 15 12 12Q16.5 15 16.5 21", "M8.5 20.5Q9 17 12 16Q15 17 15.5 20.5Z", "Le temps que met le son à s'éteindre.", "reverb"],
+"Pré-délai":[3, "M4 5V19M20 5V19M8 12H16M13 9L16 12L13 15", "", "L'attente avant que le lieu réponde.", "reverb"],
+"Amorti":[3, "M18.5 15A8.300 8.300 0 1 1 10 4A7 7 0 0 0 18.5 15Z", "M18.5 15A8.300 8.300 0 1 1 10 4A7 7 0 0 0 18.5 15Z", "Un lieu clair ou feutré.", "reverb"],
+"Stéréo":[3, "M8 5Q3 12 8 19M16 5Q21 12 16 19", "M12 9.5A2.5 2.5 0 1 0 12 14.5A2.5 2.5 0 1 0 12 9.5", "L'étalement entre gauche et droite.", "chorus, reverb, delay"],
+"Bouton":[4, "M12 3.5A8.5 8.5 0 1 0 12 20.5A8.5 8.5 0 1 0 12 3.5M12 12L16 7", "", "Une valeur continue, sans dessin à elle.", "réglage très spécifique"],
+"Nombre":[4, "M9 4L7 20M17 4L15 20M4 9H20.5M3.5 15H20", "", "Une valeur par pas entiers.", "réglage très spécifique"],
+"Choix":[4, "M10 6H20M10 12H20M10 18H20M4.5 6H4.600M4.5 12H4.600M4.5 18H4.600", "", "Une option dans une liste.", "mode, modèle"],
+"Marche":[4, "M12 3V11M7 6A8 8 0 1 0 17 6", "", "Allumé ou éteint.", "options"]};
+const FC=[['#ffe08a','#e09a1f'],['#ffb0a0','#e0567a'],['#a5e4ff','#2f86dd'],['#b4f7d2','#1f9f7c'],['#d8d2ff','#8f86d8']];
+// dessin au centre de l'anneau : pastille (encre sur couleur) ou trait clair (couleur sur sombre)
+const icon=(n,c,big,line)=>{const q=IC[n],k=line?2:1.85,o=50-12*k,i=line?c:'#15102c';return `${line?'':`<circle cx="50" cy="50" r="31" fill="${c}"/>`}<g transform="translate(${o} ${o}) scale(${k})" stroke-linecap="round" stroke-linejoin="round">${q[2]?`<path d="${q[2]}" fill="${i}" opacity="${line?.38:.32}"/>`:''}<path d="${q[1]}" fill="none" stroke="${i}" stroke-width="${big?2.1:2.7}"/></g>`};
+const PL=['<g stroke="#ffe08a" stroke-width="5" stroke-linecap="round"><path d="M50 21V25M50 75V79M21 50H25M75 50H79M29.500 29.500L32 32M68 68L70.500 70.500M29.500 70.500L32 68M68 32L70.500 29.500"/></g><circle cx="50" cy="50" r="19" fill="URL"/>','<circle cx="50" cy="50" r="29" fill="URL"/><g fill="#7a1f48" opacity=".45"><circle cx="40" cy="42" r="7"/><circle cx="60" cy="57" r="9"/><circle cx="60" cy="34" r="4.500"/><circle cx="41" cy="64" r="4"/></g>','<circle cx="50" cy="50" r="29" fill="URL"/><path d="M25 41Q46 50 73 38M22 55Q50 67 78 53M34 72Q50 77 66 70" fill="none" stroke="#fff" opacity=".6" stroke-width="5" stroke-linecap="round"/>','<circle cx="50" cy="50" r="19" fill="URL"/><path d="M35 41C15 52 22 64 50 57S84 36 66 38" fill="none" stroke="#eafff3" stroke-width="5" stroke-linecap="round"/>'];
+const M=[['Pastille',"Un dessin sombre sur une pastille de couleur. C'est le plus lisible de loin."],['Trait clair',"Le dessin prend la couleur, sur fond sombre. C'est le plus sobre, et il éclaire moins."],['Planètes',"La version d'avant, pour comparer : une image par famille, pas par réglage."]];
+const G=['Niveau','Grain','Timbre','Temps et mouvement','Génériques'],N=Object.keys(IC);let mode=0,sel='Gain',uid=0;const $=q=>document.querySelector(q);
+const val=n=>.2+(N.indexOf(n)*37%70)/100;
+function orb(n,big,v=val(n),st=mode){const f=IC[n][0],[c,d]=FC[f],u='g'+(++uid),w=big?9:13,P=x=>{const a=(135+270*x)*Math.PI/180;return (50+43*Math.cos(a)).toFixed(1)+' '+(50+43*Math.sin(a)).toFixed(1)};
+return `<svg viewBox="0 0 100 100" aria-hidden="true">${st==2?`<defs><radialGradient id="${u}" cx=".34" cy=".3" r=".85"><stop stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>${f<4?PL[f].replaceAll('URL',`url(#${u})`):`<circle cx="50" cy="50" r="24" fill="url(#${u})"/>`}`:icon(n,c,big,st==1)}<path d="M${P(0)}A43 43 0 1 1 ${P(1)}" fill="none" stroke="#3a4486" stroke-width="${w}" stroke-linecap="round"/><path d="M${P(0)}A43 43 0 ${v>.667?1:0} 1 ${P(v)}" fill="none" stroke="#fdf6e6" stroke-width="${w}" stroke-linecap="round"/></svg>`}
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q,k,said,miss;function quiz(){Q=mix(N.filter(n=>IC[n][0]<4)).slice(0,10).map(n=>({n,a:mix([n,...mix(N.filter(x=>x!=n&&IC[x][0]<4)).slice(0,3)])}));k=0;said='';miss=[]}
+function ask(){const B=$('#q');if(k>9){B.innerHTML=`<strong>${10-miss.length} sur 10</strong>${miss.length?`<p>À redessiner peut-être :</p><ul>${miss.map(m=>`<li><b>${m[0]}</b>, pris pour ${m[1]}</li>`).join('')}</ul>`:'<p>Aucune hésitation.</p>'}<button class="main" data-again>Recommencer</button>`;return}
+const {n,a}=Q[k];B.innerHTML=`<i>${orb(n,1,.6,mode%2)}</i><p style="text-align:center">${said?(said==n?'Oui : ':'C\'était '+n+' : ')+IC[n][3]:`${k+1} sur 10. Quel est ce réglage ?`}</p><div class="ans">${a.map(x=>`<button data-a="${x}" class="${said?x==n?'good':x==said?'bad':'':''}">${said&&x==n?'✓ ':said&&x==said?'✕ ':''}${x}</button>`).join('')}</div>${said?`<button class="main" data-more>${k<9?'Suivante':'Résultat'}</button>`:''}`}
+function one(){const q=IC[sel];$('#one').innerHTML=`<div><i>${orb(sel,1)}</i><div><b>${sel}</b><p>${q[3]} Se trouve sur : ${q[4]}.</p></div></div>`}
+function draw(){uid=0;$('#n').innerHTML=M.map((x,i)=>`<button data-v="${i}" aria-pressed="${i==mode}">${x[0]}</button>`).join('');$('#lead').innerHTML=`<b>${M[mode][0]}.</b> ${M[mode][1]}`;
+$('#set').innerHTML=G.map((g,f)=>`<h3>${g}</h3><ul class="set">${N.filter(n=>IC[n][0]==f).map(n=>`<li><button data-n="${n}" aria-pressed="${n==sel}"><i>${orb(n,1)}</i>${n}</button></li>`).join('')}</ul>`).join('');$('#minis').innerHTML=N.map(n=>`<i>${orb(n)}</i>`).join('');one();ask()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [t,v]=Object.entries(b.dataset)[0];
+if(t=='v'){mode=+v;draw()}else if(t=='n'){sel=v;document.querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.n==v));one();return}else if(t=='a'){if(said)return;said=v;if(v!=Q[k].n)miss.push([Q[k].n,v]);ask();$('[data-more]').focus({preventScroll:true});return}else if(t=='more'){k++;said='';ask();$('#q button').focus({preventScroll:true});return}else if(t=='again'){quiz();ask()}
+document.querySelector(`[data-${t}="${v}"]`)?.focus({preventScroll:true})});
+quiz();draw()
+}</script></body></html>
