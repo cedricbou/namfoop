@@ -3,6 +3,8 @@
 **La question.** Quel looper servirait un musicien sur scène et à la maison sans faire de namfoop un studio
 d'enregistrement ? S'appuie sur les études [1](1-stereo-mix.md), [2](2-more-me.md) et [3](3-expression.md).
 
+**Étude validée** : pas de looper dans namfoop pour l'instant.
+
 ## 1. La recommandation
 
 **Ne pas le développer pour l'instant : une petite pédale de boucle, branchée après la carte son, rend déjà cet usage.** C'est l'option A du
@@ -306,7 +308,7 @@ Au développement, avec des versions de test :
 |---|---|
 | C'est un nice to have ; le rêve ne dimensionne pas la première version | **prise** |
 | L'usage à servir : des couches sur un rythme, un son différent par couche, à la maison | **posé** par l'utilisateur |
-| Garder la pédale derrière namfoop, et ne rien développer pour l'instant | ouverte ; par défaut oui |
+| Garder la pédale derrière namfoop, et ne rien développer pour l'instant | **prise** |
 | Au morceau suivant, la boucle s'éteint ; au changement de son, elle continue | ouverte ; par défaut oui |
 | « Rejouer ma phrase » pour régler un son les mains libres | ouverte ; par défaut une étape à part |
 
