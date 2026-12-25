@@ -30,6 +30,7 @@ journal.
 | Un dessin si un musicien le nomme en une seconde, sinon le mot des pédales : [`3-icones-dessin.md`](3-icones-dessin.md) | l'utilisateur a raté presque tout le premier jeu ; le gant de boxe et la barre du seuil viennent de lui |
 | Les mots des pédales restent **en anglais** dans les pastilles, le nom français dessous | choix de l'utilisateur, qui valide les icônes |
 | Trois mises en page du prompteur sur le même morceau : [`4-prompteur.html`](4-prompteur.html), « Horizon », « Livret », « Grille ». Elles gardent ce que [`prompteur.md`](../prompteur.md) a décidé : la mesure d'abord, les paroles en repère | juger la lisibilité en mouvement ; le choix revient à l'utilisateur, la place à l'écran aux ateliers UX |
+| Prompteur : **Horizon**, sans la lune. Ses reflets restent sous l'accord joué, un par temps de la mesure ; la place gagnée va à la ligne suivante, aux consignes et à la prochaine partie, dont la consigne s'annonce d'avance | choix de l'utilisateur : le plus lisible de loin, mais la lune prenait trop de place |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
@@ -41,7 +42,7 @@ journal.
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
 | Que change un thème : les images et les couleurs seulement, ou aussi les icônes ? | étape 5 |
-| Le prompteur : quelle mise en page, et les garde-t-on toutes les trois au choix ? | étape 4, avec l'UX |
+| « Livret » et « Grille » restent-ils au choix à côté d'Horizon ? | étape 4, avec l'UX |
 | Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
 | Les effets en parallèle : comment la corde se sépare-t-elle, et se rejoint-elle ? | étape 4, avec l'UX |
 | La lumière de scène suffit-elle dans une salle noire, et à deux mètres ? | étape 4, sur un vrai écran |
@@ -68,9 +69,10 @@ calculés pour un écran de 15,6 pouces ; la lisibilité à deux mètres reste �
 
 | | Accords | Paroles | Hauteur d'une capitale d'accord |
 |---|---|---|---|
-| Horizon | 107 px | 77 px | 13 mm |
+| Horizon | 109 px | 79 px | 14 mm |
+| Horizon, ligne suivante | 62 px | 54 px | 8 mm |
 | Grille | 77 px | 55 px | 10 mm |
-| Livret | 34 px | 32 px | 4 mm |
+| Livret | 33 px | 30 px | 4 mm |
 
 ## Retours de l'utilisateur sur les maquettes
 
