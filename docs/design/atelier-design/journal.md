@@ -25,9 +25,9 @@ journal.
 | La chaîne d'effets reprend les emplacements reliés de *Final Fantasy VII*, réinventés dans l'univers des ciels : [`3-chaine.html`](3-chaine.html). Un effet est une capsule, un réglage est un orbe, et un emplacement relié le confie au tempo ou à la pédale d'expression | choix de l'utilisateur ; les ateliers UX attachent déjà la pédale à une place |
 | Un réglage est une **planète entourée d'un anneau**. L'anneau porte la valeur et ne change jamais ; le centre est un thème, remplaçable par un autre ou par des icônes | choix de l'utilisateur, qui la trouve très compréhensible |
 | Une démo réunit le lancement, le morceau et sa chaîne : [`4-demo.html`](4-demo.html). Sa disposition est **provisoire**, elle sert à juger l'univers en vrai ; les places à l'écran restent décidées par les ateliers UX. L'adresse suivie de `#image` retire les commandes de démonstration, pour les captures | demande de l'utilisateur, pour la montrer à ses proches |
-| Dans l'anneau, **une icône par réglage** plutôt qu'une planète : [`3-icones.html`](3-icones.html). Quatre familles de couleur, 34 dessins et 4 génériques | choix de l'utilisateur : plus explicite, plus professionnel ; l'émotion est déjà dans le ciel et le disque |
+| Dans l'anneau, **une icône par réglage** plutôt qu'une planète : [`3-icones.html`](3-icones.html). 14 dessins, 18 mots gravés sur les pédales, 2 valeurs ; quatre familles de couleur | choix de l'utilisateur : plus explicite, plus professionnel ; l'émotion est déjà dans le ciel et le disque |
 | Style **Pastille** : un dessin sombre sur une pastille de couleur | choix de l'utilisateur |
-| Chaque icône suit le consensus du métier quand il existe, sinon le langage des musiciens | l'utilisateur trouve que toutes ne se comprennent pas facilement |
+| Un dessin si un musicien le nomme en une seconde, sinon le mot des pédales : [`3-icones-dessin.md`](3-icones-dessin.md) | l'utilisateur a raté presque tout le premier jeu ; le gant de boxe et la barre du seuil viennent de lui |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
@@ -37,6 +37,7 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
+| Les mots des pédales restent-ils en anglais dans l'écran français ? | étape 3 |
 | Que change un thème : les images et les couleurs seulement, ou aussi les icônes ? | étape 5 |
 | Le prompteur : quelle taille de paroles, quelle place, sans perdre l'univers ? | étape 4, avec l'UX |
 | Les effets en parallèle : comment la corde se sépare-t-elle, et se rejoint-elle ? | étape 4, avec l'UX |

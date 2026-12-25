@@ -1,6 +1,7 @@
 # Icônes des réglages · ce qui se comprend, et quoi dessiner
 
-Enquête sur les 38 icônes de [`3-icones.html`](3-icones.html). Le critère : un bassiste reconnaît le
+Enquête sur un premier jeu de 38 icônes, remplacé depuis. **Les dessins retenus et ce qui est contredit ici
+sont dans [`3-icones-dessin.md`](3-icones-dessin.md).** Le critère : un bassiste reconnaît le
 signe. Figurer dans une norme ou un jeu d'icônes ne suffit pas.
 
 **En bref**
