@@ -5,46 +5,54 @@ Comment montrer et construire un son qui passe par plusieurs chemins à la fois 
 
 **En cinq lignes**
 
-1. **Tous les appareils dessinent la même chose** : une ligne qui descend, puis remonte. Personne n'en a fait une image à soi.
-2. **Le bassiste a un besoin qui domine tous les autres** : garder son grave clair pendant que l'aigu sature.
-3. **On se perd après la construction, pas pendant** : le volume saute, un effet coupé laisse passer le son direct.
-4. **Trois portes** : un réglage *Mix* pour le débutant, un son tout prêt pour la plupart, tout le détail pour l'expert.
-5. **Recommandation** : la corde qui se dédouble, et l'horizon quand on sépare le grave de l'aigu.
+1. **Le fil rouge est une vraie chaîne** (§ 1), et **six gestes de répétition** à réussir aussi vite que sur un Quad Cortex (§ 4).
+2. **Une chaîne se comprend d'un coup d'œil** si elle va toujours de gauche à droite, sans jamais revenir au début.
+3. **À la basse, un besoin domine** : garder le grave intact pendant qu'on traite l'aigu. C'est le cas réel.
+4. **On se perd surtout après avoir construit** : le volume saute, un effet coupé laisse passer le son direct.
+5. **Recommandation** : la corde qui se dédouble, et l'horizon pour séparer le grave de l'aigu. Le duo ne tient pas sur le cas réel.
 
 **Poids des preuves.** **[lu]** : page ouverte. **[extrait]** : résumé de moteur de recherche, page non
 ouverte. **[rapporté]** : dit par l'utilisateur. **[supposé]** : notre lecture. Les nombres comptent des
 personnes distinctes dans les fils lus : ce sont des planchers, pas des proportions.
 
-## 1. Ce que namfoop sait faire
+## 1. Le cas réel, et ce que namfoop sait faire
 
-Vérifié dans le code et le guide, sans essai à l'oreille.
+**[rapporté]** Schéma confirmé par l'utilisateur :
 
-| Acquis | Pas encore |
+```
+basse ─ crossover ─┬─ aigu ──┬─ effet 1 ─┬─ EQ ─┬─ comp ─ NAM ─ sortie
+                   │         └─ effet 2 ─┘      │
+                   └─ grave ── son direct ──────┘
+```
+
+C'est un parallèle **dans une branche** : l'[ADR 0006](../../adr/0006-chaine-en-blocs-et-parallele.md) le refuse, il faudrait changer le moteur. **L'équivalent
+à un seul niveau** : trois branches en copie, `lpf` 24 dB sur la première, `hpf` 24 dB en tête des deux autres, l'EQ
+répétée dans chacune. Le son est le même par calcul [supposé, à écouter]. On y perd : une coupure à changer à
+trois endroits, deux EQ à tenir égales, et **aucun compresseur commun aux aigus**, car il ne se répète pas sans changer le son.
+
+| Acquis (lu dans le code et le guide) | Pas encore |
 |---|---|
-| 2 à 4 branches, en **copie** (tout le signal) ou en **bandes** (grave, aigu…) | un parallèle à l'intérieur d'une branche |
-| plusieurs parallèles à la suite : **le manque le plus réclamé au Quad Cortex** (§ 3) | un niveau à la sortie du parallèle |
-| gain, polarité et muet par branche ; solo pour écouter ; une branche vide est le son direct | couper ou doser une branche **au pied** ; la pédale d'expression |
-| retards entre branches mesurés et compensés tout seuls | entendre un gain de branche **pendant** qu'on le tourne : la chaîne se reconstruit à chaque changement |
-| un `mix` sur le compresseur, le chorus, le delay et la reverb | un `mix` sur un ampli ou une saturation capturés : il faut une branche |
+| 2 à 4 branches, en **copie** ou en **bandes** ; plusieurs parallèles à la suite | un parallèle dans une branche |
+| gain, polarité, muet et solo par branche ; une branche vide est le son direct | un niveau à la sortie ; couper une branche au pied |
+| retards entre branches compensés tout seuls | entendre un réglage **pendant** qu'on le tourne : la chaîne se reconstruit, sauf volume et tempo |
+| un `mix` sur le compresseur, le chorus, le delay et la reverb | un `mix` sur une capture : il faut une branche |
 
-**À savoir pour le niveau de sortie.** Quand le volume est aligné sur la basse en direct, namfoop mesure la
-chaîne entière et compense : ajouter une branche ne devrait donc pas faire monter le son, et un niveau de sortie
-serait annulé de la même façon, sauf s'il pousse un ampli placé après [supposé, d'après `crates/dsp/CLAUDE.md`]. À mesurer
-avant de dessiner ce réglage.
+**Le niveau de sortie servirait ici** : placé avant le comp et le NAM, il change combien on les pousse. En bout de chaîne, au
+contraire, l'alignement sur la basse en direct devrait l'annuler [supposé, d'après `crates/dsp/CLAUDE.md`]. À mesurer.
 
 ## 2. Le marché
 
-| Appareil | Créer une branche | Régler le mélange | Voir d'un coup d'œil | Au pied, petit écran |
-|---|---|---|---|---|
-| **Quad Cortex** [lu, [manuel](https://neuraldsp.com/manual/quad-cortex)] | glisser un bloc vers la rangée du dessous, ou appui long sur une case vide | deux jetons, S et M : balance, A/B ou crossover ; niveau de chaque chemin, phase, niveau de sortie | grille de 4 rangées ; un seul parallèle par paire de rangées | réglages sur la moitié basse de l'écran |
-| **Helix Stadium** [lu, [manuel](https://manuals.line6.com/en/helix-stadium/v1.5/signal-path-routing)] | glisser un bloc vers le bas ; vider la branche la fait disparaître | un rond à la séparation, un rond à la jonction, qu'on touche ou qu'on déplace | ligne qui descend et remonte ; plusieurs parallèles à la suite | sur un Helix, on confie à un switch le niveau de la branche [lu, [forum](https://line6.com/support/topic/61924-hx-stomp-xl-issue-with-parallel-mode)] |
-| **Darkglass Anagram** (basse) [lu, [manuel](https://api.darkglass.com/static/Anagram-Manual.pdf)] | poser un bloc *Split*, puis un bloc *Merge* | *1 Lo / 2 Hi* et une fréquence ; *Blend* et niveau de sortie | deux rangées de 12 blocs | écran en bandeau : on ne voit pas toute la chaîne [extrait, TalkBass] |
-| **Fractal FM3** [lu, [manuel](https://www.fractalaudio.com/downloads/manuals/FM3/FM3-Owners-Manual.pdf)] | tirer des câbles virtuels de case en case, remplir les vides | un niveau par entrée d'un bloc *Mixer* [extrait] | grille libre ; une vue *Zoom* pour la voir en entier | se règle aux boutons, case par case |
-| **Boss GX-100** [lu, [guide](https://static.roland.com/manuals/gx-100_parameter_v200/en-US/9138023596031115.html)] | glisser une icône : séparation et jonction arrivent ensemble | balance A/B ; filtre ou **force du jeu** par chemin | deux chemins, A et B | un switch peut choisir A ou B [supposé] |
-| **Kemper** [lu, [article](https://www.kemper-amps.com/news/18/KEMPER_PROFILER_is_hitting_rock_bottom_for_that_perfect_bass_Rig)] | allumer *Parallel Path*, fait pour la basse | un seul réglage de mélange | rien à dessiner : la place est fixe | aucun chemin à lire |
-| **MainStage** [lu, [guide](https://support.apple.com/en-asia/guide/mainstage/lgcef14a2004/3.5/mac)] | cliquer un point sur un câble gris | une pédale *Mixer* dans la rangée | pédales en bas, câbles à part | ordinateur |
-| **Bias FX 2** [lu, [essai](https://www.soundonsound.com/reviews/positive-grid-bias-fx-2-elite)] | passer en double chemin d'un bouton | séparation et mélange fixes, autour de l'ampli | deux lignes | ordinateur |
-| **Parallax X** (basse) [lu, [essai](https://www.soundonsound.com/reviews/neural-dsp-parallax-x)] | rien à créer : trois bandes, toujours là | tirer les points d'une **courbe** : fréquence et niveau | la courbe au centre, une section par bande | ordinateur |
+| Appareil | Créer une branche | Régler le mélange | Voir d'un coup d'œil | Au pied, petit écran | Le cas réel |
+|---|---|---|---|---|---|
+| **Quad Cortex** [lu, [manuel](https://neuraldsp.com/manual/quad-cortex)] | glisser un bloc vers la rangée du dessous, ou appui long sur une case vide | deux jetons, S et M : balance, A/B ou crossover ; niveau de chaque chemin, phase, niveau de sortie | grille de 4 rangées ; un seul parallèle par paire de rangées | réglages sur la moitié basse de l'écran | pas tel quel : une séparation par paire de rangées |
+| **Helix Stadium** [lu, [manuel](https://manuals.line6.com/en/helix-stadium/v1.5/signal-path-routing)] | glisser un bloc vers le bas ; vider la branche la fait disparaître | un rond à la séparation, un rond à la jonction, qu'on touche ou qu'on déplace | ligne qui descend et remonte ; plusieurs parallèles à la suite | sur un Helix, on confie à un switch le niveau de la branche [lu, [forum](https://line6.com/support/topic/61924-hx-stomp-xl-issue-with-parallel-mode)] | parallèles à la suite, oui ; l'un dans l'autre, non trouvé |
+| **Darkglass Anagram** (basse) [lu, [manuel](https://api.darkglass.com/static/Anagram-Manual.pdf)] | poser un bloc *Split*, puis un bloc *Merge* | *1 Lo / 2 Hi* et une fréquence ; *Blend* et niveau de sortie | deux rangées de 12 blocs | écran en bandeau : on ne voit pas toute la chaîne [extrait, TalkBass] | non : une seule séparation [extrait] |
+| **Fractal FM3** [lu, [manuel](https://www.fractalaudio.com/downloads/manuals/FM3/FM3-Owners-Manual.pdf)] | tirer des câbles virtuels de case en case, remplir les vides | un niveau par entrée d'un bloc *Mixer* [extrait] | grille libre ; une vue *Zoom* pour la voir en entier | se règle aux boutons, case par case | oui, la grille est libre |
+| **Boss GX-100** [lu, [guide](https://static.roland.com/manuals/gx-100_parameter_v200/en-US/9138023596031115.html)] | glisser une icône : séparation et jonction arrivent ensemble | balance A/B ; filtre ou **force du jeu** par chemin | deux chemins, A et B | un switch peut choisir A ou B [supposé] | non ; oui sur le GT-1000, une séparation dans une autre [lu, [essai](https://www.guitarworld.com/gear/review-boss-gt-1000-guitar-effects-processor)] |
+| **Kemper** [lu, [article](https://www.kemper-amps.com/news/18/KEMPER_PROFILER_is_hitting_rock_bottom_for_that_perfect_bass_Rig)] | allumer *Parallel Path*, fait pour la basse | un seul réglage de mélange | rien à dessiner : la place est fixe | aucun chemin à lire | non |
+| **MainStage** [lu, [guide](https://support.apple.com/en-asia/guide/mainstage/lgcef14a2004/3.5/mac)] | cliquer un point sur un câble gris | une pédale *Mixer* dans la rangée | pédales en bas, câbles à part | ordinateur | non trouvé |
+| **Bias FX 2** [lu, [essai](https://www.soundonsound.com/reviews/positive-grid-bias-fx-2-elite)] | passer en double chemin d'un bouton | séparation et mélange fixes, autour de l'ampli | deux lignes | ordinateur | non |
+| **Parallax X** (basse) [lu, [essai](https://www.soundonsound.com/reviews/neural-dsp-parallax-x)] | rien à créer : trois bandes, toujours là | tirer les points d'une **courbe** : fréquence et niveau | la courbe au centre, une section par bande | ordinateur | non : effets fixes |
 
 **Trois familles.** Ceux qui font *câbler* (Fractal, MainStage) : libres, mais on fait de la plomberie. Ceux
 qui font *descendre un bloc* (Quad Cortex, Stadium) : le geste le plus direct. Ceux qui ont *déjà décidé* (Kemper,
@@ -72,6 +80,8 @@ vendent la solution. Chez les guitaristes, le parallèle reste rare, hors le bou
 ### Ce qu'ils aiment
 
 - **Descendre un bloc et voir la branche naître** : *Sound on Sound* trouve le Stadium très facile sur ce point ([essai](https://www.soundonsound.com/reviews/line-6-helix-stadium-xl), lu, un auteur).
+- **Modifier sur l'appareil, vite** : un utilisateur dit bâtir un son en cinq minutes sur Helix, et juge les changements
+  à la volée impossibles sur un Axe-Fx ([fil](https://unity.neuraldsp.com/t/quad-cortex-v-fm3/4120), lu, 1 personne).
 - **Pouvoir séparer plusieurs fois** : 13 personnes le demandent dans cinq fils Neural DSP, de 2023 à
   2026 [lu]. Une seule s'y oppose, par crainte du retard ajouté.
 
@@ -85,14 +95,41 @@ vendent la solution. Chez les guitaristes, le parallèle reste rare, hors le bou
 | **On ne sait pas défaire** une branche | [Helix](https://line6.com/support/topic/21789-splits-and-merges), lu, 1 personne |
 | **Les niveaux sont dispersés** dans plusieurs blocs | [demande d'une vue de mixage](https://unity.neuraldsp.com/t/preset-mixer-view-for-mixing-multiple-signal-chains/22704), lu, 3 personnes |
 
-**Ce qu'on ne peut pas affirmer** : que le parallèle fait fuir les débutants. Nous l'avons cherché sans
-trouver de témoignage direct ; ceux qui renoncent n'écrivent pas. Sur BassChat, on se dit content d'une chaîne
-simple, et l'on garde le parallèle pour les cas exigeants [extrait].
+### Ce qu'ils changent en répétition
 
-## 4. Ce qui nous nourrit, ce qu'on refuse
+**[rapporté]** L'utilisateur : ajouter un effet en parallèle, en changer un, bouger un réglage, modifier l'EQ, ajouter un EQ ou un
+compresseur. Son guitariste le fait « en deux deux » sur son Quad Cortex, au doigt et aux boutons rotatifs. **On
+bâtit donc aussi en répétition**, on ne fait pas que doser. Sur le forum Fractal, on y corrige surtout l'aigu, le grave et les niveaux [extrait].
+
+## 4. Le banc d'essai : un coup d'œil et six gestes
+
+**Pourquoi la grille du Quad Cortex se comprend** [supposé, d'après le manuel] : un seul sens de lecture, des cases de même
+taille, l'entrée et la sortie toujours au même endroit, ce qui est en parallèle l'un sous l'autre.
+
+**D'où vient la gêne** : une rangée a huit cases. Une chaîne plus longue sort à droite et reprend **à gauche, deux
+rangées plus bas**. L'utilisateur doit alors « réfléchir un peu » [rapporté] ; 3 personnes disent ce saut bizarre ou
+peu intuitif ([fil](https://unity.neuraldsp.com/t/why-cant-i-go-from-row-1-to-row-2/14997), lu). La cause est le partage des processeurs, pas la musique.
+
+**Notre règle** : la chaîne ne revient jamais au début. Les capsules rétrécissent, puis l'écran défile.
+
+| Geste, en nombre d'actions | Quad Cortex | Anagram | Démo actuelle | Visé, au doigt comme à la souris |
+|---|---|---|---|---|
+| Ajouter un effet **en parallèle** | 4 : case, famille, effet, glisser | 6 ou plus : *Split*, *Merge*, puis l'effet | impossible | **3** : l'effet voisin, *En parallèle*, le nouvel effet |
+| Remplacer un effet | 2 : bloc, bouton rotatif | 3 | ranger, ajouter, puis déplacer | **2** : l'effet, le suivant de sa famille |
+| Changer un réglage, modifier l'EQ | 2 : bloc, bouton rotatif | 1 si l'effet est à l'écran | 3 avec OK | **2** : l'effet, tourner |
+| Ajouter un EQ, un compresseur | 3 : case, famille, effet | 2 ou 3 | 2, puis déplacer : l'effet arrive en fin de chaîne | **2 ou 3** : la corde à l'endroit voulu, l'effet |
+
+Compté sur les manuels [lu], sans défilement ni chronomètre : un ordre de grandeur. Le nôtre est un but, pas un acquis.
+
+**Au clavier**, les mêmes gestes : flèches, puis une touche. **Au pied sans écran tactile**, le raisonnable est de couper, doser et
+remplacer ; ajouter reste possible par le menu, plus lent.
+
+## 5. Ce qui nous nourrit, ce qu'on refuse
 
 | On prend | On refuse |
 |---|---|
+| Toucher la corde **là où l'on veut ajouter** | Ajouter en bout de chaîne, puis déplacer |
+| Un seul sens de lecture | Une chaîne qui repart du début |
 | Descendre un effet pour créer la branche ; la vider pour la défaire | La grille vide à remplir et les câbles à tirer |
 | Séparation et jonction posées **d'un seul geste**, jamais l'une sans l'autre | Deux blocs techniques, *Split* et *Merge*, à comprendre avant d'entendre quelque chose |
 | Le grave et l'aigu réglés **sur une image**, comme la courbe de Parallax | Une page de réglages chiffrés pour une seule fréquence |
@@ -102,76 +139,60 @@ simple, et l'on garde le parallèle pour les cas exigeants [extrait].
 
 **Une place libre**, dans ce qu'on a lu : aucun appareil ne dit clairement « ton son direct passe encore ici ».
 
-## 5. Trois idées dans notre univers
+## 6. Trois idées dans notre univers
 
-**Commun aux trois.** Sans parallèle, la chaîne reste celle de la démo : rien ne signale une complexité. Un seul
-bouton, **Mettre en parallèle** (*Parallel*), propose d'abord des sons tout prêts : « grave clair, aigu saturé », « garder
-mon son direct », « deux amplis ». Le détail vient après, pour qui le veut.
-Croquis : [`5-croquis.html`](5-croquis.html).
+Les trois croquis dessinent le cas réel : [`5-croquis.html`](5-croquis.html). **Commun aux trois** : sans parallèle, la chaîne reste celle de la
+démo. Un seul bouton, **Mettre en parallèle** (*Parallel*), propose d'abord des sons tout prêts : « grave clair, aigu saturé », « garder mon
+son direct », « deux amplis ». Le détail vient après.
 
 ### A · La corde se dédouble
 
-- **L'usage** : garder son son direct sous une saturation.
 - **L'émotion** : *je peux tout essayer, mon son est encore là.* La sécurité, puis l'audace.
-- **L'image** : la corde qui relie les capsules se sépare en deux brins, puis se renoue. Chaque brin porte ses
-  effets. Son **épaisseur** dit son niveau, avec le nombre écrit. Un brin sans effet porte les mots « son direct ». Un brin coupé
-  est rompu, pas seulement pâli.
-- **Le geste** : glisser une capsule sous la corde, ou *Mettre en parallèle* au clavier et au pied. Vider le brin le défait.
-- **Pour** : une seule image pour 1 à 4 branches ; elle prolonge la démo sans pièce nouvelle.
-- **Contre** : c'est la plus proche du marché ; quatre brins sur un téléphone seront serrés ; elle ne dit pas ce
-  qui est grave ou aigu.
+- **L'image** : la corde se sépare en brins, puis se renoue ; un brin peut se dédoubler à son tour, une fois. Son
+  **épaisseur** dit son niveau, avec le nombre écrit. Un brin sans effet porte « son direct » ; un brin coupé est rompu.
+- **Les six gestes** : toucher la corde ajoute à cet endroit ; glisser un effet dessous crée le brin ; le vider le défait.
+- **Sur le cas réel** : tout y est, dans l'ordre, sans retour en arrière.
+- **Contre** : la plus proche du marché ; trois ou quatre brins seront serrés sur un téléphone ; ne montre pas le grave et l'aigu.
 
 ### B · L'horizon
 
-- **L'usage** : grave clair, aigu saturé.
 - **L'émotion** : *le sol tient, le ciel se déchaîne.* La puissance sans perdre pied.
-- **L'image** : le ciel du morceau, coupé par son horizon. Sous la ligne, la terre : le grave. Au-dessus, le ciel :
-  l'aigu. La hauteur est la fréquence. On **monte ou descend l'horizon** pour choisir où couper. Trois ou quatre bandes
-  font des couches : terre, mer, nuages, ciel.
-- **Pour** : l'image agit, elle n'est pas un décor ; grave en bas et aigu en haut se comprennent sans
-  leçon [supposé] ; aucun appareil étudié n'a cette image.
-- **Contre** : ne vaut que pour les bandes ; deux amplis en copie n'ont ni haut ni bas. Le mot et la fréquence
-  doivent rester écrits, car le ciel change avec le morceau.
-- **Pourquoi pas la lumière du disque** : le disque irisé marque ce qui joue, et rien d'autre ; et des couleurs par
-  bande se confondraient avec les familles de réglages.
+- **L'image** : le ciel du morceau, coupé par son horizon. Dessous, la terre : le grave. Dessus, le ciel : l'aigu. On **monte ou descend
+  l'horizon** pour choisir où couper. Trois ou quatre bandes font des couches : terre, mer, nuages, ciel.
+- **Sur le cas réel** : le grave et l'aigu se voient avant de lire, mais il faut la corde de A dans le ciel pour les deux effets.
+- **Contre** : ne vaut que pour les bandes. Le mot et la fréquence restent écrits, car le ciel change avec le morceau.
+- **Pourquoi pas la lumière du disque** : il marque ce qui joue, et rien d'autre ; et des couleurs par bande se
+  confondraient avec les familles de réglages.
 
 ### C · Le duo
 
-- **L'usage** : deux amplis, ou une basse qui remplit la place d'une guitare.
 - **L'émotion** : *je suis seul, et nous sonnons à deux.*
-- **L'image** : deux boîtiers côte à côte, un nom chacun, « Propre » et « Sale », avec ses effets, son niveau et
-  un bouton Couper. On dose l'un contre l'autre.
-- **Pour** : la plus lisible à deux mètres ; les niveaux sont enfin ensemble ; c'est la plus prête pour le pied.
-- **Contre** : on perd l'ordre de la chaîne, avant et après ; le boîtier désigne déjà un morceau, il faudrait une
-  autre forme ; son intérêt au pied dépend de fonctions qui n'existent pas.
+- **L'image** : un panneau par chemin, côte à côte, avec un nom, un niveau et un bouton Couper.
+- **Sur le cas réel** : elle casse. L'EQ commune aux deux effets n'a pas de place naturelle, et l'ordre se perd.
+- **Pour** : les niveaux ensemble, lisibles de loin. À garder comme **vue de dosage**, pas comme vue de la chaîne.
 
-**Écarté : les matérias reliées.** Dans la démo, un emplacement relié veut dire « confié au tempo ou à la pédale ».
-Le même signe pour « en parallèle » aurait deux sens.
+**Écarté : les matérias reliées.** Dans la démo, un emplacement relié veut dire « confié au tempo ou à la pédale » ;
+le même signe pour « en parallèle » aurait deux sens.
 
-## 6. Recommandation
+## 7. Recommandation
 
-**A pour toute la chaîne, B dès que l'on sépare le grave de l'aigu.** La corde donne la règle générale ; l'horizon
-s'ouvre quand on touche la séparation, et rend évident l'usage le plus demandé à la basse. De C, garder les
-niveaux côte à côte à l'endroit où les brins se renouent.
+**A pour toute la chaîne, B pour la séparation du grave et de l'aigu.** Le cas réel a besoin des deux : le ciel et la terre
+donnent le coup d'œil, la corde donne l'ordre et les gestes. De C, garder les niveaux côte à côte.
 
-**À éprouver en premier** : la corde à trois et quatre brins sur téléphone et en 1024 × 600, et l'horizon devant un
-musicien à qui l'on n'explique rien.
+**À éprouver en premier** : le cas réel sur téléphone et en 1024 × 600, compris sans explication ; puis les six gestes, chronométrés.
 
-## 7. Demandes à étudier, non acquises
-
-1. Entendre le niveau d'une branche et la coupure **pendant** qu'on les tourne.
-2. Couper ou ramener une branche au pied, dans le même son.
-3. Doser deux branches à la pédale d'expression.
-4. Un niveau de sortie, après la mesure du § 1.
-5. Un crossover **autour** d'une chaîne qui a déjà des parallèles : un parallèle dans une branche, que l'[ADR 0006](../../adr/0006-chaine-en-blocs-et-parallele.md) refuse.
+**Ce qui demanderait un changement de namfoop** : un parallèle dans une branche, deux niveaux au plus ; entendre un réglage pendant
+qu'on le tourne ; couper ou doser une branche au pied ; un niveau de sortie, après la mesure du § 1.
 
 ## 8. Ce qu'on n'a pas pu lire
 
 - **Refus de la lecture automatique** : TalkBass et le forum Fractal ; Reddit est fermé à la recherche. BassChat, OnlyBass, Sweetwater et
   le manuel de Guitar Rig sont hors du réseau autorisé ici. Leurs avis sont des extraits.
-- **Pas trouvé** : comment HeadRush et Zoom montrent un parallèle ; le Tone Master Pro en permet, sans détail lu.
+- **Pas trouvé** : un débutant que le parallèle a fait fuir (ceux qui renoncent n'écrivent pas) ; comment HeadRush et Zoom montrent un parallèle ; le Tone Master Pro en permet, sans détail lu.
 - **Aucun appareil essayé** : on juge des manuels et des captures. La lecture au pied et à deux mètres reste inconnue.
 
 ## 9. Décisions
 
-En attente du choix de l'utilisateur entre les trois idées.
+- **Cas réel et six gestes** : donnés par l'utilisateur ; ils servent de banc d'essai.
+- **Tactile, souris et clavier** à égalité de simplicité ; le pied sans écran tactile passe après. Demande de l'utilisateur.
+- **Le choix entre les trois idées** : en attente.
