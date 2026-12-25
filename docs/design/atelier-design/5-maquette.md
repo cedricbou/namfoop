@@ -46,7 +46,9 @@ retiennent le compresseur, le gate et le limiteur, l'entrée, la sortie et le co
 **À étudier** : le niveau à l'entrée d'une bande, juste après la coupure ; la lune compare une crête au seuil, alors que le
 compresseur suit sa propre mesure du niveau ; entendre le seuil **pendant** qu'on le tire, car la chaîne se reconstruit à chaque changement.
 
-## 3. Les six gestes de répétition (proposés)
+## 3. Les six gestes de répétition (principe validé)
+
+L'utilisateur retient surtout le « + » qui apparaît quand on touche une branche : on voit où l'on ajoute, et c'est facile.
 
 Compté sur la maquette, au doigt comme à la souris, quand l'effet est visible. La référence est dans l'[étude](5-paralleles.md), § 4.
 
@@ -66,8 +68,13 @@ Compté sur la maquette, au doigt comme à la souris, quand l'effet est visible.
 - **Au clavier** : A après, P en parallèle, R remplacer, B couper, Suppr retirer, Ctrl+Z annuler.
 - **Demande un changement de namfoop** : un parallèle dans une branche. Le reste existe déjà dans l'éditeur du terminal, sauf Annuler, que le guide ne mentionne pas.
 
-## 4. Reste à faire
+## 4. Laissé à la version finale
 
-- Déplacer un effet, et doser les voies entre elles.
-- Rejouer les gestes sur un vrai écran tactile, chronomètre en main, à côté d'un Quad Cortex.
-- La place du panneau sur 1024 × 600 : une chaîne à quatre rangs le pousse en partie sous le bord. À voir avec l'atelier UX.
+L'utilisateur juge que les clés du design et de l'univers sont là. Ces points se règlent avec l'écran réel, et avec l'atelier UX :
+
+- **Choisir dans la bibliothèque** : la réserve montre douze effets d'un coup ; une vraie bibliothèque de captures en compte bien plus.
+- **Le détail d'un effet** : où il s'affiche, et combien de réglages au-delà des trois planètes. Sur 1024 × 600, une chaîne à quatre rangs pousse
+  le panneau en partie sous le bord.
+- **Déplacer un effet, doser les voies entre elles** : pas dessinés.
+- **À éprouver** sur un vrai écran tactile, à côté d'un Quad Cortex ; et l'animation du contrôle sur un Raspberry Pi.
+- **L'intégration dans la démo** [`4-demo.html`](4-demo.html) : pas faite.

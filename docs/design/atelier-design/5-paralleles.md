@@ -184,6 +184,8 @@ qu'on le tourne ; couper ou doser une branche au pied ; un niveau de sortie, apr
 
 ## 9. Décisions
 
+Le détail des choix validés est dans [`5-maquette.md`](5-maquette.md).
+
 - **Cas réel et six gestes** : donnés par l'utilisateur ; ils servent de banc d'essai.
 - **Tactile, souris et clavier** à égalité de simplicité ; le pied sans écran tactile passe après. Demande de l'utilisateur.
 - **A et B** retenues, trois bandes au moins, pas de gros bloc : demande de l'utilisateur. **La tranche et la carte** : validées par l'utilisateur, sans le mot « son direct », que le dessin dit déjà.
