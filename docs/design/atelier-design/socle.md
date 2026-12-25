@@ -12,6 +12,8 @@ plastique teinté. Futur joyeux des années 90 et 2000, sans objet rétro : l'ou
   réglages, eux, sont explicites.
 - **Une image sert toujours à quelque chose.** Dans le prompteur, les reflets de la lune comptent les temps ;
   la lune elle-même, qui prenait la place du texte, est partie.
+- **Les maquettes posent des éléments et des idées d'expérience**, pas un écran à recopier : l'assemblage se fait à
+  la réalisation, avec l'UX.
 - **Le disque irisé** marque ce qui joue, et rien d'autre. Il ne tourne pas.
 
 ## 2. Les règles

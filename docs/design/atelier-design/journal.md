@@ -38,7 +38,9 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Les six gestes de répétition se font en deux ou trois actions, avec Annuler ; on ajoute par le « + » de la branche touchée | l'utilisateur modifie ses chaînes en répétition, et vise la simplicité d'une grille tactile |
 | Déplacer un effet : maintenir puis glisser au doigt, glisser à la souris, ou « Déplacer » puis toucher une place ; faire défiler ne déplace rien | choix de l'utilisateur ; évite les déplacements involontaires |
 | Tout est réuni dans une seule démo, [`6-demo.html`](6-demo.html) : Concert, Jouer, Chaîne. Relier un réglage à la pédale ou au tempo y revient, à côté de la valeur ; à la fin d'un morceau, le boîtier suivant arrive | demande de l'utilisateur ; juger un logiciel, pas des écrans séparés |
-| Quatre thèmes proposés : Ciels, Fonds marins, Espace, Soirée ; à valider | demande de l'utilisateur, dans l'esprit des thèmes de bureau des années 90 |
+| Quatre thèmes : **Ciels** au départ, **Fonds marins**, **Espace**, **Soirée** | choix de l'utilisateur, dans l'esprit des thèmes de bureau des années 90 |
+| **L'univers est tenu.** Les maquettes posent des éléments de design et des idées d'expérience ; elles ne sont pas un écran à recopier. L'assemblage sans couture se fait à la réalisation, avec l'UX et le développement | choix de l'utilisateur |
+| L'identité de namfoop (logo, icône, bannière, palette, polices, présentation) est à refaire sur cet univers, dans sa propre session ; [`charte.md`](../../identite/charte.md) reste en vigueur tant qu'elle n'est pas remplacée | l'utilisateur constate que l'identité en place ne correspond plus |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
@@ -49,7 +51,6 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
-| Que change un thème : les images et les couleurs seulement, ou aussi les icônes ? | étape 5 |
 | La « Grille » reste-t-elle au choix, à côté d'Horizon et du Livret ? | étape 4, avec l'UX |
 | Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
 | Doser les voies, choisir dans une grande bibliothèque : quels gestes ? | version finale, avec l'UX |
