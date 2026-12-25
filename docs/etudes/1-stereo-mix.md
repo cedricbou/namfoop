@@ -91,9 +91,9 @@ Le concept est courant ; son nom varie :
 | **Quad Cortex** | **les réglages d'entrées et de sorties s'enregistrent comme des presets**, avec le même geste que ceux d'un effet | [lu](https://neuraldsp.com/manual/quad-cortex) |
 | Helix Stadium | *template* : un modèle de routage livré, d'où part un nouveau preset | [lu](https://manuals.line6.com/en/helix-stadium/v1.5/presets) |
 
-« Scène » est à éviter : en français c'est aussi le lieu, et chez Neural DSP c'est une variante **dans** un
-preset. Proposition : un **branchement** (*I/O preset*), déjà le nom de cette famille dans les ateliers, et des
-**modèles** livrés pour partir de quelque chose. Les ateliers trancheront le mot.
+**Le nom, choisi par l'utilisateur : « branchement » en français, *live setup* en anglais.** *Setup* seul est
+trop général. « Scène » est à éviter : en français c'est aussi le lieu, et chez Neural DSP c'est une variante
+**dans** un preset. Des **modèles** (*templates*) livrés donnent un point de départ.
 
 ### Prévenir quand la machine fatigue
 
@@ -294,7 +294,7 @@ donc à être inversé.
 | La stéréo doit être possible de bout en bout, clavier compris ; namfoop prévient et aide à optimiser | option C |
 | « Façade et in-ears » est le scénario de départ ; le routage et le mix sont le vrai travail, et se règlent dans namfoop, sans assistant à part | étapes 1 et 2 d'abord, sur une carte 2 × 2 |
 | Le mix s'enregistre comme les presets, pour rester cohérent et réutiliser les mêmes mécanismes | pas d'enregistrement automatique |
-| Des modèles de branchement sont intéressants | étape 8 ; le nom reste ouvert |
+| Des modèles de branchement sont intéressants | étape 8 ; « branchement », *live setup* en anglais |
 
 ### Ce qui n'a pas pu être lu
 

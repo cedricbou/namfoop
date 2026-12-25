@@ -49,7 +49,7 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
 | Une source porte un nom, un niveau, un muet, et une balance **seulement** si la sortie est une paire | étudié | 1 |
 | Le mix s'enregistre comme un preset : « modifié », enregistrer, revenir à l'enregistré ; un mix modifié survit au changement de preset ou de morceau | posé | 1 |
 | Les prises, les paires et le mix se règlent dans namfoop, sans assistant à part ; « façade et in-ears » est le premier scénario à servir | posé | 1 |
-| Une carte peut garder plusieurs **branchements** (« Maison », « Concert »), créés à partir de **modèles** ; seuls ceux que la carte permet sont proposés | posé pour le besoin, nom ouvert | 1 |
+| Une carte peut garder plusieurs **branchements** (*live setups* en anglais ; « Maison », « Concert »), créés à partir de **modèles** ; seuls ceux que la carte permet sont proposés | posé | 1 |
 | Un seul branchement : l'écran n'en parle pas ; en changer se fait hors du jeu | étudié | 1 |
 | Une autre carte arrive avec ses propres branchements : l'écran dit lequel est en service | étudié | 1 |
 | Le clic est une source comme une autre, mais aucune sortie ne le reçoit sans qu'on l'ait demandé | posé | 1 |
