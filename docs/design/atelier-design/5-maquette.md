@@ -15,7 +15,7 @@ dans l'[étude](5-paralleles.md), les pièces dans le [socle](socle.md). La bass
 - **Glisser la chaîne ne déplace jamais un effet.** Sur l'Anagram, un essai raconte des déplacements involontaires en faisant
   défiler ([Guitar World](https://www.guitarworld.com/gear/multi-effect-pedals/darkglass-anagram-review), lu, un auteur).
 
-## 2. Le contrôle des niveaux (proposé)
+## 2. Le contrôle des niveaux (validé)
 
 **Le besoin** [rapporté] : des vumètres de niveau et de compression pour régler un seuil, un gain, une saturation ; rien
 de cela en jeu, sauf un contrôle rapide en cas de doute.
@@ -28,9 +28,8 @@ chaîne, rien ne sature vraiment ; ce qui compte est l'entrée, la sortie et ce 
 | Règle | Pourquoi |
 |---|---|
 | **Un seul bouton, Contrôle** (touche V), ajoute les mesures ; rien ne bouge de place dans la chaîne | on garde ses repères ; en jeu, l'écran reste calme |
-| **La bordure du bloc s'allume** : sur le bord droit, le niveau qui sort de l'effet monte, en doré ; le bloc garde son plastique et ses planètes | l'utilisateur trouvait l'aube dans tout le bloc trop vive, et préfère les bords |
-| **Sur le bord gauche** du gate, du comp et du limiteur, ce qu'ils retiennent descend du haut, en bleu comme le repère du seuil | monter ou descendre, droite ou gauche : la couleur n'est pas seule à le dire |
-| **Une pastille en haut de ces trois effets** : « −9 dB », le plus fort de ce qui a été retenu ; « ouvert » ou « fermé » pour le gate | sans elle, l'utilisateur n'a pas retrouvé la compression |
+| **La bordure du bloc s'allume** : sur le bord droit, le niveau qui sort de l'effet monte, en doré ; le bloc garde son plastique et ses planètes | une lumière dans tout le bloc a été essayée : trop vive. Sur le bord, c'est « beaucoup plus élégant » |
+| **Sur le bord gauche** du gate, du comp et du limiteur, ce qu'ils retiennent descend du haut, en bleu comme le repère du seuil | monter ou descendre, droite ou gauche : la couleur n'est pas seule à le dire. Pas de chiffre sur le bloc : la barre suffit, le panneau donne la valeur |
 | **La lune** : un point doré tourne sur l'anneau du seuil avec ta basse. Quand elle dépasse la valeur, l'effet agit | le seuil se règle en jouant, sans changer l'anneau, qui porte toujours la valeur |
 | **Le seuil se tire aussi sur le vumètre d'entrée**, dans le panneau de l'effet | la bordure donne l'allure, le panneau donne la précision |
 | **Le maximum reste marqué** jusqu'à « À zéro » | les deux mains sont sur la basse : on joue, puis on regarde |
@@ -41,16 +40,34 @@ chaîne, rien ne sature vraiment ; ce qui compte est l'entrée, la sortie et ce 
 sur 1024 points de large. Le prix est la hauteur : une branche vide prend moins de place, et les planètes se rangent en triangle
 quand quatre rangs doivent tenir sur un écran bas.
 
-**L'autre essai**, « Aube dans le bloc », reste à un bouton de la maquette : la lumière remplit le bloc et un volet descend. Plus spectaculaire,
-moins lisible. Le choix est à l'utilisateur.
-
 **Acquis dans namfoop** (lu dans `crates/dsp/src/meter.rs` et `crates/engine/src/meters.rs`) : le niveau après chaque bloc et chaque branche, ce que
 retiennent le compresseur, le gate et le limiteur, l'entrée, la sortie et le compte des saturations.
 
-**À étudier** : une barre en niveau moyen (RMS), avec la crête en trait, car namfoop ne mesure que la crête ; le niveau à l'entrée d'une bande, juste après la coupure ; la lune compare une crête au seuil, alors que le
+**À étudier** : le niveau à l'entrée d'une bande, juste après la coupure ; la lune compare une crête au seuil, alors que le
 compresseur suit sa propre mesure du niveau ; entendre le seuil **pendant** qu'on le tire, car la chaîne se reconstruit à chaque changement.
 
-## 3. Reste à faire
+## 3. Les six gestes de répétition (proposés)
 
-- Les six gestes de répétition, en commençant par ajouter un effet en parallèle.
-- La place du panneau sur 1024 × 600 : une longue chaîne à quatre rangs le pousse en partie sous le bord. À voir avec l'atelier UX.
+Compté sur la maquette, au doigt comme à la souris, quand l'effet est visible. La référence est dans l'[étude](5-paralleles.md), § 4.
+
+| Geste | Actions | Comment |
+|---|---|---|
+| Ajouter un effet **en parallèle** | 3 | l'effet, « + En parallèle », le nouvel effet |
+| Changer un effet | 2, ou 3 hors de sa famille | l'effet, ▶ ; ou « Remplacer » et la réserve, qui reste ouverte pour en essayer plusieurs |
+| Changer un réglage | 2 | l'effet, tourner la planète |
+| Modifier l'EQ | 2 | l'EQ, tourner la planète |
+| Ajouter un EQ | 2 ou 3 | toucher la corde nue, l'EQ ; ou l'effet, « + Après », l'EQ |
+| Ajouter un compresseur | 2 ou 3 | de même |
+
+- **La réserve** montre tous les effets d'un coup, en quatre familles : dynamique, grain, timbre, espace. Un « + » sur la corde dit où l'effet ira.
+- **Annuler** défait chaque geste, en une action, sans question avant. C'est ce qui permet d'oser en répétition.
+- **« Corde nue »** ajoute une voie sans effet, pour mélanger le son direct.
+- **Retirer le dernier effet d'une voie retire la voie** ; une bande, elle, reste. Au plus quatre voies et deux étages.
+- **Au clavier** : A après, P en parallèle, R remplacer, B couper, Suppr retirer, Ctrl+Z annuler.
+- **Demande un changement de namfoop** : un parallèle dans une branche. Le reste existe déjà dans l'éditeur du terminal, sauf Annuler, que le guide ne mentionne pas.
+
+## 4. Reste à faire
+
+- Déplacer un effet, et doser les voies entre elles.
+- Rejouer les gestes sur un vrai écran tactile, chronomètre en main, à côté d'un Quad Cortex.
+- La place du panneau sur 1024 × 600 : une chaîne à quatre rangs le pousse en partie sous le bord. À voir avec l'atelier UX.
