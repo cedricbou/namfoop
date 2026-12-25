@@ -69,10 +69,27 @@ La veilleuse est écartée : un personnage pourrait appartenir à n'importe qui.
 | Espace | planète, fusée, soucoupe |
 | Soirée | boule à facettes, micro, fleur |
 
-## 6. Questions ouvertes
+**Décidé par l'utilisateur** : soleil, méduse, planète et boule dans l'application ; les huit autres pour les objets.
+
+## 6. Les couleurs, à revoir
+
+**[rapporté]** Le logo isolé sur fond bleu rappelle à l'utilisateur les couleurs d'une compagnie aérienne, qu'il
+n'aime pas ; le grand logo sur son ciel, non. La cause est le couple bleu franc uni et jaune d'or. Le dessin ne
+change pas. Comparaison dans [`7-couleurs.html`](7-couleurs.html) ; les images de [`7-logo/`](7-logo/) ont encore
+le soleil doré, en attendant le choix.
+
+| Accord | Fond uni | Soleil | Avis |
+|---|---|---|---|
+| **L'aube**, conseillé | nuit violette `#2a1a63`, petite icône `#43298f` | corail `#ff9a76` | les deux couleurs du ciel du grand logo |
+| Corail sur bleu | `#121a62` | corail | garde le bleu de l'application |
+| Or sur violet | nuit violette | or `#f3c969` | garde le soleil doré |
+
+Avec l'aube, sur fond clair : encre `#231552`, soleil `#e2603a` ; la méduse devient dorée, `#ffd06b`.
+
+## 7. Questions ouvertes
 
 | Question | Réponse par défaut |
 |---|---|
-| Quels astres garder ? | le premier de chaque thème dans l'application, les autres pour les objets |
-| Le logo officiel garde-t-il toujours le soleil doré ? | oui, page du dépôt et icône |
-| Une marque existante lui ressemble-t-elle trop ? | recherche à faire avant l'adoption |
+| Quel accord de couleurs ? | l'aube |
+| L'or sur bleu uni gêne-t-il aussi dans l'application, sur un morceau doré comme « Le Phare » ? | à regarder par l'atelier |
+| Une marque existante ressemble-t-elle trop au logo ? | recherche à faire avant l'adoption |
