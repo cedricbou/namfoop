@@ -28,6 +28,9 @@ journal.
 | Dans l'anneau, **une icône par réglage** plutôt qu'une planète : [`3-icones.html`](3-icones.html). 14 dessins, 18 mots gravés sur les pédales, 2 valeurs ; quatre familles de couleur | choix de l'utilisateur : plus explicite, plus professionnel ; l'émotion est déjà dans le ciel et le disque |
 | Style **Pastille** : un dessin sombre sur une pastille de couleur | choix de l'utilisateur |
 | Un dessin si un musicien le nomme en une seconde, sinon le mot des pédales : [`3-icones-dessin.md`](3-icones-dessin.md) | l'utilisateur a raté presque tout le premier jeu ; le gant de boxe et la barre du seuil viennent de lui |
+| Les mots des pédales restent **en anglais** dans les pastilles, le nom français dessous | choix de l'utilisateur, qui valide les icônes |
+| Trois mises en page du prompteur sur le même morceau : [`4-prompteur.html`](4-prompteur.html), « Horizon », « Livret », « Grille ». Elles gardent ce que [`prompteur.md`](../prompteur.md) a décidé : la mesure d'abord, les paroles en repère | juger la lisibilité en mouvement ; le choix revient à l'utilisateur, la place à l'écran aux ateliers UX |
+| Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
@@ -37,9 +40,9 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
-| Les mots des pédales restent-ils en anglais dans l'écran français ? | étape 3 |
 | Que change un thème : les images et les couleurs seulement, ou aussi les icônes ? | étape 5 |
-| Le prompteur : quelle taille de paroles, quelle place, sans perdre l'univers ? | étape 4, avec l'UX |
+| Le prompteur : quelle mise en page, et les garde-t-on toutes les trois au choix ? | étape 4, avec l'UX |
+| Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
 | Les effets en parallèle : comment la corde se sépare-t-elle, et se rejoint-elle ? | étape 4, avec l'UX |
 | La lumière de scène suffit-elle dans une salle noire, et à deux mètres ? | étape 4, sur un vrai écran |
 | Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
@@ -57,6 +60,17 @@ journal.
 |---|---|---|
 | Le plus clair, « Marée basse » | 18 % | 6 % |
 | Les quatre autres morceaux | 10 à 13 % | 4 à 5 % |
+
+## Taille du texte au prompteur
+
+**[mesuré]** sur [`4-prompteur.html`](4-prompteur.html) en 1920 × 1080, à la taille par défaut. Les millimètres sont
+calculés pour un écran de 15,6 pouces ; la lisibilité à deux mètres reste à vérifier debout.
+
+| | Accords | Paroles | Hauteur d'une capitale d'accord |
+|---|---|---|---|
+| Horizon | 107 px | 77 px | 13 mm |
+| Grille | 77 px | 55 px | 10 mm |
+| Livret | 34 px | 32 px | 4 mm |
 
 ## Retours de l'utilisateur sur les maquettes
 
