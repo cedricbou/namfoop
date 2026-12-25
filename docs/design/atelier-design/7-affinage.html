@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le lever, affiné</title>
+<meta name="claude:search" content="Logo de namfoop, un multi-effet de basse pour la scène : un « n » en arche sous lequel un astre se lève. La page laisse choisir parmi douze astres rangés en quatre thèmes, montre le mot redessiné, la construction, les petites tailles, les versions en couleur, l'écran de lancement, des t-shirts, autocollants, médiators et une sangle, sur fond bleu nuit, avec trois questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d1560;--deep:#080d3d;--up:#1b2787;--ink:#fdf6e6;--soft:#bcc3ee;--or:#f3c969}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font:400 1em/1.08 "Young Serif",Georgia,serif;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5vw,54px)}h2{font-size:clamp(30px,4.2vw,46px);margin-bottom:.5em}h3{font-size:22px;margin-bottom:.5em}
+p{margin:0 0 .8em;max-width:62ch}ul{margin:0;padding-left:1.1em}li{margin:.35em 0;max-width:62ch}svg{display:block;max-width:100%}
+.in{max-width:1180px;margin:auto;padding:clamp(34px,5vw,68px) max(5vw,18px)}.deep{background:var(--deep)}
+.hero{position:relative;overflow:hidden}#ciel{position:absolute;inset:0;width:100%;height:100%}.hero .in{position:relative;min-height:clamp(330px,46vw,560px);display:grid;place-content:center}#grand{width:min(88vw,860px);overflow:visible}
+#choix{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:22px}.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+button{font:600 15px/1.2 Figtree,sans-serif;color:var(--ink);background:none;border:0;border-radius:14px;padding:6px 3px;cursor:pointer;min-height:44px}#choix svg{width:100%;height:auto;margin-bottom:6px;pointer-events:none}#choix [aria-pressed=true]{background:var(--ink);color:#15102c}#jouer{background:var(--up);padding:0 20px;min-height:46px;font-size:17px;margin-top:12px}:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.two{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center}figure{margin:0}figure svg,.full svg{width:100%;height:auto;border-radius:14px}figcaption,.c{color:var(--soft);font-size:15px;margin-top:7px}
+#avant svg{opacity:.75}#avant svg,#apres svg{width:100%;height:auto}#apres{margin-top:26px}
+#px{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap;color:var(--soft);font-size:14px}#px svg{margin-bottom:8px;max-width:none}#px span{display:block;max-width:150px}
+#vers{display:grid;grid-template-columns:1fr 1fr;gap:20px}.m4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:16px}
+@media(max-width:900px){#choix{grid-template-columns:1fr 1fr}.m4{grid-template-columns:1fr 1fr}}@media(max-width:560px){#choix,#vers{grid-template-columns:1fr}#choix{gap:18px}}
+@media(prefers-reduced-motion:no-preference){.joue .monte,#grand .monte{animation:mo 1.9s cubic-bezier(.2,.7,.2,1) both}@keyframes mo{from{transform:translateY(46px)}}}
+</style></head><body>
+<header class="hero"><svg id="ciel" viewBox="0 0 1400 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="in"><svg id="grand" viewBox="0 -38 793 176" role="img"></svg></div></header>
+<section><div class="in"><h1>Le lever, affiné</h1><p style="margin-top:.7em;font-size:19px">Tes thèmes donnent une petite famille : douze astres pour une seule arche. Touche-en un, le grand logo et le t-shirt changent.</p><div id="choix"></div></div></section>
+<section class="deep"><div class="in"><h2>Une chose change, le reste jamais</h2><div class="two" style="align-items:start">
+<div><h3>Ne change jamais</h3><ul><li>L'arche, les lettres, leur couleur crème sur fond sombre.</li><li>La place : sous l'arche, au milieu, un seul astre à la fois.</li></ul></div>
+<div><h3>Peut changer</h3><ul><li>L'astre, avec le thème.</li><li>Sa couleur, avec le morceau.</li></ul><p style="margin-top:.8em">Jamais de disque irisé ici : dans l'application, il dit « ça joue ».</p></div></div></div></section>
+<section><div class="in two"><div><h2>Le mot, redessiné</h2><ul><li>Les lettres ont la même épaisseur et des vides plus réguliers.</li><li>Les écarts sont réglés à l'œil : le « n » respire, les deux « o » se tiennent.</li><li>Le « f » monte autant que le « p » descend.</li><li>L'astre a plus d'air sous l'arche : il ne la touche plus en petit.</li></ul></div>
+<div><p class="c">Avant</p><div id="avant"></div><div id="apres"></div><p class="c">Après</p></div></div></section>
+<section class="deep"><div class="in two"><div class="full" id="plan"></div><div><h2>Net même tout petit</h2><p>L'arche, le « n » et le soleil partent de cercles simples. À 32 et 16 px, un dessin spécial tombe juste sur les points de l'écran.</p><div id="px" style="margin-top:22px"></div></div></div></section>
+<section><div class="in"><h2>Les quatre versions</h2><div id="vers"></div></div></section>
+<section class="deep"><div class="in two"><div><h2>Au lancement</h2><p>L'astre monte pendant que namfoop se prépare. Il s'arrête quand tout est prêt, sans jamais faire attendre le son.</p><button id="jouer" type="button">Voir le lever</button></div><div class="full" id="lan"></div></div></section>
+<section><div class="in"><h2>À porter, à coller, à jouer</h2><div class="full" id="sang"></div><p class="c">Sangle de basse, les douze astres à la suite</p>
+<div class="m4"><figure><div id="tee"></div><figcaption>T-shirt, avec l'astre choisi en haut</figcaption></figure><figure><div id="tc"></div><figcaption>T-shirt clair</figcaption></figure><figure><div id="stk"></div><figcaption>Autocollants</figcaption></figure><figure><div id="med"></div><figcaption>Médiators</figcaption></figure></div></div></section>
+<section class="deep"><div class="in"><h2>Trois questions</h2><ol>
+<li><b>Quels astres gardes-tu ?</b><br>Sans avis de ta part : le premier de chaque thème dans l'application (soleil, méduse, planète, boule), les autres pour les objets.</li>
+<li><b>Le logo officiel garde-t-il toujours le soleil doré ?</b><br>Sans avis de ta part : oui, sur la page du dépôt et l'icône.</li>
+<li><b>On passe à la charte complète ?</b><br>Sans avis de ta part : oui, avec les couleurs, les polices, le ton et les règles. Il restera à vérifier qu'aucune marque ne ressemble trop à ce logo.</li></ol></div></section>
+<script>{
+const C='#fdf6e6',G='#f3c969',N='#0b1454',B='#0d1560',OR='#d9622b';let U=0;
+const st=(d,w,c,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`,ci=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,rc='stroke-linecap="round"';
+const TH=['Ciels','Fonds marins','Espace','Soirée'],AC=['#f3c969','#ff9f8a','#8df2c4','#ff7fc0'],DP=[B,'#07536b','#251358','#4a0f63'];
+const clip=(d,g)=>{const u='c'+(++U);return `<clipPath id="${u}"><path d="${d}"/></clipPath><g clip-path="url(#${u})">${g}</g>`};
+const disc=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const GL={"G":{"n":"M0,100v-100h49c27.61,0 50,22.38 50,50v50h-22v-50c0,-15.46 -12.53,-28 -28,-28h-27v78z","a":"M-1,50c0,-28.16 22.83,-51 51,-51c10.77,0 20.76,3.34 29,9.04v-8.04h22v100h-22v-8.04c-8.23,5.70 -18.22,9.04 -29,9.04c-28.16,0 -51,-22.83 -51,-51zM50,21.4c-15.79,0 -28.6,12.80 -28.6,28.6c0,15.79 12.80,28.6 28.6,28.6c15.79,0 28.6,-12.80 28.6,-28.6c0,-15.79 -12.80,-28.6 -28.6,-28.6z","m":"M0,100v-100h42c15.17,0 28.77,6.76 37.94,17.43c8.42,-10.62 21.44,-17.43 36.05,-17.43c25.40,0 46,20.59 46,46v54h-22v-54c0,-13.25 -10.74,-24 -24,-24c-13.25,0 -24,10.74 -24,24v54h-22v-50c0,-15.46 -12.53,-28 -28,-28h-20v78z","f":"M14,100v-78l-14,0v-22h14.54c3.36,-21.52 21.98,-38 44.45,-38h8v22h-8c-10.26,0 -18.95,6.72 -21.91,16l24.91,0v22h-26v78z","o":"M0,50c0,-28.16 22.83,-51 51,-51c28.16,0 51,22.83 51,51c0,28.16 -22.83,51 -51,51c-28.16,0 -51,-22.83 -51,-51zM51,21.4c-15.79,0 -28.6,12.80 -28.6,28.6c0,15.79 12.80,28.6 28.6,28.6c15.79,0 28.6,-12.80 28.6,-28.6c0,-15.79 -12.80,-28.6 -28.6,-28.6z","p":"M22,8.04c8.23,-5.70 18.22,-9.04 29,-9.04c28.16,0 51,22.83 51,51c0,28.16 -22.83,51 -51,51c-10.77,0 -20.76,-3.34 -29,-9.04l0,46.04h-22v-138h22zM51,21.4c-15.79,0 -28.6,12.80 -28.6,28.6c0,15.79 12.80,28.6 28.6,28.6c15.79,0 28.6,-12.80 28.6,-28.6c0,-15.79 -12.80,-28.6 -28.6,-28.6z"},"seq":[["n",0],["a",111],["m",227],["f",400],["o",469],["o",578],["p",691]],"w":793};
+const cx=(k,g)=>`<g transform="translate(49.500 70) scale(${k}) translate(-50 -70)">${g}</g>`;
+const etoile=(x,y,R,r,n=5)=>Array.from({length:n*2},(_,k)=>{const q=Math.PI*(k/n-.5),z=k%2?r:R;return (x+z*Math.cos(q)).toFixed(1)+','+(y+z*Math.sin(q)).toFixed(1)}).join(' ');
+// un astre : [nom, dessin(encre, couleur, fond)] ; il tient dans l'arche, x de 26 à 73, y de 26 à 100
+const AS=[
+['Soleil',(i,a,b)=>clip('M0 0H99V100H0Z',`<g class="monte">${ci(49.7,84,22,a)}</g>`)],
+['Lune',(i,a,b)=>`<path d="M56 44A24 24 0 1 0 71 78A21 21 0 0 1 56 44Z" fill="${a}"/>`+(i==a?'':`<polygon points="${etoile(66,55,7,2.6,4)}" fill="${i}"/>`)],
+['Étoile',(i,a,b)=>`<polygon points="${etoile(49.5,70,18.5,8.6)}" fill="${a}" stroke="${a}" stroke-width="6" stroke-linejoin="round"/>`],
+['Méduse',(i,a,b)=>cx(1.1,`<path d="M30 72A20 21 0 0 1 70 72Q65 77 60 72Q55 77 50 72Q45 77 40 72Q35 77 30 72Z" fill="${a}"/>`+[37,46,54,63].map((x,k)=>st(`M${x} 78q-4 5 0 ${k%2?10:14}`,3.8,a,rc)).join(''))],
+['Poisson',(i,a,b)=>`<path d="M57 70L71 57V83Z" fill="${a}" stroke="${a}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="45" cy="70" rx="18" ry="14.500" fill="${a}"/>${st('M49 57Q55 70 49 83',4,b)}${ci(37,66,2.8,b)}`],
+['Baleine',(i,a,b)=>`<path d="M42 100C46 87 45.500 80 41 74.500C32 75 26.500 67 26.500 56C38 55 46 59 49.500 67C53 59 61 55 72.500 56C72.500 67 67 75 58 74.500C53.500 80 53 87 57 100Z" fill="${a}"/>`],
+['Planète',(i,a,b)=>cx(1.08,ci(50,68,15.5,a)+`<g transform="rotate(-20 50 68)">${st('M36 63C24 69 32 74 50 74S76 69 64 63',9,b)}${st('M36 63C24 69 32 74 50 74S76 69 64 63',4.6,i,rc)}</g>`)],
+['Fusée',(i,a,b)=>`<path d="M41 70L31 86L43 82ZM58 70L68 86L56 82Z" fill="${a}" stroke="${a}" stroke-width="3" stroke-linejoin="round"/><path d="M49.500 38C61 49 62 68 58 83H41C37 68 38 49 49.500 38Z" fill="${a}"/>${ci(49.5,60,5.6,b)}<path d="M43 87H56L49.500 99Z" fill="${i}" stroke="${i}" stroke-width="2" stroke-linejoin="round"/>`],
+['Soucoupe',(i,a,b)=>`<path d="M36 64A13.500 15 0 0 1 63 64Z" fill="${i}"/><path d="M26 71C30 64 69 64 73 71C69 81 30 81 26 71Z" fill="${a}"/>${ci(38,72,2.4,b)}${ci(49.5,74,2.4,b)}${ci(61,72,2.4,b)}${st('M41 87L38 96M49.500 88V98M58 87L61 96',3.4,i,rc)}`],
+['Boule',(i,a,b)=>st('M49.500 21V52',2.6,a)+cx(1.06,ci(50,68,20,a)+clip(disc(50,68,20),st('M29 60H71M29 68.500H71M29 77H71M50 47V89M50 47Q32 68 50 89Q68 68 50 47',2,b)))],
+['Micro',(i,a,b)=>`<g transform="rotate(28 49.500 70)"><path d="M43 68H56L53.500 97H45.500Z" fill="${i}"/>${ci(49.5,55,13.5,a)}<rect x="37" y="64.500" width="25" height="6.500" rx="3" fill="${a}" stroke="${b}" stroke-width="2.200"/></g>`],
+['Fleur',(i,a,b)=>Array.from({length:6},(_,k)=>ci(+(49.5+13.5*Math.cos(k*Math.PI/3+.52)).toFixed(1),+(70+13.5*Math.sin(k*Math.PI/3+.52)).toFixed(1),8.6,a)).join('')+ci(49.5,70,7.5,i==a?b:i)]];
+const cvi=[G,'#f3c969','#ffb08a','#ff9f8a','#ffd06b','#8fd6f5','#8df2c4','#ffb585','#f3c969','#ff7fc0','#ffe14f','#ff9fc8'];
+const enn=(i)=>`<path d="${GL.G.n}" fill="${i}"/>`,lever=(i,a,b,v=0)=>enn(i)+AS[v][1](i,a,b);
+const mot=(i,a,b,v=0)=>GL.seq.map(([c,x],k)=>`<path transform="translate(${x} 0)" d="${GL.G[c]}" fill="${i}"/>`).join('')+AS[v][1](i,a,b);
+const petit=(i,a)=>`<path d="M2 14V2H8A6 6 0 0 1 14 8V14H11V8A3 3 0 0 0 8 5H5V14Z" fill="${i}"/><path d="M6.200 14A2.300 2.300 0 1 1 9.800 14Z" fill="${a}"/>`;
+const motS=(x,y,w,...c)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*176/793}" viewBox="0 -38 793 176" overflow="visible">${mot(...c)}</svg>`,sig=(x,y,s,...c)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100" overflow="visible">${lever(...c)}</svg>`;
+const svg=(w,h,g,l,c='')=>`<svg class="${c}" viewBox="0 0 ${w} ${h}" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${g}</svg>`;
+// les décors
+const rnd=n=>{const x=Math.sin(n*127.1+31.7)*43758.5;return x-Math.floor(x)};
+const gr=(a)=>{const u='g'+(++U);return [`<linearGradient id="${u}" x2="0" y2="1">${a.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`,`url(#${u})`]};
+const pts=(w,h,n)=>Array.from({length:n},(_,k)=>ci((rnd(k+3)*w).toFixed(),(rnd(k+77)*h).toFixed(),(w/900+(k%3)*w/900).toFixed(1),C,'opacity=".75"')).join('');
+const sol2=(w,h,a,b,y=.84)=>`<path d="M0 ${h*y}Q${w*.25} ${h*(y-.08)} ${w*.52} ${h*(y+.01)}T${w} ${h*(y-.04)}V${h}H0Z" fill="${a}"/><path d="M0 ${h*(y+.09)}Q${w*.3} ${h*(y+.01)} ${w*.6} ${h*(y+.08)}T${w} ${h*(y+.05)}V${h}H0Z" fill="${b}"/>`;
+function decor(t,w,h){const [d,f]=gr([[[0,'#0a1050'],[.55,'#2a2590'],[1,'#9a5aa0']],[[0,'#0c7f95'],[.6,'#075468'],[1,'#033042']],[[0,'#0a0526'],[1,'#35187a']],[[0,'#3a0a52'],[1,'#7a1d7c']]][t]);
+return `<defs>${d}</defs><rect width="${w}" height="${h}" fill="${f}"/>`+[()=>pts(w,h*.42,30)+sol2(w,h,'#3a1f70','#1c1150'),
+()=>`<path d="M${w*.1} 0H${w*.24}L${w*.1} ${h}H${-w*.1}ZM${w*.42} 0H${w*.5}L${w*.42} ${h}H${w*.24}ZM${w*.72} 0H${w*.9}L${w*.86} ${h}H${w*.6}Z" fill="#fff" opacity=".07"/>`+sol2(w,h,'#04485a','#022a38'),
+()=>pts(w,h*.85,60)+`<ellipse cx="${w/2}" cy="${h*1.5}" rx="${w*.8}" ry="${h*.68}" fill="#5a2fa8"/><ellipse cx="${w/2}" cy="${h*1.54}" rx="${w*.8}" ry="${h*.68}" fill="#1e0d50"/>`,
+()=>`<g opacity=".2">${[['#ff5fb1',-.1,.12],['#4fe0ff',.2,.36],['#ffe14f',.64,.8],['#ff5fb1',.9,1.1]].map(([c,p,q])=>`<path d="M${w/2} ${-h*.1}L${w*p} ${h}H${w*q}Z" fill="${c}"/>`).join('')}</g>`+sol2(w,h,'#4b0f5e','#2a0738',.88)][t]()}
+const FD=['#231c80','#075f75','#1c0d50','#561466'],ths=v=>Math.floor(v/3);
+const tuile=(v,rx=.22)=>{const u='t'+(++U),t=ths(v);return `<svg viewBox="0 0 512 512" role="img" aria-label="${AS[v][0]}"><clipPath id="${u}"><rect width="512" height="512" rx="${512*rx}"/></clipPath><g clip-path="url(#${u})">${decor(t,512,512)}${sig(116,104,280,C,cvi[v],FD[t],v)}</g></svg>`};
+const ip=(s,z)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16"${z||''} role="img" aria-label="Icône à ${s} pixels"><rect width="16" height="16" rx="3" fill="#1d2a9a"/>${petit(C,G)}</svg>`;
+const AV="<g transform=\"scale(1.0233)\"><g transform=\"translate(0 0)\"><g transform=\"scale(1.2048) translate(-9 -8)\"><path d=\"M18 91V17H49A33 33 0 0 1 82 50V91\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"18\" /><clipPath id=\"c1\"><path d=\"M0 0H100V91H0Z\"/></clipPath><g clip-path=\"url(#c1)\"><g class=\"\"><circle cx=\"50\" cy=\"77\" r=\"20\" fill=\"#f3c969\" /></g></g></g></g><g transform=\"translate(112 0)\"><circle cx=\"50\" cy=\"50\" r=\"39\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\"/><path d=\"M89 0V100\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\" /></g><g transform=\"translate(225 0)\"><path d=\"M11 100V11H40A29 29 0 0 1 69 40V100M69 40A29 29 0 0 1 127 40V100\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\" /></g><g transform=\"translate(376 0)\"><path d=\"M28 100V10A28 28 0 0 1 56 -18H63M0 11H61\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\" /></g><g transform=\"translate(446 0)\"><circle cx=\"50\" cy=\"50\" r=\"39\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\"/></g><g transform=\"translate(559 0)\"><circle cx=\"50\" cy=\"50\" r=\"39\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\"/></g><g transform=\"translate(672 0)\"><circle cx=\"50\" cy=\"50\" r=\"39\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\"/><path d=\"M11 0V138\" fill=\"none\" stroke=\"#fdf6e6\" stroke-width=\"22\" /></g></g>";
+const $=i=>document.getElementById(i);
+const tee=(v,f,e,d)=>svg(400,400,`<rect width="400" height="400" fill="${e}"/><path d="M142 52L68 88L28 172L84 200L104 164V366H296V164L316 200L372 172L332 88L258 52Q200 104 142 52Z" fill="${f}"/><path d="M142 52Q200 104 258 52L246 47Q200 84 154 47Z" fill="${d}"/><path d="M104 164V366H120V150ZM296 164V366H280V150Z" fill="${d}" opacity=".55"/>`+(f==C?sig(142,136,116,N,OR,C,v):sig(142,136,116,C,cvi[v],f,v)),'T-shirt, '+AS[v][0]);
+const rond=(x,y,r,v,q)=>`<g transform="rotate(${q} ${x} ${y})">${ci(x+4,y+7,r,'#5f667b','opacity=".5"')}${ci(x,y,r,'#fff')}${ci(x,y,r*.92,FD[ths(v)])}${sig(x-r*.5,y-r*.52,r,C,cvi[v],FD[ths(v)],v)}</g>`;
+const med=(x,y,v,q,f)=>`<g transform="translate(${x} ${y}) rotate(${q}) scale(.84)"><path d="M0 100C-22 100 -86 -4 -86 -42C-86 -78 -40 -88 0 -88S86 -78 86 -42C86 -4 22 100 0 100Z" transform="translate(5 8)" fill="#7a6e55" opacity=".5"/><path d="M0 100C-22 100 -86 -4 -86 -42C-86 -78 -40 -88 0 -88S86 -78 86 -42C86 -4 22 100 0 100Z" fill="${f}"/>${sig(-37,-66,74,f==C?N:C,f==C?OR:cvi[v],f,v)}</g>`;
+function voir(v){const t=ths(v);$('ciel').innerHTML=decor(t,1400,620);$('grand').innerHTML=mot(C,cvi[v],FD[t],v);$('grand').setAttribute('aria-label','namfoop, '+AS[v][0]);
+document.querySelectorAll('#choix button').forEach((b,k)=>b.setAttribute('aria-pressed',k==v));$('tee').innerHTML=tee(v,['#121a62','#07536b','#251358','#4a0f63'][t],'#e9dfc8',['#0a1048','#043c4e','#170a3a','#320743'][t])}
+$('choix').innerHTML=TH.map((n,t)=>`<div><h3>${n}</h3><div class="r3">${[0,1,2].map(k=>`<button type="button" data-v="${t*3+k}">${tuile(t*3+k)}${AS[t*3+k][0]}</button>`).join('')}</div></div>`).join('');
+$('choix').onclick=e=>{const b=e.target.closest('button');if(b){voir(+b.dataset.v)}};
+$('avant').innerHTML=svg(793,176,`<g transform="translate(0 38)">${AV}</g>`,'Le mot avant affinage');$('apres').innerHTML=svg(793,176,`<g transform="translate(0 38)">${mot(C,G,'#080d3d')}</g>`,'Le mot après affinage');
+$('plan').innerHTML=svg(620,420,`<g transform="translate(150 60) scale(3)"><g stroke="#6f7ce0" stroke-width=".5" stroke-dasharray="2 2"><path d="M-22 0H121M-22 100H121M0 -14V114M99 -14V114M22 -8V108M77 -8V108"/><circle cx="49" cy="50" r="50" fill="none"/><circle cx="49.700" cy="84" r="22" fill="none"/></g>${lever(C,G,B)}<g fill="${C}" font-family="Figtree,sans-serif" font-size="6.500" font-weight="600" text-anchor="middle"><text x="11" y="-10">22</text><text x="49.500" y="-10">55</text><text x="88" y="-10">22</text><text x="-32" y="52">100</text><text x="113" y="86">44</text></g><path d="M104 62V106" stroke="${C}" stroke-width=".8"/></g>`,'Construction du signe');
+$('px').innerHTML=[64,32,16].map(s=>`<div>${ip(s)}${s} px</div>`).join('')+`<div>${ip(150)}<span>le dessin de 16 px, agrandi</span></div>`;
+$('vers').innerHTML=[['Fond sombre','#080d3d',C,G],['Fond clair',C,N,OR],['Une couleur, en noir','#fff','#111','#111'],['Une couleur, en blanc','#111','#fff','#fff']].map(([n,b,i,a])=>`<figure>${svg(600,230,`<rect width="600" height="230" fill="${b}"/>`+motS(110,75,380,i,a,b),n)}<figcaption>${n}</figcaption></figure>`).join('');
+const lanc=an=>`<svg class="${an?'joue':''}" viewBox="0 0 960 540" role="img" aria-label="Écran de lancement">${decor(0,960,540)}${motS(230,190,500,C,G,'#241f84')}<text x="480" y="450" text-anchor="middle" fill="${C}" font-family="Figtree,sans-serif" font-size="24" font-weight="600">Carte son prête · 5 morceaux</text></svg>`;
+$('lan').innerHTML=lanc();$('jouer').onclick=()=>$('lan').innerHTML=lanc(1);
+$('sang').innerHTML=svg(1200,190,`<rect width="1200" height="190" fill="#d8cdb4"/><rect x="60" y="48" width="1080" height="108" fill="#a89c80"/><rect x="60" y="40" width="1080" height="108" fill="#121a62"/><path d="M60 52H1140M60 136H1140" stroke="${G}" stroke-width="2" stroke-dasharray="9 6"/><path d="M0 60H64V128H0ZM1136 40H1170L1200 74V114L1170 148H1136Z" fill="#5a3322"/>${ci(1174,94,7,'#d8cdb4')}${AS.map((_,k)=>sig(92+k*87,64,58,C,cvi[k],'#121a62',k)).join('')}`,'Sangle de basse');
+$('stk').innerHTML=svg(400,400,`<rect width="400" height="400" fill="#b9bfcc"/>`+rond(118,112,88,3,-8)+rond(290,122,82,7,7)+rond(112,290,82,10,6)+rond(284,300,88,0,-6),'Quatre autocollants');
+$('med').innerHTML=svg(400,400,`<rect width="400" height="400" fill="#e9dfc8"/>`+med(106,106,0,-10,'#121a62')+med(294,112,5,9,'#075f75')+med(112,296,6,7,'#251358')+med(294,290,1,-8,C),'Quatre médiators');
+$('tc').innerHTML=tee(0,C,'#1b2787','#e2d8bf');
+voir(0);
+
+}</script></body></html>

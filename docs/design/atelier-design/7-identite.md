@@ -49,10 +49,30 @@ Ce que l'on voit dans chaque signe est **[supposé]** : à vérifier sur quelqu'
 | Un astre se couche, le suivant se lève | devient un nuage à 16 px et en une couleur |
 | Un astre sur ses reflets | proche d'une ampoule, et des soleils rayés des années 80 ; écarté sans dessin |
 
-## 5. Questions ouvertes
+## 5. Le lever, retenu
+
+**Choix de l'utilisateur** : c'est propre, c'est une vraie identité, les variations par thème donnent des idées.
+La veilleuse est écartée : un personnage pourrait appartenir à n'importe qui. L'affinage se voit dans
+[`7-affinage.html`](7-affinage.html), les images sont dans [`7-logo/`](7-logo/).
+
+- **Ne change jamais** : l'arche, les lettres, la place de l'astre, un seul à la fois ; crème sur fond sombre.
+- **Peut changer** : l'astre avec le thème, sa couleur avec le morceau. Jamais de disque irisé, qui dit ce qui joue.
+- **Construction**, pour une hauteur de lettre de 100 : fût 22, « n » large de 99, cercle de l'arche 50, soleil de
+  44 de diamètre coupé par le sol. Le « f » monte de 38, le « p » descend d'autant.
+- **À 32 et 16 px**, un dessin à part (`icone-petite.svg`) tombe sur les points de l'écran.
+- **Couleurs** : crème `#fdf6e6` et soleil `#f3c969` sur fond sombre ; bleu `#0b1454` et soleil `#d9622b` sur fond clair.
+
+| Thème | Astres proposés |
+|---|---|
+| Ciels | soleil, lune, étoile |
+| Fonds marins | méduse, poisson, queue de baleine |
+| Espace | planète, fusée, soucoupe |
+| Soirée | boule à facettes, micro, fleur |
+
+## 6. Questions ouvertes
 
 | Question | Réponse par défaut |
 |---|---|
-| Quelle piste affiner ? | Le lever |
-| Le logo garde-t-il le même astre hors de l'application ? | oui, un soleil doré ; il ne change que dans namfoop |
-| Que voient des proches, sans explication ? | si l'un dit « minitel » ou « années 80 », on reprend |
+| Quels astres garder ? | le premier de chaque thème dans l'application, les autres pour les objets |
+| Le logo officiel garde-t-il toujours le soleil doré ? | oui, page du dépôt et icône |
+| Une marque existante lui ressemble-t-elle trop ? | recherche à faire avant l'adoption |
