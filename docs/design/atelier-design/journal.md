@@ -26,6 +26,8 @@ journal.
 | Un réglage est une **planète entourée d'un anneau**. L'anneau porte la valeur et ne change jamais ; le centre est un thème, remplaçable par un autre ou par des icônes | choix de l'utilisateur, qui la trouve très compréhensible |
 | Une démo réunit le lancement, le morceau et sa chaîne : [`4-demo.html`](4-demo.html). Sa disposition est **provisoire**, elle sert à juger l'univers en vrai ; les places à l'écran restent décidées par les ateliers UX. L'adresse suivie de `#image` retire les commandes de démonstration, pour les captures | demande de l'utilisateur, pour la montrer à ses proches |
 | Dans l'anneau, **une icône par réglage** plutôt qu'une planète : [`3-icones.html`](3-icones.html). Quatre familles de couleur, 34 dessins et 4 génériques | choix de l'utilisateur : plus explicite, plus professionnel ; l'émotion est déjà dans le ciel et le disque |
+| Style **Pastille** : un dessin sombre sur une pastille de couleur | choix de l'utilisateur |
+| Chaque icône suit le consensus du métier quand il existe, sinon le langage des musiciens | l'utilisateur trouve que toutes ne se comprennent pas facilement |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
