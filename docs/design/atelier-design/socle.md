@@ -25,6 +25,9 @@ plastique teinté. Futur joyeux des années 90 et 2000, sans objet rétro : l'ou
 | Ce qu'on annonce s'affiche **là où l'on va agir** : le compte à rebours d'un son est sur ce son | l'œil et le pied vont au même endroit |
 | La valeur, l'actif et le proche se disent par la **forme et le mot** autant que par la couleur | noir de scène, daltonisme |
 | Toute la place utile va à ce qu'on lit de loin ; le texte rétrécit seul s'il ne tient pas | deux mètres, 1024 × 600 |
+| La chaîne se lit **de gauche à droite et ne revient jamais au début** ; elle se dédouble et se rejoint comme une corde | on comprend sa chaîne d'un coup d'œil |
+| On ajoute **là où l'on touche** ; tout geste se défait par Annuler, sans question avant | oser modifier en répétition |
+| Les **niveaux se montrent à la demande**, au bord des blocs ; seule l'entrée saturée s'annonce toujours | un écran calme en jeu |
 | Une **lumière de scène** assombrit le décor, pas le texte | salle noire |
 
 ## 3. Les pièces
@@ -35,6 +38,7 @@ plastique teinté. Futur joyeux des années 90 et 2000, sans objet rétro : l'ou
 | Capsule d'effet, corde qui les relie, emplacement relié | [`4-demo.html`](4-demo.html) : `caps`, `.cap`, `.chain`, `.lk` | la chaîne ; un emplacement relie un réglage au tempo ou à la pédale |
 | Anneau et icône | [`3-icones.html`](3-icones.html) : `orb`, `icon`, `IC`, `FC` ; règles dans [`3-icones-dessin.md`](3-icones-dessin.md) | un réglage |
 | Fenêtre de réglage | [`4-demo.html`](4-demo.html) : `win` | valeur avant et après, − +, Annuler, OK |
+| Corde qui se dédouble, tranche des bandes, carte de la chaîne, contrôle des niveaux | [`5-horizon.html`](5-horizon.html) ; règles dans [`5-maquette.md`](5-maquette.md) | une chaîne à plusieurs chemins |
 | Prompteur, frise du morceau, sons et compte à rebours | [`4-prompteur.html`](4-prompteur.html) | jouer |
 
 **Polices** : Young Serif pour ce qui se chante ou se nomme, Rubik 900 pour les accords, les valeurs et les
