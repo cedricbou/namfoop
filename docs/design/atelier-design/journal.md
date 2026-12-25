@@ -15,6 +15,7 @@ journal.
 | Un fond sombre mais **coloré**, pas noir | choix de l'utilisateur ; lisible sur scène, et les pédaliers étudiés sont tous sur fond noir |
 | namfoop crée la pochette d'un morceau, et l'on peut la remplacer par son image | choix de l'utilisateur ; personnaliser sans corvée |
 | La chaîne vue comme un équipement qu'on compose reste une idée de second plan | la signature doit montrer le geste central, passer d'un morceau au suivant |
+| Trois directions dessinées sur le même contenu : [`2-territoires.html`](2-territoires.html), « Grand ciel », « Étagère », « Façade » | comparer les idées, pas les habillages ; le choix revient à l'utilisateur |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
 ## Questions ouvertes
