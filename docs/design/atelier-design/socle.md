@@ -1,0 +1,52 @@
+# Le socle · ce que l'atelier design a acquis
+
+À lire en premier par une session qui dessine un nouvel écran. Il dit les règles ; les raisons et l'histoire
+des choix sont dans le [journal](journal.md), le besoin et les limites dans le [brief](brief.md).
+
+## 1. L'univers
+
+**Des ciels sur des boîtiers.** Chaque morceau a son ciel, un moment du jour, imprimé sur un boîtier de CD en
+plastique teinté. Futur joyeux des années 90 et 2000, sans objet rétro : l'outil passe d'abord.
+
+- **L'émotion est portée par** le ciel, le boîtier, le disque irisé et le lever du jour au lancement. Les
+  réglages, eux, sont explicites.
+- **Une image sert toujours à quelque chose.** Dans le prompteur, les reflets de la lune comptent les temps ;
+  la lune elle-même, qui prenait la place du texte, est partie.
+- **Le disque irisé** marque ce qui joue, et rien d'autre. Il ne tourne pas.
+
+## 2. Les règles
+
+| Règle | Pourquoi |
+|---|---|
+| La couleur vient du **morceau** ; changer de son ne la change jamais | on reconnaît le morceau d'un coup d'œil |
+| **L'anneau porte la valeur** d'un réglage et ne change jamais ; le centre peut changer avec un thème | une seule chose à apprendre |
+| Un dessin si un musicien le nomme en une seconde, sinon le mot des pédales, en anglais ; le nom français est écrit dessous | un premier jeu d'icônes abstraites n'a pas été compris |
+| Quatre familles de couleur pour les réglages : niveau, grain, timbre, temps ; jamais la couleur seule | repérer sans lire |
+| Ce qu'on annonce s'affiche **là où l'on va agir** : le compte à rebours d'un son est sur ce son | l'œil et le pied vont au même endroit |
+| La valeur, l'actif et le proche se disent par la **forme et le mot** autant que par la couleur | noir de scène, daltonisme |
+| Toute la place utile va à ce qu'on lit de loin ; le texte rétrécit seul s'il ne tient pas | deux mètres, 1024 × 600 |
+| Une **lumière de scène** assombrit le décor, pas le texte | salle noire |
+
+## 3. Les pièces
+
+| Pièce | Où la prendre | Ce qu'elle fait |
+|---|---|---|
+| Ciel, boîtier, disque, pile du morceau suivant | [`4-demo.html`](4-demo.html) : `sky`, `box`, `strip`, couleurs `H` et `T` | l'identité d'un morceau |
+| Capsule d'effet, corde qui les relie, emplacement relié | [`4-demo.html`](4-demo.html) : `caps`, `.cap`, `.chain`, `.lk` | la chaîne ; un emplacement relie un réglage au tempo ou à la pédale |
+| Anneau et icône | [`3-icones.html`](3-icones.html) : `orb`, `icon`, `IC`, `FC` ; règles dans [`3-icones-dessin.md`](3-icones-dessin.md) | un réglage |
+| Fenêtre de réglage | [`4-demo.html`](4-demo.html) : `win` | valeur avant et après, − +, Annuler, OK |
+| Prompteur, frise du morceau, sons et compte à rebours | [`4-prompteur.html`](4-prompteur.html) | jouer |
+
+**Polices** : Young Serif pour ce qui se chante ou se nomme, Rubik 900 pour les accords, les valeurs et les
+nombres, Figtree pour le reste. **Fond** : bleu nuit `hsl(233 76% 17%)`, texte crème `#fdf6e6`.
+
+## 4. La méthode
+
+- Une maquette est **un seul fichier HTML**, à manipuler, au contenu inventé et sans marque. Elle se juge sur
+  téléphone et sur ordinateur, au doigt et au clavier.
+- Avant de la montrer : regarder les captures à 1920 × 1080, 1351 × 760, 1024 × 600, 768 × 1024 et 390 × 844,
+  sans débordement ni texte coupé, de jour et en lumière de scène.
+- L'adresse suivie de `#image` retire les commandes de démonstration, pour une capture propre.
+- La **disposition des écrans revient aux ateliers UX** ; une maquette d'ici juge un langage visuel, pas une place.
+- Un signe se teste **sans son nom et sans réponses au choix**, sur quelqu'un qui ne l'a jamais vu.
+- Distinguer ce qui est **[lu]**, **[rapporté]**, **[mesuré]** ou **[supposé]**.

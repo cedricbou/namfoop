@@ -1,7 +1,7 @@
 # Journal de l'atelier design
 
 Décisions, raisons et questions ouvertes. Une session neuve lit d'abord le [brief](brief.md), puis ce
-journal.
+journal. Les règles et les pièces à réemployer sont réunies dans le [socle](socle.md).
 
 ## Décisions
 
@@ -31,6 +31,9 @@ journal.
 | Les mots des pédales restent **en anglais** dans les pastilles, le nom français dessous | choix de l'utilisateur, qui valide les icônes |
 | Trois mises en page du prompteur sur le même morceau : [`4-prompteur.html`](4-prompteur.html), « Horizon », « Livret », « Grille ». Elles gardent ce que [`prompteur.md`](../prompteur.md) a décidé : la mesure d'abord, les paroles en repère | juger la lisibilité en mouvement ; le choix revient à l'utilisateur, la place à l'écran aux ateliers UX |
 | Prompteur : **Horizon**, sans la lune. Ses reflets restent sous l'accord joué, un par temps de la mesure ; la place gagnée va à la ligne suivante, aux consignes et à la prochaine partie, dont la consigne s'annonce d'avance | choix de l'utilisateur : le plus lisible de loin, mais la lune prenait trop de place |
+| La **frise** du morceau reste affichée en entier | l'utilisateur la trouve très pratique |
+| Le **Livret** reste, pour la répétition et le travail d'un morceau ; Horizon est pour la scène | choix de l'utilisateur |
+| Les **chaînes complexes** (effets en parallèle, mélanges, bandes) ont leur propre session, qui étudie d'abord le marché et l'avis des utilisateurs | proposition de l'utilisateur |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
@@ -42,7 +45,7 @@ journal.
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
 | Que change un thème : les images et les couleurs seulement, ou aussi les icônes ? | étape 5 |
-| « Livret » et « Grille » restent-ils au choix à côté d'Horizon ? | étape 4, avec l'UX |
+| La « Grille » reste-t-elle au choix, à côté d'Horizon et du Livret ? | étape 4, avec l'UX |
 | Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
 | Les effets en parallèle : comment la corde se sépare-t-elle, et se rejoint-elle ? | étape 4, avec l'UX |
 | La lumière de scène suffit-elle dans une salle noire, et à deux mètres ? | étape 4, sur un vrai écran |
