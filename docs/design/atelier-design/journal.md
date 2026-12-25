@@ -27,3 +27,18 @@ journal.
 | Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
 | Quelle place pour l'onirique (« Children », *Mellon Collie*) dans un futur joyeux ? | étape 2 |
 | Les plus jeunes reconnaissent-ils ces objets, ou seulement leur style ? | étude **1-epoque**, puis étape 4 |
+
+## Retours de proches
+
+**[rapporté]** par l'utilisateur, sans le nombre de personnes ni leur âge : l'auto-reverse, Windows XP, les
+premiers portables, les baladeurs CD. Réponses comprises comme celles à « quel appareil t'a fait rêver
+ado ? », à confirmer.
+
+Ce que l'atelier y lit, **[supposé]** :
+
+- Le CD et Windows ne sont pas des souvenirs propres à l'utilisateur, alors que les musiciens lus sur les
+  forums n'en parlaient pas.
+- Ce sont surtout des objets **personnels**, que l'on emporte.
+- **L'auto-reverse** : la musique continue sans qu'on y touche. C'est l'enchaînement des morceaux.
+- **Le baladeur CD** : un disque sous un couvercle, un petit écran, un numéro de piste. Il réunit le disque
+  irisé de « Grand ciel » et le numéro de « Façade ».
