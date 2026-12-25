@@ -5,16 +5,21 @@ console et en y ajoutant lui-même sa basse ? S'appuie sur l'[étude 1](1-stereo
 
 ## 1. La recommandation
 
-**Demander à la console un retour sans ma basse, et ajouter la mienne dans namfoop.** C'est la solution que
-les musiciens recommandent, et la seule qui sonne juste sans réglage délicat. namfoop y apporte quatre choses :
+**Un mix qui se tient tout seul : moi et le clic toujours devant, les autres toujours audibles, sans que le niveau
+monte.** C'est la fonction phare, nommée ici « Moi devant » en attendant mieux. Je règle mon mix une fois, je dis
+« ce mix me va », et namfoop le défend : un guitariste qui booste est ramené à sa place, puis retrouve son
+niveau tout seul quand il revient à la normale.
 
-- **Mon son pour mes oreilles** : le même preset que la façade, avec une EQ pour mes ears et un
-  **blend** entre le son traité (*wet*) et le DI. La façade n'en sait rien.
-- **Une tranche de console sur chaque entrée et chaque sortie** : de quoi sculpter le son, sans chaîne d'effets.
-  Un coupe-bas et une EQ sur le retour reçu font déjà de la place à ma basse.
-- **Une garde sur le retour** : si la console l'envoie soudain beaucoup plus fort, namfoop baisse aussitôt son
-  volume, pas celui de ma basse, et l'affiche.
+Elle repose sur quatre choses :
+
+- **Un retour sans ma basse**, demandé à la console ; j'ajoute la mienne dans namfoop.
+- **Mon son pour mes oreilles** : le même preset que la façade, avec une EQ pour mes ears et un **blend** entre le
+  son traité (*wet*) et le DI. La façade n'en sait rien.
+- **Une tranche de console sur chaque entrée et chaque sortie**, pour sculpter le son sans chaîne d'effets.
 - **Un démarrage doux et un plafond** sur la sortie des oreilles.
+
+**Ce qu'elle peut faire dépend de ce qu'elle reçoit.** Avec un seul AUX, elle me garde devant, mais baisse tout le
+groupe avec la guitare. Avec la guitare sur une entrée à part, elle ne baisse presque que la guitare (§ 4).
 
 **Une carte 2 × 2 suffit au cas A** : basse et AUX en entrée, console et ears en sortie. En mono.
 
@@ -30,8 +35,13 @@ font. Il peut promettre de ne pas dépasser le plafond choisi, et de ne pas surp
 |---|---|---|---|
 | **1 × 1** | envoyer ma basse vers un petit mélangeur qui reçoit aussi l'AUX | mélanger l'AUX dans namfoop ; avoir un son à part pour mes oreilles si la sortie va aussi à la console | une entrée et une sortie de plus |
 | **2 × 2** | **le cas A en entier**, en mono ; ou ma basse, un micro chant et pas d'AUX | l'AUX **et** un micro ; des ears en stéréo avec la console branchée | 3 entrées pour un micro, 3 sorties pour la stéréo |
-| **4 × 4** | **le cas B** : basse, AUX et deux micros ; ears en stéréo, plus la console | un AUX stéréo avec deux micros | 5 entrées |
-| **Davantage** | un retour par musicien, avec les mêmes outils | rien que la fonction limite | |
+| **4 × 4** | **le cas B** : basse, AUX et deux micros ; ou **« Moi devant » au mieux** : basse, AUX, guitare à part, clavier à part. Ears en stéréo, plus la console | un AUX stéréo avec deux micros | 5 entrées |
+| **Davantage** | un retour par musicien, chaque instrument à part | rien que la fonction limite | |
+
+**La Signature 12 MTK est le cas idéal** : chaque voie part à part en USB, prise après le gain et avant l'EQ et le
+volume ([extrait, notice Harman](https://harman.helpjuice.com/en_US/soundcraft-signature-mtk-recording-guide)). Une
+erreur de bus ou de volume à la console ne m'atteint donc même plus ; un boost de guitare, si, et « Moi devant » s'en
+occupe.
 
 **Le cas B sur une carte 2 × 2** : brancher le micro d'ambiance à la console s'il y reste une entrée, et le
 recevoir dans l'AUX.
@@ -141,22 +151,54 @@ pour 14 µs par bloc de 64, soit 1 %. Mais c'est autant qu'un sondier obtient d'
 dérive en plein concert. **À garder pour plus tard.** L'hypothèse du brief est donc confirmée pour un retrait
 *propre*, et nuancée pour une atténuation.
 
-### La console monte d'un coup
+### « Moi devant » : quelqu'un me couvre
 
-Retour en hausse de 12 dB pendant que je joue, plafond à −1 dBFS, garde réglée à 3 dB au-dessus du niveau habituel.
+Le vécu de l'utilisateur : un guitariste ou un clavieriste change de son ou active un boost ; quelqu'un se trompe
+de bus et monte son niveau sur le mien. Il souffre tout le morceau, corrige entre deux morceaux, puis n'entend plus
+la guitare quand elle revient à la normale.
 
-| | Plafond seul | Avec une garde sur le retour |
+**Le principe** : namfoop retient le niveau habituel de chaque source quand je dis « ce mix me va ». Ensuite :
+
+1. **Il ramène ce qui déborde**, en laissant 2 à 3 dB de liberté : un solo ressort, il n'écrase pas.
+2. **Il me garde devant** : si le reste empiète sur ma basse, il baisse le reste. **Il ne me monte jamais**, donc le
+   volume total ne grimpe pas.
+3. **Il relâche en une demi-seconde environ** quand tout revient à la normale.
+4. **Il relève un peu une source devenue trop faible**, de 4 dB au plus, et jamais pendant un silence.
+
+Guitare, clavier, voix et batterie synthétiques ; écarts par rapport au mix réglé, en sonie approchée.
+
+| La guitare booste de 10 dB | Guitare | Voix | Batterie | Ma basse face au reste | Volume total |
+|---|---|---|---|---|---|
+| aujourd'hui | +10 | 0 | 0 | **couverte de 5 dB de plus** | +3,3 |
+| « Moi devant », un seul AUX | +5 | **−5** | −3 | inchangée | +0,3 |
+| « Moi devant », guitare sur une entrée à part | **+2,5** | −1 | −1 | inchangée | +0,2 |
+
+Dans les trois cas, la guitare retrouve son niveau d'origine après le boost, sans que je touche à rien.
+
+| Autre situation, un seul AUX | Aujourd'hui | Avec « Moi devant » |
 |---|---|---|
-| ce que j'entends au total | **+6,4 dB** | +0,2 dB |
-| ma basse | retenue jusqu'à 3,7 dB par le plafond | inchangée en moyenne, 2,8 dB au pire |
-| délai | immédiat | l'essentiel est retenu en 19 ms |
+| tout le retour monte de 12 dB | total +9,3 dB | total +0,2 dB |
+| refrain, tout le monde +4 dB | total +2,4 dB | total +0,2 dB : **le refrain est aplati** si je ne joue pas plus fort aussi |
+| le clavier monte de 12 dB | me couvre de 4 dB de plus | je reste devant ; clavier +7, voix −4 |
 
-**Un plafond seul ne protège pas d'une hausse** : il coupe les crêtes et laisse monter tout le reste. La garde
-compare le retour à son niveau habituel, tolère un écart, puis retient. À +20 dB, l'entrée de la carte sature :
-le niveau est tenu, le son reste sale, et namfoop doit le dire.
+- **Un seul AUX : je suis protégé, le mix non.** namfoop agit par bandes de fréquences, mais la guitare et la voix
+  partagent les mêmes : il baisse forcément un peu les deux.
+- **Une entrée par gêneur suffit** : c'est l'instrument qui déborde le plus qu'il faut demander à part.
+- **Séparer les instruments d'un mix par IA** ajoute environ 23 ms dans la recherche actuelle
+  ([extrait](https://arxiv.org/abs/2402.17701)) : trop pour jouer dedans.
+- **Aucun retard ajouté** : des filtres et des volumes, pour 5 µs par bloc de 64, soit 0,4 %, par source en bandes.
+- **Pas encore testé** : le clic, qui suivra la même règle que ma basse, et surtout de la vraie musique.
 
-Sa limite : ici le groupe joue à niveau constant. Un vrai refrain monte aussi, et une marge trop courte
-l'écraserait. **La marge se règle à l'oreille** ; je propose de partir de 6 dB.
+**Ce qui existe.** Des plugins de studio tiennent une voix au niveau du morceau
+([Vocal Rider](https://www.soundonsound.com/reviews/waves-vocal-rider), extrait) ou creusent un mix sous une piste
+([Trackspacer](https://www.pluginboutique.com/products/3259-Trackspacer), extrait). Le mixage automatique en concert,
+piste par piste, est étudié depuis 2009 ([extrait](https://ieeexplore.ieee.org/document/5346498)). Je n'ai trouvé **aucun
+pédalier ni mélangeur personnel** qui le fasse pour le retour d'un musicien ; ma recherche n'est pas exhaustive.
+
+### Pourquoi un plafond ne suffit pas
+
+Retour en hausse de 12 dB, plafond à −1 dBFS : le total monte encore de 6,4 dB. Le plafond coupe les crêtes et laisse
+monter tout le reste. Il reste utile en dernier rempart.
 
 ## 5. Dans namfoop
 
@@ -165,7 +207,7 @@ l'écraserait. **La marge se règle à l'oreille** ; je propose de partir de 6 d
 | Besoin | Aujourd'hui | Ce qui change |
 |---|---|---|
 | L'AUX avec ma basse | une source par sortie (`crates/engine/src/router.rs`) | le mix de l'étude 1 |
-| EQ des ears, EQ du retour, garde | filtres, gate, compresseur et limiteur existent (`crates/dsp`) | les poser sur une source ou une sortie, pas seulement dans la chaîne |
+| EQ des ears, EQ du retour, « Moi devant » | filtres, gate, compresseur et limiteur existent (`crates/dsp`) | les poser sur une source ou une sortie, pas seulement dans la chaîne |
 | Blend wet / DI par sortie | une sortie reçoit l'un **ou** l'autre | un dosage entre les deux, que le mix de l'étude 1 sait déjà faire |
 | Démarrage doux | le son part à plein niveau à l'ouverture (`crates/engine/src/lib.rs`) | une montée, comme la rampe de l'accordeur |
 | Arrêt | le flux s'arrête net (`crates/audio-io/src/alsa.rs`) | une descente avant de rendre la carte |
@@ -179,7 +221,7 @@ ma basse directe. Il a deux effets à connaître :
 - **Mélanger le DI à un son passé par un baffle peut le colorer.** À écouter avant de choisir un réglage de départ.
 
 **Le coût** reste sous 1 % du temps disponible sur le PC de mesure, d'après les mesures de l'étude 1 et en
-comptant la garde **[estimé]**. Le vieux portable et le Pi 5 restent à mesurer.
+comptant « Moi devant » sur une ou deux sources **[estimé]**. Le vieux portable et le Pi 5 restent à mesurer.
 
 **Aucun ADR de plus.** Celui que propose l'étude 1, « Le mix appartient à la sortie », dira aussi que
 chaque source et chaque sortie a sa tranche.
@@ -190,7 +232,7 @@ Décision de l'utilisateur : pouvoir sculpter le son des entrées et des sorties
 
 | | Coupe-bas | Gate | EQ | Compresseur | Protection |
 |---|---|---|---|---|---|
-| Une entrée (AUX, micro, ambiance, clavier) | oui | oui | oui | oui | la garde |
+| Une entrée (AUX, micro, ambiance, clavier) | oui | oui | oui | oui | « Moi devant » |
 | Une sortie (console, ears) | oui | non | oui | oui | le plafond |
 
 - **Les mêmes réglages partout, dans un ordre fixe**, tous éteints au départ : aucun bloc à ajouter ni à déplacer.
@@ -205,20 +247,20 @@ Décision de l'utilisateur : pouvoir sculpter le son des entrées et des sorties
 |---|---|
 | ne jamais dépasser le plafond choisi pour mes oreilles | que ce plafond soit sans danger |
 | monter doucement au démarrage, au changement de branchement, au retour de la carte | éviter le claquement d'un câble ou d'un ampli allumé trop tôt |
-| baisser un retour qui arrive soudain beaucoup plus fort, et le dire | protéger d'un volume trop fort toute la soirée |
+| me garder devant, en baissant ce qui déborde, et le montrer | protéger d'un volume trop fort toute la soirée |
 | dire de combien c'est plus fort qu'au début | donner un niveau en décibels dans l'oreille |
 
 La dernière ligne est utile et honnête : « **3 dB de plus qu'au début : la durée sans risque est divisée par deux** ».
 
-**Jamais de remontée automatique.** Si le retour disparaît, namfoop le signale. Le monter pour compenser
-préparerait une surprise au retour du son.
+**Une remontée très bornée.** Une source un peu faible remonte de 4 dB au plus. Si elle disparaît, namfoop le signale
+sans rien monter : compenser un silence préparerait une surprise au retour du son.
 
 ### Si namfoop s'arrête
 
 Le retour passe par lui : tout se tait. Trois parades, de la plus sûre à la plus simple :
 
 1. **Un petit mélangeur** entre namfoop et l'ampli de ceinture : AUX sur une voie, ears de namfoop sur l'autre.
-   Le groupe reste audible, et l'AUX ne prend plus d'entrée de la carte. On y perd la garde, le plafond commun
+   Le groupe reste audible, et l'AUX ne prend plus d'entrée de la carte. On y perd « Moi devant », le plafond commun
    et l'EQ du retour.
 2. **L'écoute directe de la carte** : le bouton Mixer de l'iTwo fait passer l'entrée sans l'ordinateur. À
    garder côté ordinateur en jeu, et à tourner en secours **[supposé, à essayer]**.
@@ -228,9 +270,9 @@ Le retour passe par lui : tout se tait. Trois parades, de la plus sûre à la pl
 
 | | A. Un mix, rien de plus | **B. Un retour soigné** | C. Une chaîne pour mes oreilles |
 |---|---|---|---|
-| Ce que j'y gagne | l'AUX et ma basse, dosés dans mes ears | A, plus la tranche de chaque entrée et sortie, le blend wet / DI et la garde | un preset à part pour les oreilles |
-| Ce qui manque | une hausse de la console passe ; ma basse reste celle de la façade | un ampli ou une capture différents | rien |
-| Coût | presque nul | moins de 1 % | la chaîne en double, à chaque changement de son aussi |
+| Ce que j'y gagne | l'AUX et ma basse, dosés dans mes ears | A, plus la tranche de chaque entrée et sortie, le blend wet / DI et « Moi devant » | un preset à part pour les oreilles |
+| Ce qui manque | un boost de guitare me couvre ; ma basse reste celle de la façade | un ampli ou une capture différents | rien |
+| Coût | presque nul | de l'ordre de 1 % | la chaîne en double, à chaque changement de son aussi |
 | Entretien | aucun | réglé une fois par branchement | **deux sons à tenir pour chaque morceau** |
 | Verdict | **première étape** | **recommandée** | écartée tant que B n'a pas montré sa limite |
 
@@ -238,9 +280,9 @@ Le retour passe par lui : tout se tait. Trois parades, de la plus sûre à la pl
 
 1. **La version la plus simple, en 2 × 2 ?** Oui, elle suffit au cas A, en mono, avec un démarrage doux et un plafond.
 2. **Deux sons de ma basse ?** Un seul preset, une EQ par sortie, et un blend entre le son traité et le DI.
-3. **Quels traitements pour faire de la place ?** Un coupe-bas et une EQ fixes sur le retour. Un effacement quand
-   je joue fait bouger le groupe à chaque note, donc risque de fatiguer **[supposé]** : pas par défaut, à essayer après.
-4. **Un gain changé à la console ?** namfoop baisse un retour devenu trop fort. S'il devient trop faible, il le signale sans compenser.
+3. **Quels traitements pour faire de la place ?** Un coupe-bas et une EQ fixes sur le retour, puis « Moi devant ». Il
+   ne bouge que si quelque chose déborde : un effacement à chaque note fatiguerait **[supposé]**.
+4. **Un gain changé à la console ?** C'est rare ; « Moi devant » le couvre, avec les cas fréquents.
 5. **La sécurité des oreilles ?** Le tableau des promesses, au § 5.
 6. **Si namfoop s'arrête ?** Trois parades, au § 5 ; le petit mélangeur est la seule qui agisse sans un geste.
 7. **Un guide de branchement ?** Oui, attaché aux modèles de l'étude 1 : « Ears, retour sans ma basse », « Ears et
@@ -250,7 +292,7 @@ Le retour passe par lui : tout se tait. Trois parades, de la plus sûre à la pl
 **La phrase à dire au sondier** : « Peux-tu m'envoyer un AUX avec tout le groupe **sauf ma basse**, pris avant les
 volumes de la façade ? »
 
-**Des bains de pied au lieu des ears** : le mix, l'EQ, la garde et le plafond servent autant. Le coupe-bas du retour
+**Des bains de pied au lieu des ears** : le mix, l'EQ, « Moi devant » et le plafond servent autant. Le coupe-bas du retour
 aussi, mais un micro d'ambiance envoyé dans un bain de pied peut partir en larsen : à déconseiller.
 
 **Le micro chant.** Il se règle avec la tranche de son entrée. La décision des ateliers tient : les autres entrées
@@ -266,7 +308,7 @@ n'ont pas de chaîne d'effets.
 | 2 | L'AUX et ma basse, dosés dans mes ears (étapes 1 et 2 de l'étude 1) | `engine`, `model` |
 | 3 | La tranche des sorties : une EQ pour mes ears, que la façade n'entend pas | `engine`, `model` |
 | 4 | La tranche des entrées : un retour qui laisse la place à ma basse, un micro chant propre | `engine`, `model` |
-| 5 | Un retour soudain trop fort est baissé aussitôt, et je le vois | `dsp`, `engine` |
+| 5 | « Moi devant » : je dis « ce mix me va », et je reste au-dessus quoi qu'il arrive | `dsp`, `engine` |
 | 6 | Le blend entre mon son traité et le DI, dans mes oreilles seulement | `engine`, `namfoop` |
 | 7 | Un guide par situation : câbles, phrase au sondier, parade | `namfoop`, `model` |
 
@@ -276,13 +318,14 @@ n'ont pas de chaîne d'effets.
 2. **iTwo, bouton Mixer** : fait-il passer l'AUX quand namfoop est arrêté, et dans quelle sortie ?
 3. **Arrêter namfoop, puis débrancher la carte**, ears posés sur la table : silence, claquement ou bruit ?
 4. **Le vrai retard de la copie**, avec la console du groupe.
-5. **La garde** sur un enregistrement du groupe, couplets et refrains : quelle marge ne s'entend pas ?
+5. **Une répétition enregistrée voie par voie avec la MTK**, boosts et refrains compris. C'est l'essai qui compte le
+   plus : il permet de régler « Moi devant » sur le vrai groupe, sans carte ni concert, et d'entendre avant et après.
 6. **À l'oreille, à bas volume** : EQ des ears et blend wet / DI, sur une répétition entière.
 
 ### Ce qu'on ne fera pas
 
 - Annoncer un niveau « sans danger », ou des décibels dans l'oreille.
-- Remonter seul un retour trop faible.
+- Remonter une source qui a disparu, ni dépasser 4 dB de remontée.
 - Retirer automatiquement ma basse du retour, tant que le groupe la ramène à 10 dB.
 - Un second preset à tenir pour les oreilles.
 
@@ -293,7 +336,9 @@ n'ont pas de chaîne d'effets.
 | Une tranche de base sur les entrées et les sorties, plus simple qu'une chaîne d'effets | **prise** : nécessaire |
 | Un blend entre le son traité et le DI, plutôt qu'un réglage « en retrait » | **prise** pour le principe |
 | L'autre côté du blend : le DI brut, ou mon son sans réverbe, delay ni chorus | ouverte ; par défaut le DI brut |
-| Le retour arrive soudain beaucoup plus fort : namfoop baisse-t-il son volume tout seul ? | ouverte ; par défaut oui, avec un réglage pour l'éteindre |
+| namfoop baisse seul ce qui déborde | **prise** : c'est l'enjeu de More me |
+| Moi et le clic toujours au-dessus, les autres toujours audibles, sans fatigue ; tant pis si le mix ne plairait pas à un auditeur | **prise** |
+| Combien un solo peut dépasser avant d'être ramené | ouverte ; par défaut 2 à 3 dB, à régler à l'oreille |
 
 ### Ce qui n'a pas pu être lu
 

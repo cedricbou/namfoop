@@ -31,17 +31,20 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
 
 ## Mes oreilles : à retenir dès le squelette
 
-Tiré de l'[étude 2](2-more-me.md). Cinq points :
+Tiré de l'[étude 2](2-more-me.md). Six points :
 
 1. **Une sortie a ses propres réglages de son**, en plus de son mix : une tranche, un plafond, et pour ma basse un
    blend entre le son traité (*wet*) et le DI. L'écran dit « mes ears », jamais « mon son » : la façade ne change pas.
 2. **Chaque entrée et chaque sortie a une tranche**, comme sur une console : coupe-bas, gate (entrées seulement), EQ,
    compresseur. Toujours les mêmes réglages, dans le même ordre, éteints au départ. Ce n'est pas une chaîne.
-3. **« Retour trop fort, baissé de 9 dB » est une alerte à part.** Elle nomme la source. Elle ne se confond ni avec
-   le plafond, ni avec une saturation d'entrée, ni avec un retour qui a disparu.
+3. **« Moi devant » est la fonction phare**, et tient en un geste : « ce mix me va ». namfoop défend ensuite ce mix.
+   Prévoir ce geste en jouant, un état marche ou arrêt, et une trace discrète de ce qu'il fait : « guitare −7 dB ».
+   Bouger un niveau à la main doit rester possible : le nouveau réglage devient la référence.
 4. **Aucun mot ne promet la sécurité.** On écrit « plafond » et « 3 dB de plus qu'au début », jamais « sans danger ».
 5. **Un modèle de branchement porte un guide** : les câbles, la phrase à dire au sondier, quoi faire si namfoop
    s'arrête. Il se relit à l'installation, pas sur scène.
+6. **L'écran encourage à séparer les sources gênantes** : avec un seul AUX il protège ma place, avec la guitare à part
+   il protège aussi le reste du mix. Une source porte le nom de son instrument.
 
 ## Structure
 
@@ -78,7 +81,7 @@ Tiré de l'[étude 2](2-more-me.md). Cinq points :
 | Chaque sortie a son vumètre et son alerte de plafond ; l'écran de scène ne montre que celles qui posent problème | étudié | 1 |
 | Écouter en mono un son stéréo, pour vérifier ce que donnera une façade mono : un geste de réglage, pas de scène | étudié | 1 |
 | Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie | posé | 2 |
-| Une source qui sature, disparaît ou change brusquement de niveau se voit, et se distingue de ma basse ; trop fort, il est baissé ; trop faible, il est seulement signalé | étudié | 2 |
+| Une source qui sature, disparaît ou change brusquement de niveau se voit, et se distingue de ma basse ; trop forte, elle est ramenée ; trop faible, un peu relevée ; disparue, signalée | posé | 2 |
 | Le son monte doucement au démarrage et au retour de la carte : l'écran le montre, pour qu'on ne monte pas l'ampli casque pendant ce temps | étudié | 2 |
 | Couper d'un geste tout ce qui arrive dans mes oreilles, sans toucher à la façade | étudié | 2 |
 | Un réglage tenu par une pédale se reconnaît : il porte une marque, et sa valeur bouge seule | supposé | 3 |
