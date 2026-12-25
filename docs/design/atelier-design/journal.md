@@ -22,7 +22,8 @@ journal.
 | La couleur ne laisse pas indifférent : la garder, sans qu'elle fasse fuir au premier abord | constat de l'utilisateur, d'abord surpris et plutôt contre, puis convaincu |
 | Marier les deux, **des ciels sur des boîtiers** : [`3-mariage.html`](3-mariage.html). Le ciel donne l'image et la couleur, le boîtier l'avancement, le suivant et la pile, le disque marque ce qui joue | choix de l'utilisateur |
 | Plastique **teinté** | choix de l'utilisateur |
-| La chaîne d'effets reprend les emplacements reliés de *Final Fantasy VII*, réinventés dans l'univers des ciels : [`3-chaine.html`](3-chaine.html). Un effet est une capsule, un réglage est un orbe qui se remplit, et un emplacement relié le confie au tempo ou à la pédale d'expression | choix de l'utilisateur ; les ateliers UX attachent déjà la pédale à une place |
+| La chaîne d'effets reprend les emplacements reliés de *Final Fantasy VII*, réinventés dans l'univers des ciels : [`3-chaine.html`](3-chaine.html). Un effet est une capsule, un réglage est un orbe, et un emplacement relié le confie au tempo ou à la pédale d'expression | choix de l'utilisateur ; les ateliers UX attachent déjà la pédale à une place |
+| Un réglage est une **planète entourée d'un anneau**. L'anneau porte la valeur et ne change jamais ; le centre est un thème, remplaçable par un autre ou par des icônes | choix de l'utilisateur, qui la trouve très compréhensible |
 | Écouter aussi les guitaristes, et dans une moindre mesure les claviéristes | choix de l'utilisateur ; namfoop s'adresse aussi à eux |
 
 ## Questions ouvertes
@@ -30,12 +31,18 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il un morceau, une setlist ou un son ? | étape 2 |
-| Quel orbe pour un réglage : lune, planète ou bille ? Proposition : la lune, qui se lit sans la couleur | étape 3 |
+| namfoop propose-t-il plusieurs thèmes de réglages, ou un seul bien fait ? | étape 5 |
 | Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
 | Que montre-t-on quand on joue sans morceau ? | étape 2 |
 | Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
 | Quelle place pour l'onirique (« Children », *Mellon Collie*) dans un futur joyeux ? | étape 2 |
 | Les plus jeunes reconnaissent-ils ces objets, ou seulement leur style ? | étude **1-epoque**, puis étape 4 |
+
+## Retours de l'utilisateur sur les maquettes
+
+- **L'emplacement relié à la pédale** : « top » une fois compris. L'icône en triangle penché se lisait comme un
+  volume ; elle devient une empreinte de pied, et le mot est écrit sous le réglage. Une icône propre à namfoop
+  ne va jamais sans son mot.
 
 ## Retours de proches
 
