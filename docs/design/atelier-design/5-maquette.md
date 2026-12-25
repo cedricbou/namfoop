@@ -28,27 +28,29 @@ chaîne, rien ne sature vraiment ; ce qui compte est l'entrée, la sortie et ce 
 | Règle | Pourquoi |
 |---|---|
 | **Un seul bouton, Contrôle** (touche V), ajoute les mesures ; rien ne bouge de place dans la chaîne | on garde ses repères ; en jeu, l'écran reste calme |
-| **Le jour se lève dans le bloc** : la lumière monte avec le niveau qui sort de l'effet ; quand la basse se tait, il fait nuit et les étoiles se voient | la mesure fait partie du bloc et de notre univers, au lieu d'être posée à côté |
-| **La hauteur donne le niveau**, la couleur ne fait que l'accompagner ; un trait garde le maximum | jamais la couleur seule |
-| **Un volet descend du haut** du gate, du comp et du limiteur : ce qu'ils retiennent ; le gate fermé est entièrement couvert | un même geste pour les trois, qu'on voit appuyer sur le son |
+| **La bordure du bloc s'allume** : sur le bord droit, le niveau qui sort de l'effet monte, en doré ; le bloc garde son plastique et ses planètes | l'utilisateur trouvait l'aube dans tout le bloc trop vive, et préfère les bords |
+| **Sur le bord gauche** du gate, du comp et du limiteur, ce qu'ils retiennent descend du haut, en bleu comme le repère du seuil | monter ou descendre, droite ou gauche : la couleur n'est pas seule à le dire |
+| **Une pastille en haut de ces trois effets** : « −9 dB », le plus fort de ce qui a été retenu ; « ouvert » ou « fermé » pour le gate | sans elle, l'utilisateur n'a pas retrouvé la compression |
 | **La lune** : un point doré tourne sur l'anneau du seuil avec ta basse. Quand elle dépasse la valeur, l'effet agit | le seuil se règle en jouant, sans changer l'anneau, qui porte toujours la valeur |
-| **Le seuil se tire aussi sur le vumètre d'entrée**, dans le panneau de l'effet | la lumière du bloc donne l'allure, le panneau donne la précision |
+| **Le seuil se tire aussi sur le vumètre d'entrée**, dans le panneau de l'effet | la bordure donne l'allure, le panneau donne la précision |
 | **Le maximum reste marqué** jusqu'à « À zéro » | les deux mains sont sur la basse : on joue, puis on regarde |
 | **« ✕ Entrée saturée » s'affiche même sans contrôle** | c'est la seule saturation que rien ne rattrape ensuite |
 | **Les mesures ne s'animent que pendant le contrôle** | aucune animation permanente. Mesuré dans un navigateur de bureau : 0,3 % du temps au repos, 10 % en contrôle ; à mesurer sur Raspberry Pi |
 
 **Les blocs sont debout**, planètes empilées, comme dans [`3-chaine.html`](3-chaine.html). Debout, un bloc est déjà un vumètre, et treize effets tiennent
 sur 1024 points de large. Le prix est la hauteur : une branche vide prend moins de place, et les planètes se rangent en triangle
-quand quatre rangs doivent tenir sur un écran bas. Un bouton de la maquette montre la version d'avant, couchée, avec les barres à côté.
+quand quatre rangs doivent tenir sur un écran bas.
+
+**L'autre essai**, « Aube dans le bloc », reste à un bouton de la maquette : la lumière remplit le bloc et un volet descend. Plus spectaculaire,
+moins lisible. Le choix est à l'utilisateur.
 
 **Acquis dans namfoop** (lu dans `crates/dsp/src/meter.rs` et `crates/engine/src/meters.rs`) : le niveau après chaque bloc et chaque branche, ce que
 retiennent le compresseur, le gate et le limiteur, l'entrée, la sortie et le compte des saturations.
 
-**À étudier** : le niveau à l'entrée d'une bande, juste après la coupure ; la lune compare une crête au seuil, alors que le
+**À étudier** : une barre en niveau moyen (RMS), avec la crête en trait, car namfoop ne mesure que la crête ; le niveau à l'entrée d'une bande, juste après la coupure ; la lune compare une crête au seuil, alors que le
 compresseur suit sa propre mesure du niveau ; entendre le seuil **pendant** qu'on le tire, car la chaîne se reconstruit à chaque changement.
 
 ## 3. Reste à faire
 
 - Les six gestes de répétition, en commençant par ajouter un effet en parallèle.
 - La place du panneau sur 1024 × 600 : une longue chaîne à quatre rangs le pousse en partie sous le bord. À voir avec l'atelier UX.
-- La lumière du bloc suit-elle la couleur du morceau ? La maquette montre une seule heure, l'aube.
