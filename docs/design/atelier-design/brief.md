@@ -35,7 +35,18 @@ Donnés par l'utilisateur :
 | **La musique** | la dance des débuts, « Children » de Robert Miles, la pochette de *Mellon Collie* des Smashing Pumpkins |
 | **L'écran** | MTV, les Simpson, les couleurs flash |
 
+Trois moments racontés, **[rapporté]** :
+
+- **Le livret de *Mellon Collie*** : regarder la pochette et les photos, lire les paroles ; puis retourner
+  le disque, voir ses irisations et trouver cette technologie formidable.
+- **De Windows 3.1 et DOS à Windows 95** : d'un écran austère, fonctionnel et disgracieux à la couleur en
+  24 bits, aux images et aux sons, que l'on cherche aussitôt à personnaliser. L'ordinateur devient ludique.
+- **Final Fantasy VII** : découvrir qu'un jeu vidéo peut être une œuvre, émouvante et profonde, musique
+  comprise. Sur Mega Drive : la voix « Sega » du lancement, Wonder Boy, Sonic.
+
 Ce que l'atelier y lit, **[supposé]** :
+
+- **Le passage de l'austère au vivant** : c'est aussi celui que namfoop doit faire, du terminal à la fenêtre.
 
 - **Un rituel de démarrage** : ouvrir, poser, entendre tourner, et le monde s'ouvre.
 - **Une machine qu'on rend à soi** : thèmes et habillages.
@@ -44,8 +55,18 @@ Ce que l'atelier y lit, **[supposé]** :
 ## 4. L'hypothèse à éprouver
 
 namfoop « pense en concert » : sa signature pourrait être **le morceau comme objet**, avec le CD pour
-image. Un lecteur de CD parle déjà de pistes, de lecture, de suivant et de temps écoulé, comme une
-setlist. L'hypothèse peut tomber : chaque étude cherche aussi ce qui la contredit.
+image. Trois faces du CD, trois fonctions possibles :
+
+| Face | Ce qu'elle évoque | Dans namfoop |
+|---|---|---|
+| **La pochette et le livret** | une image à soi, des paroles à lire | l'identité d'un morceau, ses paroles et ses accords |
+| **Le disque** | l'irisation, une couleur née de la lumière | ce qui joue, et cela seulement |
+| **Le lecteur** | pistes, lecture, suivant, temps écoulé | la setlist |
+
+Seconde piste, tirée des jeux de rôle sur console : un menu simple, conduit avec quelques boutons, et des
+emplacements où l'on pose ce que l'on veut. La logique retenue par les ateliers UX dit la même chose.
+
+Les deux peuvent tomber : chaque étude cherche aussi ce qui les contredit.
 
 ## 5. Les limites
 

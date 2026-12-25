@@ -17,5 +17,6 @@ journal.
 | Question | À résoudre |
 |---|---|
 | Le CD est-il la bonne image, et de quoi : un morceau, une setlist, un son ? | étapes 1 et 2 |
+| Le CD et le menu de jeu de rôle vont-ils ensemble, ou faut-il choisir ? | étape 2 |
 | Quelle place pour l'onirique (« Children », *Mellon Collie*) dans un futur joyeux ? | étape 2 |
 | Les plus jeunes reconnaissent-ils ces objets, ou seulement leur style ? | étude **1-epoque**, puis étape 4 |
