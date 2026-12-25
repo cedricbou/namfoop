@@ -9,7 +9,7 @@ l'utilisateur), **supposé** (à confirmer par l'étude citée).
 
 ## Le mix : à retenir dès le squelette
 
-Tiré de l'[étude 1](1-stereo-mix.md). Sept points qui coûteraient cher à rattraper :
+Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rattraper :
 
 1. **On part de la sortie.** Le contexte Mix a une page par sortie, une ligne par source. Une paire stéréo
    compte pour une seule page ou une seule ligne. Pas de grille.
@@ -21,10 +21,12 @@ Tiré de l'[étude 1](1-stereo-mix.md). Sept points qui coûteraient cher à rat
    preset ».
 5. **Réglages dit quelle prise est quoi, seule ou en paire ; Mix dose.** Une prise non branchée n'apparaît
    pas dans Mix.
-6. **La chaîne peut se dédoubler en cours de route** : prévoir la place d'une marque mono ou stéréo sur un
-   bloc, et d'un trait simple qui devient double.
+6. **La chaîne peut être stéréo dès l'entrée, ou se dédoubler en cours de route** : prévoir la place d'une
+   marque mono, stéréo ou « × 2 » sur un bloc, et d'un trait simple qui devient double.
 7. **Avec une seule sortie et une seule entrée, Mix tient en une page de trois lignes** : ma basse, ma basse
    directe, le clic. Rien ne parle de paire ni de balance.
+8. **L'instrument n'est pas toujours une basse, ni toujours mono** : un clavier stéréo a sa chaîne et ses
+   presets. Vumètre d'entrée, calibration et accordeur ne supposent pas une seule prise.
 
 ## Structure
 
@@ -38,7 +40,10 @@ Tiré de l'[étude 1](1-stereo-mix.md). Sept points qui coûteraient cher à rat
 | Le cas 1 × 1 ou 2 × 2 ne montre aucune complexité de mix inutile | besoin | 1 |
 | Un endroit dit ce que la carte permet, et ce qu'il faudrait pour aller plus loin | besoin | 1 |
 | Ce manque se dit **au moment où l'on essaie**, avec le compte et une solution de repli : « Une façade stéréo et un retour demandent 3 sorties. Ta carte en a 2. » | étudié | 1 |
-| La chaîne commence mono et devient stéréo au premier effet stéréo ; une capture placée après remet en mono, et cela se voit | étudié | 1 |
+| Mono ou stéréo se déclare une fois, au branchement ; la chaîne et le mix s'adaptent seuls | étudié | 1 |
+| Un instrument peut être une paire stéréo, avec sa chaîne et ses presets | besoin | 1 |
+| La chaîne est stéréo dès l'entrée, ou à partir du premier effet stéréo ; une capture peut servir les deux côtés (× 2) ou une seule fois en mono, et cela se voit | étudié | 1 |
+| **La charge s'explique** : quels blocs la prennent, ce que donnera un changement de son, et comment alléger. namfoop prévient, ne refuse rien, ne coupe rien seul | besoin | 1 |
 | Un effet a une version mono et une version stéréo : on passe de l'une à l'autre en gardant ses réglages | étudié | 1 |
 | Une source porte un nom, un niveau, un muet, et une balance **seulement** si la sortie est une paire | étudié | 1 |
 | Le mix se garde tout seul, comme sur une console ; il n'est jamais « modifié » au sens d'un preset | étudié | 1 |

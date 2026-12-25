@@ -5,28 +5,31 @@ des sorties mono ou stéréo, dosées librement, sans rien compliquer pour qui a
 
 ## 1. La recommandation
 
-**Donner d'abord à chaque sortie son propre mix, en mono. Ajouter ensuite les paires stéréo, puis des
-effets stéréo après la capture.** C'est l'option B du § 5, livrée par étapes utiles seules.
+**La stéréo est possible d'un bout à l'autre, et elle ne coûte que là où elle sert. Chaque sortie a son
+propre mix.** C'est l'option C du § 5, livrée par étapes utiles seules : le mix, les paires, puis la chaîne.
 
-- **Une sortie = une liste de sources**, chacune avec son niveau : ma basse, ma basse directe, chaque
+- **Une sortie = une liste de sources**, chacune avec son niveau : mon instrument, son signal direct, chaque
   entrée branchée, le clic. Changer de preset ou de morceau n'y touche pas.
-- **Une source ou une sortie est seule ou en paire.** Sur une paire, chaque source a aussi une balance.
-- **La chaîne part en mono et devient stéréo au premier effet stéréo.** Personne ne règle « le mode
-  stéréo » d'un preset : on choisit un effet stéréo, et l'écran montre le passage.
+- **Mono ou stéréo se dit une fois, là où l'on branche** : une prise, ou une paire. Tout ce qui suit s'adapte
+  seul, comme sur la Behringer WING.
+- **L'instrument aussi peut être une paire.** Un clavier entre en stéréo, traverse sa chaîne et sort en stéréo.
+- **Une basse reste mono jusqu'au premier effet stéréo.** Rien n'est calculé en double avant.
+- **namfoop prévient, il n'interdit pas.** Une capture jouée des deux côtés compte double : l'écran le dit,
+  montre où passe la charge et propose de quoi l'alléger.
 - **Une sortie seule reçoit les deux côtés mélangés.** Un preset stéréo se joue donc partout.
 - **Un plafond par sortie, après le mix.** Il corrige aussi le dépassement connu pendant un changement de son.
 - **Qui ne change rien entend exactement la même chose**, et ne voit rien de nouveau à régler.
 
-**Le coût ne décide de rien.** Le mix et la stéréo après la capture ajoutent moins de 1 % du temps
-disponible sur le PC de mesure, pour une carte 4 × 4 (§ 4). Seule la stéréo **avant** la capture coûte : elle double tout.
+**Le coût ne ferme aucune porte.** Le mix et les effets stéréo ajoutent moins de 1 % du temps disponible sur
+le PC de mesure, pour une carte 4 × 4 (§ 4). Seule la capture en double pèse, et un ordinateur puissant l'absorbe.
 
 ## 2. Ce que je peux faire avec ma carte
 
 | Carte | Ce que je peux faire | Ce que je ne peux pas faire | Ce qu'il faudrait |
 |---|---|---|---|
 | **1 × 1** | jouer ; doser ma basse, ma basse directe et le clic dans la sortie | rien d'autre à mélanger, pas de stéréo ; le clic part là où part la sortie | une deuxième sortie, pour un retour à soi |
-| **2 × 2**, au choix | **stéréo** : une paire, pour la maison ou une façade stéréo<br>**façade et retour** : deux sorties mono, deux mix différents<br>**traité et direct** : deux sorties mono vers la console | deux de ces choix à la fois ; ma basse et un clavier stéréo | 3 sorties pour une façade stéréo et un retour ; 3 entrées pour la basse et un clavier stéréo |
-| **2 × 2**, deuxième entrée | un micro, l'AUX de la console, un clavier ou une boîte à rythmes en mono | | |
+| **2 × 2**, au choix | **stéréo** : une paire, pour la maison ou une façade stéréo<br>**façade et retour** : deux sorties mono, deux mix différents<br>**traité et direct** : deux sorties mono vers la console | deux de ces choix à la fois ; ma basse **et** un clavier stéréo | 3 sorties pour une façade stéréo et un retour ; 3 entrées pour la basse et un clavier stéréo |
+| **2 × 2**, les entrées | un instrument mono, plus un micro, l'AUX de la console ou une boîte à rythmes en mono ; **ou un clavier stéréo comme instrument, avec sa chaîne** | un clavier stéréo et un micro | une troisième entrée |
 | **4 × 4** | façade stéréo **et** retour stéréo ; ou façade mono, direct et retour stéréo. En entrée : basse, clavier stéréo et micro | façade stéréo, retour stéréo **et** direct | 5 sorties |
 | **Davantage** | un mix par musicien ou par destination | rien que la fonction limite ; la charge se vérifie sur la machine | |
 
@@ -47,7 +50,8 @@ Statuts : **lu**, **extrait**, **mesuré**, **supposé** ([cadre](README.md)).
 | | Le bloc de sortie a un niveau et une balance par rangée | [lu](https://www.fractalaudio.com/downloads/manuals/fas-guides/Fractal-Audio-Blocks-Guide.pdf) |
 | **Kemper** | La source se choisit par sortie ; « Master Mono » mélange les deux côtés. L'entrée AUX a un niveau par sortie | mono : [lu, forum](https://forum.kemper-amps.com/forum/thread/49411-mono-stereo-selection-of-aux-for-each-output/) ; AUX : extrait |
 | **Boss GT-1000** | Sorties principales et secondaires réglées séparément selon ce qui est branché | [lu](https://www.boss.info/us/products/gt-1000/), page produit seulement |
-| **Hotone Ampero II, Darkglass Anagram** | Sorties stéréo ; leur repli en mono n'est pas établi | extrait, manuels non lus |
+| **Darkglass Anagram** | Un niveau par sortie (XLR, jack, casque), avec un lien stéréo par paire ; ces niveaux **restent en place quand on change de preset**. Séparations et jonctions s'adaptent seules au mono ou au stéréo | [lu](https://api.darkglass.com/static/Anagram-Manual.pdf) |
+| **Hotone Ampero II** | Sorties stéréo ; le repli en mono n'est pas établi | extrait, manuel non lu |
 
 ### Les domaines voisins
 
@@ -65,6 +69,24 @@ Statuts : **lu**, **extrait**, **mesuré**, **supposé** ([cadre](README.md)).
 
 **Ce qu'on en retient** : tout le monde part de **la sortie**, puis dose les sources. Aucun ne montre
 d'abord une grande grille à qui veut seulement un retour.
+
+- **Behringer WING.** Le mode mono ou stéréo appartient à **la source** ; la tranche qui la reçoit l'adopte
+  seule. Toutes les tranches, leurs traitements et leurs départs acceptent le stéréo sans rien lier. Une paire
+  peut réunir deux prises éloignées, avec un gain par côté. Pour un retour, le départ se prend avant le
+  volume de la façade ([lu](https://docs.behringer.com/mixers/2.-sources-channels-buses-and-outputs)). « Un
+  clavier stéréo ne prend qu'une tranche » ([lu](https://www.behringer.com/en/products/0603-AEV)).
+
+**La WING tranche entre deux écoles.** Sur la X32 on lie deux tranches après coup ; sur la WING on déclare la
+source une fois. namfoop suit la WING, y compris pour réunir deux prises qui ne se suivent pas, avec un
+petit rattrapage de niveau entre les deux côtés.
+
+### Prévenir quand la machine fatigue
+
+- **Fractal** affiche la charge du preset, bloque l'ajout d'un bloc vers 80 % et donne la liste des réglages
+  gourmands ([lu, p. 42](https://www.fractalaudio.com/downloads/manuals/axe-fx-3/Axe-Fx-III-Owners-Manual.pdf)).
+- **Quad Cortex** affiche la charge, puis coupe lui-même son EQ globale et son gate d'entrée quand elle
+  déborde ([lu](https://neuraldsp.com/manual/quad-cortex)).
+- **Pour namfoop** : montrer et expliquer comme Fractal, mais ne rien bloquer ni couper en silence.
 
 ### La technique
 
@@ -84,11 +106,13 @@ d'abord une grande grille à qui veut seulement un retour.
 |---|---|---|
 | Routeur (`crates/engine/src/router.rs`) | une source copiée par sortie, puis le clic ajouté | une somme de sources avec niveau ; le changement reste local |
 | Réglages (`crates/model/src/routing.rs`, `crates/model/src/card.rs`) | `source` et `click` par sortie, dans le profil de la carte ; une basse et un micro | des entrées nommées, des paires, une liste de sources par sortie |
-| Étage (`Stage`, `crates/dsp/src/lib.rs`) | un tampon mono | **les étages mono restent tels quels** ; la fin de chaîne accepte deux côtés |
-| Changement de son (`crates/dsp/src/swap.rs`) | fondu sur l'entrée, sortie et queue mono | l'entrée reste mono ; sortie et queue passent à deux tampons |
-| Parallèle (`crates/dsp/src/split.rs`) | branches mono, retards alignés | une branche peut finir stéréo ; l'alignement se mesure sur la version mono |
+| Étage (`Stage`, `crates/dsp/src/lib.rs`) | un tampon mono | **les étages mono restent tels quels** ; un bloc traite un ou deux côtés selon ce qui lui arrive |
+| Capture et IR (`crates/dsp/src/nam.rs`, `crates/dsp/src/ir.rs`) | une instance | deux instances si les deux côtés diffèrent, ou une seule sur les deux côtés mélangés, au choix |
+| Changement de son (`crates/dsp/src/swap.rs`) | fondu sur l'entrée, sortie et queue mono | entrée, sortie et queue acceptent deux côtés |
+| Parallèle (`crates/dsp/src/split.rs`) | branches mono, retards alignés | une branche peut être stéréo ; l'alignement se mesure sur la version mono |
 | Niveau « match » | sonie d'un signal mono | la moyenne des deux côtés, pour qu'un son mono garde le même gain |
 | Limiteur (`crates/dsp/src/limiter.rs`) | dernier étage de chaque chaîne | il reste, et un plafond s'ajoute par sortie ; commun aux deux côtés d'une paire, sinon l'image bouge |
+| Calibration | un signal mono | sur une paire, le même gain des deux côtés, sinon l'image penche |
 | Accordeur (`crates/engine/src/cut.rs`) | coupe la basse traitée et directe seulement | **déjà juste** : le reste du mix continue |
 
 - **Les niveaux du mix sont des réglages vivants**, avec la rampe de 20 ms qui existe : ni chaîne rebâtie,
@@ -114,10 +138,26 @@ ne valent ni pour le vieux portable, ni pour le Pi 5.**
 | mix 16 × 14, tous les niveaux en mouvement | 20,2 | 1,5 % |
 | plafond et EQ à 5 filtres sur 4 sorties | 3,8 | 0,3 % |
 
-- **Le doublement avant la capture est confirmé.** Avec le modèle le plus lourd de la bibliothèque, déjà
-  mesuré à 104 µs (`crates/dsp/CLAUDE.md`), il coûterait environ 104 µs de plus **[estimé]**.
-- Une chaîne stéréo joue deux fois ses effets pendant un changement de son : le surcoût reste celui des
-  effets, pas des captures.
+- **Une chaîne entièrement en double coûte le double, pas plus** : capture, IR et effets passent de 17,0 à
+  34,1 µs (1,3 à 2,6 %).
+- **Avec la capture la plus lourde de la bibliothèque**, deux instances coûtent déjà 209 µs en moyenne et 360 au
+  pire sur le PC de référence, soit 16 et 27 % (`crates/dsp/CLAUDE.md`). C'est jouable là ; le vieux portable
+  et le Pi 5 restent à mesurer.
+- **Le moment critique est le changement de son** : deux chaînes tournent ensemble. Une chaîne à 45 % passe
+  vers 90 %. L'avertissement doit donc compter ce moment, pas seulement la charge en jeu.
+- **Un clavier sans capture ne pèse presque rien** en stéréo : trois effets, 0,4 %.
+
+### Prévenir et aider à alléger
+
+namfoop affiche déjà la charge, la signale à partir de 80 %, et alerte dès deux captures actives. Il faut y
+ajouter le **pourquoi** et le **quoi faire** :
+
+1. **Avant** : un bloc qui se dédouble porte « × 2 », avec sa part de charge.
+2. **Quand ça chauffe** : « 62 % en jeu, 100 % ou plus au changement de son. La capture en stéréo en prend la moitié. »
+3. **Les remèdes, du plus efficace au plus discret** : une seule capture pour les deux côtés, un modèle plus
+   léger, une queue de preset plus courte, un buffer plus grand. Chacun dit ce qu'il fait perdre.
+
+Rien ne se coupe tout seul, et rien n'est refusé.
 
 ### Un preset stéréo sur une sortie mono, mesuré
 
@@ -138,9 +178,9 @@ Basse synthétique, somme (gauche + droite) / 2 comparée au même effet en mono
 ### Les décisions à amender
 
 - **[ADR 0005](../adr/0005-effets-et-chaines.md)** : « tout reste mono » devient « mono jusqu'au premier
-  effet stéréo ; une capture reçoit toujours du mono ».
+  effet stéréo, ou dès l'entrée si l'instrument est une paire ».
 - **[ADR 0006](../adr/0006-chaine-en-blocs-et-parallele.md)** : « pas de routage stéréo » devient « une branche
-  peut finir stéréo ». Le reste tient : un seul niveau, quatre branches, pas de graphe.
+  peut être stéréo ». Le reste tient : un seul niveau, quatre branches, pas de graphe.
 - **[ADR 0008](../adr/0008-tempo-et-divisions.md)** : le clic devient une source du mix. Sa garantie reste
   entière : **aucune sortie ne le reçoit sans l'avoir demandé**.
 
@@ -148,22 +188,25 @@ Un nouvel ADR « Le mix appartient à la sortie » portera les trois amendements
 
 ## 5. Les trois options
 
-| | A. Le mix en mono | **B. Le mix, puis la stéréo après la capture** | C. Tout en stéréo |
+| | A. Le mix en mono | B. La stéréo après la capture seulement | **C. La stéréo de bout en bout, à la demande** |
 |---|---|---|---|
-| Ce que j'y gagne | façade et retour dosés à part, micro, AUX, clic | A, plus clavier stéréo, réverbe large, façade stéréo | B, plus un instrument stéréo avec sa chaîne |
-| Ce qui manque | toute stéréo, à la maison aussi | un clavier joué **dans** une chaîne stéréo | rien |
-| Travail | routeur et réglages | A, plus la fin de chaîne et trois effets | tous les étages, l'éditeur, les captures en double |
-| Risque pour l'existant | faible | moyen, tenu par les rendus de référence | fort |
-| Verdict | **la première étape de B**, et la plus petite qui serve | **recommandée** | écartée : le double du coût pour un usage occasionnel |
+| Ce que j'y gagne | façade et retour dosés à part, micro, AUX, clic | A, plus réverbe large et façade stéréo | B, plus un clavier stéréo avec sa chaîne, et une capture par côté |
+| Ce qui manque | toute stéréo | un instrument stéréo, même sur un ordinateur puissant | rien |
+| Travail | routeur et réglages | A, plus la fin de chaîne et trois effets | B, plus l'entrée en paire, la capture en double et l'aide à alléger |
+| Risque pour l'existant | faible | moyen, tenu par les rendus de référence | moyen, même filet ; une basse mono suit le chemin d'aujourd'hui |
+| Verdict | **première étape**, la plus petite qui serve | deuxième étape | **recommandée** |
 
 ## 6. Les réponses au brief
 
-1. **Où la chaîne devient-elle stéréo ?** Au premier effet stéréo. Une capture placée après remet en mono ;
-   l'écran le montre au lieu de l'interdire.
+1. **Où la chaîne devient-elle stéréo ?** Dès l'entrée si l'instrument est une paire, sinon au premier effet
+   stéréo. Elle le reste ensuite. Une capture placée là se dédouble, et l'on peut choisir une seule capture
+   pour les deux côtés : le son repasse alors en mono, et l'écran le montre.
 2. **Un preset stéréo sur une sortie mono ?** Les deux côtés mélangés, sans réglage de plus. Pas de choix
    « côté gauche seul » : il perd des échos.
-3. **Une source stéréo comme instrument ?** Pas dans cette étape. Un clavier stéréo est une source du mix.
-   Le format des réglages prévoit déjà qu'un instrument soit une paire.
+3. **Une source stéréo comme instrument ?** **Oui.** Un clavier stéréo peut être l'instrument, avec sa chaîne
+   et ses presets, ou une simple source du mix pendant qu'on joue de la basse. Toujours un instrument à la fois.
+   Un preset mono joué par un clavier traite les deux côtés pareil ; un preset fait au clavier reste jouable
+   à la basse.
 4. **Le modèle du mix ?** Par source : un niveau, un muet, et une balance si la sortie est une paire. EQ,
    polarité et retard appartiennent à l'étude 2.
 5. **Où vivent les réglages ?** Dans la **carte**, jamais dans le preset ni l'instrument : la calibration
@@ -196,10 +239,11 @@ Au plus deux crates par étape ; chacune se joue seule.
 | 1 | Chaque sortie a son mix : basse, direct, micro, clic, avec leur niveau et un plafond | `engine`, `model` |
 | 2 | Je règle ce mix en jouant, et je le retrouve le lendemain | `namfoop`, `engine` |
 | 3 | Toutes mes entrées se mélangent, seules ou en paire ; mes sorties aussi | `model`, `engine` |
-| 4 | Rien d'audible : la fin de chaîne accepte deux côtés (atelier) | `dsp`, `engine` |
+| 4 | Rien d'audible : la chaîne accepte un ou deux côtés (atelier) | `dsp`, `engine` |
 | 5 | Réverbe, delay et chorus stéréo | `dsp` |
-| 6 | Je vois où mon son devient stéréo, et je l'écoute en mono pour vérifier | `namfoop`, `dsp` |
-| 7 | Mes branchements « Maison » et « Scène », et ce que ma carte permet | `namfoop`, `model` |
+| 6 | Je joue mon clavier stéréo dans sa chaîne, captures comprises | `dsp`, `engine` |
+| 7 | Je vois où mon son est stéréo, ce que chaque bloc coûte, et comment alléger | `namfoop`, `dsp` |
+| 8 | Mes branchements « Maison » et « Scène », et ce que ma carte permet | `namfoop`, `model` |
 
 **Les étapes 1 à 3 suffisent à lancer « More me ».** L'ordre supposé par le cadre, stéréo puis mix, gagne
 donc à être inversé.
@@ -212,8 +256,10 @@ donc à être inversé.
 3. **Écoute directe de la carte** : le bouton Mixer de l'iTwo et le MIX de la UMC404HD ajoutent l'entrée
    brute à la sortie. Vérifier qu'au réglage « lecture seule » rien ne se double.
 4. **UMC404HD** : quelles sorties suivent le bouton MIX, et le casque.
-5. **Vieux portable et Pi 5** : le coût des étapes 1 et 5, avec une vraie capture.
+5. **Vieux portable et Pi 5** : une vraie capture en simple puis en double, et la charge pendant un
+   changement de son.
 6. **À l'oreille** : les trois effets stéréo au casque, puis les mêmes sur une sortie mono.
+7. **Un clavier stéréo** dans les deux entrées de l'iTwo : gauche et droite au bon endroit, même niveau.
 
 ### Ce qu'on ne fera pas
 
@@ -224,14 +270,13 @@ donc à être inversé.
 
 ### Les décisions attendues
 
-| Question | Réponse par défaut |
-|---|---|
-| Le mix se fait-il avant la stéréo ? | oui, il sert dès une carte 2 × 2 |
-| Un niveau de mix est-il gardé tout seul, comme sur une console, sans « enregistrer » ? | oui |
-| Une carte garde-t-elle plusieurs branchements, « Maison » et « Scène » ? | oui, et le nom n'apparaît qu'à partir du deuxième |
+| Situation | Question | Réponse par défaut |
+|---|---|---|
+| Une carte 2 × 2, sortie 1 à la console, sortie 2 dans les ears | Régler mes ears sans changer la console passe-t-il avant une réverbe large à la maison ? | oui |
+| En répétition, je baisse le micro dans mes ears, puis j'éteins | Demain, le micro est-il encore baissé, sans que j'aie rien enregistré ? | oui, comme les niveaux de sortie de l'Anagram |
+| Même carte : à la maison, deux enceintes ; en concert, console et ears | namfoop garde-t-il les deux installations, « Maison » et « Scène », pour passer de l'une à l'autre ? | oui |
 
 ### Ce qui n'a pas pu être lu
 
-Sites bloqués par le réseau : `api.darkglass.com` (manuel de l'Anagram, le plus utile pour la basse),
-`support.focusrite.com`, `forum.rme-audio.de`. Le manuel du GT-1000 sur `static.roland.com` refuse l'accès de
-lui-même. Aucun ne change la recommandation.
+`userguides.focusrite.com` demande un navigateur, `www.rme-audio.de` renvoie vers un hôte bloqué, et le manuel
+du GT-1000 sur `static.roland.com` refuse l'accès : ces points restent en « extrait ». Aucun ne change la recommandation.
