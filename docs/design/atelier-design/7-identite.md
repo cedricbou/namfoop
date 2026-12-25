@@ -78,18 +78,25 @@ n'aime pas ; le grand logo sur son ciel, non. La cause est le couple bleu franc 
 change pas. Comparaison dans [`7-couleurs.html`](7-couleurs.html) ; les images de [`7-logo/`](7-logo/) ont encore
 le soleil doré, en attendant le choix.
 
-| Accord | Fond uni | Soleil | Avis |
-|---|---|---|---|
-| **L'aube**, conseillé | nuit violette `#2a1a63`, petite icône `#43298f` | corail `#ff9a76` | les deux couleurs du ciel du grand logo |
-| Corail sur bleu | `#121a62` | corail | garde le bleu de l'application |
-| Or sur violet | nuit violette | or `#f3c969` | garde le soleil doré |
+L'utilisateur hésite entre deux soleils, sur la même nuit violette `#2a1a63` (petite icône `#43298f`, encre sur fond
+clair `#231552`). Les deux côte à côte sur chaque support : [`7-or-ou-aube.html`](7-or-ou-aube.html).
 
-Avec l'aube, sur fond clair : encre `#231552`, soleil `#e2603a` ; la méduse devient dorée, `#ffd06b`.
+| | Or `#f3c969` | Aube `#ff9a76` |
+|---|---|---|
+| Contraste sur la nuit violette **[mesuré]** | 9,4 | 7,1 |
+| Écart avec les lettres crème **[mesuré]** | 1,5 | 1,9 |
+| Sur fond clair, teinte foncée et contraste **[mesuré]** | `#d98e0c`, 2,5 | `#e2603a`, 3,3 |
+| Méduse, pour ne pas répéter le soleil | corail `#ff9f8a` | or `#ffd06b` |
+| Sur bleu uni | interdit : version tout en crème | possible |
+
+**Conseil : l'or sur nuit violette.** Une lumière dorée dans une nuit profonde vient des souvenirs de départ
+([`1-epoque.md`](1-epoque.md)), et l'utilisateur aime ce jaune. Le choix pèse moins que la forme et le fond :
+dans l'application, l'astre prend la couleur du morceau ; il compte pour l'icône, la page du dépôt et les objets.
 
 ## 7. Questions ouvertes
 
 | Question | Réponse par défaut |
 |---|---|
-| Quel accord de couleurs ? | l'aube |
+| Or ou aube, sur la nuit violette ? | l'or |
 | L'or sur bleu uni gêne-t-il aussi dans l'application, sur un morceau doré comme « Le Phare » ? | à regarder par l'atelier |
 | Une marque existante ressemble-t-elle trop au logo ? | recherche à faire avant l'adoption |
