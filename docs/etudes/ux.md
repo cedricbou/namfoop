@@ -29,6 +29,20 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
 8. **L'instrument n'est pas toujours une basse, ni toujours mono** : un clavier stéréo a sa chaîne et ses
    presets. Vumètre d'entrée, calibration et accordeur ne supposent pas une seule prise.
 
+## Mes oreilles : à retenir dès le squelette
+
+Tiré de l'[étude 2](2-more-me.md). Cinq points :
+
+1. **Une sortie a ses propres réglages de son**, en plus de son mix : une EQ, un plafond, et la part des effets
+   (pleins, en retrait, aucun). L'écran dit « mes ears », jamais « mon son », car la façade ne change pas.
+2. **Une source a un petit traitement fixe**, comme une tranche de console : coupe-bas, EQ, garde ; gate et
+   compresseur pour un micro. Ce n'est pas une chaîne : aucun bloc à ajouter ni à déplacer.
+3. **« Retour retenu » est une alerte à part.** Elle nomme la source et dit de combien. Elle ne se confond ni avec
+   le plafond, ni avec une saturation d'entrée, ni avec un retour qui a disparu.
+4. **Aucun mot ne promet la sécurité.** On écrit « plafond » et « 3 dB de plus qu'au début », jamais « sans danger ».
+5. **Un modèle de branchement porte un guide** : les câbles, la phrase à dire au sondier, quoi faire si namfoop
+   s'arrête. Il se relit à l'installation, pas sur scène.
+
 ## Structure
 
 | À prévoir | Statut | Étude |
@@ -37,7 +51,7 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
 | Une sortie peut recevoir plusieurs sources | posé | 1 |
 | Une source ou une sortie peut être une paire stéréo | posé | 1 |
 | Le mix appartient à la sortie : changer de son ou de morceau ne le bouge pas | posé | 1 |
-| **Ma basse dans mes oreilles n'est pas forcément celle de la façade** : autre dosage du direct et des effets, autre EQ | besoin | 2 |
+| **Ma basse dans mes oreilles n'est pas forcément celle de la façade** : même preset, autre EQ, effets pleins, en retrait ou absents ; réglé avec le branchement | étudié | 2 |
 | Le cas 1 × 1 ou 2 × 2 ne montre aucune complexité de mix inutile | besoin | 1 |
 | Un endroit dit ce que la carte permet, et ce qu'il faudrait pour aller plus loin | besoin | 1 |
 | Ce manque se dit **au moment où l'on essaie**, avec le compte et une solution de repli : « Une façade stéréo et un retour demandent 3 sorties. Ta carte en a 2. » | étudié | 1 |
@@ -63,7 +77,9 @@ Tiré de l'[étude 1](1-stereo-mix.md). Huit points qui coûteraient cher à rat
 | Chaque sortie a son vumètre et son alerte de plafond ; l'écran de scène ne montre que celles qui posent problème | étudié | 1 |
 | Écouter en mono un son stéréo, pour vérifier ce que donnera une façade mono : un geste de réglage, pas de scène | étudié | 1 |
 | Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie | posé | 2 |
-| Une source qui sature ou change brusquement de niveau se voit, et se distingue de ma basse | besoin | 2 |
+| Une source qui sature, disparaît ou change brusquement de niveau se voit, et se distingue de ma basse ; une hausse est retenue, une baisse seulement signalée | étudié | 2 |
+| Le son monte doucement au démarrage et au retour de la carte : l'écran le montre, pour qu'on ne monte pas l'ampli casque pendant ce temps | étudié | 2 |
+| Couper d'un geste tout ce qui arrive dans mes oreilles, sans toucher à la façade | étudié | 2 |
 | Un réglage tenu par une pédale se reconnaît : il porte une marque, et sa valeur bouge seule | supposé | 3 |
 | Une pédale reste attachée à une place, menu ouvert ou fermé, avec une valeur talon et une valeur pointe | posé pour l'attache, supposé pour les valeurs | 3 |
 | Le looper a un état toujours visible, et survit au changement de son | supposé | 4 |
