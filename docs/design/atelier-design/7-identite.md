@@ -60,7 +60,7 @@ La veilleuse est écartée : un personnage pourrait appartenir à n'importe qui.
 - **Construction**, pour une hauteur de lettre de 100 : fût 22, « n » large de 99, cercle de l'arche 50, soleil de
   44 de diamètre coupé par le sol. Le « f » monte de 38, le « p » descend d'autant.
 - **À 32 et 16 px**, un dessin à part (`icone-petite.svg`) tombe sur les points de l'écran.
-- **Couleurs** : crème `#fdf6e6` et soleil `#f3c969` sur fond sombre ; bleu `#0b1454` et soleil `#d9622b` sur fond clair.
+- **Couleurs** : crème `#fdf6e6` et soleil `#f3c969` sur fond sombre ; encre `#231552` et soleil `#d98e0c` sur fond clair.
 
 | Thème | Astres proposés |
 |---|---|
@@ -71,14 +71,13 @@ La veilleuse est écartée : un personnage pourrait appartenir à n'importe qui.
 
 **Décidé par l'utilisateur** : soleil, méduse, planète et boule dans l'application ; les huit autres pour les objets.
 
-## 6. Les couleurs, à revoir
+## 6. Les couleurs
 
 **[rapporté]** Le logo isolé sur fond bleu rappelle à l'utilisateur les couleurs d'une compagnie aérienne, qu'il
 n'aime pas ; le grand logo sur son ciel, non. La cause est le couple bleu franc uni et jaune d'or. Le dessin ne
-change pas. Comparaison dans [`7-couleurs.html`](7-couleurs.html) ; les images de [`7-logo/`](7-logo/) ont encore
-le soleil doré, en attendant le choix.
+change pas. Comparaison dans [`7-couleurs.html`](7-couleurs.html).
 
-L'utilisateur hésite entre deux soleils, sur la même nuit violette `#2a1a63` (petite icône `#43298f`, encre sur fond
+Deux soleils comparés sur la même nuit violette `#2a1a63` (petite icône `#43298f`, encre sur fond
 clair `#231552`). Les deux côte à côte sur chaque support : [`7-or-ou-aube.html`](7-or-ou-aube.html).
 
 | | Or `#f3c969` | Aube `#ff9a76` |
@@ -89,7 +88,7 @@ clair `#231552`). Les deux côte à côte sur chaque support : [`7-or-ou-aube.ht
 | Méduse, pour ne pas répéter le soleil | corail `#ff9f8a` | or `#ffd06b` |
 | Sur bleu uni | interdit : version tout en crème | possible |
 
-**Conseil : l'or sur nuit violette.** Une lumière dorée dans une nuit profonde vient des souvenirs de départ
+**Choix de l'utilisateur : l'or sur nuit violette.** Une lumière dorée dans une nuit profonde vient des souvenirs de départ
 ([`1-epoque.md`](1-epoque.md)), et l'utilisateur aime ce jaune. Le choix pèse moins que la forme et le fond :
 dans l'application, l'astre prend la couleur du morceau ; il compte pour l'icône, la page du dépôt et les objets.
 
@@ -97,6 +96,6 @@ dans l'application, l'astre prend la couleur du morceau ; il compte pour l'icôn
 
 | Question | Réponse par défaut |
 |---|---|
-| Or ou aube, sur la nuit violette ? | l'or |
+| La charte proposée, [`7-charte.md`](7-charte.md), est-elle validée ? | oui, puis installation à part |
 | L'or sur bleu uni gêne-t-il aussi dans l'application, sur un morceau doré comme « Le Phare » ? | à regarder par l'atelier |
 | Une marque existante ressemble-t-elle trop au logo ? | recherche à faire avant l'adoption |

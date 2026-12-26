@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charte de namfoop</title>
+<meta name="claude:search" content="Charte graphique proposée pour namfoop, un multi-effet de scène : la promesse, le logo en arche avec son soleil doré, ses versions, sa zone libre et ses interdits, les couleurs à copier, les trois polices, le ton des textes, les quatre thèmes et les objets. Page de référence sur fond violet nuit.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Rubik:wght@900&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a1a63;--deep:#1a1040;--ink:#fdf6e6;--soft:#cdc2ee;--or:#f3c969}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font:400 1em/1.08 "Young Serif",Georgia,serif;margin:0;text-wrap:balance}h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(30px,4.2vw,46px);margin-bottom:.5em}h3{font-size:23px;margin:0 0 .4em}p{margin:0 0 .8em;max-width:62ch}ul{margin:0;padding-left:1.1em}li{margin:.35em 0;max-width:60ch}svg{display:block;max-width:100%}
+.in{max-width:1140px;margin:auto;padding:clamp(36px,5vw,70px) max(5vw,18px)}.deep{background:var(--deep)}
+.hero{position:relative;overflow:hidden}.hero>svg{position:absolute;inset:0;width:100%;height:100%}.hero .in{position:relative;min-height:clamp(330px,46vw,560px);display:grid;place-content:center}.hero .in svg{width:min(88vw,820px);overflow:visible}
+.g2,.g4,.g3{display:grid;gap:20px;grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}figure{margin:0}figure svg{width:100%;height:auto;border-radius:14px}figcaption{color:var(--soft);font-size:15px;margin-top:7px}
+.top{margin-top:34px}.sw{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.sw button{font:600 16px/1.3 Figtree,sans-serif;text-align:left;border:0;border-radius:14px;min-height:118px;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;box-shadow:inset 0 0 0 1.5px #ffffff2e}.sw small{font:400 14px Figtree,sans-serif}:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+.pol{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr;gap:10px 30px;align-items:center;padding:22px 0;border-top:1.5px solid #ffffff2e}.pol p{margin:0;color:var(--soft)}
+.ton{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}.ton>*{margin:0}.ton .o{font-weight:600;font-size:19px}.ton .n{color:var(--soft)}.ton hr{grid-column:1/-1;border:0;border-top:1.5px solid #ffffff2e;width:100%}
+@media(max-width:800px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr}}@media(max-width:560px){.g2{grid-template-columns:1fr}.pol{grid-template-columns:1fr}.g4{gap:14px}}
+</style></head><body>
+<header class="hero"><svg id="ciel" viewBox="0 0 1400 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="in" id="grand"></div></header>
+<section><div class="in g2"><div><h1>Tu joues. namfoop porte le reste.</h1></div><div><p style="font-size:19px">Un multi-effet qui pense en concert : les morceaux, les sons et les paroles dans une seule machine, conduite au pied.</p><p>On veut laisser l'émotion de l'instant juste avant le premier morceau. La salle est sombre, une lumière monte, on a envie d'y aller.</p><p style="color:var(--soft)">Charte proposée. L'identité actuelle reste en place jusqu'à ta validation.</p></div></div></section>
+<section class="deep"><div class="in"><h2>Le logo</h2><p>Le « n » est une arche, comme l'ouverture d'une scène. Un astre s'y lève. L'arche et les lettres ne changent jamais.</p>
+<div class="g2 top" id="vers"></div>
+<div class="g2 top" style="align-items:center"><div id="zone"></div><div><h3>De l'air autour</h3><p>Laisse autour du logo un vide égal à la hauteur du « n ».</p><h3 style="margin-top:1em">Assez grand</h3><p>Le mot entier fait au moins 100 pixels, ou 25 mm imprimé. Plus petit, on prend l'icône. À 32 et 16 pixels, elle a son propre dessin.</p><div id="ic" style="display:flex;gap:18px;align-items:flex-end"></div></div></div>
+<h3 class="top">Ce qu'on ne fait pas</h3><div class="g4" id="non"></div></div></section>
+<section><div class="in"><h2>Les couleurs</h2><p>Une nuit violette, des lettres crème, un soleil doré. Touche une couleur pour copier son code.</p><div class="sw" id="teintes1"></div>
+<h3 class="top">Dans l'application</h3><p>Le fond reste le bleu nuit des maquettes, et la couleur vive vient du morceau. Le ciel du lancement va du bleu au violet : il relie les deux.</p><div class="sw" id="teintes2"></div>
+<h3 class="top">Les familles de réglages</h3><p>Toujours avec un signe ou un mot, jamais la couleur seule.</p><div class="sw" id="teintes3"></div></div></section>
+<section class="deep"><div class="in"><h2>Les polices</h2>
+<div class="pol"><div style="font:400 clamp(34px,5vw,54px)/1.05 'Young Serif',serif">Allume, allume encore</div><p><b>Young Serif</b> : ce qui se nomme ou se chante. Titres, morceaux, paroles.</p></div>
+<div class="pol"><div style="font:900 clamp(34px,5vw,54px)/1.05 Rubik,sans-serif">Em 124</div><p><b>Rubik 900</b> : ce qui se joue. Accords, nombres, valeurs.</p></div>
+<div class="pol"><div style="font:600 clamp(22px,3vw,30px)/1.25 Figtree,sans-serif">Régler le son, choisir la carte son</div><p><b>Figtree</b> : tout le reste. Boutons, explications, documentation.</p></div>
+<p style="margin-top:14px">Les trois sont libres. Le logo, lui, est un dessin&nbsp;: on ne le retape jamais avec une police.</p></div></section>
+<section><div class="in"><h2>Le ton</h2><p>Un musicien qui parle à un musicien. On tutoie, on dit quoi faire, on ne vend rien. Sur scène, trois mots au plus.</p>
+<div class="ton top"><h3>On écrit</h3><h3>Plutôt que</h3><hr>
+<p class="o">Fuzz dans 2</p><p class="n">Changement de preset imminent (2&nbsp;mesures)</p><hr>
+<p class="o">Carte son introuvable. Vérifie le câble.</p><p class="n">Erreur : périphérique audio indisponible</p><hr>
+<p class="o">Tu commences avec ce que tu as.</p><p class="n">La solution révolutionnaire pour ton rig !</p></div></div></section>
+<section class="deep"><div class="in"><h2>Quatre thèmes, une arche</h2><div class="g4" id="th"></div><p style="margin-top:18px">Dans l'application, l'astre suit le thème et prend la couleur du morceau. Ailleurs, c'est toujours le soleil doré. Le disque irisé n'entre jamais dans le logo : il dit ce qui joue.</p></div></section>
+<section><div class="in"><h2>Les objets</h2><div class="g4" id="obj"></div><p style="margin-top:18px">Les huit autres astres vivent ici : lune, étoile, poisson, queue de baleine, fusée, soucoupe, micro, fleur. Un seul astre par arche.</p></div></section>
+<section class="deep"><div class="in g2"><div><h2>Avant de l'installer</h2><ul><li>Vérifier qu'aucune marque ne ressemble trop au logo. Ce n'est pas fait.</li><li>Montrer le logo à des proches, sans rien expliquer.</li><li>Remplacer les images et la charte du projet, dans un chantier à part.</li></ul></div><div><h2>Deux questions</h2><p><b>Tu valides cette charte ?</b><br>Sans avis de ta part : oui, et l'atelier prépare son installation.</p><p><b>« Tu joues. namfoop porte le reste. » devient notre phrase ?</b><br>Sans avis de ta part : oui, sur la page du dépôt.</p></div></div></section>
+<script>{
+const C='#fdf6e6',G='#f3c969',N='#0b1454',B='#0d1560',OR='#d9622b';let U=0;
+const st=(d,w,c,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`,ci=(x,y,r,f,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,rc='stroke-linecap="round"';
+const TH=['Ciels','Fonds marins','Espace','Soirée'],AC=['#f3c969','#ff9f8a','#8df2c4','#ff7fc0'],DP=[B,'#07536b','#251358','#4a0f63'];
+const clip=(d,g)=>{const u='c'+(++U);return `<clipPath id="${u}"><path d="${d}"/></clipPath><g clip-path="url(#${u})">${g}</g>`};
+const disc=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const GL={"G":{"n":"M0,100v-100h49c27.61,0 50,22.38 50,50v50h-22v-50c0,-15.46 -12.53,-28 -28,-28h-27v78z","a":"M-1,50c0,-28.16 22.83,-51 51,-51c10.77,0 20.76,3.34 29,9.04v-8.04h22v100h-22v-8.04c-8.23,5.70 -18.22,9.04 -29,9.04c-28.16,0 -51,-22.83 -51,-51zM50,21.4c-15.79,0 -28.6,12.80 -28.6,28.6c0,15.79 12.80,28.6 28.6,28.6c15.79,0 28.6,-12.80 28.6,-28.6c0,-15.79 -12.80,-28.6 -28.6,-28.6z","m":"M0,100v-100h42c15.17,0 28.77,6.76 37.94,17.43c8.42,-10.62 21.44,-17.43 36.05,-17.43c25.40,0 46,20.59 46,46v54h-22v-54c0,-13.25 -10.74,-24 -24,-24c-13.25,0 -24,10.74 -24,24v54h-22v-50c0,-15.46 -12.53,-28 -28,-28h-20v78z","f":"M14,100v-78l-14,0v-22h14.54c3.36,-21.52 21.98,-38 44.45,-38h8v22h-8c-10.26,0 -18.95,6.72 -21.91,16l24.91,0v22h-26v78z","o":"M0,50c0,-28.16 22.83,-51 51,-51c28.16,0 51,22.83 51,51c0,28.16 -22.83,51 -51,51c-28.16,0 -51,-22.83 -51,-51zM51,21.4c-15.79,0 -28.6,12.80 -28.6,28.6c0,15.79 12.80,28.6 28.6,28.6c15.79,0 28.6,-12.80 28.6,-28.6c0,-15.79 -12.80,-28.6 -28.6,-28.6z","p":"M22,8.04c8.23,-5.70 18.22,-9.04 29,-9.04c28.16,0 51,22.83 51,51c0,28.16 -22.83,51 -51,51c-10.77,0 -20.76,-3.34 -29,-9.04l0,46.04h-22v-138h22zM51,21.4c-15.79,0 -28.6,12.80 -28.6,28.6c0,15.79 12.80,28.6 28.6,28.6c15.79,0 28.6,-12.80 28.6,-28.6c0,-15.79 -12.80,-28.6 -28.6,-28.6z"},"seq":[["n",0],["a",111],["m",227],["f",400],["o",469],["o",578],["p",691]],"w":793};
+const cx=(k,g)=>`<g transform="translate(49.500 70) scale(${k}) translate(-50 -70)">${g}</g>`;
+const etoile=(x,y,R,r,n=5)=>Array.from({length:n*2},(_,k)=>{const q=Math.PI*(k/n-.5),z=k%2?r:R;return (x+z*Math.cos(q)).toFixed(1)+','+(y+z*Math.sin(q)).toFixed(1)}).join(' ');
+// un astre : [nom, dessin(encre, couleur, fond)] ; il tient dans l'arche, x de 26 à 73, y de 26 à 100
+const AS=[
+['Soleil',(i,a,b)=>clip('M0 0H99V100H0Z',`<g class="monte">${ci(49.7,84,22,a)}</g>`)],
+['Lune',(i,a,b)=>`<path d="M56 44A24 24 0 1 0 71 78A21 21 0 0 1 56 44Z" fill="${a}"/>`+(i==a?'':`<polygon points="${etoile(66,55,7,2.6,4)}" fill="${i}"/>`)],
+['Étoile',(i,a,b)=>`<polygon points="${etoile(49.5,70,18.5,8.6)}" fill="${a}" stroke="${a}" stroke-width="6" stroke-linejoin="round"/>`],
+['Méduse',(i,a,b)=>cx(1.1,`<path d="M30 72A20 21 0 0 1 70 72Q65 77 60 72Q55 77 50 72Q45 77 40 72Q35 77 30 72Z" fill="${a}"/>`+[37,46,54,63].map((x,k)=>st(`M${x} 78q-4 5 0 ${k%2?10:14}`,3.8,a,rc)).join(''))],
+['Poisson',(i,a,b)=>`<path d="M57 70L71 57V83Z" fill="${a}" stroke="${a}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="45" cy="70" rx="18" ry="14.500" fill="${a}"/>${st('M49 57Q55 70 49 83',4,b)}${ci(37,66,2.8,b)}`],
+['Baleine',(i,a,b)=>`<path d="M42 100C46 87 45.500 80 41 74.500C32 75 26.500 67 26.500 56C38 55 46 59 49.500 67C53 59 61 55 72.500 56C72.500 67 67 75 58 74.500C53.500 80 53 87 57 100Z" fill="${a}"/>`],
+['Planète',(i,a,b)=>cx(1.08,ci(50,68,15.5,a)+`<g transform="rotate(-20 50 68)">${st('M36 63C24 69 32 74 50 74S76 69 64 63',9,b)}${st('M36 63C24 69 32 74 50 74S76 69 64 63',4.6,i,rc)}</g>`)],
+['Fusée',(i,a,b)=>`<path d="M41 70L31 86L43 82ZM58 70L68 86L56 82Z" fill="${a}" stroke="${a}" stroke-width="3" stroke-linejoin="round"/><path d="M49.500 38C61 49 62 68 58 83H41C37 68 38 49 49.500 38Z" fill="${a}"/>${ci(49.5,60,5.6,b)}<path d="M43 87H56L49.500 99Z" fill="${i}" stroke="${i}" stroke-width="2" stroke-linejoin="round"/>`],
+['Soucoupe',(i,a,b)=>`<path d="M36 64A13.500 15 0 0 1 63 64Z" fill="${i}"/><path d="M26 71C30 64 69 64 73 71C69 81 30 81 26 71Z" fill="${a}"/>${ci(38,72,2.4,b)}${ci(49.5,74,2.4,b)}${ci(61,72,2.4,b)}${st('M41 87L38 96M49.500 88V98M58 87L61 96',3.4,i,rc)}`],
+['Boule',(i,a,b)=>st('M49.500 21V52',2.6,a)+cx(1.06,ci(50,68,20,a)+clip(disc(50,68,20),st('M29 60H71M29 68.500H71M29 77H71M50 47V89M50 47Q32 68 50 89Q68 68 50 47',2,b)))],
+['Micro',(i,a,b)=>`<g transform="rotate(28 49.500 70)"><path d="M43 68H56L53.500 97H45.500Z" fill="${i}"/>${ci(49.5,55,13.5,a)}<rect x="37" y="64.500" width="25" height="6.500" rx="3" fill="${a}" stroke="${b}" stroke-width="2.200"/></g>`],
+['Fleur',(i,a,b)=>Array.from({length:6},(_,k)=>ci(+(49.5+13.5*Math.cos(k*Math.PI/3+.52)).toFixed(1),+(70+13.5*Math.sin(k*Math.PI/3+.52)).toFixed(1),8.6,a)).join('')+ci(49.5,70,7.5,i==a?b:i)]];
+const cvi=[G,'#f3c969','#ffb08a','#ff9f8a','#ffd06b','#8fd6f5','#8df2c4','#ffb585','#f3c969','#ff7fc0','#ffe14f','#ff9fc8'];
+const enn=(i)=>`<path d="${GL.G.n}" fill="${i}"/>`,lever=(i,a,b,v=0)=>enn(i)+AS[v][1](i,a,b);
+const mot=(i,a,b,v=0)=>GL.seq.map(([c,x],k)=>`<path transform="translate(${x} 0)" d="${GL.G[c]}" fill="${i}"/>`).join('')+AS[v][1](i,a,b);
+const petit=(i,a)=>`<path d="M2 14V2H8A6 6 0 0 1 14 8V14H11V8A3 3 0 0 0 8 5H5V14Z" fill="${i}"/><path d="M6.200 14A2.300 2.300 0 1 1 9.800 14Z" fill="${a}"/>`;
+const motS=(x,y,w,...c)=>`<svg x="${x}" y="${y}" width="${w}" height="${w*176/793}" viewBox="0 -38 793 176" overflow="visible">${mot(...c)}</svg>`,sig=(x,y,s,...c)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100" overflow="visible">${lever(...c)}</svg>`;
+const svg=(w,h,g,l,c='')=>`<svg class="${c}" viewBox="0 0 ${w} ${h}" ${l?`role="img" aria-label="${l}"`:'aria-hidden="true"'}>${g}</svg>`;
+// les décors
+const rnd=n=>{const x=Math.sin(n*127.1+31.7)*43758.5;return x-Math.floor(x)};
+const gr=(a)=>{const u='g'+(++U);return [`<linearGradient id="${u}" x2="0" y2="1">${a.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`,`url(#${u})`]};
+const pts=(w,h,n)=>Array.from({length:n},(_,k)=>ci((rnd(k+3)*w).toFixed(),(rnd(k+77)*h).toFixed(),(w/900+(k%3)*w/900).toFixed(1),C,'opacity=".75"')).join('');
+const sol2=(w,h,a,b,y=.84)=>`<path d="M0 ${h*y}Q${w*.25} ${h*(y-.08)} ${w*.52} ${h*(y+.01)}T${w} ${h*(y-.04)}V${h}H0Z" fill="${a}"/><path d="M0 ${h*(y+.09)}Q${w*.3} ${h*(y+.01)} ${w*.6} ${h*(y+.08)}T${w} ${h*(y+.05)}V${h}H0Z" fill="${b}"/>`;
+function decor(t,w,h){const [d,f]=gr([[[0,'#0a1050'],[.55,'#2a2590'],[1,'#9a5aa0']],[[0,'#0c7f95'],[.6,'#075468'],[1,'#033042']],[[0,'#0a0526'],[1,'#35187a']],[[0,'#3a0a52'],[1,'#7a1d7c']]][t]);
+return `<defs>${d}</defs><rect width="${w}" height="${h}" fill="${f}"/>`+[()=>pts(w,h*.42,30)+sol2(w,h,'#3a1f70','#1c1150'),
+()=>`<path d="M${w*.1} 0H${w*.24}L${w*.1} ${h}H${-w*.1}ZM${w*.42} 0H${w*.5}L${w*.42} ${h}H${w*.24}ZM${w*.72} 0H${w*.9}L${w*.86} ${h}H${w*.6}Z" fill="#fff" opacity=".07"/>`+sol2(w,h,'#04485a','#022a38'),
+()=>pts(w,h*.85,60)+`<ellipse cx="${w/2}" cy="${h*1.5}" rx="${w*.8}" ry="${h*.68}" fill="#5a2fa8"/><ellipse cx="${w/2}" cy="${h*1.54}" rx="${w*.8}" ry="${h*.68}" fill="#1e0d50"/>`,
+()=>`<g opacity=".2">${[['#ff5fb1',-.1,.12],['#4fe0ff',.2,.36],['#ffe14f',.64,.8],['#ff5fb1',.9,1.1]].map(([c,p,q])=>`<path d="M${w/2} ${-h*.1}L${w*p} ${h}H${w*q}Z" fill="${c}"/>`).join('')}</g>`+sol2(w,h,'#4b0f5e','#2a0738',.88)][t]()}
+const FD=['#231c80','#075f75','#1c0d50','#561466'],ths=v=>Math.floor(v/3);
+const tuile=(v,rx=.22)=>{const u='t'+(++U),t=ths(v);return `<svg viewBox="0 0 512 512" role="img" aria-label="${AS[v][0]}"><clipPath id="${u}"><rect width="512" height="512" rx="${512*rx}"/></clipPath><g clip-path="url(#${u})">${decor(t,512,512)}${sig(116,104,280,C,cvi[v],FD[t],v)}</g></svg>`};
+const ip=(s,z)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16"${z||''} role="img" aria-label="Icône à ${s} pixels"><rect width="16" height="16" rx="3" fill="#1d2a9a"/>${petit(C,G)}</svg>`;
+const V='#2a1a63',V2='#43298f',NV='#231552',K='#d98e0c';FD[0]=V;
+const $=i=>document.getElementById(i);
+const rond=(x,y,r,v,q)=>`<g transform="rotate(${q} ${x} ${y})">${ci(x+4,y+7,r,'#5f667b','opacity=".5"')}${ci(x,y,r,'#fff')}${ci(x,y,r*.92,FD[ths(v)])}${sig(x-r*.5,y-r*.52,r,C,cvi[v],FD[ths(v)],v)}</g>`;
+const med=(x,y,v,q,f)=>`<g transform="translate(${x} ${y}) rotate(${q}) scale(.84)"><path d="M0 100C-22 100 -86 -4 -86 -42C-86 -78 -40 -88 0 -88S86 -78 86 -42C86 -4 22 100 0 100Z" transform="translate(5 8)" fill="#7a6e55" opacity=".5"/><path d="M0 100C-22 100 -86 -4 -86 -42C-86 -78 -40 -88 0 -88S86 -78 86 -42C86 -4 22 100 0 100Z" fill="${f}"/>${sig(-37,-66,74,f==C?N:C,f==C?OR:cvi[v],f,v)}</g>`;
+const pan=(b,i,a,g)=>svg(600,240,(b?`<rect width="600" height="240" fill="${b}"/>`:decor(0,600,240))+(g||motS(100,74,400,i,a,b||V)),'namfoop');
+const fig=(s,t)=>`<figure>${s}<figcaption>${t}</figcaption></figure>`;
+$('ciel').innerHTML=decor(0,1400,620);$('grand').innerHTML=`<svg viewBox="0 -38 793 176" role="img" aria-label="namfoop">${mot(C,G,V)}</svg>`;
+$('vers').innerHTML=fig(pan(0,C,G),'Avec son ciel : la version de tous les jours')+fig(pan(V,C,G),'Sur la nuit violette')+fig(pan(C,NV,K),'Sur fond clair : encre violette, or foncé')+fig(svg(600,240,`<rect width="600" height="240" fill="#fff"/><rect x="300" width="300" height="240" fill="#1b4b8f"/>`+motS(40,94,220,'#111','#111','#fff')+motS(340,94,220,C,C,'#1b4b8f'),'Une couleur'),'Une seule couleur : gravure, tampon, ou fond imposé');
+$('zone').innerHTML=svg(560,300,`<rect width="560" height="300" rx="14" fill="${V}"/><g transform="translate(110 122) scale(.43)"><g fill="none" stroke="#a08fe0" stroke-width="3" stroke-dasharray="10 8"><rect x="-100" y="-138" width="993" height="376"/><rect x="0" y="-38" width="793" height="176"/></g>${[[-100,0],[793,0]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="${GL.G.n}" fill="#6a52c4"/>`).join('')}${mot(C,G,V)}</g>`,'Zone libre autour du logo');
+const pt=z=>`<svg width="${z}" height="${z}" viewBox="0 0 16 16" role="img" aria-label="Icône, ${z} pixels"><rect width="16" height="16" rx="3" fill="${V2}"/>${petit(C,G)}</svg>`;$('ic').innerHTML=tuile(0).replace('<svg','<svg width="84"')+pt(32)+pt(16);
+const nn=(g,b)=>svg(300,190,`<rect width="300" height="190" fill="${b}"/>${g}`,'À ne pas faire')+'';
+$('non').innerHTML=fig(nn(motS(50,68,200,C,G,'#14309c'),'#14309c'),'Du doré sur un bleu uni')+fig(nn(`<g transform="translate(40 30) scale(1 2.300)">${motS(0,0,220,C,G,V)}</g>`,V2),"L'étirer")+fig(nn(sig(96,40,108,C,V2,V2,0)+`<g transform="translate(96 40) scale(1.08)">${ci(36,60,11,G)}${ci(62,60,11,'#8df2c4')}${ci(49,83,11,'#ff7fc0')}</g>`,V2),'Mettre plusieurs astres')+fig(nn(`<text x="150" y="112" text-anchor="middle" fill="${C}" font-family="Rubik,sans-serif" font-weight="900" font-size="46">NamFoop</text>`,V2),"Le retaper, ou mettre des majuscules");
+const enc=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return c[0]*.3+c[1]*.59+c[2]*.11>140?'#15102c':C};
+const sw=(id,l)=>$(id).innerHTML=l.map(([n,h,u])=>`<button type="button" data-h="${h}" style="background:${h};color:${enc(h)}">${n}<small>${h}</small><small>${u}</small></button>`).join('');
+sw('teintes1',[['Nuit violette',V,'fond du logo'],['Crème',C,'lettres'],['Or',G,'le soleil'],['Violet vif',V2,'petites icônes'],['Encre',NV,'lettres sur clair'],['Or foncé',K,'soleil sur clair']]);
+sw('teintes2',[['Bleu nuit','#0a124c',"fond de l'application"],['Encre sombre','#15102c','texte sur couleur vive'],['Aube','#ffb585','morceau'],['Plein jour','#7fd6ff','morceau'],['Soir','#ff9fc8','morceau'],['Nuit',G,'morceau'],['Aurore','#8df2c4','morceau']]);
+sw('teintes3',[['Niveau','#ffe08a','volume, seuil'],['Grain','#ffb0a0','saturation'],['Timbre','#a5e4ff','grave, aigu'],['Temps','#b4f7d2','écho, vitesse']]);
+document.onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const s=b.querySelector('small'),h=b.dataset.h,dit=t=>{s.textContent=t;setTimeout(()=>s.textContent=h,1400)};try{navigator.clipboard.writeText(h).then(()=>dit('copié'),()=>dit(h))}catch(_){dit(h)}};
+$('th').innerHTML=[0,3,6,9].map(v=>fig(tuile(v,0),TH[ths(v)]+', '+AS[v][0].toLowerCase())).join('');
+const tee=(f,e,d,i,a,v)=>svg(400,400,`<rect width="400" height="400" fill="${e}"/><path d="M142 52L68 88L28 172L84 200L104 164V366H296V164L316 200L372 172L332 88L258 52Q200 104 142 52Z" fill="${f}"/><path d="M142 52Q200 104 258 52L246 47Q200 84 154 47Z" fill="${d}"/><path d="M104 164V366H120V150ZM296 164V366H280V150Z" fill="${d}" opacity=".55"/>`+sig(142,136,116,i,a,f,v),'T-shirt');
+$('obj').innerHTML=fig(tee(V,'#e9dfc8','#180d40',C,G,0),'T-shirt sombre')+fig(tee(C,'#6a4aa8','#e2d8bf',NV,K,1),'T-shirt clair')+fig(svg(400,400,`<rect width="400" height="400" fill="#c4bfd0"/>`+rond(118,112,88,5,-8)+rond(290,122,82,7,7)+rond(112,290,82,10,6)+rond(284,300,88,0,-6),'Autocollants'),'Autocollants')+fig(svg(400,400,`<rect width="400" height="400" fill="#e9dfc8"/>`+med(106,106,0,-10,V)+med(294,112,4,9,'#075f75')+med(112,296,8,7,'#1c0d50')+med(294,290,2,-8,C).replaceAll(N,NV).replaceAll(OR,K),'Médiators'),'Médiators');
+
+}</script></body></html>
