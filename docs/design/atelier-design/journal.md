@@ -43,6 +43,7 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | L'identité de namfoop (logo, icône, bannière, palette, polices, présentation) est à refaire sur cet univers, dans sa propre session ; [`charte.md`](../../identite/charte.md) reste en vigueur tant qu'elle n'est pas remplacée | l'utilisateur constate que l'identité en place ne correspond plus |
 | Logo : **« Le lever »**. Le « n » de namfoop est une arche, un astre s'y lève ; l'arche reste, l'astre suit le thème : [`7-pistes.html`](7-pistes.html) | choix de l'utilisateur : propre, une vraie identité, et des variations par thème qui donnent des idées. La « veilleuse » est écartée : un personnage pourrait appartenir à n'importe qui |
 | Dans l'application, l'astre du logo suit le thème : soleil, méduse, planète, boule à facettes. Les autres astres dessinés servent aux objets | choix de l'utilisateur |
+| Hors de l'application, le logo garde son soleil doré `#f3c969`, sur une nuit **violette** `#2a1a63` et non bleue | choix de l'utilisateur : sur bleu uni, le doré rappelait une compagnie aérienne |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
@@ -57,7 +58,6 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
 | Doser les voies, choisir dans une grande bibliothèque : quels gestes ? | version finale, avec l'UX |
 | Un parallèle dans une branche : demande un changement du moteur, refusé par l'[ADR 0006](../../adr/0006-chaine-en-blocs-et-parallele.md) | avant de construire la fenêtre |
-| De quelle couleur est le soleil du logo hors de l'application ? Doré sur bleu uni, il rappelle une compagnie aérienne à l'utilisateur, qui n'aime pas ; sur son ciel, non | affinage du logo |
 | Un morceau doré sur le bleu nuit, comme « Le Phare », donne-t-il la même impression ? **[supposé]**, l'utilisateur ne l'a pas dit | à lui demander |
 | La lumière de scène suffit-elle dans une salle noire, et à deux mètres ? | étape 4, sur un vrai écran |
 | Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
