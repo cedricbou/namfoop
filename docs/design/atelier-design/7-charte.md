@@ -11,19 +11,36 @@ suffisent. namfoop se partage, fait resservir du matériel qui dort, et reste ta
 
 L'identité ne doit jamais faire dire « minitel », « AS400 » ni « années 80 ».
 
-**L'accroche**, à voir dans [`7-accroches.html`](7-accroches.html) :
+**L'accroche**, validée par l'utilisateur dans les deux langues, à voir dans [`7-accroches.html`](7-accroches.html) :
 
 | Langue | Accroche | Ligne du dessous |
 |---|---|---|
-| Français, choisie par l'utilisateur | **Il dormait dans un tiroir. Ce soir, il joue.** | namfoop fait de l'ordinateur et de la carte son que tu as déjà un multi-effets de scène, amplis compris. Logiciel libre. |
-| Anglais, conseillée, à valider | **Asleep in a drawer. Live tonight.** | namfoop turns the computer and audio interface you already own into a stage-ready amp modeler and multi-effects. Free and open source. |
+| Français | **Il dormait dans un tiroir. Ce soir, il joue.** | namfoop transforme un vieil ordinateur et une carte son en ampli et multi-effets. Pour la basse, la guitare, et même la voix ou les claviers. À la maison comme sur scène. Gratuit et libre. |
+| Anglais | **Asleep in a drawer. Live tonight.** | namfoop turns your old laptop and audio interface into an amp and multi-effects rig. For bass, guitar, even vocals and keys. At home or on stage. Free and open source. |
 
 L'accroche ne nomme pas l'appareil : elle ne s'emploie jamais sans sa ligne du dessous, sauf sur un objet.
 
 **Le nom de la chose.** En français, « multi-effets », avec un « s » : le mot des magasins et des forums (Thomann,
-Audiofanzine), même pour un Helix. En anglais, « amp modeler » et « multi-effects » ensemble : la presse emploie les
-deux pour les mêmes appareils (Guitar World, MusicRadar). « Modéliseur » et « simulateur d'ampli » ne disent que l'ampli ;
+Audiofanzine), même pour un Helix. En anglais, « multi-effects », et « amp modeler » entre connaisseurs : la presse emploie
+les deux pour les mêmes appareils (Guitar World, MusicRadar). « Modéliseur » et « simulateur d'ampli » ne disent que l'ampli ;
 « pédalier » peut se confondre avec le pédalier MIDI.
+
+**Essai de lecture.** Douze lecteurs simulés par une IA, sans contexte sur namfoop, la moitié musiciens, dans les deux
+langues. Ils ne remplacent pas de vraies personnes. Envie d'en savoir plus devant l'accroche seule, sur 10 :
+
+| Accroche | Notes des quatre lecteurs de la langue |
+|---|---|
+| Il dormait dans un tiroir. Ce soir, il joue. | 4, 5, 5, 6 |
+| Asleep in a drawer. Live tonight. | 5, 6, 6, 6 |
+| From the drawer to the stage. | 2, 3, 3, 3 |
+
+- Seule, aucune accroche ne dit ce qu'on propose : la ligne du dessous est indispensable.
+- Le tiroir évoque une seconde la morgue, dans les deux langues ; la ligne du dessous lève presque toujours le doute.
+- La ligne nomme la basse et la guitare, sa cible principale, puis la voix et les claviers, ajoutés après l'essai et
+  pas encore relus. Elle dit « ordinateur » : « portable » se lit « téléphone ». Pas d'« amplis
+  compris », qui fait demander si un ampli est livré.
+- Les musiciens craignent surtout le plantage en plein morceau. La page du dépôt gagne à montrer un vrai concert.
+- Le nom namfoop paraît difficile à prononcer ou fait sourire. Il ne change pas.
 
 La phrase d'explication cite l'ordinateur et la carte son. Le Raspberry Pi n'y entre que quand il est pris en charge.
 

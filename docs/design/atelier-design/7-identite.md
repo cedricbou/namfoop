@@ -97,6 +97,6 @@ dans l'application, l'astre prend la couleur du morceau ; il compte pour l'icôn
 
 | Question | Réponse par défaut |
 |---|---|
-| Quelle accroche en anglais ? La charte, [`7-charte.md`](7-charte.md), et l'accroche française sont validées | « Asleep in a drawer. Live tonight. » |
+| Quand installer la charte validée, [`7-charte.md`](7-charte.md), dans le projet ? | après la recherche de marque et l'essai auprès de proches |
 | L'or sur bleu uni gêne-t-il aussi dans l'application, sur un morceau doré comme « Le Phare » ? | à regarder par l'atelier |
 | Une marque existante ressemble-t-elle trop au logo ? | recherche à faire avant l'adoption |
