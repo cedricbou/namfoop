@@ -37,7 +37,7 @@ langues. Ils ne remplacent pas de vraies personnes. Envie d'en savoir plus devan
 - Seule, aucune accroche ne dit ce qu'on propose : la ligne du dessous est indispensable.
 - Le tiroir évoque une seconde la morgue, dans les deux langues ; la ligne du dessous lève presque toujours le doute.
 - La ligne nomme la basse et la guitare, et dit « ordinateur » : « portable » se lit « téléphone ». Pas d'« amplis
-  compris », lu comme un ampli livré.
+  compris », qui fait demander si un ampli est livré.
 - Les musiciens craignent surtout le plantage en plein morceau. La page du dépôt gagne à montrer un vrai concert.
 - Le nom namfoop paraît difficile à prononcer ou fait sourire. Il ne change pas.
 
