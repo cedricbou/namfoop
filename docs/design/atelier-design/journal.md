@@ -46,6 +46,8 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Hors de l'application, le logo garde son soleil doré `#f3c969`, sur une nuit **violette** `#2a1a63` et non bleue | choix de l'utilisateur : sur bleu uni, le doré rappelait une compagnie aérienne |
 | La **charte** est validée : [`7-charte.md`](7-charte.md), [`7-charte.html`](7-charte.html) | choix de l'utilisateur |
 | Accroche française : **« Il dormait dans un tiroir. Ce soir, il joue. »**, toujours suivie d'une ligne qui explique, sauf sur un objet | l'utilisateur l'adore ; elle dit le matériel qu'on a déjà et la scène, comme [`vision.md`](../../vision.md) |
+| Accroche anglaise : **« Asleep in a drawer. Live tonight. »** | choix de l'utilisateur |
+| namfoop vise surtout la **basse et la guitare**, et aussi la voix et les claviers ; la ligne sous l'accroche les nomme | choix de l'utilisateur |
 | namfoop s'adresse d'abord à qui veut **profiter des multi-effets modernes** (modèles NAM, IR, chaînes complexes, MIDI) **avec le matériel qu'il a déjà**, partager et réemployer, sans sacrifier la scène | l'utilisateur refuse « Tu joues. namfoop porte le reste. » : trop générique, et trop tournée vers ceux qui synchronisent leur spectacle |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
@@ -61,7 +63,6 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
 | Doser les voies, choisir dans une grande bibliothèque : quels gestes ? | version finale, avec l'UX |
 | Un parallèle dans une branche : demande un changement du moteur, refusé par l'[ADR 0006](../../adr/0006-chaine-en-blocs-et-parallele.md) | avant de construire la fenêtre |
-| L'accroche anglaise : « Asleep in a drawer. Live tonight. » convient-elle ? | à valider par l'utilisateur |
 | « Multi-effets » avec un « s » en français, « amp modeler and multi-effects » en anglais : l'adopter partout ? `vision.md` écrit « multi-effet » | à valider, puis à l'installation de l'identité |
 | Quand remplacer l'identité en place : images, page du dépôt, couleurs du terminal ? | avec l'accord de l'utilisateur |
 | Un morceau doré sur le bleu nuit, comme « Le Phare », donne-t-il la même impression ? **[supposé]**, l'utilisateur ne l'a pas dit | à lui demander |
