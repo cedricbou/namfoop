@@ -1,15 +1,25 @@
-# Charte graphique de namfoop, proposition
+# Charte graphique de namfoop
 
 Le logo, les couleurs, les polices et le ton de la nouvelle identité. Elle se voit dans [`7-charte.html`](7-charte.html) ;
 le chemin qui y mène est dans [`7-identite.md`](7-identite.md). **[`charte.md`](../../identite/charte.md) reste en
-vigueur** jusqu'à la validation de l'utilisateur et son installation dans le projet.
+vigueur** jusqu'à l'installation de celle-ci dans le projet ; l'utilisateur l'a validée, sauf l'accroche.
 
 ## 1. L'essence
 
-**Tu joues. namfoop porte le reste.** Un multi-effet qui pense en concert : les morceaux, les sons et les paroles dans
-une seule machine, conduite au pied. L'émotion à laisser est celle de l'instant juste avant le premier morceau.
+**Profiter d'un multi-effet moderne avec ce que tu as déjà, jusque sur scène.** Un ordinateur et une carte son
+suffisent. namfoop se partage, fait resservir du matériel qui dort, et reste taillé pour le concert. L'émotion à laisser est celle de l'instant juste avant le premier morceau.
 
 L'identité ne doit jamais faire dire « minitel », « AS400 » ni « années 80 ».
+
+**L'accroche** se choisit parmi trois, à voir dans [`7-accroches.html`](7-accroches.html) :
+
+| Accroche | Force | Limite |
+|---|---|---|
+| **Ton prochain multi-effet dort dans un tiroir.** Conseillée | dit de quoi on parle, fait sourire, va avec le lever | |
+| Il dormait dans un tiroir. Ce soir, il monte sur scène. | une histoire, du réemploi à la scène | seule, ne dit pas de quoi on parle |
+| Ton multi-effet est déjà chez toi. | la plus directe | sans image |
+
+La phrase d'explication cite l'ordinateur et la carte son. Le Raspberry Pi n'y entre que quand il est pris en charge.
 
 ## 2. Le logo
 

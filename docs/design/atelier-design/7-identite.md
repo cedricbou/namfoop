@@ -6,7 +6,8 @@ Ce que le logo de namfoop doit porter, les signes essayés et ceux qui restent. 
 
 ## 1. L'essence
 
-**Tu joues. namfoop porte le reste.** Tout le concert tient dans une machine, rien ne coupe, le pied suffit.
+**Profiter d'un multi-effet moderne avec ce que tu as déjà, jusque sur scène.** Une première accroche, « Tu joues.
+namfoop porte le reste. », est écartée par l'utilisateur : trop générique, loin du cœur de sa cible.
 L'émotion à laisser est celle de l'instant juste avant le premier morceau : la salle est sombre, une lumière
 monte, on a envie d'y aller.
 
@@ -96,6 +97,6 @@ dans l'application, l'astre prend la couleur du morceau ; il compte pour l'icôn
 
 | Question | Réponse par défaut |
 |---|---|
-| La charte proposée, [`7-charte.md`](7-charte.md), est-elle validée ? | oui, puis installation à part |
+| Quelle accroche ? La charte, [`7-charte.md`](7-charte.md), est validée | « Ton prochain multi-effet dort dans un tiroir. » |
 | L'or sur bleu uni gêne-t-il aussi dans l'application, sur un morceau doré comme « Le Phare » ? | à regarder par l'atelier |
 | Une marque existante ressemble-t-elle trop au logo ? | recherche à faire avant l'adoption |
