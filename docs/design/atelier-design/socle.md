@@ -43,6 +43,7 @@ plastique teinté. Futur joyeux des années 90 et 2000, sans objet rétro : l'ou
 | Fenêtre de réglage | [`4-demo.html`](4-demo.html) : `win` | valeur avant et après, − +, Annuler, OK |
 | Corde qui se dédouble, tranche des bandes, carte de la chaîne, contrôle des niveaux | [`5-horizon.html`](5-horizon.html) ; règles dans [`5-maquette.md`](5-maquette.md) | une chaîne à plusieurs chemins |
 | Les trois écrans réunis, les thèmes | [`6-demo.html`](6-demo.html) : `sea`, `space`, `party` pour les images, `.t1` à `.t3` pour la matière | tout le logiciel, avec un seul morceau, un seul son et une seule lumière |
+| Logo, couleurs, polices et règles de l'identité | [`7-charte.md`](7-charte.md) | ce qui reste namfoop quand le thème et le morceau changent |
 | Prompteur, frise du morceau, sons et compte à rebours | [`4-prompteur.html`](4-prompteur.html) | jouer |
 
 **Polices** : Young Serif pour ce qui se chante ou se nomme, Rubik 900 pour les accords, les valeurs et les

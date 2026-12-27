@@ -44,6 +44,8 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Logo : **« Le lever »**. Le « n » de namfoop est une arche, un astre s'y lève ; l'arche reste, l'astre suit le thème : [`7-pistes.html`](7-pistes.html) | choix de l'utilisateur : propre, une vraie identité, et des variations par thème qui donnent des idées. La « veilleuse » est écartée : un personnage pourrait appartenir à n'importe qui |
 | Dans l'application, l'astre du logo suit le thème : soleil, méduse, planète, boule à facettes. Les autres astres dessinés servent aux objets | choix de l'utilisateur |
 | Hors de l'application, le logo garde son soleil doré `#f3c969`, sur une nuit **violette** `#2a1a63` et non bleue | choix de l'utilisateur : sur bleu uni, le doré rappelait une compagnie aérienne |
+| La **charte** est validée, sauf l'accroche : [`7-charte.md`](7-charte.md), [`7-charte.html`](7-charte.html) | choix de l'utilisateur |
+| namfoop s'adresse d'abord à qui veut **profiter des multi-effets modernes** (modèles NAM, IR, chaînes complexes, MIDI) **avec le matériel qu'il a déjà**, partager et réemployer, sans sacrifier la scène | l'utilisateur refuse « Tu joues. namfoop porte le reste. » : trop générique, et trop tournée vers ceux qui synchronisent leur spectacle |
 | Le compte à rebours d'un son s'affiche **sur le son lui-même** ; un appui sur une partie du morceau y saute | on regarde là où le pied va |
 | Une **lumière de scène** : le ciel passe en bleu de nuit, le texte garde sa place et reste clair | l'utilisateur s'interroge sur la luminosité dans le noir |
 | namfoop pourra changer de thème, dans l'esprit de Windows 95 Plus! | envie de l'utilisateur ; à traiter une fois le thème de base fixé |
@@ -58,6 +60,8 @@ journal. Les règles et les pièces à réemployer sont réunies dans le [socle]
 | Un fichier en paroles seules, sans grille d'accords : que devient chaque mise en page ? | étape 4 |
 | Doser les voies, choisir dans une grande bibliothèque : quels gestes ? | version finale, avec l'UX |
 | Un parallèle dans une branche : demande un changement du moteur, refusé par l'[ADR 0006](../../adr/0006-chaine-en-blocs-et-parallele.md) | avant de construire la fenêtre |
+| Quelle accroche dit ce cœur de cible ? | session identité |
+| Quand remplacer l'identité en place : images, page du dépôt, couleurs du terminal ? | avec l'accord de l'utilisateur |
 | Un morceau doré sur le bleu nuit, comme « Le Phare », donne-t-il la même impression ? **[supposé]**, l'utilisateur ne l'a pas dit | à lui demander |
 | La lumière de scène suffit-elle dans une salle noire, et à deux mètres ? | étape 4, sur un vrai écran |
 | Laisse-t-on chacun régler la dose de couleur, ou fixe-t-on l'horizon ? | étape 3 |
