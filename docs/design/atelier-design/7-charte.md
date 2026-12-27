@@ -1,15 +1,31 @@
-# Charte graphique de namfoop, proposition
+# Charte graphique de namfoop
 
 Le logo, les couleurs, les polices et le ton de la nouvelle identité. Elle se voit dans [`7-charte.html`](7-charte.html) ;
 le chemin qui y mène est dans [`7-identite.md`](7-identite.md). **[`charte.md`](../../identite/charte.md) reste en
-vigueur** jusqu'à la validation de l'utilisateur et son installation dans le projet.
+vigueur** jusqu'à l'installation de celle-ci dans le projet ; l'utilisateur l'a validée.
 
 ## 1. L'essence
 
-**Tu joues. namfoop porte le reste.** Un multi-effet qui pense en concert : les morceaux, les sons et les paroles dans
-une seule machine, conduite au pied. L'émotion à laisser est celle de l'instant juste avant le premier morceau.
+**Profiter d'un multi-effets moderne avec ce que tu as déjà, jusque sur scène.** Un ordinateur et une carte son
+suffisent. namfoop se partage, fait resservir du matériel qui dort, et reste taillé pour le concert. L'émotion à laisser est celle de l'instant juste avant le premier morceau.
 
 L'identité ne doit jamais faire dire « minitel », « AS400 » ni « années 80 ».
+
+**L'accroche**, à voir dans [`7-accroches.html`](7-accroches.html) :
+
+| Langue | Accroche | Ligne du dessous |
+|---|---|---|
+| Français, choisie par l'utilisateur | **Il dormait dans un tiroir. Ce soir, il joue.** | namfoop fait de l'ordinateur et de la carte son que tu as déjà un multi-effets de scène, amplis compris. Logiciel libre. |
+| Anglais, conseillée, à valider | **Asleep in a drawer. Live tonight.** | namfoop turns the computer and audio interface you already own into a stage-ready amp modeler and multi-effects. Free and open source. |
+
+L'accroche ne nomme pas l'appareil : elle ne s'emploie jamais sans sa ligne du dessous, sauf sur un objet.
+
+**Le nom de la chose.** En français, « multi-effets », avec un « s » : le mot des magasins et des forums (Thomann,
+Audiofanzine), même pour un Helix. En anglais, « amp modeler » et « multi-effects » ensemble : la presse emploie les
+deux pour les mêmes appareils (Guitar World, MusicRadar). « Modéliseur » et « simulateur d'ampli » ne disent que l'ampli ;
+« pédalier » peut se confondre avec le pédalier MIDI.
+
+La phrase d'explication cite l'ordinateur et la carte son. Le Raspberry Pi n'y entre que quand il est pris en charge.
 
 ## 2. Le logo
 
