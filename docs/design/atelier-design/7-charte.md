@@ -11,12 +11,12 @@ suffisent. namfoop se partage, fait resservir du matériel qui dort, et reste ta
 
 L'identité ne doit jamais faire dire « minitel », « AS400 » ni « années 80 ».
 
-**L'accroche**, à voir dans [`7-accroches.html`](7-accroches.html) :
+**L'accroche**, validée par l'utilisateur dans les deux langues, à voir dans [`7-accroches.html`](7-accroches.html) :
 
 | Langue | Accroche | Ligne du dessous |
 |---|---|---|
-| Français, choisie par l'utilisateur | **Il dormait dans un tiroir. Ce soir, il joue.** | namfoop transforme un vieil ordinateur et une carte son en ampli et multi-effets. Pour la basse, la guitare, et même la voix ou les claviers. À la maison comme sur scène. Gratuit et libre. |
-| Anglais, conseillée, à valider | **Asleep in a drawer. Live tonight.** | namfoop turns your old laptop and audio interface into an amp and multi-effects rig. For bass, guitar, even vocals and keys. At home or on stage. Free and open source. |
+| Français | **Il dormait dans un tiroir. Ce soir, il joue.** | namfoop transforme un vieil ordinateur et une carte son en ampli et multi-effets. Pour la basse, la guitare, et même la voix ou les claviers. À la maison comme sur scène. Gratuit et libre. |
+| Anglais | **Asleep in a drawer. Live tonight.** | namfoop turns your old laptop and audio interface into an amp and multi-effects rig. For bass, guitar, even vocals and keys. At home or on stage. Free and open source. |
 
 L'accroche ne nomme pas l'appareil : elle ne s'emploie jamais sans sa ligne du dessous, sauf sur un objet.
 
