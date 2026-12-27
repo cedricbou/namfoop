@@ -125,7 +125,12 @@ Un musicien qui parle à un musicien. On tutoie, on dit quoi faire, on ne vend r
 
 ## 6. Avant de l'installer
 
-- Chercher si une marque existante ressemble trop au logo : **pas fait**.
+- Chercher si une marque existante ressemble trop au nom ou au logo : **premier tri fait, registres officiels pas
+  consultés**. Sur le web, « namfoop » ne renvoie qu'au projet, et le nom est libre sur crates.io, npm et PyPI. Aucune
+  accroche identique trouvée. Pour le logo, le plus proche trouvé par les mots est celui de Nationwide, banque
+  britannique : un « n » minuscule dans le nom, une maison devant un soleil ; autre dessin, autre métier. Une recherche
+  par les mots ne compare pas des images. INPI, TMview, l'OMPI et l'USPTO refusent les visites automatiques : à faire à
+  la main. Noms de domaine pas vérifiés.
 - Montrer le logo à des proches sans rien expliquer : **pas fait**.
 - Décider des couleurs du **terminal**, qui suivent la charte en vigueur : les garder tant que la fenêtre n'existe pas,
   par défaut.
