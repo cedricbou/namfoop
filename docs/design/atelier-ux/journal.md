@@ -53,6 +53,9 @@ Une seule session à la fois écrit dans ce dossier.
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 | Cinq contextes, dans cet ordre : Jouer, Presets, Répertoire, Bibliothèque, Réglages | validé après le [prototype](4-contextes.html) ; leur contenu se travaille en 4.3 ; [squelette](4-squelette.md) § 2 |
 | « Aller à » reste dans « Plus… » | au pied, changer de contexte doit être rare ; le tactile apporte le confort ; facile à revoir si l'usage le demande |
+| Jouer : la vue **Accords**, avec la **frise du morceau toujours visible** | choix de l'utilisateur après l'essai sur l'ordinateur, à affiner à l'usage ; la frise vient de l'écran « Horizon » de l'atelier design ; [squelette](4-squelette.md) § 3 |
+| Un geste sans effet s'allume **là où l'on regarde**, sans phrase | demande de l'utilisateur ; [ADR 0015](../../adr/0015-ton-cible-eclat.md) |
+| Le prochain morceau visé s'affiche **en jaune, au-dessus du morceau joué** | l'utilisateur confondait les sons, le morceau visé et le morceau joué |
 | Mix, retour, pédale d'expression et looper se conçoivent après la refonte, ou avec la configuration pour le mix. D'ici là, **chaque étape vérifie qu'ils pourront s'intégrer**, avec la liste des pré-études | choix de l'utilisateur ; [squelette](4-squelette.md) § 4 |
 | **Branchement**, *live setup* en anglais : une installation enregistrée pour une carte | mot choisi par l'utilisateur ; [objets](2-objets.md) § 1 |
 | **Un instrument à la fois**, mono, un jour stéréo ; on passe de l'un à l'autre comme aujourd'hui. Les autres entrées se mélangent, sans chaîne d'effets | choix de l'utilisateur, pour ne pas complexifier ; [squelette](4-squelette.md) § 4 |
@@ -82,4 +85,5 @@ Une seule session à la fois écrit dans ce dossier.
 | Le menu se ferme-t-il seul sur scène ? Quelles lignes en premier, selon le contexte ? Où ranger le recalage sur une section et le boucleur ? | [grammaire](3-grammaire.md) § 7 |
 | Que montrer sur 600 pixels de haut, lu à 2 m ? | brief, § 3 |
 | Quitte-t-on souvent Jouer au pied, et pour quoi ? Si c'est toujours pour la même chose, elle manque peut-être au menu de Jouer | essai des contextes ; [squelette](4-squelette.md) § 2 |
-| Quelle vue pour Jouer, et comment se recaler sur une section ? | [prototype](4-jouer.html) à essayer ; [squelette](4-squelette.md) § 3 |
+| Le menu qui se ferme seul après six secondes, le tempo gardé sur ④ : est-ce bon à l'usage ? | réponses par défaut ; [squelette](4-squelette.md) § 3 |
+| Le refrain qui arrive pendant un réglage : jugé debout, au pied, basse en main ? | l'utilisateur a essayé sur l'ordinateur, sans préciser s'il jouait au pied |

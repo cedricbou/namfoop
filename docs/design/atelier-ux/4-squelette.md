@@ -123,29 +123,52 @@ L'écran de scène répond à deux questions de même rang : « où suis-je ? »
 
 | Zone | Ce qu'elle porte | Règle |
 |---|---|---|
-| **En-tête** | morceau, place dans la setlist, tempo, temps de la mesure | toujours en haut |
-| **États et alertes** | l'EQ de sortie si elle n'est pas à plat, le nombre de « à revoir », ou une alerte | une seule ligne, place réservée : une alerte n'y déplace rien et ne cache jamais les accords |
-| **Ce qu'on joue** | section, accords, gamme, et dans combien de mesures vient la suite | la plus grande ; sa forme se choisit parmi trois vues |
+| **En-tête** | morceau, place dans la setlist, tempo, temps de la mesure | toujours visible, sous la ligne du haut |
+| **La ligne du haut** | le prochain morceau visé, en jaune ; sinon les états (EQ de la façade, « à revoir ») ; une alerte | au-dessus du morceau, place réservée : rien ne se déplace dessous, et les accords ne sont jamais cachés |
+| **Ce qu'on joue** | section, accords, gamme, et dans combien de mesures vient la suite | la plus grande |
+| **La frise** | toutes les sections du morceau, celle en cours allumée, et un repère qui avance | toujours visible, menu ouvert compris ; toucher une section s'y recale ; en étroit, les noms s'abrègent : C1, R1, Solo |
 | **Les sons** | les sons du morceau, chacun au-dessus de son switch | même ordre à l'écran et sous le pied |
 
-Menu ouvert, un écran large le met à droite. Un écran étroit garde l'en-tête, la section et les accords
-en haut, et le menu dessous.
+Menu ouvert, un écran large le met à droite. Un écran étroit garde l'en-tête, la section, les accords
+et la frise en haut, et le menu dessous.
 
-### Trois vues à comparer
+### La vue retenue : Accords, avec la frise
 
-| Vue | En grand | Son pari |
-|---|---|---|
-| **Accords** | les quatre accords de la section, la mesure en cours allumée | on lit surtout ce qu'il faut jouer |
-| **Sons** | le nom du son qui joue | on doute surtout de son son |
-| **Structure** | la section en cours, entourée de celles qui suivent | on doute surtout de l'endroit où l'on est |
+**Choix de l'utilisateur**, après l'essai sur l'ordinateur : les accords de la section en grand, la mesure en cours
+allumée, et la frise du morceau toujours visible, comme dans l'écran « Horizon » de l'atelier design. Les vues
+« Sons » et « Structure » sont écartées ; la frise reprend ce que « Structure » apportait.
 
-### Le menu et les gestes à trancher
+### Quand un geste ne change rien
 
-| Question | Proposition, à essayer |
+La règle est celle de l'[ADR 0015](../../adr/0015-ton-cible-eclat.md) : un éclat blanc d'un tiers de seconde sur la
+chose concernée, sans phrase.
+
+| Le geste | Ce qui s'allume |
 |---|---|
-| Les lignes du menu | volume, preset, section, morceau, EQ de sortie, « à revoir », puis « Plus… » ; l'utilisateur donne les siennes dans l'essai |
+| viser au-delà du premier ou du dernier morceau | le morceau visé ; à défaut, le titre du morceau |
+| appuyer sur un son absent, ou sur celui qui joue déjà | la case de ce son |
+| pousser une valeur au bout de sa course | la valeur |
+| dépasser la première ou la dernière section, au clavier | cette section, dans la frise |
+
+Ce qui est déjà blanc s'inverse, pour que l'éclat se voie. Un changement discret s'annonce de la même façon : le
+tempo tapé, une note ajoutée à « à revoir ».
+
+### Quand on vise un autre morceau
+
+- **Le prochain morceau s'affiche en jaune au-dessus du morceau joué**, qui garde sa place, ses accords et sa frise.
+- **Les cases des sons disent toujours ce que feront les switchs** : pendant la visée, elles passent en jaune et
+  montrent les sons du prochain morceau. Le son qui joue se lit à côté du titre.
+
+### Le menu et les gestes
+
+L'utilisateur juge l'ensemble bon et l'affinera à l'usage. Ces réponses sont des **défauts**, qu'il n'a pas
+commentés un par un.
+
+| Question | Réponse par défaut |
+|---|---|
+| Les lignes du menu | volume, preset, section, morceau, EQ de la façade, « à revoir », puis « Plus… » |
 | Le menu oublié | il se ferme seul après six secondes sans geste, et le changement est conservé ; risque : il se ferme juste avant un appui |
-| Se recaler sur une section | deux chemins comparés : par le menu, ou l'appui sur ④ qui passe à la section suivante à la place du tempo |
+| Se recaler sur une section | par le menu, ou en touchant la frise ; ④ garde le tempo, et peut passer à la section suivante pour qui le préfère |
 | Le boucleur | pas dans cet essai |
 
 ### L'essai
@@ -155,7 +178,9 @@ suit les accords. Mêmes appareils que l'essai des contextes.
 
 | | Situation | Ce qu'elle éprouve |
 |---|---|---|
-| 1 à 3 | suivre le morceau et changer de son au refrain, dans chaque vue | quelle vue annonce le mieux la suite ; le retard se mesure |
+| 1 | viser un morceau, puis le jouer | distinguer ce qui joue de ce qui vient |
+| 2 | viser au-delà du dernier morceau | l'éclat se voit-il là où l'on regarde ? |
+| 3 | suivre le morceau et changer de son au refrain | la vue Accords et la frise ; le retard se mesure |
 | 4 | le refrain arrive pendant un réglage | le plus grand risque de la logique du menu |
 | 5 | le menu oublié ouvert | la fermeture seule |
 | 6, 7 | le groupe saute une partie | les deux chemins vers une section |
@@ -165,7 +190,6 @@ suit les accords. Mêmes appareils que l'essai des contextes.
 
 - « Grand » ne laisse que l'écran de scène et les quatre switchs : c'est lui qu'on lit à deux mètres.
 - **À faire debout, au pied, la basse en main**, au moins les situations 1 à 4, avant de figer cet écran.
-- Biais : le morceau est le même partout, la troisième vue profite des deux premières.
 
 ## 4. Les fonctions d'après la refonte : leur garder la place
 
@@ -193,8 +217,3 @@ recommandé. Ce dossier appartient aux pré-études : on n'y écrit pas d'ici.
 | **Les switchs** | une page peut les prendre et y supprimer les maintiens, pour que l'appui parte aussitôt |
 
 Un instrument à la fois, et l'on passe de l'un à l'autre comme aujourd'hui.
-
-### Ce que l'essai de Jouer ne montre pas encore
-
-« EQ de sortie » et « EQ : PA répète » n'y nomment pas la sortie, et l'accordeur ne dit pas que le reste
-continue. À corriger avec les retours de l'essai.
