@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les boîtiers de namfoop</title>
+<meta name="claude:search" content="Maquette interactive d'une identité visuelle pour namfoop, un multi-effet de scène : chaque morceau est un boîtier de CD en plastique coloré, et la setlist une pile. On fait avancer le morceau sur la tranche, on passe au boîtier suivant, on compose un boîtier, on compare trois doses de couleur. Aplats joyeux sur fond sombre, style années 90 et 2000, prototype de fragments d'interface.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Rubik:wght@700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ttl:Rubik,system-ui,sans-serif;--txt:Figtree,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;--bg:hsl(var(--g) 17%);--deep:hsl(var(--g) 10%);--up:hsl(var(--g) 29%);--ink:#fdf6e6;--soft:hsl(var(--g1) 45% 84%);background:var(--bg);color:var(--ink);font:16px/1.5 var(--txt);overflow-x:clip}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);padding:8px max(4vw,12px)}nav div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:1040px;margin:auto}nav button{padding:6px 4px}html{scroll-padding-top:76px}
+section.hz{--soft:#dcdff3;position:relative;isolation:isolate}section.hz:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(hsl(var(--z) 24%),hsl(var(--z) 25%) 260px,var(--deep) 640px)}.far.hz{background:linear-gradient(100deg,hsl(var(--z) 30%),var(--bg) 80%)}
+@media(prefers-reduced-motion:no-preference){.tint section{animation:t1 .6s}.tint .alt:not(.hz){animation-name:t2}.song .hz:before{animation:t3 .6s .15s backwards}@keyframes t3{from{opacity:0}}@keyframes t1{from{background-color:var(--pb)}}@keyframes t2{from{background-color:var(--pd)}}}
+.rules{display:grid;gap:14px}.rules b{display:block;font:900 20px/1.25 var(--ttl);color:var(--key)}
+section{padding:28px max(4vw,16px)}section>*{max-width:1040px;margin-inline:auto}.alt{background:var(--deep)}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h1{font:900 clamp(32px,8.6vw,52px)/1.06 var(--ttl);text-wrap:balance}h2{font:900 24px/1.2 var(--ttl);margin-bottom:6px}
+.lead,.say{padding-right:max(0px,100% - 62ch)}.lead{font-size:17px;margin-top:10px}.say{color:var(--soft);margin-bottom:16px}
+button{font:600 16px/1.2 var(--txt);color:var(--ink);background:var(--up);border:0;border-radius:14px;min-height:48px;padding:8px 12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[aria-pressed=true]{background:var(--key);color:#1a1008}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 130px}.main{background:var(--ink)!important;color:#1a1008}
+svg{display:block;width:100%;height:auto}
+.stage{display:grid;gap:20px}.pile{width:min(100%,400px)}
+.case{position:relative;z-index:1;display:grid;grid-template-columns:54px 1fr;border-radius:14px;overflow:hidden;background:var(--key);box-shadow:inset 2px 2px 0 #fff9,inset -3px -3px 0 #0003,0 8px 0 #0005}
+.rib{display:grid;gap:5px;padding:12px 10px;border-right:3px solid #0003}.rib i{border-radius:5px;border:2px solid #1a1008;background:#0000}.rib .past{background:#1a100866}.rib .on{background:#1a1008;margin-right:-10px;border-radius:5px 0 0 5px}
+.art{padding:12px}.art svg{border-radius:7px}
+.next{width:94%;margin:0 auto;background:var(--k);color:#1a1008;border-radius:0 0 12px 12px;padding:16px 16px 10px;font:900 18px/1.2 var(--ttl);box-shadow:inset -3px -3px 0 #0003;display:flex;justify-content:space-between;gap:10px}
+.play{display:inline-block;border-radius:50%;aspect-ratio:1;background:radial-gradient(circle,var(--deep) 0 8%,#e4e7ec 8.6% 17%,#a9afba 17.6% 18.4%,transparent 19%),conic-gradient(from 20deg,#c9ced6 0 6%,#ffc9d3 9%,#ffe9a8 12%,#b9f2cf 15%,#a9d8ff 18%,#d9c4ff 21%,#c9ced6 25% 56%,#ffc9d3 59%,#ffe9a8 62%,#b9f2cf 65%,#a9d8ff 68%,#d9c4ff 71%,#c9ced6 75%)}
+.set .play{width:30px;vertical-align:-5px;margin-right:8px;--deep:#1a1008}
+@media(prefers-reduced-motion:no-preference){.flip{animation:f .3s ease-out}@keyframes f{from{transform:translateY(70px) scale(.94)}to{transform:none}}}
+.name{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}.name>b{font:900 clamp(60px,17vw,92px)/.9 var(--ttl);color:var(--key)}
+.name h3{font:900 clamp(31px,8.8vw,52px)/1.03 var(--ttl);text-wrap:balance}.meta{color:var(--soft);font-size:17px}.meta b{color:var(--ink)}
+.book{display:grid;gap:12px;border-top:3px solid var(--key);padding-top:14px}.book q{font:900 23px/1.35 var(--ttl);quotes:none}
+.chords{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font:900 clamp(25px,7vw,38px)/1 var(--ttl)}.chords span{padding:14px 0;text-align:center;border-radius:12px;background:var(--up)}.chords span:first-child{background:var(--ink);color:#15102c}
+.alert{min-height:46px;display:flex;align-items:center;color:var(--soft);font-weight:600}.alert.on{background:#b3141b;color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;font-size:19px}
+.sounds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sounds button{box-shadow:inset 2px 2px 0 #fff3,inset -2px -2px 0 #0003;min-height:78px;text-align:left;font-size:19px}.sounds small{display:block;font-size:15px}
+.set{display:grid;gap:6px}.set button{width:92%;display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;text-align:left;padding:0 14px 0 0;overflow:hidden;background:var(--k);color:#1a1008;font-size:16px;font-weight:700;box-shadow:inset -3px -3px 0 #0003;border-radius:9px;min-height:62px}
+.set button>b{font:900 21px/1.15 var(--ttl)}.set .now{width:100%;min-height:86px;outline:4px solid var(--ink);grid-template-columns:86px 1fr auto}.set .now>b{color:#1a1008;font-size:26px}
+.pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}.pick button{padding:0;overflow:hidden;font-size:13px;background:none;min-height:0;color:var(--soft);border-radius:12px}.pick button>i{display:block;aspect-ratio:1;border-radius:12px;overflow:hidden;margin-bottom:5px;border:4px solid transparent}.pick [aria-pressed=true]{color:var(--ink);font-weight:800}.pick [aria-pressed=true]>i{border-color:var(--ink)}
+.chain{display:grid;grid-template-columns:repeat(5,1fr);align-items:start}.chain button{background:none;padding:4px 0;font-size:14px;position:relative;color:var(--ink)}.chain i{display:block;width:100%;height:58px;margin:0 auto 6px;border-radius:0;border-left:3px solid var(--bg);background:linear-gradient(160deg,#fff5,#fff0 45%),color-mix(in srgb,var(--key) 52%,var(--deep))}.chain button:first-child i{border-radius:14px 0 0 14px;border-left:0}.chain button:last-child i{border-radius:0 14px 14px 0}
+.chain [aria-pressed=true]{color:var(--key)}.chain [aria-pressed=true] i{background:linear-gradient(160deg,#fff8,#fff0 45%),var(--key);box-shadow:inset 0 -7px 0 var(--ink)}.chain .off i{background:repeating-linear-gradient(135deg,var(--up) 0 5px,var(--deep) 5px 11px)}
+.win{margin-top:16px;padding:16px;border-radius:9px;display:grid;gap:12px;background:var(--up)}.win h3{font:900 21px/1.2 var(--ttl)}
+.g{display:grid;grid-template-columns:86px 1fr 50px;gap:10px;align-items:center;font-weight:600}.g u{height:14px;border-radius:12px;background:var(--deep);overflow:hidden}.g u:before{content:"";display:block;height:100%;width:var(--v);background:var(--key)}.g b{text-align:right}
+.far{aspect-ratio:16/9;max-width:560px;margin-left:0;display:grid;grid-template-columns:44% 1fr;gap:5%;align-items:center;padding:4%;border:8px solid #0b0b0d;border-radius:8px;background:var(--bg)}.far strong{display:block;font:900 clamp(25px,7vw,46px)/1.02 var(--ttl)}.far em{display:inline-block;font-style:normal;font-weight:800;font-size:clamp(17px,4.6vw,28px);background:var(--key);color:#1a1008;border-radius:12px;padding:3px 10px;margin-top:8px}
+.boot{display:grid;gap:6px;margin-bottom:16px;max-width:460px;margin-left:0!important}.boot li{border-radius:9px;padding:15px 16px;margin-bottom:6px;font:900 18px/1.2 var(--ttl);background:var(--up);color:var(--soft)}.boot li.ok{background:var(--k);color:#1a1008}.end{display:flex;align-items:center;gap:14px;font-weight:800;min-height:70px}.end .play{width:66px;opacity:.25}.end.ok .play{opacity:1}
+footer{background:var(--deep);padding:22px max(4vw,16px) 40px;color:var(--soft);font-size:15px}footer p{max-width:1040px;margin:auto}
+@media(min-width:760px){.stage{grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}.rules{grid-template-columns:repeat(3,1fr);gap:28px}.pick{max-width:620px;margin-left:0}}
+</style></head><body><nav aria-label="Déclinaisons"><div id="n"></div></nav><main id="m"></main>
+<footer><p>Morceaux, paroles et réglages inventés. Ce sont des fragments : la place des choses à l'écran se décide dans les ateliers UX.</p></footer>
+<script>{
+ // couleur : nom, teinte et saturation du fond, teinte, couleur vive
+const H=[['Tomate','8 58%',8,'#ff8062'],['Miel','30 70%',30,'#ffcb35'],['Menthe','160 58%',160,'#4bd9a0'],['Ciel','206 78%',206,'#5cbcff'],['Lilas','262 48%',262,'#c4a0ff'],['Rose','332 52%',332,'#ff93c4']];
+const A=['Soleil','Vagues','Damier','Éclair','Cercles','Marches'],BASE=['','285 38%',285];
+const S=[{t:'Ouverture',b:96,h:0,a:0},{t:'Le Phare',b:124,h:1,a:4},{t:'Marée basse',b:88,h:2,a:1},{t:'Néon',b:112,h:3,a:3},{t:'Dernier métro',b:140,h:4,a:5}],HOME={t:'Sans morceau',h:5,a:2};
+const P=[['Intro',4,['Am','Am','F','F'],''],['Couplet',8,['Am','F','C','G'],'La lumière nous tient'],['Refrain',8,['F','G','Am','C'],'Tout casse, tout revient'],['Couplet',8,['Am','F','C','G'],'La route est encore longue'],['Refrain',8,['F','G','Am','C'],'Tout casse, tout revient'],['Fin',4,['F','G','Am','Am'],'']];
+const FX=[['Gate','Seuil','−52',34,'Retour','120',45],['Ampli','Gain','6,2',62,'Volume','−3',70],['Fuzz','Grain','7,8',78,'Mélange','60 %',60],['Baffle','Graves','+2',58,'Aigus','−4',35],['Delay','Temps','1/8',40,'Mélange','18 %',18]];
+const M=[['Boîtier',"La couleur reste dans le boîtier et sur ce qui est actif. Le fond ne bouge pas."],['Horizon',"La couleur du boîtier éclaire ce qui l'entoure, puis se fond dans le sombre."],['Tout l\'écran',"Le fond entier prend la couleur du morceau, comme dans le premier essai."]];
+let s=1,part=1,snd=0,fx=1,bad=false,home=false,mode=1,boot=3,uid=0,flip=false;
+const $=q=>document.querySelector(q),cur=()=>home?HOME:S[s],names=()=>home?['Direct','Clair','Velours']:['Clair','Fuzz','Velours'];
+function art(o){const c=H[o.h][3],w='#fff6e0',k=`hsl(${H[o.h][1]} 13%)`;
+ const m=[`<circle cx="100" cy="128" r="50" fill="${w}"/>${[...Array(9)].map((_,i)=>`<path transform="rotate(${-90+i*22.5} 100 128)" d="M92 64L100 ${i%2?30:10}L108 64Z" fill="${w}"/>`).join('')}<path d="M0 128H200V200H0Z" fill="${k}"/><path d="M50 148H150M66 166H134M82 184H118" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`,
+ [0,1,2,3].map(n=>{const y=52+n*38;return `<path d="M0 ${y}Q25 ${y-30} 50 ${y}T100 ${y}T150 ${y}T200 ${y}V200H0Z" fill="${[w,k,c,k][n]}"/>`}).join(''),
+ [...Array(16)].map((_,i)=>{const x=i%4,y=i>>2;return (x+y)%2?`<rect x="${x*50}" y="${y*50}" width="50.5" height="50.5" fill="${y>1?w:k}"/>`:''}).join('')+`<circle cx="100" cy="100" r="44" fill="${c}"/><circle cx="100" cy="100" r="28" fill="${w}"/>`,
+ `<path d="M0 0H200L0 200Z" fill="${k}"/><path d="M122 8L38 112H88L70 192L164 78H112Z" fill="${w}"/>`,
+ [88,68,48,28].map((q,i)=>`<circle cx="100" cy="100" r="${q}" fill="${[k,w,c,k][i]}"/>`).join('')+`<path d="M100 100L200 58V142Z" fill="${w}"/><circle cx="100" cy="100" r="13" fill="${w}"/>`,
+ [0,1,2,3].map(n=>`<rect x="${n*50}" y="${150-n*42}" width="50.5" height="${50+n*42}" fill="${n%2?w:k}"/>`).join('')+`<circle cx="46" cy="58" r="27" fill="${w}"/>`][o.a];
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="Boîtier : ${A[o.a]}, ${H[o.h][0]}"><rect width="200" height="200" fill="${c}"/>${m}</svg>`}
+function draw(){const c=cur(),h=H[c.h],B=document.body.style,b=mode==2?h:BASE,p=P[part],nx=P[part+1];uid=0;const old=B.getPropertyValue('--g');document.body.className=(old&&old!=b[1]?'tint ':'')+(flip?'song':'');if(old){B.setProperty('--pb',`hsl(${old} 17%)`);B.setProperty('--pd',`hsl(${old} 10%)`)}B.setProperty('--z',h[1]);B.setProperty('--g',b[1]);B.setProperty('--g1',b[2]);B.setProperty('--key',h[3]);const F=FX[fx];
+$('#n').innerHTML=M.map((x,i)=>`<button data-v="${i}" aria-pressed="${i==mode}">${x[0]}</button>`).join('');
+$('#m').innerHTML=`<section><h1>Le concert est une pile, et le morceau joué est dessus</h1><p class="lead"><b>${M[mode][0]}.</b> ${M[mode][1]} Change de déclinaison en haut, puis de morceau. <a href="https://claude.ai/artifact/VtMhHhW8aM1PTQ5ZshLSiM" style="color:inherit;font-weight:600">Comparer avec les ciels</a></p></section>
+<section class="alt${mode==1?' hz':''}"><h2>Ce qui joue</h2><p class="say">La tranche, à gauche, se remplit de haut en bas avec les parties du morceau. Dessous, le boîtier suivant attend. Fais avancer.</p>
+<div class="stage"><div class="pile"><div class="case${flip?' flip':''}"><div class="rib" role="img" aria-label="Avancement : partie ${home?0:part+1} sur 6" style="grid-template-rows:${home?'1fr':P.map(x=>x[1]+'fr').join(' ')}">${home?'<i></i>':P.map((x,k)=>`<i class="${k==part?'on':k<part?'past':''}"></i>`).join('')}</div><div class="art">${art(c)}</div></div>${!home&&s<4?`<div class="next" style="--k:${H[S[s+1].h][3]}"><span>${s+2} ${S[s+1].t}</span><span>▲</span></div>`:''}</div>
+<div style="display:grid;gap:14px"><div class="name">${home?'':`<b>${s+1}</b>`}<div><h3>${c.t}</h3><p class="meta">${home?'À la maison, trois sons au choix':`${c.b} · ${s<4?'ensuite <b>'+S[s+1].t+'</b>':'dernier morceau'}`}</p></div></div>
+${home?'':`<div class="book"><p class="meta"><b>${p[0]}</b> · ${nx?nx[0].toLowerCase()+' dans '+p[1]+' mesures':'fin dans '+p[1]+' mesures'}</p><div class="chords">${p[2].map(x=>`<span>${x}</span>`).join('')}</div><q>${p[3]||'&nbsp;'}</q></div>`}
+<div class="alert${bad?' on':''}" role="status">${bad?'✕ Entrée saturée':'Tout va bien'}</div><div class="sounds">${names().map((n,i)=>`<button data-snd="${i}" aria-pressed="${i==snd}"><small>${i+1}${i==snd?' ♪':''}</small>${n}</button>`).join('')}</div></div></div>
+<div class="row" style="margin-top:18px"><button class="main" data-go>${home?'Retour au concert':part<5?'Avancer':'Morceau suivant'}</button><button data-bad aria-pressed="${bad}">Alerte</button><button data-home aria-pressed="${home}">Sans morceau</button></div></section>
+<section><h2>Changer sans faire fuir</h2><p class="say">Trois règles, les mêmes dans les trois déclinaisons.</p><ul class="rules"><li><b>La couleur a une cause</b>Le boîtier monte de la pile, puis la couleur suit. Un simple changement de son ne change jamais la couleur.</li><li><b>L'essentiel ne bouge pas</b>Les places, le texte clair et l'alerte rouge restent identiques d'un morceau à l'autre.</li><li><b>Tu choisis la dose</b>namfoop commence en Horizon. Tu montes ou tu baisses quand tu veux.</li></ul></section>
+<section class="alt"><h2>Le concert</h2><p class="say">Tout le concert d'un coup d'œil. Le boîtier joué sort de la pile, avec le disque. Touche un morceau.</p><ol class="set">${S.map((x,i)=>{const n=!home&&i==s;return `<li><button data-s="${i}" class="${n?'now':''}" ${n?'aria-current="true"':''} style="--k:${H[x.h][3]};">${art(x)}<b>${n?'<span class="play"></span>':''}${i+1} ${x.t}</b><span>${x.b}</span></button></li>`}).join('')}</ol></section>
+<section><h2>Un boîtier à toi</h2><p class="say">namfoop choisit une couleur et un motif pour chaque morceau. Tu gardes, tu changes, ou tu mets ton image, comme on changeait la coque de son téléphone.</p>
+<div class="pick">${H.map((x,i)=>`<button data-h="${i}" aria-pressed="${i==c.h}"><i>${art({...c,h:i})}</i>${x[0]}</button>`).join('')}</div><div class="pick">${A.map((x,i)=>`<button data-a="${i}" aria-pressed="${i==c.a}"><i>${art({...c,a:i})}</i>${x}</button>`).join('')}</div><div class="row"><button data-rnd>Au hasard</button></div></section>
+<section class="alt"><h2>La chaîne d'effets</h2><p class="say">Des modules emboîtés, tous à la couleur du morceau. Le module rayé est un effet coupé : passe du Clair au Fuzz pour l'allumer.</p><div class="chain">${FX.map((f,k)=>{const off=k==2&&snd!=1;return `<button data-fx="${k}" class="${off?'off':''}" aria-pressed="${k==fx}"><i></i>${f[0]}${off?'<br>coupé':''}</button>`}).join('')}</div><div class="win"><h3>${F[0]}</h3>${[[1,2,3],[4,5,6]].map(q=>`<div class="g"><span>${F[q[0]]}</span><u style="--v:${F[q[2]]}%"></u><b>${F[q[1]]}</b></div>`).join('')}</div></section>
+<section><h2>Vu de loin</h2><p class="say">Téléphone tenu à 40 cm : à peu près un écran de 15 pouces à 2 mètres.</p><div class="far${mode==1?' hz':''}"><div>${art(c)}</div><div><strong>${c.t}</strong><em>${snd+1} ${names()[snd]}</em></div></div></section>
+<section class="alt"><h2>Au lancement</h2><p class="say">La pile se monte : un boîtier s'allume quand une chose est vraiment prête.</p><div class="boot"><ul>${['Carte son trouvée','Pédalier branché','Setlist chargée'].map((x,k)=>`<li class="${boot>k?'ok':''}" style="--k:${H[[0,1,2][k]][3]}">${boot>k?'●':'○'} ${x}</li>`).join('')}</ul><div class="end${boot>2?' ok':''}"><span class="play"></span>${boot>2?'Prêt à jouer':'Un instant'}</div></div><div class="row"><button data-boot>Relancer</button></div></section>`;flip=false}
+let tm;document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset,k=Object.keys(q)[0],v=q[k],c=cur();
+const song=i=>{s=i;home=false;part=0;snd=0;flip=true};
+({snd(){snd=+v},s(){song(+v)},fx(){fx=+v},bad(){bad=!bad},home(){home=!home;snd=0;flip=true},v(){mode=+v},h(){c.h=+v},a(){c.a=+v},
+go(){if(home){home=false;flip=true}else if(part<5){part++;if(P[part][0]=='Refrain')snd=1;else snd=0}else song((s+1)%5)},
+rnd(){const f=n=>Math.floor(Math.random()*n),o=c.h+','+c.a;do{c.h=f(6);c.a=f(6)}while(c.h+','+c.a==o)},
+boot(){clearInterval(tm);boot=0;tm=setInterval(()=>{boot++;draw();if(boot>2)clearInterval(tm)},600)}})[k]?.();
+draw();document.querySelector(`[data-${k}${v?`="${v}"`:''}]`)?.focus({preventScroll:true})});
+draw();
+}</script></body></html>
