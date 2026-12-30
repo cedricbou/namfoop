@@ -167,53 +167,34 @@ suit les accords. Mêmes appareils que l'essai des contextes.
 - **À faire debout, au pied, la basse en main**, au moins les situations 1 à 4, avant de figer cet écran.
 - Biais : le morceau est le même partout, la troisième vue profite des deux premières.
 
-## 4. Le mix : lui garder sa place
+## 4. Les fonctions d'après la refonte : leur garder la place
 
-**Retenu par l'utilisateur** : le mix aura sa place, sans doute un sixième contexte, mais il ne se conçoit pas
-dans ce chantier. Il viendra après la refonte, comme une nouveauté, ou avec l'atelier de la configuration si
-cela s'y prête : `namfoop setup` en couvre déjà une petite part, le rôle des entrées et des sorties. D'ici là,
-chaque étape vérifie qu'elle ne lui ferme pas la porte.
+**Retenu par l'utilisateur** : le mix, le retour, la pédale d'expression et le looper ne se conçoivent pas dans
+ce chantier. Chaque étape vérifie seulement qu'elle ne leur ferme pas la porte. Le mix viendra après la
+refonte, ou avec l'atelier de la configuration si cela s'y prête : `namfoop setup` en couvre déjà une petite
+part, le rôle des entrées et des sorties.
 
-L'usage : namfoop reçoit des sources et les mélange vers ses sorties. Le cas principal est **« plus de moi »**
-(*more me*) : le mix de la console entre dans la carte, le musicien y ajoute sa basse, et l'ensemble part dans
-son retour. Viennent ensuite les micros d'ambiance, un traitement propre au retour, la stéréo.
+**La liste à vérifier vit dans les pré-études**, page « Ce que la refonte doit prévoir », sur la branche
+`claude/jolly-hamilton-1z1252` (`git show origin/claude/jolly-hamilton-1z1252:docs/etudes/ux.md`). Elle se lit
+avant chaque sous-étape, et chaque ligne y porte son statut : « posé » est décidé, « étudié » n'est que
+recommandé. Ce dossier appartient aux pré-études : on n'y écrit pas d'ici.
 
-namfoop joue un instrument à la fois, et l'on passe de l'un à l'autre comme aujourd'hui. Les autres entrées se
-mélangent, sans chaîne d'effets ; leurs réglages se choisiront le moment venu.
+### Ce que cela change à nos écrans
 
-### Ce qui tient sans rien changer
-
-| Besoin | Mécanisme existant |
+| Où | À prévoir |
 |---|---|
-| doser une source dans une sortie | une place et un nombre ; − +, OK, Annuler |
-| ajouter l'ambiance, le clic, un micro | une ligne de plus dans la sortie |
-| corriger mon seul retour | l'EQ de cette sortie ; sa portée se lit : « mon retour » |
-| « plus de moi » en jouant | une ligne du menu de Jouer, « Volume de ma basse (AUX) » |
-| changer de son ou de morceau | le mix appartient à la sortie : il ne bouge pas |
+| **Les onglets** | un sixième, **Mix**, entre sans déplacer les autres : une page par sortie, une ligne par source |
+| **Jouer, les états** | l'EQ, le vumètre ou l'alerte **nomme sa sortie** ; la ligne pourra dire ce que tient la pédale, si « Moi devant » agit, si une boucle tourne, sans prendre la place d'une alerte |
+| **Jouer, le menu** | « Volume de ma basse (AUX) » y a sa place ; l'accordeur dit que la basse seule est coupée |
+| **« Modifié »** | l'écran dit lequel est modifié, le preset ou le mix ; tous deux s'enregistrent avec les mêmes gestes |
+| **Presets** | la chaîne peut être stéréo : place pour une marque mono, stéréo ou « × 2 » sur un bloc |
+| **Réglages** | quelle prise est quoi, seule ou en paire, dans un [branchement](2-objets.md) ; l'instrument peut occuper deux prises |
+| **Entrées et sorties** | une tranche fixe chacune : coupe-bas, EQ, compresseur, et gate en entrée. Ce n'est pas une chaîne |
+| **Les switchs** | une page peut les prendre et y supprimer les maintiens, pour que l'appui parte aussitôt |
 
-### Ce qui manque
+Un instrument à la fois, et l'on passe de l'un à l'autre comme aujourd'hui.
 
-- **Un objet : la source** (*source*). Le mix de la console, un micro d'ambiance.
-- **Un endroit pour bâtir le mix.** Proposition : un sixième contexte, **Mix** (*Mix*), avec une page par
-  sortie et une ligne par source. Réglages garde le branchement : quelle prise est quoi. Mix garde le dosage.
-- **La stéréo** : une source ou une sortie peut être une paire. L'écran ne doit pas supposer le contraire.
+### Ce que l'essai de Jouer ne montre pas encore
 
-### Ce qu'il faudra garantir
-
-- **S'accorder coupe ma basse, pas le groupe** dans mes oreilles.
-- **Ma basse en double** : si le mix de la console la contient déjà, les deux copies arrivent décalées et le son
-  peut se creuser **[supposé, à mesurer]**. Le plus sûr est de demander au sondier un mix sans elle.
-- **Si namfoop s'arrête, le retour s'arrête.** Il faut une parade, et un plafond de niveau pour les oreilles.
-
-### Ce que namfoop fait aujourd'hui
-
-Chaque sortie reçoit **une** source (son traité, son direct ou micro), plus le clic. Mélanger plusieurs
-sources avec chacune son niveau est à construire dans le moteur, qui est mono.
-
-### À vérifier à chaque étape
-
-1. Un sixième contexte entre sans rien déplacer : ni les onglets, ni « Aller à », ni les touches.
-2. Une ligne « Volume de ma basse (AUX) » a sa place dans le menu de Jouer.
-3. Une sortie peut recevoir plusieurs sources : aucun écran ne suppose « une sortie, un son ».
-4. Une source ou une sortie peut être une paire stéréo.
-5. Accordeur, coupure et alertes disent ce qu'ils touchent : ma basse, ou toute la sortie.
+« EQ de sortie » et « EQ : PA répète » n'y nomment pas la sortie, et l'accordeur ne dit pas que le reste
+continue. À corriger avec les retours de l'essai.

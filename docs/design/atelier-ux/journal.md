@@ -18,7 +18,7 @@ Ce que les premières étapes ont appris sur la façon de travailler :
 - **Montrer à quoi sert chaque question** pour l'ensemble de l'application, pas pour un détail.
 - **Proposer une réponse par défaut**, trois questions au plus, et des messages lisibles sur un téléphone.
 - **Tester à 390 × 660** : ce qui joue, accords compris, doit rester visible menu ouvert.
-- **Garder la place du mix** : passer la liste du [squelette](4-squelette.md) § 4 à chaque étape, sans le
+- **Garder la place des fonctions à venir** : lire la liste des pré-études avant chaque sous-étape, sans les
   concevoir.
 
 Une seule session à la fois écrit dans ce dossier.
@@ -53,7 +53,8 @@ Une seule session à la fois écrit dans ce dossier.
 | Le morceau n'est pas le centre de toute l'application | créer un son et importer en masse partent d'ailleurs |
 | Cinq contextes, dans cet ordre : Jouer, Presets, Répertoire, Bibliothèque, Réglages | validé après le [prototype](4-contextes.html) ; leur contenu se travaille en 4.3 ; [squelette](4-squelette.md) § 2 |
 | « Aller à » reste dans « Plus… » | au pied, changer de contexte doit être rare ; le tactile apporte le confort ; facile à revoir si l'usage le demande |
-| Le mix aura sa place, sans doute un sixième contexte, mais se conçoit après la refonte, ou avec la configuration si cela s'y prête. D'ici là, **chaque étape vérifie qu'il pourra s'intégrer** | choix de l'utilisateur ; ces fonctions n'existent qu'en partie ; liste à vérifier : [squelette](4-squelette.md) § 4 |
+| Mix, retour, pédale d'expression et looper se conçoivent après la refonte, ou avec la configuration pour le mix. D'ici là, **chaque étape vérifie qu'ils pourront s'intégrer**, avec la liste des pré-études | choix de l'utilisateur ; [squelette](4-squelette.md) § 4 |
+| **Branchement**, *live setup* en anglais : une installation enregistrée pour une carte | mot choisi par l'utilisateur ; [objets](2-objets.md) § 1 |
 | **Un instrument à la fois**, mono, un jour stéréo ; on passe de l'un à l'autre comme aujourd'hui. Les autres entrées se mélangent, sans chaîne d'effets | choix de l'utilisateur, pour ne pas complexifier ; [squelette](4-squelette.md) § 4 |
 
 ## Propositions en attente de l'utilisateur

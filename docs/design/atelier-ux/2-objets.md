@@ -21,9 +21,12 @@ en anglais. On n'invente un mot que s'il n'en existe aucun.
 | | **Morceau** | Song | des sections, un tempo, et les presets à jouer |
 | | **Répertoire** | Repertoire | tous les morceaux d'un groupe, dans sa version à lui |
 | | **Setlist** | Setlist | l'ordre d'un concert, choisi dans le répertoire |
-| **Le branchement** | **Instrument** | Instrument | une basse, une guitare, avec sa calibration sur chaque carte |
+| **Le matériel** | **Instrument** | Instrument | une basse, une guitare, avec sa calibration sur chaque carte |
 | | **Carte son** | Audio interface | ses entrées et ses sorties |
 | | **Sortie** | Output | où va le son : façade, retours, in-ears, casque |
+| | **Source** | Source | ce qu'on mélange vers une sortie : ma basse, le mix de la console, un micro, le clic |
+| | **Mix** | Mix | le dosage des sources dans une sortie |
+| | **Branchement** | Live setup | une installation enregistrée pour une carte, avec ses prises, ses paires et son mix : « Maison », « Concert » |
 
 **« Son » n'est pas un objet** : c'est ce qu'on entend. Il reste un mot courant, utile sur scène : « son 1,
 son 2, son 3 » sont les presets du morceau, chacun avec son volume dans ce morceau.
