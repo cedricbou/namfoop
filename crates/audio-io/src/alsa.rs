@@ -298,7 +298,7 @@ impl Drop for AlsaCard {
     }
 }
 
-/// Rouvre une carte débranchée, par son nom : elle doit retrouver la forme qu'elle avait, celle
+/// Rouvre une carte débranchée ou bloquée, par son nom : elle doit retrouver la forme qu'elle avait, celle
 /// pour laquelle le routage a été vérifié. PipeWire a pu la reprendre en la voyant revenir.
 fn reopen(
     device: &str,
@@ -317,7 +317,7 @@ fn reopen(
     if pcms.shape() != shape {
         bail!("{device} revient avec d'autres réglages : {:?} au lieu de {shape:?}", pcms.shape());
     }
-    // la carte a oublié ses réglages en perdant son alimentation
+    // une carte qui a perdu son alimentation a oublié ses réglages
     apply_mixer(device, capture_device, cfg);
     Ok(AlsaCard::new(pcms))
 }

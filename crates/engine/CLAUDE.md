@@ -20,7 +20,7 @@ valeurs par défaut, cas `None`, garanties temps réel) : c'est là qu'on lit l'
   vit ici parce qu'il remplit ce réglage : recopié chez chaque appelant, il dérive en silence.
   `Engine::start(EngineConfig, chaîne)` et la session — `send_chain`,
   `take_chain_sender()` (envoi depuis un autre thread), `take_input_tap()` (file `rtrb` de l'entrée
-  basse brute), `meters()`, `xruns()`, `card_gone()` (carte débranchée : la session continue sur du silence), `describe()` ; la carte est rendue au drop. `limiter_meter`
+  basse brute), `meters()`, `xruns()`, `card_gone()` (carte débranchée ou bloquée : la session continue sur du silence), `card_loss()` (pourquoi), `describe()` ; la carte est rendue au drop. `limiter_meter`
   n'a de sens que si le **même** `Arc<AtomicU32>` est donné à la chaîne (`LimiterSpec::meter`).
 - `raw.rs` : `raw::start(settings, callback, quiet)`, **réservé aux outils de mesure et de
   configuration** (`setup`, `latency`) ; tout le reste passe par `Engine`, et `check-arch.sh`

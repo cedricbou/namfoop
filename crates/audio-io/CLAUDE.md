@@ -11,13 +11,13 @@ binaire (`crates/namfoop/src/cli_audio.rs`), qui produit un `Settings`. Erreurs 
 
 **Fichiers.** `lib.rs` (traits `Io`, `Processor`, `Stream`, `VecIo`, `Stats`, `Settings`, `start`,
 `start_with`), `session.rs` (**la boucle audio, commune aux deux backends** : trait `Card`, xrun,
-carte débranchée ; `session/tests.rs` la met devant une carte qui flanche), `alsa.rs` (capture puis playback, **non liés** — voir les faits mesurés —,
+carte débranchée, carte bloquée ; `session/tests.rs` la met devant une carte qui flanche), `alsa.rs` (capture puis playback, **non liés** — voir les faits mesurés —,
 `--capture-device` séparé, `alsa/mixer.rs` : contrôles `Settings.mixer` réglés à l'ouverture,
 avertissement si absents, sonde `cards` / `probe_channels` / `proc_usb_channels`, profil
 PipeWire mis à « off » puis restauré, y compris sur panic ; **aucun device par défaut** — pas
 de carte configurée, ou carte absente (`ENODEV` / `ENOENT`), rend `no_card_message` : les cartes vues et la marche à suivre, et jamais une carte choisie à la place de
 l'utilisateur), `sim.rs` (basse synthétique sur l'entrée 1, bruit sur la 2 ; `4x6,arrache=BLOCS:ESSAIS` arrache
-son câble), `rt.rs` (SCHED_FIFO 80, RLIMIT_RTTIME, dénormaux, `setup_audio_thread` : cœur `Settings.cpu`
+son câble, `4x6,bloque=BLOCS:ESSAIS` la fige sans la débrancher), `rt.rs` (SCHED_FIFO 80, RLIMIT_RTTIME, dénormaux, `setup_audio_thread` : cœur `Settings.cpu`
 et pile préchargée, appelé au démarrage des threads ALSA et sim). Le flush-to-zero a un bloc
 **d'assembleur aarch64** qu'aucune compilation x86 ne regarde : `scripts/check-aarch64.sh` le
 compile (en `cargo build`, un `cargo check` ne validant pas le contenu d'un `asm!`).
@@ -41,18 +41,40 @@ xrun apparent, veut dire que le descripteur est mort pour de bon. Ce qu'il faut 
   PipeWire l'a reprise, repose les contrôles du mixer, et refuse une carte dont la fréquence, la
   période, le buffer ou les canaux ont changé : le routage a été vérifié pour ceux du démarrage ;
 - **le `Processor` continue de tourner sur du silence**, au rythme de la période : changer de chaîne
-  passe par lui, et rien ne doit se bloquer faute de carte. `Stats::card_gone` le dit à l'écran ;
+  passe par lui, et rien ne doit se bloquer faute de carte. `Stats::card_gone` le dit à l'écran, et
+  `Stats::card_loss` dit pourquoi ;
 - **le fil audio dort à chaque tour**, même si le traitement dépasse la période : aucune carte ne le
   cadence, et en `SCHED_FIFO` il confisquerait son cœur ou se ferait tuer par `RLIMIT_RTTIME` ;
 - **l'arrêt n'attend pas la carte** : il interrompt l'attente entre deux essais. Un essai en cours,
   lui, va à son terme, et ne dure que parce que chaque appel à `pactl` est borné (`command.rs`,
   `PACTL_LIMIT`) : ne jamais lancer une commande du système sans ce délai sur ce chemin ;
-- **une mesure ne conclut rien si `Stats::was_unplugged`** : ce drapeau reste levé après le retour de
+- **une mesure ne conclut rien si `Stats::was_lost`** : la première perte reste connue après le retour de
   la carte, car la prise est trouée de silence. `calibrate`, `latency` et le test des buffers de
   `setup` le lisent.
 
 La carte simulée et `session/tests.rs` couvrent la boucle ; ce que le noyau rend à l'arrachement
 d'une vraie carte n'est vérifié par aucun test.
+
+## Carte bloquée, encore branchée
+
+Toute autre erreur que `ENODEV` redémarre les flux de la même carte. Si `BLOCKED_AFTER` passe depuis la
+première sans qu'une période soit jouée, la carte part au fil `namfoop-carte`, comme une carte
+débranchée. Ce qu'il faut tenir :
+
+- **une machine trop lente ne fait jamais rouvrir la carte** : une période lue dont l'écriture rend
+  `EPIPE` prouve que la carte vit, et remet le délai à zéro. Toute autre erreur d'écriture compte. Une
+  sortie seule en `EPIPE` sans fin, entrée vivante, passe donc pour un traitement lent ;
+- **une période jouée ne coûte rien de plus** : l'horloge n'est lue que sur une erreur ;
+- **avant le verdict, la séquence d'appels est celle d'un xrun** : rien ne la change au démarrage ni
+  après un craquement isolé, et le `Processor` ne tourne pas, pour qu'une mesure ne se remplisse pas
+  de silence avant d'apprendre la perte ;
+- **une carte rouverte est à l'essai jusqu'à sa première période** : `card_gone` reste vrai, le
+  `Processor` tourne entre deux redémarrages, aucun craquement ne se compte, et le même délai la
+  renvoie à la réouverture ;
+- **un appel bloqué dans le noyau ne s'interrompt pas de l'extérieur** : lecture, écriture ou
+  fermeture, le verdict et l'arrêt attendent qu'il revienne. Le délai est celui du pilote et du noyau.
+
+Ce que rend une vraie carte figée n'est vérifié par aucun test.
 
 ## Faits mesurés
 

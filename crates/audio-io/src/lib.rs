@@ -15,7 +15,7 @@ mod session;
 pub mod sim;
 
 pub use error::{Error, Result};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
 use std::sync::Arc;
 
 /// Accès aux buffers d'un cycle audio. Canaux numérotés à partir de 0.
@@ -119,14 +119,40 @@ impl Default for Settings {
     }
 }
 
+/// Pourquoi la carte ne joue pas.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum CardLoss {
+    /// Le système ne la voit plus.
+    Unplugged = 1,
+    /// Elle est encore branchée, mais ne livre ou ne prend plus aucune période.
+    Blocked = 2,
+}
+
+impl CardLoss {
+    fn from_u8(v: u8) -> Option<Self> {
+        [Self::Unplugged, Self::Blocked].into_iter().find(|l| *l as u8 == v)
+    }
+}
+
+/// S'accorde avec « carte son » : « débranchée », « bloquée ».
+impl std::fmt::Display for CardLoss {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Unplugged => "débranchée",
+            Self::Blocked => "bloquée",
+        })
+    }
+}
+
 /// Infos partagées entre le thread audio et le reste de l'appli.
 #[derive(Default)]
 pub struct Stats {
     pub xruns: AtomicU64,
-    /// La carte est débranchée, et rien ne s'entend (voir [`Stats::card_gone`]).
-    pub(crate) gone: AtomicBool,
-    /// La carte a été débranchée au moins une fois (voir [`Stats::was_unplugged`]).
-    pub(crate) unplugged: AtomicBool,
+    /// Un [`CardLoss`], ou 0 quand la carte joue (voir [`Stats::card_loss`]).
+    loss: AtomicU8,
+    /// Le premier [`CardLoss`] depuis l'ouverture, ou 0 (voir [`Stats::was_lost`]).
+    first_loss: AtomicU8,
 }
 
 impl Stats {
@@ -134,16 +160,38 @@ impl Stats {
         self.xruns.load(Ordering::Relaxed)
     }
 
-    /// La carte a été débranchée en cours de route. Le flux continue sur du silence et redevient
-    /// sonore tout seul quand elle revient.
+    /// La carte ne joue pas, et namfoop attend de la rouvrir : débranchée ou bloquée. Le flux
+    /// continue sur du silence et redevient sonore tout seul quand elle revient.
     pub fn card_gone(&self) -> bool {
-        self.gone.load(Ordering::Relaxed)
+        self.card_loss().is_some()
     }
 
-    /// La carte a été débranchée depuis l'ouverture, **même si elle est revenue**. Ce qu'on a
+    /// Pourquoi la carte ne joue pas ; `None` quand elle joue. Une carte bloquée qui disparaît
+    /// pendant l'attente devient débranchée.
+    pub fn card_loss(&self) -> Option<CardLoss> {
+        CardLoss::from_u8(self.loss.load(Ordering::Relaxed))
+    }
+
+    /// La première perte de la carte depuis l'ouverture, **même si elle est revenue**. Ce qu'on a
     /// mesuré entre-temps contient du silence : une mesure ne conclut rien dans ce cas.
-    pub fn was_unplugged(&self) -> bool {
-        self.unplugged.load(Ordering::Relaxed)
+    pub fn was_lost(&self) -> Option<CardLoss> {
+        CardLoss::from_u8(self.first_loss.load(Ordering::Relaxed))
+    }
+
+    /// Note la perte, et rend la précédente si la carte manquait déjà.
+    pub(crate) fn lose(&self, why: CardLoss) -> Option<CardLoss> {
+        let _ = self.first_loss.compare_exchange(0, why as u8, Ordering::Relaxed, Ordering::Relaxed);
+        CardLoss::from_u8(self.loss.swap(why as u8, Ordering::Relaxed))
+    }
+
+    /// Une carte bloquée n'est plus là. Sans effet si elle joue de nouveau.
+    pub(crate) fn blocked_card_left(&self) {
+        let (blocked, unplugged) = (CardLoss::Blocked as u8, CardLoss::Unplugged as u8);
+        let _ = self.loss.compare_exchange(blocked, unplugged, Ordering::Relaxed, Ordering::Relaxed);
+    }
+
+    pub(crate) fn card_back(&self) {
+        self.loss.store(0, Ordering::Relaxed);
     }
 }
 

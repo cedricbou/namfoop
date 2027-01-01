@@ -20,6 +20,15 @@ section prend le numéro de version.
 - **Si la carte part pendant la relance**, namfoop attend son retour à l'écran et reprend au même son,
   au lieu de rendre le terminal.
 
+### Corrigé (#594)
+- **Une carte son qui se bloque sans être débranchée est rouverte toute seule** : après une seconde
+  sans rien jouer, l'écran affiche `CARTE BLOQUÉE`, namfoop ferme la carte et la rouvre, et le son
+  revient sur le même son. En attendant, on peut changer de son et quitter. Un craquement isolé, une
+  courte rafale ou une machine trop lente ne la font pas rouvrir.
+- `calibrate`, `latency` et le test des buffers de `setup` refusent de conclure si la carte s'est
+  bloquée pendant la mesure.
+- La carte simulée sait se bloquer (`--device 4x6,bloque=3000:4`), pour l'essayer sans matériel.
+
 ### Corrigé (#572)
 - **`namfoop browse` s'ouvre sans aucun modèle ni aucune IR**, même quand la bibliothèque par défaut
   n'existe pas encore : la basse passe en son direct, on ajoute des effets, on les enregistre dans un

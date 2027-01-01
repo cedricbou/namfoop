@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 
 use crate::amp::AmpArgs;
 use crate::config::LoadedConfig;
-use engine::{Engine, EngineConfig, Routing, MAX_BLOCK};
+use engine::{CardLoss, Engine, EngineConfig, Routing, MAX_BLOCK};
 /// Fondu d'un changement de chaîne (presets à venir ; `run` n'en change pas encore).
 const FADE_MS: f32 = 20.0;
 /// Période de la boucle (ms) : elle doit voir passer l'horloge MIDI, dont un top vaut 20,8 ms à
@@ -141,7 +141,7 @@ pub fn run(
     let mut pitch = dsp::pitch::PitchDetector::new(cfg.rate, tuner_conf.a4);
     let mut smooth = dsp::pitch::Smoother::new();
     let mut last_note: Option<(dsp::pitch::Reading, Instant)> = None;
-    let mut card_gone = false;
+    let mut card_loss = None;
     if keys.is_some() {
         log::info!("{} : accordeur (coupe la basse, micro et clic continuent)", tuner_key.label());
     }
@@ -261,15 +261,20 @@ pub fn run(
         if seconds.is_some_and(|s| start.elapsed().as_secs_f64() >= s) {
             break;
         }
-        // carte débranchée : rien à mesurer ni à accorder, la ligne d'état le dit jusqu'à son retour
-        if card_gone != engine.card_gone() {
-            card_gone = !card_gone;
+        // carte débranchée ou bloquée : rien à mesurer ni à accorder, la ligne d'état le dit jusqu'à son retour
+        if card_loss != engine.card_loss() {
+            card_loss = engine.card_loss();
             clear_status(quiet);
-            if card_gone && !quiet {
-                eprint!("\r  CARTE DÉBRANCHÉE : le son reviendra quand elle sera rebranchée");
+            let what = match card_loss {
+                Some(CardLoss::Unplugged) => "CARTE DÉBRANCHÉE : le son reviendra quand elle sera rebranchée",
+                Some(CardLoss::Blocked) => "CARTE BLOQUÉE : namfoop la rouvre, le son reviendra avec elle",
+                None => "",
+            };
+            if !quiet && !what.is_empty() {
+                eprint!("\r  {what}");
             }
         }
-        if card_gone {
+        if card_loss.is_some() {
             continue;
         }
         // pendant l'accordage, la ligne d'état est l'accordeur, rafraîchie à chaque tour

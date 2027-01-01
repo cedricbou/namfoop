@@ -188,7 +188,7 @@ fn when_everything_leaves_the_normal_the_levels_make_room() {
     assert!(t.ends_with(" LIMITEUR −12,3 dB     CHARGE 104 %     CRAQUEMENTS 123  "), "{t}");
 }
 
-/// **La carte débranchée** se lit à la place des niveaux, qui n'ont plus rien à mesurer, dans les
+/// **La carte débranchée**, ou bloquée, se lit à la place des niveaux, qui n'ont plus rien à mesurer, dans les
 /// trois espaces et sur scène ; rien ne la fait céder, même sur 80 colonnes.
 #[test]
 fn an_unplugged_card_takes_the_place_of_the_levels() {
@@ -197,6 +197,13 @@ fn an_unplugged_card_takes_the_place_of_the_levels() {
     assert_eq!(colors(&buf, " CARTE DÉBRANCHÉE "), (theme::on_accent(), theme::error()));
     let t = text(&buf);
     assert!(t.contains("  le son reviendra avec elle") && !t.contains(" in ") && !t.contains("out"), "{t}");
+
+    let blocked = Status { card_blocked: true, ..st.clone() };
+    for width in [80, 111] {
+        let buf = draw(&blocked, &VIEW, width);
+        assert_eq!(colors(&buf, " CARTE BLOQUÉE "), (theme::on_accent(), theme::error()));
+        assert!(!text(&buf).contains("DÉBRANCHÉE"), "{}", text(&buf));
+    }
 
     let all = Status { limiter: 12.3, load_peak: 1.04, xruns: 123, ..st.clone() };
     let t = text(&draw(&all, &VIEW, 80));
