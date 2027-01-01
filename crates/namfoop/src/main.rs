@@ -283,6 +283,9 @@ fn main() -> Result<()> {
     if std::env::var_os("NAMFOOP_CHECK_ARGS").is_some() {
         return check_args(&cli, &conf);
     }
+    for f in config::damaged(&conf) {
+        library::warn_once(&f.why);
+    }
     // la bibliothèque se choisit ici, une fois, pour toutes les commandes (library_dir)
     let lib = |option: &Option<PathBuf>| library_dir::locate(option.as_deref(), &conf);
     // réglages audio (et profil de carte) : seulement pour les commandes qui ouvrent la carte

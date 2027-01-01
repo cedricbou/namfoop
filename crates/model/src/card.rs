@@ -71,20 +71,15 @@ impl CardProfile {
     }
 
     pub fn load(path: &Path) -> Result<Self> {
-        let text =
-            std::fs::read_to_string(path).map_err(|source| Error::Read { path: path.into(), source })?;
-        toml::from_str(&text).map_err(|source| Error::Parse { path: path.into(), source })
+        crate::error::read(path)
     }
 
-    pub fn save(&self, path: &Path) -> Result<()> {
-        if let Some(d) = path.parent() {
-            std::fs::create_dir_all(d)?;
-        }
-        let text = format!(
+    /// Le texte du fichier. L'écriture sûre est dans `library::save`.
+    pub fn to_text(&self) -> Result<String> {
+        Ok(format!(
             "# Profil de carte namfoop (écrit par `namfoop setup`, modifiable à la main)\n{}",
             toml::to_string_pretty(self)?
-        );
-        std::fs::write(path, text).map_err(|source| Error::Write { path: path.into(), source })
+        ))
     }
 
     /// La carte `card` (identifiant ou nom ALSA) est-elle celle de ce profil ?
@@ -94,24 +89,43 @@ impl CardProfile {
 }
 
 /// Tous les profils connus, triés par identifiant : ceux de `user` (s'il est donné) priment sur
-/// les profils livrés. Un fichier illisible est une erreur (pour ne pas l'ignorer en silence).
+/// les profils livrés. Une faute dans un fichier est une erreur (pour ne pas l'ignorer en silence) ;
+/// un fichier abîmé est laissé de côté, et [`damaged`] le nomme.
 pub fn all_profiles(user: Option<&Path>) -> Result<Vec<(String, CardProfile)>> {
     let mut out: std::collections::BTreeMap<String, CardProfile> = BUILTIN
         .iter()
         .map(|(id, text)| Ok((id.to_string(), CardProfile::parse(id, text)?)))
         .collect::<Result<_>>()?;
     if let Some(dir) = user.filter(|d| d.is_dir()) {
-        let mut files: Vec<PathBuf> = std::fs::read_dir(dir)?
-            .filter_map(|e| e.ok().map(|e| e.path()))
-            .filter(|p| p.extension().is_some_and(|x| x == "toml"))
-            .collect();
-        files.sort();
-        for p in files {
+        for p in files(dir)? {
             let id = p.file_stem().unwrap_or_default().to_string_lossy().to_string();
-            out.insert(id, CardProfile::load(&p)?);
+            match CardProfile::load(&p) {
+                Ok(profile) => drop(out.insert(id, profile)),
+                Err(Error::Damaged { .. }) => {}
+                Err(e) => return Err(e),
+            }
         }
     }
     Ok(out.into_iter().collect())
+}
+
+fn files(dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "toml"))
+        .collect();
+    files.sort();
+    Ok(files)
+}
+
+/// Les profils abîmés de `dir`, que [`all_profiles`] laisse de côté : leur chemin et ce qu'il faut
+/// en dire.
+pub fn damaged(dir: &Path) -> Vec<(PathBuf, String)> {
+    let broken = |p: PathBuf| match CardProfile::load(&p) {
+        Err(e @ Error::Damaged { .. }) => Some((p, e.to_string())),
+        _ => None,
+    };
+    files(dir).unwrap_or_default().into_iter().filter_map(broken).collect()
 }
 
 /// Le profil `id`, ou une erreur qui liste les profils connus (et le dossier de l'utilisateur).
@@ -173,11 +187,24 @@ mod tests {
             ..Default::default()
         };
         p.mixer.push(MixerSetting { control: "Capture".into(), value: "80%".into() });
-        p.save(&d.join("itwo.toml")).unwrap();
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("itwo.toml"), p.to_text().unwrap()).unwrap();
         let all = all_profiles(Some(&d)).unwrap();
         assert_eq!(find(&all, "itwo", &d).unwrap(), p, "relu à l'identique, et prime sur le profil livré");
         let err = find(&all, "hat", &d).unwrap_err().to_string();
         assert!(err.contains("« hat »") && err.contains("itwo"), "{err}");
+        assert!(damaged(&d).is_empty());
+
+        // un profil abîmé est laissé de côté et nommé ; les autres restent, une faute est refusée
+        std::fs::write(d.join("mtk.toml"), "name = \"MT").unwrap();
+        std::fs::write(d.join("vide.toml"), "").unwrap();
+        let ids: Vec<String> = all_profiles(Some(&d)).unwrap().into_iter().map(|(id, _)| id).collect();
+        assert_eq!(ids, ["itwo"]);
+        let names = damaged(&d);
+        assert_eq!(names.len(), 2);
+        assert!(names[0].1.contains("mtk.toml") && names[1].1.contains("vide.toml"), "{names:?}");
+        std::fs::write(d.join("mtk.toml"), "name = = 1\nmatch = \"MTK\"\n").unwrap();
+        assert!(all_profiles(Some(&d)).is_err());
         let _ = std::fs::remove_dir_all(&d);
     }
 }

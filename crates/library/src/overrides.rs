@@ -98,10 +98,7 @@ impl Overrides {
 
     pub fn save(&self, root: &Path) -> Result<()> {
         let p = Self::path(root);
-        let text = self.to_text()?;
-        let tmp = p.with_extension("toml.tmp");
-        std::fs::write(&tmp, text).with_context(|| format!("écriture {}", tmp.display()))?;
-        std::fs::rename(&tmp, &p).with_context(|| format!("écriture {}", p.display()))
+        crate::save::replace::<Overrides>(&p, &self.to_text()?)
     }
 
     pub fn is_empty(&self) -> bool {

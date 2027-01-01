@@ -372,6 +372,14 @@ impl State {
         self.message.say(tone, self.here(Target::Preset), says, self.now);
     }
 
+    /// Les fichiers qui ne se sont pas lus au lancement : l'écran s'ouvre quand même, et les nomme.
+    pub fn opened_with(&mut self, unreadable: Vec<String>) {
+        if !unreadable.is_empty() {
+            let says = Says::Unreadable { names: unreadable };
+            self.message.say(Tone::Error, Target::Screen, &says, self.now);
+        }
+    }
+
     /// Un brouillon que « Enregistrer tout » n'a pas pu écrire : la ligne le nomme, et l'éclat
     /// se pose sur le nom du preset s'il est celui qu'on joue, sur le tour de l'écran sinon.
     pub fn draft_not_saved(&mut self, path: &std::path::Path, name: &str) {

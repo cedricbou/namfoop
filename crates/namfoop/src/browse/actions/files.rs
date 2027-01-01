@@ -51,7 +51,7 @@ pub(super) fn save_meta(ctx: &mut Ctx, edits: &[(usize, ModelMeta)]) -> Result<F
 pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
     let lib = Library::scan(ctx.library);
     let file = lib.preset_path(name);
-    match ctx.st.to_preset(name).save(&file) {
+    match library::save::preset(&ctx.st.to_preset(name), &file) {
         Ok(()) => {
             log::info!("preset « {name} » enregistré : {}", file.display());
             ctx.st.mark_preset_saved(name.to_string(), file);
@@ -86,7 +86,7 @@ pub(super) fn save_preset(ctx: &mut Ctx, name: &str) -> Result<Flow> {
 /// sans un nom : la saisie s'ouvre, et l'on quitte une fois qu'elle est écrite.
 pub(super) fn save_all_then_quit(ctx: &mut Ctx) -> Result<Flow> {
     for (path, spec) in ctx.st.draft_specs() {
-        if let Err(e) = spec.save(&path) {
+        if let Err(e) = library::save::preset(&spec, &path) {
             log::error!("preset « {} » non enregistré dans {} : {e:#}", spec.name, path.display());
             // la ligne nomme le preset : ce n'est pas forcément celui qu'on joue
             ctx.st.draft_not_saved(&path, &spec.name);
@@ -115,7 +115,7 @@ pub(super) fn save_all_then_quit(ctx: &mut Ctx) -> Result<Flow> {
 /// finale pourra citer — tant que c'est encore ce mélange qu'on écoute.
 pub(super) fn save_blend(ctx: &mut Ctx, name: &str) -> Result<Flow> {
     let file = ctx.library.join("cabs").join(format!("{}.cab.toml", name.replace(['/', '\\'], "-")));
-    blend_spec(name, ctx.st, false).save(&file)?;
+    library::save::blend(&blend_spec(name, ctx.st, false), &file)?;
     let lib = Library::scan(ctx.library);
     let id = lib.by_path(&file).map(|e| e.id.clone()).unwrap_or_default();
     let rel = lib.relative(&file);
@@ -169,7 +169,7 @@ pub(super) fn blend_spec(name: &str, s: &State, absolute: bool) -> dsp::blend::B
 }
 
 /// La banque : les presets de `library/presets/`, chargés pour que la bascule ne lise plus de
-/// fichier. Un preset illisible est signalé et listé grisé par l'état.
+/// fichier. Un preset illisible n'y est pas : il est nommé au journal, et à l'écran à l'ouverture.
 pub(in crate::browse) fn scan_presets(
     library: &std::path::Path,
 ) -> Vec<(String, String, PathBuf, dsp::preset::PresetSpec)> {
@@ -178,7 +178,7 @@ pub(in crate::browse) fn scan_presets(
     for e in lib.of_kind(Kind::Preset) {
         match lib.preset(&e.path) {
             Ok(spec) => out.push((e.id.clone(), e.stem.clone(), e.path.clone(), spec)),
-            Err(err) => log::warn!("preset {} ignoré : {err:#}", e.rel),
+            Err(err) => library::warn_once(&err.to_string()),
         }
     }
     out

@@ -5,8 +5,9 @@ chaîne, changement de chaîne à chaud, analyses hors ligne.
 
 **Interdit** (`scripts/check-arch.sh`) : `alsa`, `clap`, `ratatui`, `libc`, `namfoop`, `audio-io`,
 `engine`, **`model`** — c'est ce dernier qui rend vraie la phrase « `dsp` ne connaît pas la
-config » : le type `Config` est inaccessible d'ici. En revanche `dsp` **lit et écrit** ses propres
-formats (`preset/mod.rs`, `blend.rs`), et un `grep` de `check-arch.sh` vérifie qu'il ne crée
+config » : le type `Config` est inaccessible d'ici. En revanche `dsp` **lit** ses propres
+formats et en rend le texte (`to_text` dans `preset/mod.rs`, `blend.rs` ; c'est `library::save` qui
+les écrit), et un `grep` de `check-arch.sh` vérifie qu'il ne crée
 **aucun thread** : c'est à l'appelant de décider où le DSP tourne.
 
 Le rustdoc de cette crate porte les contrats détaillés (unités, valeurs par défaut, cas `None`,
@@ -24,7 +25,8 @@ défaut, cas limites — est dans le rustdoc.
   tempo est unique et partagée, donc sans ça un delay en `1/8` à 60 BPM s'accélérerait au tempo du
   preset suivant), mais pas ses **niveaux** ; `reset()` lève le gel.
 - `nam.rs` le modèle (FFI `nam-sys`), `ir.rs` la convolution (fft-convolver), `limiter.rs` le
-  limiteur de sortie, `wav.rs` la lecture et l'écriture WAV.
+  limiteur de sortie, `wav.rs` la lecture et l'écriture WAV
+  (`encode_mono` : les octets, pour l'écriture sûre d'une calibration).
 - `gain.rs` : `Gain` figé, et `LiveGain` qui suit une case `param::Control`. Lecture **une fois par
   bloc**, rampe de `RAMP_MS` = 20 ms comptées en **échantillons**, qui traverse les frontières de
   bloc — jamais une rampe étalée sur le buffer, qui ferait dépendre le son de la taille de bloc. La

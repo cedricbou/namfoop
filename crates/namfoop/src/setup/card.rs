@@ -49,7 +49,7 @@ pub fn save(
     if let Some(old) = set.iter().find(|c| c.of_config && c.profile.device.as_deref() != Some(dev.id)) {
         let p = with_config(old.profile.clone(), &conf.audio, &conf.routing);
         let path = dir.join(format!("{}.toml", old.id));
-        p.save(&path)?;
+        library::save::card(&p, &path)?;
         moved = Some(path);
     }
 
@@ -73,7 +73,7 @@ pub fn save(
     p.mic_in = new.routing.mic_in;
     p.outputs = new.routing.outputs.clone();
     let path = dir.join(format!("{id}.toml"));
-    p.save(&path)?;
+    library::save::card(&p, &path)?;
 
     let preferred = match preferred {
         Some(other) if other != id && !ask(&p.name) => other,
@@ -170,7 +170,7 @@ mod tests {
         assert_eq!(new.trim_db, 0.0, "le reste de la config est celui qu'on lui donne");
 
         // la config écrite, régler la MTK une seconde fois ne touche pas au profil de l'iTwo
-        new.save(&path).unwrap();
+        library::save::config(&new, &path).unwrap();
         let before = std::fs::read(saved.moved.unwrap()).unwrap();
         let conf = LoadedConfig::load(Some(path), false).unwrap();
         let mut again = filled(5);

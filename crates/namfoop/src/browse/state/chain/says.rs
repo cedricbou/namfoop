@@ -29,6 +29,9 @@ pub enum Says {
     NoPresets,
     /// Un preset qui ne se lit pas : `✕ Chill verse illisible · détail dans le journal`.
     PresetUnreadable { name: String },
+    /// À l'ouverture, ce qui ne s'est pas lu, nommé s'il n'y en a qu'un :
+    /// `✕ 3 fichiers illisibles · voir le journal`.
+    Unreadable { names: Vec<String> },
     /// `✓ Preset enregistré`.
     PresetSaved,
     /// `✕ Preset non enregistré · détail dans le journal`.
@@ -61,6 +64,10 @@ impl Message for Says {
             Says::OneSplitLevel => "Un seul niveau de parallèle".into(),
             Says::MaxBranches { max } => format!("{max} branches au maximum"),
             Says::NoPresets => "Aucun preset enregistré".into(),
+            Says::Unreadable { names } if names.len() != 1 => {
+                format!("{} fichiers illisibles · voir le journal", names.len())
+            }
+            Says::Unreadable { names } => Says::PresetUnreadable { name: names[0].clone() }.words(),
             Says::PresetUnreadable { name } => {
                 let tail = " illisible · détail dans le journal";
                 format!("{}{tail}", fit(name, room(tail)))
@@ -128,6 +135,10 @@ mod tests {
                 (Tone::Error, Says::PresetUnreadable { name: "Chill verse".into() }),
                 (Tone::Error, Says::PresetUnreadable { name: long.clone() }),
             ],
+            Says::Unreadable { .. } => vec![
+                (Tone::Error, Says::Unreadable { names: vec![long.clone()] }),
+                (Tone::Error, Says::Unreadable { names: vec![String::new(); 12] }),
+            ],
             Says::PresetSaved => vec![(Tone::Done, Says::PresetSaved)],
             Says::PresetNotSaved => vec![(Tone::Error, Says::PresetNotSaved)],
             Says::DraftNotSaved { .. } => vec![
@@ -146,6 +157,7 @@ mod tests {
             Says::MaxBranches { max: 0 },
             Says::NoPresets,
             Says::PresetUnreadable { name: String::new() },
+            Says::Unreadable { names: vec![] },
             Says::PresetSaved,
             Says::PresetNotSaved,
             Says::DraftNotSaved { name: String::new() },
@@ -168,6 +180,14 @@ mod tests {
         assert_eq!(
             say(Tone::Error, Says::PresetUnreadable { name: "Chill verse".into() }),
             "✕ Chill verse illisible · détail dans le journal"
+        );
+        assert_eq!(
+            say(Tone::Error, Says::Unreadable { names: vec!["bb-735a".into()] }),
+            "✕ bb-735a illisible · détail dans le journal"
+        );
+        assert_eq!(
+            say(Tone::Error, Says::Unreadable { names: vec!["a".into(), "b".into()] }),
+            "✕ 2 fichiers illisibles · voir le journal"
         );
         assert_eq!(say(Tone::Done, Says::PresetSaved), "✓ Preset enregistré");
         assert_eq!(

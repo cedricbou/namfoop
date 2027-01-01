@@ -1442,6 +1442,52 @@ def scenario_instruments(binaire, lignes, colonnes):
             verifier(f.read() == avant, f"{taille} : la config est identique à l'octet après la session")
 
 
+def scenario_fichiers_abimes(binaire):
+    """**Des fichiers abîmés par une coupure** n'empêchent pas de démarrer : la config, un profil de
+    carte, un preset, un set, un instrument et sa mesure. L'écran s'ouvre et le dit, le journal
+    nomme chacun, et la session ne touche à aucun."""
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-abimes-") as tmp:
+        bib = set_de_concert(bibliotheque_jetable(os.path.join(tmp, "library")))
+        os.makedirs(os.path.join(bib, "instruments"))
+        os.makedirs(os.path.join(tmp, "profiles"))
+        with open(os.path.join(bib, "instruments", "bb.toml"), "w", encoding="utf-8") as f:
+            f.write('name = "BB"\nnumber = 1\n\n[calibration.itwo]\ntrim_db = -6.0\nwav = "bb.itwo.wav"\n')
+        abimes = {
+            os.path.join(tmp, "config.toml"): b'trim_db = -6.0\n[audio]\nbackend = "si',
+            os.path.join(tmp, "profiles", "mtk.toml"): b"",
+            os.path.join(bib, "presets", "casse.preset.toml"): b'name = "cas',
+            os.path.join(bib, "sets", "samedi.set.toml"): b"",
+            os.path.join(bib, "instruments", "fretless.toml"): b"\xff\xfe\x00",
+            os.path.join(bib, "instruments", "bb.itwo.wav"): b"",
+        }
+        for chemin, contenu in abimes.items():
+            with open(chemin, "wb") as f:
+                f.write(contenu)
+        config = os.path.join(tmp, "config.toml")
+        ec = Ecran(
+            binaire,
+            ["--config", config, "--backend", "sim", "--device", "4x6",
+             "browse", "--set", "concert", "--library", bib],
+            25, 80, os.path.join(tmp, "trace.log"), env={"RUST_LOG": "warn"},
+        )
+        try:
+            ec.lire(3.0)
+            vu = ec.voir()
+            verifier("5 fichiers illisibles" in vu, "abîmés : l'écran s'ouvre et les compte")
+            for nom in ("config.toml", "mtk.toml", "casse.preset.toml", "samedi.set.toml", "fretless.toml"):
+                verifier(nom in vu, f"abîmés : le journal nomme {nom}")
+            verifier("1 BB" in vu, "abîmés : l'instrument intact joue")
+            ec.taper("q", 0.8)
+            ec.taper("Q", 0.6)
+            code = ec.attendre_fin(4.0)
+            verifier(code == 0, f"abîmés : on quitte proprement (code {code})")
+        finally:
+            ec.tuer()
+        for chemin, contenu in abimes.items():
+            with open(chemin, "rb") as f:
+                verifier(f.read() == contenu, f"abîmés : {os.path.basename(chemin)} n'est pas touché")
+
+
 def scenario_niveau_de_l_instrument(binaire):
     """**Le niveau suit l'instrument** : une calibration arrivée avec la bibliothèque joue en
     niveau « match » comme sur la machine qui l'a mesurée. Le même preset rendu (1) avec une
@@ -1575,6 +1621,7 @@ def main():
         scenario_accordeur(binaire, lignes, colonnes)
         scenario_instruments(binaire, lignes, colonnes)
     scenario_niveau_de_l_instrument(binaire)
+    scenario_fichiers_abimes(binaire)
     scenario_question(binaire)
     # une seule taille : le MIDI ne dessine presque rien, la taille d'écran n'y change rien
     scenario_midi(binaire, 25, 80)

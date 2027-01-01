@@ -34,7 +34,8 @@ library/, nam/    sons et zips de l'utilisateur : non versionnés, ne pas modifi
 
 Où aller pour quoi : son / étage / chaîne -> `dsp` ; carte, format, latence -> `audio-io` ;
 pédalier, horloge d'Ableton -> `midi-io` ; routage, vumètres, changement de chaîne en live ->
-`engine` ; config -> `model` ; import, IR conseillées, profils -> `library` ; option, écran,
+`engine` ; config -> `model` ; import, IR conseillées, profils -> `library` ;
+enregistrer un fichier de l'utilisateur -> `library::save`, jamais `std::fs::write` ; option, écran,
 commande -> `namfoop`.
 
 ## Commandes

@@ -1,9 +1,10 @@
 //! Types sérialisables de namfoop : config de l'instrument (`config.toml`), routage. Lecture et
-//! écriture TOML, **aucune autre logique** (voir `CLAUDE.md` de la crate). Ne dépend d'aucune
+//! mise en texte TOML, **aucune autre logique** (voir `CLAUDE.md` de la crate). Ne dépend d'aucune
 //! autre crate du projet.
 
 pub mod card;
 pub mod config;
+pub mod damage;
 mod error;
 pub mod midi_template;
 pub mod routing;

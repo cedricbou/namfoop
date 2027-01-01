@@ -13,7 +13,7 @@
 
 use std::path::{Path, PathBuf};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use library::instrument::{self as lib_instrument, Instrument};
 
 use crate::config::{LevelMode, LoadedConfig};
@@ -276,9 +276,7 @@ pub fn save_measure(
 ) -> Result<(PathBuf, PathBuf)> {
     i.set_calibration(card, trim_db, target, &today()).map_err(|e| anyhow::anyhow!("{e:#}"))?;
     let wav = lib_instrument::wav_path(library, &i.wav_name(card));
-    std::fs::create_dir_all(lib_instrument::dir(library))
-        .with_context(|| format!("création de {}", lib_instrument::dir(library).display()))?;
-    dsp::wav::write_mono(&wav, rec, rate)?;
+    library::save::recording(&wav, rec, rate)?;
     let file = lib_instrument::save(library, &i).map_err(|e| anyhow::anyhow!("{e:#}"))?;
     Ok((file, wav))
 }

@@ -161,10 +161,7 @@ pub(super) fn read_prompt(path: &Path) -> Vec<(PathBuf, state::set::prompt::Load
 /// l'écran. namfoop n'est pas l'éditeur du prompteur (§ 10) : ces fichiers viennent d'ailleurs.
 fn open_editor(session: &mut tui::Session, file: &Path, title: &str) -> Result<()> {
     if !file.exists() {
-        if let Some(dir) = file.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        std::fs::write(file, library::prompt::Prompt::skeleton(title))?;
+        library::save::text(file, &library::prompt::Prompt::skeleton(title))?;
     }
     let editor =
         std::env::var("VISUAL").or_else(|_| std::env::var("EDITOR")).unwrap_or_else(|_| "vi".to_string());
@@ -198,9 +195,10 @@ fn open_editor(session: &mut tui::Session, file: &Path, title: &str) -> Result<(
 }
 
 /// Retient le set actif d'une session à l'autre (§ 4) : `[set] default` de la config, qui sert
-/// aussi à `run --set` sans argument (§ 9). Sans config (`--no-config`), rien n'est écrit.
+/// aussi à `run --set` sans argument (§ 9). Sans config (`--no-config`), rien n'est écrit ; sur une
+/// config abîmée non plus : ouvrir un set ne doit pas la remplacer par les réglages par défaut.
 pub(super) fn remember(conf: &LoadedConfig, id: Option<&str>) {
-    if conf.ignored {
+    if conf.ignored || conf.damaged.is_some() {
         return;
     }
     let mut cfg = conf.config.clone();
@@ -210,7 +208,7 @@ pub(super) fn remember(conf: &LoadedConfig, id: Option<&str>) {
     }
     set.default = id.map(str::to_string);
     cfg.set = Some(set);
-    if let Err(e) = cfg.save(&conf.path) {
+    if let Err(e) = library::save::config(&cfg, &conf.path) {
         log::warn!("set actif non retenu : {e:#}");
     }
 }
