@@ -261,7 +261,7 @@ namfoop prend le premier de ces dossiers qui répond :
 `namfoop setup` affiche en sortant le dossier retenu et d'où vient ce choix. Si la bibliothèque est
 introuvable, le message liste les dossiers essayés. `namfoop browse`, lui, s'ouvre même si
 l'emplacement par défaut n'existe pas encore : une installation neuve est une bibliothèque vide, et le
-premier preset enregistré crée le dossier. Un dossier que tu as **demandé** (option, variable ou
+premier preset enregistré crée le dossier. Il montre alors le dossier qu'il a lu. Un dossier que tu as **demandé** (option, variable ou
 config) et qui manque reste refusé : une faute de frappe ou un disque débranché te ferait croire tes
 sons perdus.
 
@@ -901,6 +901,17 @@ pas enregistrés, et du bandeau `SANS EFFETS` quand on écoute sans eux.
 une chaîne d'effets (`2`, puis `a`), l'enregistrer en preset (`S`) et t'accorder (`u`). Les listes
 vides disent comment les remplir : `Aucun modèle · q quitter, puis namfoop import <zip>`. La
 bibliothèque se lit à l'ouverture, d'où le `q` : relance `browse` après l'import.
+
+**Tu ne retrouves pas tes sons ?** Ils sont sans doute dans un autre dossier. Quand il ne trouve ni
+modèle ni IR, `browse` montre, sous cette ligne, le dossier qu'il a lu, en entier. Si ce n'est pas le
+tien, quitte et indique le bon :
+
+```sh
+namfoop browse --library ~/Musique/namfoop/library
+```
+
+Pour ne pas le refaire à chaque fois, range ta bibliothèque à l'emplacement par défaut ou écris son
+chemin dans la config ([où namfoop la cherche](#où-namfoop-la-cherche)).
 
 Trois règles tiennent l'ensemble :
 

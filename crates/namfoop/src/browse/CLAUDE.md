@@ -137,7 +137,8 @@ diff : `NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands`.
 `browse` s'ouvre et joue sans modèle ni IR : **ne jamais supposer une liste non vide**. Le test joue
 chaque paire de touches sur une bibliothèque vide depuis chaque espace et chaque sélecteur, et
 dessine l'écran après chaque touche : un index ou une division qui suppose un son y panique. Ce qui
-manque se dit par `ui/rows.rs::no_sound`, le même dans les listes et le sélecteur.
+manque se dit par `ui/rows.rs::no_sound`, le même dans les listes et le sélecteur ; sans modèle ni
+IR, il montre aussi le dossier lu (`State::library`, posé par `run`, `None` dans les oracles).
 
 ## La chaîne éditée — `state/chain/`, `state/edit/`, `state/label.rs`
 

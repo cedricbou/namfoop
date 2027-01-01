@@ -3,6 +3,7 @@
 //! colonne de gauche et la **queue** (ce qui suit le nom) changent d'un endroit à l'autre.
 
 use super::*;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 /// Largeur d'une colonne de noms : le plus long, borné.
 pub(super) fn label_width(labels: impl Iterator<Item = usize>, max: usize) -> usize {
@@ -12,9 +13,47 @@ pub(super) fn label_width(labels: impl Iterator<Item = usize>, max: usize) -> us
 /// La bibliothèque n'a aucun modèle (`nam`) ou aucune IR : ce qui manque, et l'action qui le
 /// remplit (`regles-interface.md` § 6). `q` en fait partie : la bibliothèque se lit à l'ouverture.
 /// `action` : le style de l'action, qui s'allume dans le sélecteur.
-pub(super) fn no_sound(nam: bool, action: Style) -> Line<'static> {
+///
+/// Sans modèle **ni** IR, les sons sont peut-être ailleurs : deux lignes de plus disent comment
+/// choisir un autre dossier, et lequel a été lu. Le chemin se replie dans `width` colonnes au lieu
+/// d'être coupé, et vient en dernier : si long soit-il, il ne chasse pas la consigne.
+pub(super) fn no_sound(s: &State, nam: bool, action: Style, width: usize) -> Vec<Line<'static>> {
     let missing = if nam { "   Aucun modèle · " } else { "   Aucune IR · " };
-    Line::from(vec![Span::raw(missing), Span::styled("q quitter, puis namfoop import <zip>", action)])
+    let mut lines = vec![Line::from(vec![
+        Span::raw(missing),
+        Span::styled("q quitter, puis namfoop import <zip>", action),
+    ])];
+    let Some(dir) = s.library.as_ref().filter(|_| s.models.is_empty() && s.irs.is_empty()) else {
+        return lines;
+    };
+    let dim = Style::new().fg(theme::dim());
+    lines.push(Line::from(vec![
+        Span::raw("   Sons ailleurs · "),
+        Span::styled("namfoop browse --library <dossier>", dim),
+    ]));
+    const READ: &str = "   Dossier lu · ";
+    let margin = READ.width();
+    for (i, part) in fold(&dir.display().to_string(), width.saturating_sub(margin)).into_iter().enumerate() {
+        let head = if i == 0 { READ.to_string() } else { " ".repeat(margin) };
+        lines.push(Line::from(vec![Span::raw(head), Span::raw(part)]));
+    }
+    lines
+}
+
+/// Le texte en morceaux d'au plus `width` colonnes, sans rien en perdre.
+fn fold(text: &str, width: usize) -> Vec<String> {
+    let mut parts = vec![String::new()];
+    let mut used = 0;
+    for c in text.chars() {
+        let w = c.width().unwrap_or(0);
+        if used + w > width && used > 0 {
+            parts.push(String::new());
+            used = 0;
+        }
+        parts.last_mut().expect("jamais vide").push(c);
+        used += w;
+    }
+    parts
 }
 
 /// Ligne d'un modèle : identifiant, badge IR, marque, nom, queue, mini-spectre, grain, étiquettes,

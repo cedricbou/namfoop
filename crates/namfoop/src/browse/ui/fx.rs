@@ -116,15 +116,9 @@ fn bar(frac: f32) -> String {
 fn render_panel(s: &State, f: &mut Frame, params: Rect) {
     if s.picker.is_some() {
         // le panneau Spectre à droite de la liste, si le terminal est assez large (§ 5)
-        let (list, spectrum) = if params.width >= super::SPECTRUM_MIN_WIDTH {
-            let [a, b] =
-                Layout::horizontal([Constraint::Percentage(58), Constraint::Percentage(42)]).areas(params);
-            (a, Some(b))
-        } else {
-            (params, None)
-        };
+        let (list, spectrum) = super::beside_spectrum(params);
         let inner = list.height.saturating_sub(3) as usize; // bordures + ligne de filtre
-        let lines = super::picker::picker_lines(s, inner);
+        let lines = super::picker::picker_lines(s, list.width.saturating_sub(2) as usize, inner);
         f.render_widget(
             Paragraph::new(lines).block(
                 Block::bordered()
