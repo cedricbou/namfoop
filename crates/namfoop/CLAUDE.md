@@ -101,8 +101,10 @@ library_dir.rs  OÙ EST LA BIBLIOTHÈQUE : --library > NAMFOOP_LIBRARY > clé `l
                 main, après la config ; les options clap portent `library_arg: Option<PathBuf>` et
                 main pose le champ `library` (#[arg(skip)]) que lisent les commandes. `resolve` est
                 pure et testée ; `Found::require` est l'erreur qui liste les dossiers essayés, pour
-                les commandes qui n'ont rien à faire sans bibliothèque (browse, run --set, models,
-                presets, sets, meta). `import` la crée ; `run`, `render`, `bench`, `latency` et
+                les commandes qui n'ont rien à faire sans bibliothèque (run --set, models, presets,
+                sets, meta). `browse` prend `Found::or_fresh` : l'emplacement par défaut absent est
+                une installation neuve, donc une bibliothèque vide ; un dossier demandé et absent
+                reste une erreur. `import` la crée ; `run`, `render`, `bench`, `latency` et
                 `setup` s'en passent
 theme.rs        LA liste des couleurs des écrans (et `paint` pour les commandes ligne à ligne),
                 nommées par ce qu'elles signifient : les espaces (Bibliothèque, Chaîne, Set), les modes, les états, les vumètres, la chaîne en

@@ -232,8 +232,10 @@ pub fn run(
     if let Some(only) = start_with.only {
         models.retain(|m| only.contains(&m.rel));
     }
+    // sans aucun son, on joue quand même : la basse en direct, les effets, l'accordeur. L'écran dit
+    // comment importer ; le journal dit où l'on a cherché, si ce n'est pas le dossier attendu
     if models.is_empty() && irs.is_empty() {
-        bail!("bibliothèque vide ({}) : namfoop import <zip>", library.display());
+        log::info!("bibliothèque sans modèle ni IR : {}", library.display());
     }
 
     // audio : routeur + chaîne échangeable (au départ vide = son direct)

@@ -469,6 +469,8 @@ impl State {
                         self.model = None;
                         self.fresh();
                         self.message.legacy(match self.ir {
+                            // aucune IR à proposer : la liste dit comment en importer
+                            IrChoice::None if self.irs.is_empty() => "son direct de la basse".into(),
                             IrChoice::None => {
                                 "son direct de la basse : choisis une IR (onglet IR) pour l'écouter seule"
                                     .into()

@@ -258,7 +258,11 @@ namfoop prend le premier de ces dossiers qui répond :
    est défini). C'est là que `namfoop import` la crée si elle n'existe pas encore.
 
 `namfoop setup` affiche en sortant le dossier retenu et d'où vient ce choix. Si la bibliothèque est
-introuvable, le message liste les dossiers essayés.
+introuvable, le message liste les dossiers essayés. `namfoop browse`, lui, s'ouvre même si
+l'emplacement par défaut n'existe pas encore : une installation neuve est une bibliothèque vide, et le
+premier preset enregistré crée le dossier. Un dossier que tu as **demandé** (option, variable ou
+config) et qui manque reste refusé : une faute de frappe ou un disque débranché te ferait croire tes
+sons perdus.
 
 Pour ranger une bibliothèque existante à l'emplacement par défaut, une fois :
 
@@ -891,6 +895,11 @@ suivant (en boucle), **Maj+Tab** au précédent, **→ / ←** vont de proche en
 Chaîne, et → sur Mélange le dit. L'en-tête rappelle les espaces ; dans la Chaîne, il est suivi du
 nom du preset et de sa place dans la banque (`Muff fuzz 2/7`), de `●` quand ses réglages ne sont
 pas enregistrés, et du bandeau `SANS EFFETS` quand on écoute sans eux.
+
+**Sans aucun son importé**, le navigateur s'ouvre et ta basse passe en son direct : tu peux bâtir
+une chaîne d'effets (`2`, puis `a`), l'enregistrer en preset (`S`) et t'accorder (`u`). Les listes
+vides disent comment les remplir : `Aucun modèle · q quitter, puis namfoop import <zip>`. La
+bibliothèque se lit à l'ouverture, d'où le `q` : relance `browse` après l'import.
 
 Trois règles tiennent l'ensemble :
 

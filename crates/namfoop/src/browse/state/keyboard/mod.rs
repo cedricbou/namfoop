@@ -24,6 +24,8 @@ use super::{Action, State};
 use crate::tui::Key;
 
 pub(in crate::browse::state) mod contexts;
+/// Le clavier et l'écran sans aucun modèle ni aucune IR.
+mod no_sound;
 /// Chaque écran rendu en texte, pour les maquettes (`scripts/ecrans.sh`).
 mod screens;
 /// Les règles de ce que l'écran répond, mesurées sur la scène.
