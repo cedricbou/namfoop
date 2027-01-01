@@ -103,6 +103,9 @@ ce qui ne doit pas bouger est au § 8) :
   ligne `son direct` (ou `aucune IR`), et dit dessous ce qui manque et l'action qui le remplit :
   `Aucun modèle · q quitter, puis namfoop import <zip>`, `Aucune IR · …` de même. `q` en fait partie
   parce que la bibliothèque se lit à l'ouverture. Le sélecteur de la Chaîne (§ 5) dit la même ligne.
+  **Ni modèle ni IR** : les sons sont peut-être ailleurs, et deux lignes s'ajoutent,
+  `Sons ailleurs · namfoop browse --library <dossier>` puis `Dossier lu · <chemin absolu>`, replié
+  sur plusieurs lignes s'il est long, jamais coupé.
 - **Panneau Bandes** (`z`) : un égaliseur graphique des sept zones de
   `library::profile::ZONES`, qui dit ce que la chaîne **écoutée** (modèle nu + IR du moment) fait à
   la basse. Mesure **figée** (profils en cache, aucune reconstruction de chaîne, rien dans le

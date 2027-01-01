@@ -137,7 +137,8 @@ diff : `NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands`.
 `browse` s'ouvre et joue sans modèle ni IR : **ne jamais supposer une liste non vide**. Le test joue
 chaque paire de touches sur une bibliothèque vide depuis chaque espace et chaque sélecteur, et
 dessine l'écran après chaque touche : un index ou une division qui suppose un son y panique. Ce qui
-manque se dit par `ui/rows.rs::no_sound`, le même dans les listes et le sélecteur.
+manque se dit par `ui/rows.rs::no_sound`, le même dans les listes et le sélecteur ; sans modèle ni
+IR, il montre aussi le dossier lu (`State::library`, posé par `run`, `None` dans les oracles).
 
 ## La chaîne éditée — `state/chain/`, `state/edit/`, `state/label.rs`
 
@@ -261,6 +262,11 @@ dans cet ordre : rendre le son à l'accordeur, oublier une visée, taper — dat
 (espace, set, son) et le **port MIDI**, que `stage.rs` repasse à la session suivante. L'écran ne
 change jamais d'instrument lui-même : ni la banque ni `build.rs` ne le connaissent. La trace
 écrit une ligne `session instrument=… reprise=…` par session, que lit `scenario_instrument_au_pied`.
+**Carte absente, pas de relance** : la boucle dit à l'état si la carte joue (`set_card_gone`, d'après
+`Engine::card_gone`) avant de lire les gestes, et `propose_instrument` refuse (`midi/says.rs`). Elle
+relit la carte à la confirmation. Si la carte part après, `reopen.rs` réessaie de l'ouvrir derrière
+un écran d'attente, en jetant les gestes MIDI reçus entre-temps ; seule une session **relancée** y
+passe (`Start::resume`) : au premier lancement, une carte absente reste une erreur.
 
 Le **tempo** vient de là aussi (ADR 0008) : les tops d'horloge, `Start` / `Continue` / `Stop` vont à
 l'arbitre, et le CC de tap appelle `tap_tempo_at` — **la touche `*`, au message près**. Chaque
@@ -330,7 +336,8 @@ s'écrit que par ses entrées. **Un message a un ton et une cible** :
 
 - `message.say(ton, cible, &entrée, self.now)` : l'éclat sur la cible, puis la ligne du bas.
   L'entrée vient du **catalogue** de l'écran — pour la scène, `state/set/says.rs` ; pour la
-  Chaîne, ses presets et sa banque, `state/chain/says.rs` — jamais d'un `format!` sur place ;
+  Chaîne, ses presets et sa banque, `state/chain/says.rs` ; pour l'instrument sans carte,
+  `state/midi/says.rs` — jamais d'un `format!` sur place ;
 - `message.flash(ton, cible, self.now)` : l'éclat seul. C'est la réponse d'un geste **sans effet**
   (`Tone::Bump` : bout de liste, touche refusée par un mode) et d'un changement qu'un signal montre
   déjà (`Tone::Info` : le son ou le morceau qui change).

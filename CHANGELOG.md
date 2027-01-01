@@ -6,6 +6,20 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#587)
+- **`namfoop browse` ouvert sans aucun son dit où il a cherché** : quand la bibliothèque n'a ni
+  modèle ni IR, l'écran montre le dossier lu, en entier, et comment en choisir un autre
+  (`namfoop browse --library <dossier>`). Lancé d'un autre dossier, il ne laisse plus croire que les
+  sons ont disparu.
+
+### Corrigé (#593)
+- **Changer d'instrument carte son débranchée ne ferme plus namfoop** : le geste est refusé, au pied
+  comme dans les outils, et l'écran le dit (`! Carte son sans réponse · instrument gardé`) ;
+  recalibrer aussi. Un changement proposé avant le débranchement s'oublie. Au retour de la carte, le
+  son reprend et le geste marche de nouveau.
+- **Si la carte part pendant la relance**, namfoop attend son retour à l'écran et reprend au même son,
+  au lieu de rendre le terminal.
+
 ### Corrigé (#594)
 - **Une carte son qui se bloque sans être débranchée est rouverte toute seule** : après une seconde
   sans rien jouer, l'écran affiche `CARTE BLOQUÉE`, namfoop ferme la carte et la rouvre, et le son
@@ -354,6 +368,11 @@ section prend le numéro de version.
   dans les outils, et ce que l'écran répond : `scripts/feature.sh issue` refuse son cadrage sans la
   rubrique (`docs/style-issues.md`). Les stories du pilotage au pied sont écrites, dans l'ordre de
   livraison de l'épique.
+
+### Documentation (#592)
+- Le guide explique le **buffer et les périodes** : ce que chacun coûte en latence et apporte contre
+  les craquements, dans quel ordre les régler, par où commencer selon la machine, et comment essayer
+  puis garder un réglage.
 
 ## 0.9.0 — 2026-12-06
 

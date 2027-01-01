@@ -223,6 +223,8 @@ Un **bouton par instrument** : le CC de l'instrument (§ 13), dont la valeur don
 | le geste de l'instrument joué | `Recalibrer 1 BB 735A sur iTwo ? Refais le geste (5 s)` |
 | le même geste dans les 5 secondes | la calibration (§ 6), puis la relance |
 | un numéro qui ne désigne aucun instrument | `CC 102 = 6 : aucun instrument 7`, rien ne change |
+| le geste d'un autre instrument, carte son absente | `! Carte son sans réponse · instrument gardé`, rien ne change |
+| le geste de l'instrument joué, carte son absente | `! Carte son sans réponse · calibration gardée`, rien ne change |
 
 - **Après la relance**, si l'instrument n'est pas calibré sur la carte, c'est la question du § 5
   qui s'affiche, et elle se répond au pied.
@@ -230,6 +232,10 @@ Un **bouton par instrument** : le CC de l'instrument (§ 13), dont la valeur don
   retiennent la relance, qui rouvre la session depuis les fichiers : le message le dit (`S`
   l'enregistre, puis refais le geste) plutôt que d'ouvrir une fenêtre qu'il faudrait fermer au
   clavier.
+- **Carte son absente**, la session ouverte attend la carte et rend le son toute seule ; une relance
+  la perdrait. Le geste est donc refusé, et une proposition en attente s'oublie quand la carte part.
+  Si la carte part pendant la relance, l'écran `CARTE SANS RÉPONSE` attend son retour, puis la
+  session reprend au même son ; `q` quitte.
 - **Pendant l'accordage**, le geste est accepté ; la relance rend le son, comme tout démarrage
   ([`accordeur.md`](accordeur.md) § 1, règle 6).
 - **Pendant une saisie de texte**, le geste est ignoré, comme tout message MIDI.
@@ -391,6 +397,8 @@ cc_next_song = 104
 | l'attente expire | `Geste oublié : rien n'a changé` |
 | un autre geste pendant l'attente | `Changement d'instrument abandonné` |
 | un numéro sans instrument | `CC 102 = 6 : aucun instrument 7` |
+| changer d'instrument, carte son absente | `! Carte son sans réponse · instrument gardé` |
+| recalibrer, carte son absente | `! Carte son sans réponse · calibration gardée` |
 | un instrument joué sans calibration, à l'ouverture de l'écran | `2 Fretless joue sans calibration sur iTwo : son geste, deux fois, la calibre` |
 | le geste d'un autre instrument pendant la question | `Réponds d'abord pour 2 Fretless` |
 | un message de morceau sans set | `CC 104 : aucun set ouvert` |

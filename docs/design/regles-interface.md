@@ -195,7 +195,9 @@ garde sa couleur de la charte ; la forme suffit quand la couleur manque.
 - **Les mots du bassiste.** Ni chemin de fichier, ni option de commande, ni erreur brute du
   système : le détail technique va dans le journal. « CC » et « PC » se lisent dans l'écran MIDI,
   dans le détail déplié d'un morceau, et dans un message qui répond à un message MIDI reçu
-  (`! PC 7 hors du set`) ; nulle part ailleurs.
+  (`! PC 7 hors du set`) ; nulle part ailleurs. Une exception : la bibliothèque sans modèle ni IR
+  montre le dossier lu et `--library`, parce que rien d'autre ne distingue des sons absents de sons
+  rangés ailleurs.
 - **Un geste sans effet ne dit rien.** Ni « rien à régler ici », ni « déjà dans la Bibliothèque » :
   l'éclat du ton « sans effet » suffit (§ 4).
 
@@ -505,7 +507,8 @@ dans [`browse-chaine.md`](browse-chaine.md) ; cette section dit comment il s'exp
   `Charger « Chill verse »`. **« Revenir à Muff fuzz enregistré ? »** : `Garder les réglages`,
   `Revenir à l'enregistré`. Sans ligne de contexte.
 - **Écran vide** : `Chaîne vide · a ajouter un bloc`. Le sélecteur sans rien à proposer :
-  `Aucun modèle · q quitter, puis namfoop import <zip>`, ou `Aucune IR · …`.
+  `Aucun modèle · q quitter, puis namfoop import <zip>`, ou `Aucune IR · …` ; sans modèle ni IR,
+  le dossier lu en plus (§ 6).
 
 Ce que la Chaîne dit. « — » : aucun texte.
 

@@ -33,6 +33,7 @@ Sommaire :
 11. [Le mode Set : la set list de concert](#11-le-mode-set--la-set-list-de-concert)
 12. [Piloter namfoop au pied : le MIDI](#12-piloter-namfoop-au-pied--le-midi)
 13. [Backends, carte et routage en ligne de commande](#13-backends-carte-et-routage-en-ligne-de-commande)
+    - [Buffer et périodes : latence ou craquements](#buffer-et-périodes--latence-ou-craquements)
 14. [Travailler sans jouer : rendu, bench, inventaire](#14-travailler-sans-jouer--rendu-bench-inventaire)
 15. [Mesurer la latence](#15-mesurer-la-latence)
 16. [Le fichier de configuration](#16-le-fichier-de-configuration)
@@ -260,7 +261,7 @@ namfoop prend le premier de ces dossiers qui répond :
 `namfoop setup` affiche en sortant le dossier retenu et d'où vient ce choix. Si la bibliothèque est
 introuvable, le message liste les dossiers essayés. `namfoop browse`, lui, s'ouvre même si
 l'emplacement par défaut n'existe pas encore : une installation neuve est une bibliothèque vide, et le
-premier preset enregistré crée le dossier. Un dossier que tu as **demandé** (option, variable ou
+premier preset enregistré crée le dossier. Il montre alors le dossier qu'il a lu. Un dossier que tu as **demandé** (option, variable ou
 config) et qui manque reste refusé : une faute de frappe ou un disque débranché te ferait croire tes
 sons perdus.
 
@@ -901,6 +902,17 @@ une chaîne d'effets (`2`, puis `a`), l'enregistrer en preset (`S`) et t'accorde
 vides disent comment les remplir : `Aucun modèle · q quitter, puis namfoop import <zip>`. La
 bibliothèque se lit à l'ouverture, d'où le `q` : relance `browse` après l'import.
 
+**Tu ne retrouves pas tes sons ?** Ils sont sans doute dans un autre dossier. Quand il ne trouve ni
+modèle ni IR, `browse` montre, sous cette ligne, le dossier qu'il a lu, en entier. Si ce n'est pas le
+tien, quitte et indique le bon :
+
+```sh
+namfoop browse --library ~/Musique/namfoop/library
+```
+
+Pour ne pas le refaire à chaque fois, range ta bibliothèque à l'emplacement par défaut ou écris son
+chemin dans la config ([où namfoop la cherche](#où-namfoop-la-cherche)).
+
 Trois règles tiennent l'ensemble :
 
 1. **parcourir n'écrit jamais dans la chaîne** — écrire est un geste explicite (Entrée) ;
@@ -1478,12 +1490,18 @@ appui dans les 5 secondes **confirme** : un appui raté en plein morceau ne coup
 | un autre geste pendant l'attente | il agit normalement, et le changement est abandonné |
 | le bouton de l'instrument joué, deux fois | la calibration (15 s, je joue fort), puis la relance : pour la balance, si un gain a bougé |
 | un numéro sans instrument | `CC 102 = 6 : aucun instrument 7` |
+| carte son débranchée, un autre instrument | `! Carte son sans réponse · instrument gardé` : rien ne change, namfoop reste ouvert |
+| carte son débranchée, l'instrument joué | `! Carte son sans réponse · calibration gardée` |
 
 - **Après la relance**, un instrument jamais calibré sur la carte pose la question ci-dessus, qui
   se répond au pied.
 - Ça marche dans `browse` comme dans `run --set`. Dans `browse`, une chaîne ou un set non
   enregistrés retiennent la relance (`S` l'enregistre, puis refais le geste) : la relance
   rouvre la session depuis tes fichiers.
+- **Sans carte son, l'instrument ne change pas** : rebranche-la, le son revient, puis refais le geste
+  deux fois. Un changement proposé juste avant le débranchement est oublié. Si la carte part pendant
+  la relance, l'écran affiche `CARTE SANS RÉPONSE` et attend : rebranche-la, et le set reprend au
+  même son ; `q` quitte.
 - Le pédalier n'a pas à se rebrancher : namfoop garde le port MIDI ouvert pendant la relance.
 - Le numéro se règle par canal dans `namfoop midi` (ligne « Instrument »), ou par
   `[midi] cc_instrument` (§ 16) ; `b` coupe le geste. Au clavier, il n'y a pas de touche : on
@@ -3292,7 +3310,7 @@ commande (`namfoop --backend alsa --buffer 64 run -m b7k`).
 | | ALSA direct (`--backend alsa`) | Simulé (`--backend sim`) |
 |---|---|---|
 | Exemple | `namfoop --backend alsa --device hw:iTwo run` | `namfoop --backend sim run` |
-| Latence mesurée (iTwo) | **5,2 ms, stable** (48 × 3) | — |
+| Latence mesurée (iTwo) | **6,06 ms** (48 × 3) | — |
 | Partage de la carte | non : namfoop la réserve le temps de la session | — |
 | Usage | jeu, scène, Raspberry Pi | essais et démo sans matériel |
 
@@ -3306,9 +3324,10 @@ commande (`namfoop --backend alsa --buffer 64 run -m b7k`).
   une autre de sortie). Par défaut, le même que `--device`. Avec deux cartes différentes, leurs
   horloges ne sont pas liées : namfoop prévient, et une dérive (xruns réguliers après quelques
   minutes) est possible. Préférer une seule carte sur scène.
-- `--buffer` : taille de période en frames. Avec l'iTwo, 48 est le bon réglage ; 32 et en dessous
-  provoquent des xruns.
-- `--periods` : nombre de périodes côté ALSA (3 par défaut, meilleur compromis mesuré).
+- `--buffer` : taille d'une période en frames (64 par défaut). Avec l'iTwo, 48 est le bon réglage ;
+  32 et en dessous provoquent des xruns.
+- `--periods` : nombre de périodes gardées en réserve côté sortie, en ALSA (3 par défaut). Quand
+  changer l'un ou l'autre : [Buffer et périodes](#buffer-et-périodes--latence-ou-craquements).
 - `--rate` : fréquence d'échantillonnage (48000 ; les modèles sont entraînés à 48 kHz). Si la carte
   en impose une autre, namfoop refuse de démarrer.
 
@@ -3342,6 +3361,117 @@ namfoop --backend alsa --device hw:1,0 --capture-device hw:1,1 --buffer 48 laten
 **En ALSA, si PipeWire utilise la carte**, namfoop coupe son profil le temps de la session et le
 remet à l'arrêt, y compris en cas de plantage. Seul un `kill -9` peut laisser le profil sur « off »
 ([§ 17](#17-dépannage)).
+
+### Buffer et périodes : latence ou craquements
+
+Le son voyage par petits paquets, les **périodes**. namfoop en lit une, la traite, l'envoie à la
+carte, et recommence. Deux réglages décident de ta latence et de ta marge :
+
+- **`--buffer`** : la taille d'un paquet. 48 frames, c'est 1 ms de son ; 64, 1,33 ms. C'est aussi le
+  temps dont namfoop dispose pour traiter chaque paquet.
+- **`--periods`** : le nombre de paquets que la sortie garde en file. Pendant que la carte joue le
+  premier, les autres attendent : si l'ordinateur prend du retard, elle a encore de quoi jouer. File
+  vide, c'est le craquement (un « xrun »).
+
+Il faut donc plusieurs périodes pour couvrir un retard, mais chacune fait attendre ta note.
+`--periods` ne règle que la sortie : l'entrée a sa propre réserve, qui n'ajoute pas de latence.
+
+| | Tu gagnes | Tu perds |
+|---|---|---|
+| **baisser** `--buffer` | de la latence | de la marge, et du temps pour traiter chaque paquet |
+| **monter** `--buffer` | de la marge, et du temps par paquet | de la latence |
+| **baisser** `--periods` | un paquet de latence | un paquet de marge |
+| **monter** `--periods` | un paquet de marge | un paquet de latence |
+
+**En millisecondes.** Les deux colonnes « calcul » viennent d'une multiplication, à 48 kHz : la file
+dure `buffer × périodes`, et un retard (temps de traitement compris) s'entend au-delà de
+`buffer × (périodes − 1)`. La carte et l'USB ajoutent leur part, que seule une [mesure](#15-mesurer-la-latence) donne.
+
+| Buffer × périodes | File (calcul) | Retard couvert (calcul) | Aller-retour mesuré |
+|---|---|---|---|
+| 48 × 2 | 2,0 ms | 1,0 ms | **5,06 ms** (243 frames) |
+| 48 × 3 | 3,0 ms | 2,0 ms | **6,06 ms** (291 frames) |
+| 48 × 4 | 4,0 ms | 3,0 ms | pas mesuré |
+| 64 × 2 | 2,7 ms | 1,3 ms | **5,40 ms** (259 frames) |
+| 64 × 3 | 4,0 ms | 2,7 ms | **6,73 ms** (323 frames) |
+| 64 × 4 | 5,3 ms | 4,0 ms | pas mesuré |
+| 128 × 3 | 8,0 ms | 5,3 ms | pas mesuré |
+
+Mesures faites sur un iTwo et un PC de bureau (Linux 7.3.9), avec un câble de bouclage et sans
+craquement. Une autre carte donne d'autres chiffres.
+
+#### Quand y toucher, et dans quel ordre
+
+**Si rien ne craque et que le jeu te paraît immédiat, ne touche à rien.** Si ça craque, regarde
+d'abord la charge : `charge` dans `browse`, ou le résumé de `run` à l'arrêt.
+
+1. **La priorité temps réel** ([§ 4](#temps-réel)) : namfoop prévient au démarrage s'il ne l'a pas.
+   Elle évite les retards au lieu de les couvrir, sans rien coûter en latence.
+2. **Charge haute en continu** (au-delà de 70 %) : prends un modèle plus léger (`--size 0`), ou
+   retire un ampli en parallèle. **Ajouter des périodes ne répare rien** : dès que les paquets
+   prennent, l'un après l'autre, plus de temps qu'ils n'en durent (100 %), la file se vide quelle que
+   soit sa longueur.
+3. **Charge basse, mais craquements** : monte `--buffer` d'un cran (48 → 64 → 128).
+4. **Encore un craquement de temps en temps, charge basse** : essaie `--periods 4`. C'est le cas où
+   une période de plus aide : un retard rare, plus long que la file.
+
+**Pour gagner de la latence**, baisse d'abord `--buffer`. N'essaie `--periods 2` qu'ensuite, et chez
+toi : il ne reste qu'un paquet de marge. Sur l'iTwo et un PC rapide, passer de 3 à 2 périodes gagne
+une période entière (1 ms à 48, 1,33 ms à 64), sans craquement en 45 s avec un modèle : c'est
+encourageant, mais trop court pour s'y fier en concert.
+
+#### Par où commencer
+
+| Ta situation | Essaie d'abord | D'où vient ce conseil |
+|---|---|---|
+| PC rapide, iTwo | 48 × 3 ; 48 × 2 pour gagner 1 ms | mesuré, sans craquement, sur des essais courts |
+| PC rapide, autre carte USB | 64 × 3, puis 48 × 3 | point de départ : chaque carte a son plancher |
+| Vieux portable | 64 × 3 et un modèle léger ; 128 × 3 si ça craque | point de départ, à essayer |
+| Raspberry Pi 5 | 64 × 3 ; 128 × 3 si ça craque | **jamais mesuré** |
+| À la maison | le plus petit réglage qui tient | un craquement n'y coûte rien |
+| Sur scène | un cran de buffer au-dessus du plus petit qui tient | prudence : un craquement s'entend plus que 1 ms |
+
+2 périodes n'ont été mesurées que sur ce PC et l'iTwo ; 4 périodes, sur aucune machine.
+
+#### Essayer chez toi, puis garder le réglage
+
+Les options ne valent que pour la session. Joue plusieurs minutes avec ton son le plus lourd, en
+changeant de son, et surveille `craquements` en bas de `browse` :
+
+```sh
+namfoop --buffer 64 --periods 4 browse
+```
+
+Sans jouer, `run` donne au bout d'une minute la charge et le nombre de xruns. `--master-db -120` rend
+la basse traitée inaudible, mais **pas** une sortie réglée en DI ou en micro : baisse le volume.
+
+```sh
+namfoop --buffer 64 --periods 4 run -m b7k --seconds 60 --master-db -120
+```
+
+Pour la latence, avec le câble du [§ 15](#15-mesurer-la-latence) et le casque bas (la mesure émet
+des clics) :
+
+```sh
+namfoop --buffer 64 --periods 3 latency --count 20
+namfoop --buffer 64 --periods 4 latency --count 20
+```
+
+Note les périodes de chaque essai : `latency` n'affiche que le buffer. La carte peut aussi en retenir
+un autre nombre que celui demandé, sans que namfoop le dise. Pour le voir, pendant que namfoop joue,
+divise `buffer_size` par `period_size` (remplace `iTwo` par le nom de ta carte) :
+
+```sh
+cat /proc/asound/iTwo/pcm0p/sub0/hw_params
+```
+
+**Pour garder le réglage**, écris `buffer` et `periods` dans le [profil de la carte](#profils-de-carte),
+ou sous `[audio]` si c'est ta config qui nomme la carte ([§ 16](#16-le-fichier-de-configuration)).
+`setup` les enregistre aussi, mais il ne compare que des tailles de buffer, à 3 périodes sauf si tu
+en as réglé un autre nombre ; `namfoop --periods 4 setup` fait le test et l'enregistrement à 4. Son
+test dure 5 s par taille, avec un seul modèle : il dégrossit, il ne remplace pas une répétition.
+
+La carte simulée n'a pas cette file : elle ne dit rien sur les périodes.
 
 ### Routage
 
@@ -3405,6 +3535,8 @@ value = "80%"              # « 80% », « -6dB », « on » / « off », entier
 ```sh
 namfoop --backend alsa latency      # profil reconnu : ni --device ni --buffer à donner
 ```
+
+Quelles valeurs donner à `buffer` et `periods` : [Buffer et périodes](#buffer-et-périodes--latence-ou-craquements).
 
 Ordre de priorité : option de la ligne de commande > profil > défaut ; les réglages `[audio]` et
 `[routing]` écrits dans la config passent avant le profil, pour la seule carte qu'elle nomme. Une
@@ -3519,7 +3651,8 @@ monter.
 ce qu'une pédale ajoute : la même boucle donne 6,35 ms à `--buffer 64` et **5,10 ms à `--buffer 48`**
 (245 frames), soit 60 frames gagnées pour 16 frames de buffer. Changer de buffer déplace donc le
 chiffre bien plus que n'importe quelle chaîne d'effets — c'est la première chose à vérifier avant de
-conclure qu'une mesure a changé.
+conclure qu'une mesure a changé. Le nombre de périodes compte aussi
+([Buffer et périodes](#buffer-et-périodes--latence-ou-craquements)) : compare deux mesures au même buffer **et** aux mêmes périodes.
 
 La **charge DSP** par bloc (médiane, p99,9, blocs au-delà de 80 % et de 100 % du budget) est donnée
 sur la ligne **« à côté »**, la seule où la chaîne travaille sur du signal : dans le trajet, elle ne
@@ -3626,7 +3759,8 @@ a4 = 440.0                           # le La de référence (Hz)
 key = "u"                            # la touche qui coupe la basse et affiche l'accordeur
 ```
 
-Les options de la ligne de commande priment toujours sur ce fichier.
+Les options de la ligne de commande priment toujours sur ce fichier. Comment choisir `buffer` et
+`periods` : [Buffer et périodes](#buffer-et-périodes--latence-ou-craquements).
 
 ---
 
@@ -3642,14 +3776,16 @@ calibration), ou baisse `--master-db`.
 namfoop : baisse le gain de l'entrée de la carte (aucun réglage logiciel ne rattrape cette
 saturation).
 
-**Craquements, xruns.** Relance `namfoop setup` (étape buffer), augmente `--buffer` (ALSA : 64),
-utilise le backend ALSA, ferme les applications lourdes, ou choisis un modèle plus léger
-(`--size 0`).
+**Craquements, xruns.** Ferme les applications lourdes et vérifie la priorité temps réel
+([§ 4](#temps-réel)). Charge haute en continu : choisis un modèle plus léger (`--size 0`). Charge
+basse : relance `namfoop setup` (étape buffer) ou augmente `--buffer` (64, puis 128). Les périodes
+viennent en dernier : [Buffer et périodes](#buffer-et-périodes--latence-ou-craquements) dit pourquoi.
 
 **La carte son se débranche pendant que tu joues.** Rebranche-la : namfoop la rouvre et le son
 reprend, sur le même son, sans rien toucher. En attendant, `browse` et la scène affichent
 `CARTE DÉBRANCHÉE` à la place des niveaux, et `run` le dit sur sa ligne d'état ; tu peux toujours
-changer de son, enregistrer un preset ou quitter. Une mesure en cours (`calibrate`, `latency`, le
+changer de son, enregistrer un preset ou quitter, mais pas changer d'instrument
+([§ 7](#changer-dinstrument-au-pied--cc-102)). Une mesure en cours (`calibrate`, `latency`, le
 test des buffers de `setup`) s'arrête en le disant et n'enregistre rien : recommence-la. Il faut que ce soit la **même** carte, avec les
 mêmes canaux. Pour voir ce que ça donne sans débrancher la tienne :
 

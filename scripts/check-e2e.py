@@ -415,6 +415,9 @@ def scenario_sans_aucun_son(binaire, lignes, colonnes):
             if ec.fini() is not None:
                 return
             verifier("namfoop import <zip>" in vu, f"{taille} : l'écran dit comment importer des sons")
+            lu = os.path.join(tmp, "data/namfoop/library")
+            verifier(lu in vu, f"{taille} : l'écran montre le dossier qu'il a lu")
+            verifier("namfoop browse --library <dossier>" in vu, f"{taille} : et comment en choisir un autre")
             ec.taper("\x1b[B", 1.0)
             tr = ec.lignes_de_trace()
             verifier(tr and "chaîne=- " in tr[-1], f"{taille} : la basse passe en son direct")
@@ -1057,6 +1060,93 @@ def scenario_instrument_au_pied(binaire, lignes, colonnes):
             ec.tuer()
 
 
+def scenario_instrument_sans_carte(binaire, lignes, colonnes):
+    """**Changer d'instrument carte débranchée** : le geste est refusé et l'écran le dit, qu'il
+    change d'instrument ou recalibre, et une proposition d'avant le débranchement ne se confirme
+    pas. La session reste ouverte, le son revient, et le même geste fait deux fois la relance."""
+    taille = f"{lignes}×{colonnes}"
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-sans-carte-") as tmp:
+        bib = set_de_concert(bibliotheque_jetable(os.path.join(tmp, "library")))
+        os.makedirs(os.path.join(bib, "instruments"))
+        for fichier, nom, n in (("bb", "BB", 1), ("fretless", "Fretless", 2)):
+            with open(os.path.join(bib, "instruments", f"{fichier}.toml"), "w", encoding="utf-8") as f:
+                f.write(f'name = "{nom}"\nnumber = {n}\n')
+        tube = os.path.join(tmp, "pedalier")
+        os.mkfifo(tube)
+        ec = Ecran(
+            binaire,
+            # arrachée après ~5 s de jeu, revenue au bout de ~6 s, et ainsi de suite
+            ["--no-config", "--backend", "sim", "--device", "4x6,arrache=3750:11", "--midi-in",
+             f"sim:{tube}", "--instrument", "1", "run", "--set", "concert", "--library", bib,
+             "--master-db", "-120"],
+            lignes, colonnes, os.path.join(tmp, "trace.log"),
+        )
+
+        def attendre(quoi, duree=15.0):
+            fin = time.monotonic() + duree
+            while time.monotonic() < fin and ec.fini() is None:
+                if any(l.endswith(quoi) for l in ec.lignes_de_trace()):
+                    return True
+                ec.lire(0.05)
+            return False
+
+        def sessions():
+            return [l for l in ec.lignes_de_trace() if " session " in l]
+
+        fd = None
+        try:
+            for _ in range(80):
+                try:
+                    fd = os.open(tube, os.O_WRONLY | os.O_NONBLOCK)
+                    break
+                except OSError:
+                    ec.lire(0.1)
+            verifier(fd is not None and attendre("session instrument=1 BB reprise=None"),
+                     f"{taille} : la scène joue avec BB")
+            if fd is None:
+                return
+            # proposé moins de 5 s avant que la carte ne parte, confirmé juste après
+            ec.lire(2.5)
+            os.write(fd, b"cc 102 1\n")
+            verifier(attendre("carte=débranchée"), f"{taille} : la carte part, un changement proposé")
+            repere = len(ec.tampon)
+            os.write(fd, b"cc 102 1\n")
+            ec.lire(0.6)
+            os.write(fd, b"cc 102 1\n")
+            ec.lire(0.6)
+            verifier(
+                ec.fini() is None and len(sessions()) == 1,
+                f"{taille} : carte débranchée, changer d'instrument ne relance rien ({sessions()})",
+            )
+            verifier("instrument gardé" in ec.voir(repere), f"{taille} : l'écran dit que l'instrument est gardé")
+            if ec.fini() is not None:
+                return
+            repere = len(ec.tampon)
+            os.write(fd, b"cc 102 0\ncc 102 0\n")
+            ec.lire(0.6)
+            verifier(
+                ec.fini() is None and len(sessions()) == 1 and "calibration gardée" in ec.voir(repere),
+                f"{taille} : recalibrer est refusé aussi, et l'écran le dit",
+            )
+            verifier(attendre("carte=revenue"), f"{taille} : la carte rebranchée est reprise")
+            os.write(fd, b"cc 102 1\n")
+            ec.lire(0.4)
+            verifier(len(sessions()) == 1, f"{taille} : au retour, le premier geste propose")
+            os.write(fd, b"cc 102 1\n")
+            verifier(
+                attendre("session instrument=2 Fretless reprise=Some((0, 0))"),
+                f"{taille} : au retour, le geste fait deux fois change d'instrument ({sessions()})",
+            )
+            ec.lire(0.5)
+            ec.taper("q")
+            ec.taper("Q")  # la scène demande confirmation
+            verifier(ec.attendre_fin(4.0) == 0, f"{taille} : on quitte proprement")
+        finally:
+            if fd is not None:
+                os.close(fd)
+            ec.tuer()
+
+
 def scenario_midi_canal(binaire, lignes, colonnes):
     """**Le canal écouté** (`--midi-channel 5`), sur l'écran de scène : un CC venu d'un autre canal
     (les lights, sur le 10) ne change pas le son et se compte ; le même CC sur le canal 5 le change.
@@ -1692,6 +1782,7 @@ def main():
     scenario_pedalier(binaire, 25, 80)
     scenario_pedalier_chaine(binaire)
     scenario_instrument_au_pied(binaire, 25, 80)
+    scenario_instrument_sans_carte(binaire, 25, 80)
     scenario_midi_canal(binaire, 25, 80)
     scenario_midi_canaux(binaire, 25, 80)
     scenario_midi_ecran(binaire, 25, 80)

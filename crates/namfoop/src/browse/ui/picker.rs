@@ -101,7 +101,7 @@ pub(super) fn picker_title(s: &State) -> Line<'static> {
 
 /// Les lignes du sélecteur : le filtre quand on filtre, puis la liste (même dessin que dans la
 /// Bibliothèque), avec `♪` sur ce qu'on entend et `B` en aplat sur l'actuel (§ 14).
-pub(super) fn picker_lines(s: &State, height: usize) -> Vec<Line<'static>> {
+pub(super) fn picker_lines(s: &State, width: usize, height: usize) -> Vec<Line<'static>> {
     let Some(p) = s.picker.as_ref() else { return Vec::new() };
     let list = s.pick_rows();
     let cur = s.pick_cursor();
@@ -120,7 +120,7 @@ pub(super) fn picker_lines(s: &State, height: usize) -> Vec<Line<'static>> {
     if list.is_empty() && p.filter.is_empty() {
         let empty =
             crate::notice::ui::style(&s.message, s.now(), &[Target::Empty], Style::new().fg(theme::dim()));
-        lines.push(rows::no_sound(p.nam, empty));
+        lines.extend(rows::no_sound(s, p.nam, empty, width));
         return lines;
     }
     let label_w = rows::label_width(
