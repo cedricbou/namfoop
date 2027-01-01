@@ -179,6 +179,9 @@ pub struct State {
     pub tab: Tab,
     pub models: Vec<Item>,
     pub irs: Vec<Item>,
+    /// Le dossier lu à l'ouverture, en chemin absolu : l'écran le montre quand il n'y a trouvé
+    /// aucun son. `None` : inconnu, l'écran n'en dit rien.
+    pub library: Option<std::path::PathBuf>,
     pub cursor: [usize; 3],
     pub filter: String,
     pub filtering: bool,
@@ -343,6 +346,7 @@ impl State {
             tab: Tab::Models,
             models,
             irs,
+            library: None,
             cursor: [0; 3],
             filter: String::new(),
             filtering: false,

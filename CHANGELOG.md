@@ -6,6 +6,12 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#587)
+- **`namfoop browse` ouvert sans aucun son dit où il a cherché** : quand la bibliothèque n'a ni
+  modèle ni IR, l'écran montre le dossier lu, en entier, et comment en choisir un autre
+  (`namfoop browse --library <dossier>`). Lancé d'un autre dossier, il ne laisse plus croire que les
+  sons ont disparu.
+
 ### Corrigé (#572)
 - **`namfoop browse` s'ouvre sans aucun modèle ni aucune IR**, même quand la bibliothèque par défaut
   n'existe pas encore : la basse passe en son direct, on ajoute des effets, on les enregistre dans un

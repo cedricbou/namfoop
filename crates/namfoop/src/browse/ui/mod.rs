@@ -186,6 +186,16 @@ pub(super) fn window(len: usize, cursor: usize, height: usize) -> std::ops::Rang
     start..start + height
 }
 
+/// La place d'une liste, et celle du panneau Spectre à sa droite si l'écran est assez large (§ 5).
+fn beside_spectrum(area: Rect) -> (Rect, Option<Rect>) {
+    if area.width < SPECTRUM_MIN_WIDTH {
+        return (area, None);
+    }
+    let [list, spectrum] =
+        Layout::horizontal([Constraint::Percentage(58), Constraint::Percentage(42)]).areas(area);
+    (list, Some(spectrum))
+}
+
 pub fn render(s: &State, st: &Status, f: &mut Frame) {
     let lib = s.space == Space::Library;
     let chain = s.space == Space::Chain;
@@ -398,6 +408,8 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     }
 
     let height = body.height.saturating_sub(2) as usize;
+    let (list, spectrum) = beside_spectrum(body);
+    let width = list.width.saturating_sub(2) as usize;
     let cur = s.cursor();
     let mut lines: Vec<Line> = Vec::new();
     match s.tab {
@@ -462,7 +474,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             }
             if s.models.is_empty() {
                 lines.push(Line::raw(""));
-                lines.push(rows::no_sound(true, Style::new().fg(theme::dim())));
+                lines.extend(rows::no_sound(s, true, Style::new().fg(theme::dim()), width));
             }
         }
         Tab::Irs => {
@@ -533,7 +545,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             }
             if s.irs.is_empty() {
                 lines.push(Line::raw(""));
-                lines.push(rows::no_sound(false, Style::new().fg(theme::dim())));
+                lines.extend(rows::no_sound(s, false, Style::new().fg(theme::dim()), width));
             }
         }
         Tab::Blend => {
@@ -566,9 +578,7 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
         set::render(s, f, body);
     } else if !lib {
         fx::render_fx(s, f, body);
-    } else if body.width >= SPECTRUM_MIN_WIDTH {
-        let [list, spectrum] =
-            Layout::horizontal([Constraint::Percentage(58), Constraint::Percentage(42)]).areas(body);
+    } else if let Some(spectrum) = spectrum {
         f.render_widget(Paragraph::new(lines).block(bench_block()), list);
         render_spectrum(s, f, spectrum);
     } else {

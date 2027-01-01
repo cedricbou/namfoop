@@ -76,6 +76,58 @@ fn the_screen_says_how_to_import_the_first_sounds() {
     assert_eq!(s.message.text(), Some("son direct de la basse"), "aucune IR à proposer");
 }
 
+/// Le chemin tel que l'écran le montre, lignes recollées ; la colonne du cadre est celle de la liste.
+fn shown_path(t: &str) -> String {
+    const READ: &str = "Dossier lu · ";
+    let mut lines = t.lines().skip_while(|l| !l.contains(READ));
+    let first = lines.next().unwrap_or_else(|| panic!("aucun dossier montré :\n{t}"));
+    let start = first.chars().count() - first.split(READ).nth(1).unwrap().chars().count();
+    let part =
+        |l: &str| l.chars().skip(start).take_while(|c| *c != '│').collect::<String>().trim().to_string();
+    let mut path = part(first);
+    for l in lines {
+        match part(l) {
+            p if p.is_empty() || l.contains('└') => break,
+            p => path.push_str(&p),
+        }
+    }
+    path
+}
+
+#[test]
+fn an_empty_library_says_which_folder_was_read_and_how_to_choose_another() {
+    let long = format!("/run/media/moi/{}/library", "répétitions-du-samedi/".repeat(9).trim_end_matches('/'));
+    for dir in ["/home/b/.local/share/namfoop/library", &long] {
+        for path in [&[][..], &[Key::Tab][..], &PICK_MODEL[..], &PICK_IR[..]] {
+            for width in [80, 128, 160] {
+                let mut s = opened(path);
+                s.library = Some(dir.into());
+                let t = screen(&s, width);
+                assert!(t.contains("q quitter, puis namfoop import <zip>"), "{t}");
+                assert!(t.contains("Sons ailleurs · namfoop browse --library <dossier>"), "{t}");
+                assert_eq!(shown_path(&t), dir, "{path:?} en {width} colonnes :\n{t}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_library_with_only_irs_or_only_models_does_not_doubt_its_folder() {
+    for models in [true, false] {
+        let mut s = super::super::tests::sample();
+        if models {
+            s.irs.clear();
+            s.on_key(Key::Tab);
+        } else {
+            s.models.clear();
+        }
+        s.library = Some("/home/b/library".into());
+        let t = screen(&s, 80);
+        assert!(t.contains("namfoop import <zip>"), "{t}");
+        assert!(!t.contains("Dossier lu") && !t.contains("--library"), "{t}");
+    }
+}
+
 #[test]
 fn a_library_with_sounds_does_not_talk_about_import() {
     for path in [&[][..], &[Key::Tab][..]] {
