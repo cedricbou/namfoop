@@ -383,6 +383,7 @@ impl State {
 
 pub mod foot;
 pub mod instrument;
+pub mod says;
 
 #[cfg(test)]
 pub(super) mod tests;

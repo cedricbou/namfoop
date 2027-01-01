@@ -12,6 +12,14 @@ section prend le numéro de version.
   (`namfoop browse --library <dossier>`). Lancé d'un autre dossier, il ne laisse plus croire que les
   sons ont disparu.
 
+### Corrigé (#593)
+- **Changer d'instrument carte son débranchée ne ferme plus namfoop** : le geste est refusé, au pied
+  comme dans les outils, et l'écran le dit (`! Carte son sans réponse · instrument gardé`) ;
+  recalibrer aussi. Un changement proposé avant le débranchement s'oublie. Au retour de la carte, le
+  son reprend et le geste marche de nouveau.
+- **Si la carte part pendant la relance**, namfoop attend son retour à l'écran et reprend au même son,
+  au lieu de rendre le terminal.
+
 ### Corrigé (#572)
 - **`namfoop browse` s'ouvre sans aucun modèle ni aucune IR**, même quand la bibliothèque par défaut
   n'existe pas encore : la basse passe en son direct, on ajoute des effets, on les enregistre dans un

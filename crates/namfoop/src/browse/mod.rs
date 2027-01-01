@@ -11,6 +11,7 @@
 mod actions;
 mod build;
 mod plan;
+mod reopen;
 mod state;
 mod ui;
 
@@ -271,22 +272,29 @@ pub fn run(
         clock_phase: clock_phase.clone(),
     };
     let click_routed = routing.outputs.iter().any(|o| o.click);
-    let mut engine = Engine::start(
-        EngineConfig {
-            audio: cfg.clone(),
-            routing: routing.clone(),
-            max_block: MAX_BLOCK,
-            fade_ms: FADE_MS,
-            trails_ms: if trails { TRAILS_MS } else { 0.0 },
-            quiet: true,
-            limiter_meter: limiter.clone(),
-            // le signal brut de la basse, pour l'accordeur : vidé à chaque tour, lu seulement
-            // pendant l'accordage (une seconde de marge)
-            input_tap: Some(cfg.rate as usize),
-            metronome: Some(metronome),
-        },
-        dsp::Chain::new(),
-    )?;
+    let setup = EngineConfig {
+        audio: cfg.clone(),
+        routing: routing.clone(),
+        max_block: MAX_BLOCK,
+        fade_ms: FADE_MS,
+        trails_ms: if trails { TRAILS_MS } else { 0.0 },
+        quiet: true,
+        limiter_meter: limiter.clone(),
+        // le signal brut de la basse, pour l'accordeur : vidé à chaque tour, lu seulement
+        // pendant l'accordage (une seconde de marge)
+        input_tap: Some(cfg.rate as usize),
+        metronome: Some(metronome),
+    };
+    let start_engine = || Engine::start(setup.clone(), dsp::Chain::new()).map_err(anyhow::Error::from);
+    // après une relance, la carte jouait à l'instant : si elle ne s'ouvre pas, on l'attend
+    let mut engine = if start_with.resume.is_some() {
+        match reopen::open(cal.instrument.as_deref(), &mut start_with.midi, start_engine)? {
+            Some(engine) => engine,
+            None => return Ok(Outcome { relaunch: None, midi: start_with.midi }),
+        }
+    } else {
+        start_engine()?
+    };
     if engine.sample_rate() != cfg.rate {
         bail!("le flux tourne à {} Hz, attendu {} Hz (option --rate)", engine.sample_rate(), cfg.rate);
     }
@@ -512,6 +520,8 @@ pub fn run(
     let mut session = tui::Session::start()?;
     let result = (|| -> Result<()> {
         loop {
+            // avant tout geste : sans carte, changer d'instrument est refusé
+            st.set_card_gone(engine.card_gone());
             // l'entrée MIDI, vidée **à chaque tour** et hors du fil audio (ADR 0011) : la file
             // se vide même quand l'action du tour est déjà prise, sinon un top d'horloge
             // attendrait. L'action qu'un message demande, elle, patiente dans `midi_pending`
@@ -588,6 +598,8 @@ pub fn run(
                 actions::Flow::Go => {}
                 actions::Flow::Next => continue,
                 actions::Flow::Quit => return Ok(()),
+                // la carte a pu partir depuis le début du tour : fermer la session la perdrait
+                actions::Flow::Relaunch(r) if engine.card_gone() => st.refuse_instrument(r.recalibrate),
                 actions::Flow::Relaunch(r) => {
                     relaunch = Some(r);
                     return Ok(());

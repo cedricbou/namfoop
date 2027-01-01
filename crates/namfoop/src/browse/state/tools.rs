@@ -599,6 +599,27 @@ mod tests {
         );
     }
 
+    /// Carte absente, « instrument ▸ » refuse comme le CC : ③, puis ③ encore, ne relancent rien.
+    #[test]
+    fn instrument_sans_carte_ne_relance_pas() {
+        use super::super::midi::instrument::Instruments;
+        let mut s = scene();
+        let mut mine = Instruments::default();
+        mine.list = vec![(1, "1 BB 735A".into()), (2, "2 Fretless".into())];
+        mine.now = Some(1);
+        s.instrument = mine;
+        s.locked = true;
+        hold(&mut s, 108, 0);
+        tap(&mut s, 106, 1_000);
+        tap(&mut s, 106, 2_000);
+        assert_eq!(tap_action(&mut s, 107, 3_000), Action::None);
+        s.set_card_gone(true);
+        for t in [4_000, 5_000] {
+            assert_eq!(tap_action(&mut s, 107, t), Action::None);
+            assert_eq!(msg(&s), "! Carte son sans réponse · instrument gardé");
+        }
+    }
+
     /// **Outils › set ▸** : la liste vient de la boucle ; ③ ouvre le set visé, sur scène aussi.
     #[test]
     fn set_trois_ouvre_le_set_choisi() {
