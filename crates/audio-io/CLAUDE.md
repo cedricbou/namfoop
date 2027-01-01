@@ -88,13 +88,13 @@ Ce que rend une vraie carte figée n'est vérifié par aucun test.
 - Buffer de l'iTwo : **48 frames tient**, 32 et 16 donnent des xruns massifs. Plancher matériel de
   l'aller-retour ~1–2 ms (USB + convertisseurs).
 - **Latence sous charge** (`latency --chains --count 10`, Soundcraft Signature 12 MTK, ALSA
-  buffer 64 / 3 périodes, boucle sortie 3 (AUX) -> entrée 2, retour à 0 dBFS sur un bruit de fond à
-  -90 dBFS, modèle d'exemple WaveNet 3 canaux) : aller-retour **305 frames = 6,35 ms**,
+  buffer 64 / 3 périodes, boucle sortie 3 (AUX) -> entrée 2, retour à -15 dBFS sur un bruit de fond à
+  -103 dBFS, modèle d'exemple WaveNet 3 canaux) : aller-retour **250 frames = 5,21 ms**,
   **dispersion 0** sur les dix mesures comptées, **0 xrun**. **La boucle suit la taille du
-  buffer** : la même, à **48**, donne **245 frames = 5,10 ms**, soit **60 frames pour 16 frames de
+  buffer** : la même, à **48**, donne **203 frames = 4,23 ms**, soit **47 frames pour 16 frames de
   buffer**. Deux points ne font pas une loi — ne pas extrapoler à 32, à 128 ni à une autre carte —,
   mais ils suffisent à ne pas prendre un changement de buffer pour une régression.
-  **La charge ne décale pas la latence** : les cinq lignes « à côté » donnent 305 frames, à la frame
+  **La charge ne décale pas la latence** : les cinq lignes « à côté » donnent 250 frames, à la frame
   près, jusqu'à quatre `nam › ir` en parallèle. L'écart de la ligne « dans le trajet » — 16 frames
   pour un modèle seul, 18 (0,4 ms) pour tout le reste du catalogue — est le temps que l'**attaque**
   du son met à monter, et non un retard que la chaîne ajouterait : il ne dépend ni du nombre de
@@ -127,7 +127,10 @@ Ce que rend une vraie carte figée n'est vérifié par aucun test.
   à 48 × 3, 80 à 64 × 3, 96 à 96 × 3, 112 à 128 × 3 ; 14 à 64 × 3 sur un Core i3 (noyau 7.0) —,
   d'où un retrait mesuré et jamais une constante. Il est fait après chaque démarrage, en quelques
   dixièmes de seconde, par morceaux de 16 frames fondus dans la période ; sous une demi-milliseconde
-  il reste en place, c'est la marge d'une machine lente. Aller-retour obtenu, celui de deux flux
+  il reste en place, c'est la marge d'une machine lente. **Les seuils ne sont calés que sur l'iTwo**
+  et vérifiés sur la MTK (excédent de 96 à 134 frames, retiré ; la latence y varie de 6 frames d'un
+  lancement à l'autre, flux liés compris). Le retard lu n'est qu'une estimation du pilote : le retrait total est plafonné à deux périodes et
+  128 frames, ce qui laisse au moins une période en file dès 3 périodes. Aller-retour obtenu, celui de deux flux
   liés : **195 frames = 4,06 ms à 48 × 3, 243 = 5,06 ms à 64 × 3**, 339 à 96 × 3, 435 à 128 × 3, le
   même à chaque lancement et 3 frames de plus après un xrun. PipeWire aligne de la même façon une
   sortie qu'il n'a pas pu lier ; JACK et Ardour lient les flux et les relancent liés.

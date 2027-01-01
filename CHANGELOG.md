@@ -12,7 +12,8 @@ section prend le numéro de version.
   mesure le retard que la carte garde en trop au démarrage et le retire, sans clic.
 - **Des craquements qui s'enchaînent font reprendre la marge** : au troisième rapproché, namfoop garde
   la file longue jusqu'au prochain lancement, et le journal le dit. Une machine qui a peu de retard en
-  trop garde le sien.
+  trop garde le sien. Le retrait est plafonné, pour qu'une carte qui annonce un faux retard ne perde
+  pas toute sa marge. Réglé sur l'iTwo, vérifié sur une Signature 12 MTK.
 
 ### Corrigé (#587)
 - **`namfoop browse` ouvert sans aucun son dit où il a cherché** : quand la bibliothèque n'a ni

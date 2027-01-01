@@ -10,6 +10,9 @@
 //!
 //! **Ce retard est aussi une marge** : le retirer rapproche des craquements. Si des xruns
 //! s'enchaînent sur une file raccourcie ([`Backlog::restart`]), on la laisse longue.
+//!
+//! **Les seuils ne sont calés que sur l'iTwo**, et vérifiés sur une seule autre carte, la Signature 12 MTK. Le retard lu est une estimation du pilote : pour une
+//! carte qui en annoncerait un faux, le retrait total est plafonné ([`MAX_PERIODS`], [`MAX_FRAMES`]).
 
 use std::time::{Duration, Instant};
 
@@ -22,6 +25,11 @@ const WORTH_IT: i64 = 24;
 /// la lecture d'une file sans retard monte avec la période. Sur l'iTwo, elle vaut -2 à 64 frames et
 /// 4 à 128 ; avec 16 frames de trop, 4 et 12.
 const DONE_DIV: usize = 24;
+/// Plafond du retrait total après un démarrage : autant de périodes, et jamais plus que
+/// [`MAX_FRAMES`]. Il couvre, à 6 frames près, tout retard mesuré et laisse au moins une période
+/// en file dès trois périodes ; à deux, seul le repli sur une série de xruns protège.
+const MAX_PERIODS: usize = 2;
+const MAX_FRAMES: usize = 128;
 /// Périodes ignorées après le démarrage ou un retrait, le temps que le pilote se stabilise.
 const SETTLE: u32 = 6;
 /// Périodes d'une lecture : un multiple de trois, le cycle du retard lu à 64 et 128 frames.
@@ -47,6 +55,8 @@ pub struct Backlog {
     low: u32,
     /// Frames décidées et pas encore retirées.
     left: usize,
+    /// Frames que le plafond permet encore de retirer.
+    budget: usize,
     /// Xruns d'affilée sur une file raccourcie, et l'instant du dernier.
     series: u32,
     last: Option<Instant>,
@@ -64,6 +74,7 @@ impl Backlog {
             sum: 0,
             low: 0,
             left: 0,
+            budget: (MAX_PERIODS * period).min(MAX_FRAMES),
             series: 0,
             last: None,
         }
@@ -119,7 +130,9 @@ impl Backlog {
         }
         self.low = 0;
         self.trimming = true;
-        self.left = (mean as usize / STEP).max(1) * STEP;
+        self.left = ((mean as usize / STEP).max(1) * STEP).min(self.budget);
+        self.budget -= self.left;
+        self.settled = self.left == 0;
         self.skip = SETTLE;
     }
 }
@@ -176,6 +189,21 @@ mod tests {
     fn nothing_more_than_the_backlog_is_removed() {
         assert_eq!(run(112, 128, |_| 4).0, 0);
         assert_eq!(run(80, 64, |k| [6, -16, 4][k as usize % 3]).0, 0);
+    }
+
+    /// Un pilote qui annonce toujours le même retard, quoi qu'on retire : la vraie file garde une
+    /// période, et le suivi s'arrête.
+    #[test]
+    fn a_false_reading_cannot_drain_the_queue() {
+        for (period, periods) in [(48, 3), (64, 3), (128, 3), (256, 2)] {
+            let (mut b, mut queue) = (Backlog::new(period), period * periods);
+            for _ in 0..2000 {
+                queue -= b.take();
+                b.observe(500);
+            }
+            assert!(b.is_settled());
+            assert!(queue >= period, "{queue} frames restantes à {period} × {periods}");
+        }
     }
 
     #[test]

@@ -3409,6 +3409,11 @@ réouverture de la carte. Mieux vaut un peu de retard qu'une cascade devant le p
 suis l'ordre ci-dessous. Une machine qui n'a pas ce retard en trop n'a pas non plus cette réserve :
 pour elle, seuls `--buffer` et `--periods` donnent de la marge.
 
+Ce réglage est calé **sur l'iTwo seulement** ; il marche aussi sur une Signature 12 MTK, la seule
+autre carte essayée. Le retrait est plafonné, au cas où une carte annoncerait un faux retard : à
+3 périodes, il reste toujours au moins un paquet en file. Vérifie ta latence avec
+[`latency`](#15-mesurer-la-latence) et surveille les craquements.
+
 #### Quand y toucher, et dans quel ordre
 
 **Si rien ne craque et que le jeu te paraît immédiat, ne touche à rien.** Si ça craque, regarde
@@ -3651,14 +3656,14 @@ Chaque chaîne donne **deux lignes** :
   **+0 frame** — si elle s'en écarte, c'est la mesure qu'il faut refaire, pas la chaîne qu'il faut
   accuser.
 
-Mesuré sur une Signature 12 MTK (buffer 64, 3 périodes) : aller-retour 305 frames (6,35 ms), les
+Mesuré sur une Signature 12 MTK (buffer 64, 3 périodes) : aller-retour 250 frames (5,21 ms), les
 cinq lignes « à côté » toutes à +0, et de +16 à +18 frames (0,4 ms) dans le trajet selon la chaîne —
 modèle seul, avec IR, avec effets ou à quatre modèles en parallèle, l'attaque met le même temps à
 monter.
 
 **La latence annoncée vaut pour le buffer où elle a été mesurée**, et l'écart est du même ordre que
-ce qu'une pédale ajoute : la même boucle donne 6,35 ms à `--buffer 64` et **5,10 ms à `--buffer 48`**
-(245 frames), soit 60 frames gagnées pour 16 frames de buffer. Changer de buffer déplace donc le
+ce qu'une pédale ajoute : la même boucle donne 5,21 ms à `--buffer 64` et **4,23 ms à `--buffer 48`**
+(203 frames), soit 47 frames gagnées pour 16 frames de buffer. Changer de buffer déplace donc le
 chiffre bien plus que n'importe quelle chaîne d'effets — c'est la première chose à vérifier avant de
 conclure qu'une mesure a changé. Le nombre de périodes compte aussi
 ([Buffer et périodes](#buffer-et-périodes--latence-ou-craquements)) : compare deux mesures au même buffer **et** aux mêmes périodes.
