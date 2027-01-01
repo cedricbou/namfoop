@@ -63,7 +63,8 @@ fn a_preset_survives_a_round_trip_through_toml() {
         ],
         base: base.clone(),
     };
-    spec.save(&file).expect("écriture");
+    std::fs::create_dir_all(file.parent().expect("dossier")).expect("création");
+    std::fs::write(&file, spec.to_text().expect("texte")).expect("écriture");
     let back = PresetSpec::load(&file).expect("lecture");
     assert_eq!(back.name, spec.name);
     assert_eq!(back.volume_db, spec.volume_db, "le volume du preset");
@@ -87,10 +88,23 @@ fn a_preset_survives_a_round_trip_through_toml() {
     let (vol, block) = (text.find("volume_db").expect("le volume"), text.find("[[block]]").unwrap());
     assert!(vol < block, "le volume avant les blocs :\n{text}");
     let plain = PresetSpec { volume_db: 0.0, ..spec.clone() };
-    plain.save(&file).expect("écriture");
+    std::fs::write(&file, plain.to_text().expect("texte")).expect("écriture");
     let text = std::fs::read_to_string(&file).expect("relecture");
     assert!(!text.contains("volume_db"), "un volume nul ne s'écrit pas :\n{text}");
     assert_eq!(PresetSpec::load(&file).expect("lecture").volume_db, 0.0);
+}
+
+/// Un fichier vide, ou réduit à son commentaire, n'est pas un preset sans effet : il jouerait la
+/// basse en direct sous le nom du son attendu.
+#[test]
+fn an_emptied_file_is_refused() {
+    let file = scratch("emptied").join("X.preset.toml");
+    std::fs::create_dir_all(file.parent().expect("dossier")).expect("création");
+    for text in ["", "# preset namfoop (modifiable à la main)\n"] {
+        std::fs::write(&file, text).expect("écriture");
+        let e = PresetSpec::load(&file).expect_err("refusé").to_string();
+        assert!(e.contains("X.preset.toml") && e.contains("vide"), "{e}");
+    }
 }
 
 /// Un preset sans nom prend celui du fichier ; `is_preset_file` et `display_name` reconnaissent

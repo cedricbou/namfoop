@@ -127,7 +127,7 @@ pub fn run(
 fn save(st: &State, conf: &LoadedConfig) -> Result<()> {
     let mut c = conf.config.clone();
     c.midi = Some(st.draft.clone());
-    c.save(&conf.path)?;
+    library::save::config(&c, &conf.path)?;
     Ok(())
 }
 

@@ -6,6 +6,25 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#572)
+- **`namfoop browse` s'ouvre sans aucun modèle ni aucune IR**, même quand la bibliothèque par défaut
+  n'existe pas encore : la basse passe en son direct, on ajoute des effets, on les enregistre dans un
+  preset, on s'accorde. Chaque liste vide dit comment la remplir
+  (`Aucun modèle · q quitter, puis namfoop import <zip>`). Un dossier de bibliothèque demandé
+  (`--library`, `NAMFOOP_LIBRARY` ou la config) et introuvable reste refusé.
+
+### Corrigé (#573)
+- **Une coupure de courant pendant un enregistrement n'abîme plus rien** : preset, set, mélange
+  d'IR, instrument et sa calibration, config et profil de carte se retrouvent dans leur ancienne
+  version ou dans la nouvelle. Une fois l'enregistrement annoncé à l'écran, il est sur le disque.
+- **Un fichier abîmé n'empêche plus de démarrer** : namfoop le nomme, à l'écran et dans le journal,
+  et joue sans lui. Une faute écrite à la main reste refusée, avec sa ligne.
+- **Un fichier abîmé ne se perd pas** : enregistrer sous le même nom en garde le contenu à côté
+  (`.abime`). Un preset ou un set vidé de son contenu se dit illisible au lieu de jouer la basse
+  sans effet.
+- Changer d'instrument par défaut ne peut plus laisser deux défauts après une coupure, ce que le
+  lancement refusait.
+
 ### Corrigé (#571)
 - **La carte son débranchée en jouant ne bloque plus namfoop** : l'écran affiche
   `CARTE DÉBRANCHÉE` à la place des niveaux, et le son revient tout seul, sur le même son, quand on

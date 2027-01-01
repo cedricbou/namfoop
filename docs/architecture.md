@@ -35,19 +35,31 @@ par la crate elle-même et par le contrôle textuel ci-dessous.
 | `midi-io`  | ouvrir un port MIDI (séquenceur ALSA, simulé), livrer des messages typés | clap, la config, DSP, toute crate du projet |
 | `model`    | types sérialisables : config, routage, profils de carte              | toute logique, toute crate du projet       |
 | `engine`   | session audio : routeur, swap, mesures, commandes, reprise           | clap, ratatui, bibliothèque de sons        |
-| `library`  | modèles et IR, import, échange, overrides, recommandations, profils | carte son, clap, ratatui                   |
+| `library`  | modèles et IR, import, échange, overrides, recommandations, profils, écriture sûre | carte son, clap, ratatui                   |
 | `namfoop`  | CLI, écrans plein écran, une fonction mince par commande             | logique audio, accès direct à un backend   |
 
 Règles clés : `dsp` et `audio-io` ne se connaissent pas ; seule `engine` ouvre la carte ; seule
 `midi-io` ouvre un port MIDI ; `model` ne dépend d'aucune crate du projet ; aucune crate de
 bibliothèque n'utilise `clap` ni `ratatui`.
 
-**Ce que « ne connaît pas la config » veut dire exactement** : `dsp` **lit et écrit des fichiers** — ses propres formats, les presets (`.preset.toml`) et
+**Ce que « ne connaît pas la config » veut dire exactement** : `dsp` **lit des fichiers et en compose le texte** — ses propres formats, les presets (`.preset.toml`) et
 les mélanges d'IR (`.cab.toml`). Ce qu'il ne peut pas voir, c'est la configuration de
 l'utilisateur : il ne dépend pas de `model`, donc le type `Config` lui est inaccessible, et
 `check-arch.sh` le vérifie. `audio-io`, lui, ne dépend ni de `toml` ni de `serde` : il ne
 désérialise rien. Il lit bien `/proc/asound/...` pour sonder les cartes, mais c'est du matériel,
 pas de la configuration.
+
+**Une seule écriture sûre, dans `library::save`.** Config, profils de carte, presets, mélanges,
+sets, instruments et enregistrements de calibration passent tous par elle : sous un nom temporaire,
+vidé sur le disque, renommé, puis le dossier vidé — *avant* que l'écran n'annonce l'enregistrement.
+`model` et `dsp` rendent le **texte** de leurs formats (`to_text`) sans toucher au disque. Tous les
+appelants sont dans `namfoop`, qui voit déjà `library` : ni crate de plus
+([ADR 0004](adr/0004-decoupage-en-crates.md)), ni arête de plus, ni copie. Aucun contrôle mécanique
+n'attrape un `std::fs::write` posé ailleurs sur un fichier de l'utilisateur.
+
+Un fichier **abîmé** (vide, coupé, pas du texte : `model::damage`) est nommé et laissé de côté ; une
+**faute** écrite à la main est refusée, avec sa ligne. L'enregistrement qui remplace un fichier
+illisible en garde le contenu à côté (`.abime`).
 
 ## Décisions
 

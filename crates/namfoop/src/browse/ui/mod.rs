@@ -414,11 +414,14 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
             for i in window(rows.len(), cur, height) {
                 let idx = match rows[i] {
                     ModelRow::Direct => {
-                        let mut spans = vec![
-                            cursor_span(i == cur),
-                            Span::raw("       son direct (DI, sans modèle)"),
-                            Span::styled("  pour écouter une IR seule", Style::new().fg(theme::dim())),
-                        ];
+                        let mut spans =
+                            vec![cursor_span(i == cur), Span::raw("       son direct (DI, sans modèle)")];
+                        if !s.irs.is_empty() {
+                            spans.push(Span::styled(
+                                "  pour écouter une IR seule",
+                                Style::new().fg(theme::dim()),
+                            ));
+                        }
                         if s.model.is_none() {
                             spans.push(playing());
                         }
@@ -456,6 +459,10 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                     _ => {}
                 }
                 lines.push(rows::model_line(s, idx, i == cur, mark, label_w, tail));
+            }
+            if s.models.is_empty() {
+                lines.push(Line::raw(""));
+                lines.push(rows::no_sound(true, Style::new().fg(theme::dim())));
             }
         }
         Tab::Irs => {
@@ -523,6 +530,10 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                         lines.push(rows::ir_line(s, index, i == cur, mark, label_w, tail));
                     }
                 }
+            }
+            if s.irs.is_empty() {
+                lines.push(Line::raw(""));
+                lines.push(rows::no_sound(false, Style::new().fg(theme::dim())));
             }
         }
         Tab::Blend => {

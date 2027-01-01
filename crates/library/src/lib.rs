@@ -19,9 +19,13 @@ pub mod profile;
 /// Le prompteur d'un morceau : un fichier ChordPro lu, pas écrit.
 pub mod prompt;
 pub mod recommend;
+/// L'écriture sûre des fichiers de l'utilisateur.
+pub mod save;
 pub mod set;
+mod unreadable;
 
 pub use error::{Error, Result};
+pub use unreadable::{unreadable, warn_once, Unreadable};
 
 use crate::error::bail;
 use std::path::{Path, PathBuf};
@@ -213,7 +217,7 @@ impl Library {
             files
         });
         let overrides = crate::overrides::Overrides::load(root).unwrap_or_else(|e| {
-            log::warn!("{e:#} : corrections ignorées");
+            warn_once(&format!("{e:#} : corrections ignorées"));
             Default::default()
         });
         Self { root: root.to_path_buf(), entries, overrides }

@@ -258,7 +258,11 @@ namfoop prend le premier de ces dossiers qui répond :
    est défini). C'est là que `namfoop import` la crée si elle n'existe pas encore.
 
 `namfoop setup` affiche en sortant le dossier retenu et d'où vient ce choix. Si la bibliothèque est
-introuvable, le message liste les dossiers essayés.
+introuvable, le message liste les dossiers essayés. `namfoop browse`, lui, s'ouvre même si
+l'emplacement par défaut n'existe pas encore : une installation neuve est une bibliothèque vide, et le
+premier preset enregistré crée le dossier. Un dossier que tu as **demandé** (option, variable ou
+config) et qui manque reste refusé : une faute de frappe ou un disque débranché te ferait croire tes
+sons perdus.
 
 Pour ranger une bibliothèque existante à l'emplacement par défaut, une fois :
 
@@ -891,6 +895,11 @@ suivant (en boucle), **Maj+Tab** au précédent, **→ / ←** vont de proche en
 Chaîne, et → sur Mélange le dit. L'en-tête rappelle les espaces ; dans la Chaîne, il est suivi du
 nom du preset et de sa place dans la banque (`Muff fuzz 2/7`), de `●` quand ses réglages ne sont
 pas enregistrés, et du bandeau `SANS EFFETS` quand on écoute sans eux.
+
+**Sans aucun son importé**, le navigateur s'ouvre et ta basse passe en son direct : tu peux bâtir
+une chaîne d'effets (`2`, puis `a`), l'enregistrer en preset (`S`) et t'accorder (`u`). Les listes
+vides disent comment les remplir : `Aucun modèle · q quitter, puis namfoop import <zip>`. La
+bibliothèque se lit à l'ouverture, d'où le `q` : relance `browse` après l'import.
 
 Trois règles tiennent l'ensemble :
 
@@ -3649,6 +3658,25 @@ namfoop --no-config --backend sim --device 4x6,arrache=3000:4 run --seconds 12
 
 **Pas de son sur une sortie.** Vérifie la ligne `routage :` au démarrage de `run`, ou refais
 l'étape sorties de `namfoop setup` avec le bip (`t`).
+
+**« … abîmé » au lancement, ou « fichiers illisibles » à l'ouverture de `browse`.** Un fichier est
+vide, coupé ou n'est plus du texte, le plus souvent après une coupure de courant. namfoop démarre
+quand même : il nomme chaque fichier et joue sans lui.
+
+- **la config** : les réglages par défaut ;
+- **un profil de carte** : `namfoop setup` règle cette carte de nouveau ;
+- **un preset, un set, un mélange d'IR** : il manque à sa liste, ou y porte `⚠` ;
+- **un instrument** : les autres se jouent ; **son enregistrement** : niveau `normalize` au lieu de
+  `match`.
+
+Le fichier n'est jamais effacé : si tu enregistres sous le même nom, son contenu est gardé à côté,
+en `.abime`. Deux cas refusent encore de démarrer, avec la raison : une **faute écrite à la main**
+(la ligne est donnée), et `run --set` ou `run --preset` quand c'est **ce** set ou **ce** preset qui
+est abîmé (ou quand la config abîmée était seule à retenir le set de `run --set`). Un fichier coupé juste à la fin d'une ligne se lit normalement, sans sa suite : namfoop
+ne peut pas le voir.
+
+Une fois un enregistrement annoncé à l'écran, il est sur le disque : couper le courant ensuite ne
+l'abîme pas, et le couper pendant laisse l'ancienne version.
 
 **« entrée N inexistante » / « sortie N inexistante ».** La config vise une autre carte que celle
 ouverte : relance `namfoop setup`.

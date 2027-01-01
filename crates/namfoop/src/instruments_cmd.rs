@@ -140,8 +140,7 @@ fn adopt(conf: &LoadedConfig, library: &Path, list: &[Instrument], name: &str) -
     let from = c.calibration_path(&conf.path);
     if from.is_file() {
         let to = lib_instrument::wav_path(library, &i.wav_name(&card));
-        std::fs::create_dir_all(lib_instrument::dir(library))?;
-        std::fs::copy(&from, &to)?;
+        library::save::copy(&from, &to)?;
     } else {
         log::warn!("pas d'enregistrement {} : le niveau « match » ne pourra pas s'aligner", from.display());
         if let Some(cal) = i.calibration.get_mut(&card) {

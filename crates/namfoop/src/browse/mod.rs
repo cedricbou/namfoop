@@ -232,8 +232,10 @@ pub fn run(
     if let Some(only) = start_with.only {
         models.retain(|m| only.contains(&m.rel));
     }
+    // sans aucun son, on joue quand même : la basse en direct, les effets, l'accordeur. L'écran dit
+    // comment importer ; le journal dit où l'on a cherché, si ce n'est pas le dossier attendu
     if models.is_empty() && irs.is_empty() {
-        bail!("bibliothèque vide ({}) : namfoop import <zip>", library.display());
+        log::info!("bibliothèque sans modèle ni IR : {}", library.display());
     }
 
     // audio : routeur + chaîne échangeable (au départ vide = son direct)
@@ -495,6 +497,14 @@ pub fn run(
                 .legacy(format!("{who} joue sans calibration sur {card} : son geste, deux fois, la calibre"));
         }
     }
+    // ce qui ne s'est pas lu se nomme au journal, avant que l'écran ne le coupe, et se dit à
+    // l'ouverture : on joue sans, mais on le sait
+    let mut unreadable = crate::config::damaged(conf);
+    unreadable.extend(library::unreadable(&lib));
+    for f in &unreadable {
+        library::warn_once(&f.why);
+    }
+    st.opened_with(unreadable.into_iter().map(|f| f.name).collect());
     let mut relaunch = None;
     let start = Instant::now();
     let mut session = tui::Session::start()?;

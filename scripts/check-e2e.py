@@ -84,7 +84,7 @@ def isoler(args):
 class Ecran:
     """Un namfoop plein écran dans un pseudo-terminal."""
 
-    def __init__(self, binaire, args, lignes, colonnes, trace, env=None):
+    def __init__(self, binaire, args, lignes, colonnes, trace, env=None, cwd=None):
         self.trace = trace
         self.code = None
         self.tampon = ""
@@ -94,7 +94,8 @@ class Ecran:
         e = dict(os.environ, TERM="xterm-256color", NAMFOOP_BROWSE_TRACE=trace, RUST_LOG="off")
         e.update(env or {})
         self.proc = subprocess.Popen(
-            [binaire, *isoler(args)], stdin=esclave, stdout=esclave, stderr=esclave, env=e, close_fds=True
+            [binaire, *isoler(args)], stdin=esclave, stdout=esclave, stderr=esclave, env=e, close_fds=True,
+            cwd=cwd,
         )
         os.close(esclave)
         self.maitre = maitre
@@ -390,6 +391,62 @@ def scenario_carte_arrachee(binaire, lignes, colonnes):
                 ec.taper("Q", 0.2)  # la question de sortie, s'il y a de quoi la poser
             code = ec.attendre_fin(2.0)
             verifier(code == 0, f"{taille} : on quitte sans attendre la carte (code {code})")
+        finally:
+            ec.tuer()
+
+
+def scenario_sans_aucun_son(binaire, lignes, colonnes):
+    """**Une installation neuve** : ni modèle, ni IR, ni même de dossier de bibliothèque. `browse`
+    s'ouvre, dit comment importer, et on joue : son direct, un effet, un preset, l'accordeur.
+
+    Lancé depuis un dossier vide, sans `--library`, avec un `XDG_DATA_HOME` jetable : c'est
+    l'emplacement par défaut qu'on vérifie, sans jamais toucher celui de l'utilisateur."""
+    taille = f"{lignes}×{colonnes}"
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-") as tmp:
+        preset = os.path.join(tmp, "data/namfoop/library/presets/Sec.preset.toml")
+        env = {"XDG_DATA_HOME": os.path.join(tmp, "data"), "NAMFOOP_LIBRARY": ""}
+        args = ["--no-config", "--backend", "sim", "--device", "4x6", "browse"]
+        trace = os.path.join(tmp, "trace.log")
+        ec = Ecran(binaire, args, lignes, colonnes, trace, env, cwd=tmp)
+        try:
+            ec.lire(2.5)
+            vu = ec.voir()
+            verifier(ec.fini() is None, f"{taille} : sans aucun son, `browse` s'ouvre")
+            if ec.fini() is not None:
+                return
+            verifier("namfoop import <zip>" in vu, f"{taille} : l'écran dit comment importer des sons")
+            ec.taper("\x1b[B", 1.0)
+            tr = ec.lignes_de_trace()
+            verifier(tr and "chaîne=- " in tr[-1], f"{taille} : la basse passe en son direct")
+            ec.taper("2")
+            ec.taper("a")
+            ec.taper("comp\r", 1.0)
+            tr = ec.lignes_de_trace()
+            verifier("chaîne=comp " in tr[-1], f"{taille} : un effet s'ajoute et s'entend")
+            ec.taper("\x1b")
+            ec.taper("S")
+            ec.taper("\x7f" * 40 + "Sec\r", 1.0)
+            verifier(os.path.exists(preset), f"{taille} : le preset s'enregistre, et crée la bibliothèque")
+            ec.taper("u", 2.5)
+            tr = ec.lignes_de_trace()
+            verifier(any("accordeur A1" in l for l in tr), f"{taille} : on s'accorde")
+            ec.taper("u")
+            ec.taper("q")
+            verifier(ec.attendre_fin(4.0) == 0, f"{taille} : quitte proprement")
+        finally:
+            ec.tuer()
+
+        # le lancement suivant : le preset est dans la banque, et il joue
+        trace = os.path.join(tmp, "trace2.log")
+        ec = Ecran(binaire, args, lignes, colonnes, trace, env, cwd=tmp)
+        try:
+            ec.lire(2.5)
+            ec.taper("2")
+            ec.taper("\x1b[6~", 1.0)
+            tr = ec.lignes_de_trace()
+            verifier(tr and "chaîne=comp " in tr[-1], f"{taille} : le preset se recharge au lancement suivant")
+            ec.taper("q")
+            verifier(ec.attendre_fin(4.0) == 0, f"{taille} : quitte proprement au second lancement")
         finally:
             ec.tuer()
 
@@ -1444,6 +1501,52 @@ def scenario_instruments(binaire, lignes, colonnes):
             verifier(f.read() == avant, f"{taille} : la config est identique à l'octet après la session")
 
 
+def scenario_fichiers_abimes(binaire):
+    """**Des fichiers abîmés par une coupure** n'empêchent pas de démarrer : la config, un profil de
+    carte, un preset, un set, un instrument et sa mesure. L'écran s'ouvre et le dit, le journal
+    nomme chacun, et la session ne touche à aucun."""
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-abimes-") as tmp:
+        bib = set_de_concert(bibliotheque_jetable(os.path.join(tmp, "library")))
+        os.makedirs(os.path.join(bib, "instruments"))
+        os.makedirs(os.path.join(tmp, "profiles"))
+        with open(os.path.join(bib, "instruments", "bb.toml"), "w", encoding="utf-8") as f:
+            f.write('name = "BB"\nnumber = 1\n\n[calibration.itwo]\ntrim_db = -6.0\nwav = "bb.itwo.wav"\n')
+        abimes = {
+            os.path.join(tmp, "config.toml"): b'trim_db = -6.0\n[audio]\nbackend = "si',
+            os.path.join(tmp, "profiles", "mtk.toml"): b"",
+            os.path.join(bib, "presets", "casse.preset.toml"): b'name = "cas',
+            os.path.join(bib, "sets", "samedi.set.toml"): b"",
+            os.path.join(bib, "instruments", "fretless.toml"): b"\xff\xfe\x00",
+            os.path.join(bib, "instruments", "bb.itwo.wav"): b"",
+        }
+        for chemin, contenu in abimes.items():
+            with open(chemin, "wb") as f:
+                f.write(contenu)
+        config = os.path.join(tmp, "config.toml")
+        ec = Ecran(
+            binaire,
+            ["--config", config, "--backend", "sim", "--device", "4x6",
+             "browse", "--set", "concert", "--library", bib],
+            25, 80, os.path.join(tmp, "trace.log"), env={"RUST_LOG": "warn"},
+        )
+        try:
+            ec.lire(3.0)
+            vu = ec.voir()
+            verifier("5 fichiers illisibles" in vu, "abîmés : l'écran s'ouvre et les compte")
+            for nom in ("config.toml", "mtk.toml", "casse.preset.toml", "samedi.set.toml", "fretless.toml"):
+                verifier(nom in vu, f"abîmés : le journal nomme {nom}")
+            verifier("1 BB" in vu, "abîmés : l'instrument intact joue")
+            ec.taper("q", 0.8)
+            ec.taper("Q", 0.6)
+            code = ec.attendre_fin(4.0)
+            verifier(code == 0, f"abîmés : on quitte proprement (code {code})")
+        finally:
+            ec.tuer()
+        for chemin, contenu in abimes.items():
+            with open(chemin, "rb") as f:
+                verifier(f.read() == contenu, f"abîmés : {os.path.basename(chemin)} n'est pas touché")
+
+
 def scenario_niveau_de_l_instrument(binaire):
     """**Le niveau suit l'instrument** : une calibration arrivée avec la bibliothèque joue en
     niveau « match » comme sur la machine qui l'a mesurée. Le même preset rendu (1) avec une
@@ -1565,16 +1668,19 @@ def main():
     binaire = next((c for c in candidats if os.path.exists(c)), None)
     if binaire is None:
         sortir_sans_conclure("aucun binaire compilé (cargo build)")
+    binaire = os.path.abspath(binaire)  # un scénario se lance depuis un autre dossier
     if not os.path.exists(MODELE):
         sortir_sans_conclure("modèle d'exemple absent (git submodule update --init --recursive)")
 
     # les deux tailles que le projet utilise : le minimum, et l'écran 1280×800 du Pi
     for lignes, colonnes in ((25, 80), (50, 160)):
         scenario_browse(binaire, lignes, colonnes)
+        scenario_sans_aucun_son(binaire, lignes, colonnes)
         scenario_battue(binaire, lignes, colonnes)
         scenario_accordeur(binaire, lignes, colonnes)
         scenario_instruments(binaire, lignes, colonnes)
     scenario_niveau_de_l_instrument(binaire)
+    scenario_fichiers_abimes(binaire)
     scenario_question(binaire)
     scenario_carte_arrachee(binaire, 25, 80)
     # une seule taille : le MIDI ne dessine presque rien, la taille d'écran n'y change rien

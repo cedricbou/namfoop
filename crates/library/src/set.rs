@@ -176,6 +176,10 @@ impl SetSpec {
             std::fs::read_to_string(path).map_err(|e| Error::Msg(format!("set {} : {e}", path.display())))?;
         let mut spec: SetSpec =
             toml::from_str(&text).map_err(|e| Error::Msg(format!("set {} : {e}", path.display())))?;
+        // un set écrit porte au moins son nom : sans rien, le fichier a perdu son contenu
+        if spec == SetSpec::default() {
+            bail!("set {} : fichier vide (enregistrement interrompu ?)", path.display());
+        }
         spec.base = path.parent().unwrap_or(Path::new(".")).to_path_buf();
         spec.validate(path)?;
         Ok(spec)
@@ -191,12 +195,9 @@ impl SetSpec {
     /// Écrit le set (son édition, dans `browse` ou l'écran MIDI). L'aller-retour ne change pas le
     /// fichier.
     pub fn save(&self, path: &Path) -> Result<()> {
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir).map_err(|e| Error::Msg(format!("set {} : {e}", dir.display())))?;
-        }
         let text =
             toml::to_string_pretty(self).map_err(|e| Error::Msg(format!("set {} : {e}", path.display())))?;
-        std::fs::write(path, text).map_err(|e| Error::Msg(format!("set {} : {e}", path.display())))
+        crate::save::replace::<SetSpec>(path, &text)
     }
 
     /// Les contrôles qui **empêchent** le set de s'ouvrir : ils rendraient la navigation

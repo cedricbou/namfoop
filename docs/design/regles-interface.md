@@ -504,7 +504,8 @@ dans [`browse-chaine.md`](browse-chaine.md) ; cette section dit comment il s'exp
 - **« Remplacer la chaîne sans nom ? »** : `Garder la chaîne`, `Enregistrer d'abord`,
   `Charger « Chill verse »`. **« Revenir à Muff fuzz enregistré ? »** : `Garder les réglages`,
   `Revenir à l'enregistré`. Sans ligne de contexte.
-- **Écran vide** : `Chaîne vide · a ajouter un bloc`.
+- **Écran vide** : `Chaîne vide · a ajouter un bloc`. Le sélecteur sans rien à proposer :
+  `Aucun modèle · q quitter, puis namfoop import <zip>`, ou `Aucune IR · …`.
 
 Ce que la Chaîne dit. « — » : aucun texte.
 
@@ -538,6 +539,7 @@ Ce que la Chaîne dit. « — » : aucun texte.
 | un seul preset, rien à défaire | — | sans effet | le nom du preset, ou `Sans nom` |
 | banque vide | `! Aucun preset enregistré` | attention | la ligne du bas |
 | preset illisible | `✕ Chill verse illisible · détail dans le journal` | erreur | sa ligne dans la banque |
+| fichiers illisibles à l'ouverture | `✕ 3 fichiers illisibles · voir le journal`, ou le nom s'il n'y en a qu'un | erreur | le tour de l'écran |
 | preset enregistré | `✓ Preset enregistré` | fait | le nom du preset, qui perd `●` |
 | enregistrement impossible | `✕ Preset non enregistré · détail dans le journal` | erreur | le nom du preset, qui garde `●` |
 | mélange d'IR pas encore enregistré | `! Mélange d'IR non enregistré` | attention | le bloc `ir·mélange` |

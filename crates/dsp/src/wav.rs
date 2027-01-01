@@ -25,17 +25,34 @@ pub fn read_mono(path: &Path) -> Result<(Vec<f32>, u32)> {
     Ok((mono, spec.sample_rate))
 }
 
-/// Écrit un WAV mono flottant 32 bits.
+/// Écrit un WAV mono flottant 32 bits : un rendu, ou un fichier d'essai. Un enregistrement de
+/// calibration passe par [`encode_mono`] et l'écriture sûre de `library::save`.
 pub fn write_mono(path: &Path, samples: &[f32], sample_rate: u32) -> Result<()> {
+    let file = std::fs::File::create(path).map_err(|e| wav_err(path)(e.into()))?;
+    write_to(std::io::BufWriter::new(file), samples, sample_rate).map_err(wav_err(path))
+}
+
+/// Les octets du même WAV, en mémoire.
+pub fn encode_mono(samples: &[f32], sample_rate: u32) -> Result<Vec<u8>> {
+    let mut out = std::io::Cursor::new(Vec::new());
+    write_to(&mut out, samples, sample_rate).map_err(wav_err(Path::new("enregistrement")))?;
+    Ok(out.into_inner())
+}
+
+fn write_to(
+    out: impl std::io::Write + std::io::Seek,
+    samples: &[f32],
+    sample_rate: u32,
+) -> std::result::Result<(), hound::Error> {
     let spec = hound::WavSpec {
         channels: 1,
         sample_rate,
         bits_per_sample: 32,
         sample_format: hound::SampleFormat::Float,
     };
-    let mut w = hound::WavWriter::create(path, spec).map_err(wav_err(path))?;
+    let mut w = hound::WavWriter::new(out, spec)?;
     for s in samples {
-        w.write_sample(*s).map_err(wav_err(path))?;
+        w.write_sample(*s)?;
     }
-    w.finalize().map_err(wav_err(path))
+    w.finalize()
 }

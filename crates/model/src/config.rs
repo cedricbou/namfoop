@@ -442,13 +442,21 @@ pub struct LoadedConfig {
     pub path: PathBuf,
     /// `--no-config` : réglages par défaut, rien n'est lu (ni écrit par `setup`/`calibrate`).
     pub ignored: bool,
+    /// La config est abîmée : ce sont les réglages par défaut, et voici ce qu'il faut en dire.
+    pub damaged: Option<String>,
 }
 
 impl LoadedConfig {
+    /// Une config abîmée n'empêche pas de démarrer ([`LoadedConfig::damaged`]) ; une faute écrite à
+    /// la main reste une erreur, qui dit où la corriger.
     pub fn load(path: Option<PathBuf>, ignore: bool) -> Result<Self> {
         let path = path.unwrap_or_else(default_path);
-        let config = if ignore { Config::default() } else { Config::load(&path)? };
-        Ok(Self { config, path, ignored: ignore })
+        let (config, damaged) = match if ignore { Ok(Config::default()) } else { Config::load(&path) } {
+            Ok(c) => (c, None),
+            Err(e @ Error::Damaged { .. }) => (Config::default(), Some(e.to_string())),
+            Err(e) => return Err(e),
+        };
+        Ok(Self { config, path, ignored: ignore, damaged })
     }
 }
 
@@ -486,22 +494,17 @@ impl Config {
         if !path.exists() {
             return Ok(Self::default());
         }
-        let text =
-            std::fs::read_to_string(path).map_err(|source| Error::Read { path: path.into(), source })?;
-        toml::from_str(&text).map_err(|source| Error::Parse { path: path.into(), source })
+        crate::error::read(path)
     }
 
-    pub fn save(&self, path: &Path) -> Result<()> {
-        if let Some(d) = path.parent() {
-            std::fs::create_dir_all(d)?;
-        }
+    /// Le texte du fichier. L'écriture sûre est dans `library::save`.
+    pub fn to_text(&self) -> Result<String> {
         let body = toml::to_string_pretty(self)?;
-        let text = format!(
+        Ok(format!(
             "# namfoop — réglages de l'instrument (écrit par `namfoop calibrate`, modifiable à la main)\n\
              # level : \"match\" (volume = basse en direct), \"normalize\" (target_db), \"raw\"\n\
              # [audio] et [routing] : carte et affectation des entrées / sorties (`namfoop setup`)\n{body}"
-        );
-        std::fs::write(path, text).map_err(|source| Error::Write { path: path.into(), source })
+        ))
     }
 
     /// Chemin absolu de l'enregistrement de calibration (un chemin relatif l'est au dossier
@@ -614,7 +617,7 @@ mod tests {
     fn roundtrip_and_partial_file() {
         let p = std::env::temp_dir().join(format!("namfoop-cfg-{}.toml", std::process::id()));
         let c = Config { trim_db: -17.5, level: LevelMode::Match, ..Default::default() };
-        c.save(&p).unwrap();
+        std::fs::write(&p, c.to_text().unwrap()).unwrap();
         let back = Config::load(&p).unwrap();
         assert_eq!(back.trim_db, -17.5);
         assert_eq!(back.level, LevelMode::Match);
@@ -639,7 +642,7 @@ mod tests {
             OutputRoute { channel: 1, source: Source::Processed, click: false },
             OutputRoute { channel: 2, source: Source::Di, click: false },
         ];
-        c.save(&p).unwrap();
+        std::fs::write(&p, c.to_text().unwrap()).unwrap();
         let text = std::fs::read_to_string(&p).unwrap();
         assert!(text.contains("[audio]") && text.contains("[routing]"), "{text}");
         let back = Config::load(&p).unwrap();
@@ -669,6 +672,25 @@ mod tests {
         std::fs::write(&p, "[audio]\nbackend = \"pulse\"\n").unwrap();
         let err = cause(&Config::load(&p).unwrap_err());
         assert!(err.contains("inconnu") && err.contains("alsa ou sim"), "{err}");
+        let _ = std::fs::remove_file(p);
+    }
+
+    /// Une config abîmée laisse démarrer avec les réglages par défaut, en la nommant ; une faute
+    /// écrite à la main est refusée, et `--no-config` ne lit rien.
+    #[test]
+    fn une_config_abimee_laisse_demarrer_et_se_nomme() {
+        let p = std::env::temp_dir().join(format!("namfoop-cfg-abimee-{}.toml", std::process::id()));
+        for data in [&b""[..], b"trim_db = -3.0\nlevel = \"ma", &[0; 32], &[0xff, 0xfe]] {
+            std::fs::write(&p, data).unwrap();
+            let conf = LoadedConfig::load(Some(p.clone()), false).unwrap();
+            let why = conf.damaged.as_deref().expect("dite abîmée");
+            assert!(why.contains("namfoop-cfg-abimee"), "{why}");
+            assert_eq!(conf.config.trim_db, Config::default().trim_db);
+            assert_eq!(std::fs::read(&p).unwrap(), data, "lire ne touche pas au fichier");
+        }
+        assert!(LoadedConfig::load(Some(p.clone()), true).unwrap().damaged.is_none());
+        std::fs::write(&p, "trim_db = = 3\nlimiter = true\n").unwrap();
+        assert!(LoadedConfig::load(Some(p.clone()), false).is_err());
         let _ = std::fs::remove_file(p);
     }
 }
