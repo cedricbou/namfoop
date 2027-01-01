@@ -127,8 +127,8 @@ impl AudioArgs {
 }
 
 /// Profil de carte d'avant les cartes réglées : celui de la config (`[audio] profile`), sinon
-/// celui qui reconnaît une carte ALSA branchée, aussi quand le profil de la config est abîmé. Aucun avec `--no-config` (réglages
-/// reproductibles) ni en carte simulée.
+/// celui qui reconnaît une carte ALSA branchée, aussi quand le profil de la config est abîmé.
+/// Aucun avec `--no-config` (réglages reproductibles) ni en carte simulée.
 pub fn card_profile(conf: &LoadedConfig, backend: Kind) -> anyhow::Result<Option<(String, CardProfile)>> {
     if conf.ignored || backend == Kind::Sim {
         return Ok(None);
