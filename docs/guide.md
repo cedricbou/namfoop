@@ -1478,12 +1478,18 @@ appui dans les 5 secondes **confirme** : un appui raté en plein morceau ne coup
 | un autre geste pendant l'attente | il agit normalement, et le changement est abandonné |
 | le bouton de l'instrument joué, deux fois | la calibration (15 s, je joue fort), puis la relance : pour la balance, si un gain a bougé |
 | un numéro sans instrument | `CC 102 = 6 : aucun instrument 7` |
+| carte son débranchée, un autre instrument | `! Carte son sans réponse · instrument gardé` : rien ne change, namfoop reste ouvert |
+| carte son débranchée, l'instrument joué | `! Carte son sans réponse · calibration gardée` |
 
 - **Après la relance**, un instrument jamais calibré sur la carte pose la question ci-dessus, qui
   se répond au pied.
 - Ça marche dans `browse` comme dans `run --set`. Dans `browse`, une chaîne ou un set non
   enregistrés retiennent la relance (`S` l'enregistre, puis refais le geste) : la relance
   rouvre la session depuis tes fichiers.
+- **Sans carte son, l'instrument ne change pas** : rebranche-la, le son revient, puis refais le geste
+  deux fois. Un changement proposé juste avant le débranchement est oublié. Si la carte part pendant
+  la relance, l'écran affiche `CARTE SANS RÉPONSE` et attend : rebranche-la, et le set reprend au
+  même son ; `q` quitte.
 - Le pédalier n'a pas à se rebrancher : namfoop garde le port MIDI ouvert pendant la relance.
 - Le numéro se règle par canal dans `namfoop midi` (ligne « Instrument »), ou par
   `[midi] cc_instrument` (§ 16) ; `b` coupe le geste. Au clavier, il n'y a pas de touche : on
@@ -3648,7 +3654,8 @@ utilise le backend ALSA, ferme les applications lourdes, ou choisis un modèle p
 **La carte son se débranche pendant que tu joues.** Rebranche-la : namfoop la rouvre et le son
 reprend, sur le même son, sans rien toucher. En attendant, `browse` et la scène affichent
 `CARTE DÉBRANCHÉE` à la place des niveaux, et `run` le dit sur sa ligne d'état ; tu peux toujours
-changer de son, enregistrer un preset ou quitter. Une mesure en cours (`calibrate`, `latency`, le
+changer de son, enregistrer un preset ou quitter, mais pas changer d'instrument
+([§ 7](#changer-dinstrument-au-pied--cc-102)). Une mesure en cours (`calibrate`, `latency`, le
 test des buffers de `setup`) s'arrête en le disant et n'enregistre rien : recommence-la. Il faut que ce soit la **même** carte, avec les
 mêmes canaux. Pour voir ce que ça donne sans débrancher la tienne :
 

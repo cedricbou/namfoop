@@ -6,8 +6,13 @@
 //! la session ([`Action::Relaunch`]) ; le binaire refait la préparation (la question si
 //! l'instrument n'est pas calibré sur la carte) et rouvre le même set, le même morceau, le même
 //! son. Ni la banque ni le fil de construction ne connaissent l'instrument.
+//!
+//! **Carte absente, le geste est refusé** : la relance ferme la session, et rien ne pourrait
+//! rouvrir la carte. La session ouverte, elle, attend la carte et rend le son toute seule.
 
 use super::super::{Action, State};
+use super::says::Says;
+use crate::notice::{Target, Tone};
 
 /// Le temps laissé pour refaire le geste.
 pub const CONFIRM_MS: u64 = 5_000;
@@ -23,6 +28,8 @@ pub struct Instruments {
     pub card: Option<String>,
     /// Le geste en attente de confirmation : le numéro et l'échéance (ms).
     pending: Option<(u32, u64)>,
+    /// La carte ne joue pas et namfoop attend de la rouvrir ([`State::set_card_gone`]).
+    card_gone: bool,
 }
 
 /// Ce que demande la relance : l'instrument, et s'il faut d'abord le recalibrer.
@@ -71,6 +78,10 @@ impl State {
     ) -> Action {
         let Some(label) = self.instrument.label(n).map(str::to_string) else { return Action::None };
         let same = self.instrument.now == Some(n);
+        if self.instrument.card_gone {
+            self.refuse_instrument(same);
+            return Action::None;
+        }
         if self.instrument.pending.is_some_and(|(p, until)| p == n && now_ms <= until) {
             self.instrument.pending = None;
             // rien ne se perd sans prévenir : la relance rouvre la session depuis les fichiers
@@ -94,6 +105,24 @@ impl State {
             format!("Passer à {label} ? {again}")
         });
         Action::None
+    }
+
+    /// **La carte joue-t-elle ?** La boucle le dit à chaque tour, avant de lire les gestes. Une
+    /// carte qui part emporte la proposition en attente : elle ne se confirme pas pendant
+    /// l'absence, ni après le retour.
+    pub fn set_card_gone(&mut self, gone: bool) {
+        self.instrument.card_gone = gone;
+        if let Some((n, _)) = self.instrument.pending.filter(|_| gone) {
+            self.refuse_instrument(self.instrument.now == Some(n));
+        }
+    }
+
+    /// Le changement (ou le recalibrage, `recalibrate`) est refusé faute de carte, et l'écran le
+    /// dit. La phrase ne donne pas la raison de l'absence : la ligne de mesures la montre.
+    pub fn refuse_instrument(&mut self, recalibrate: bool) {
+        self.instrument.pending = None;
+        let says = if recalibrate { Says::CalibrationKept } else { Says::InstrumentKept };
+        self.message.say(Tone::Warn, Target::Line, &says, self.now);
     }
 
     /// Un autre geste pendant l'attente : il agit normalement, et le changement est abandonné.
@@ -192,6 +221,42 @@ mod tests {
         cc(&mut s, 1, 0);
         assert_eq!(cc(&mut s, 1, 100), Action::None);
         assert!(s.message.text().is_some_and(|m| m.ends_with("S l'enregistre, puis refais le geste")));
+    }
+
+    /// **Carte absente, rien ne se propose ni ne se confirme**, changement comme recalibrage :
+    /// la relance fermerait la session sans pouvoir rouvrir la carte. Au retour, le geste marche.
+    #[test]
+    fn without_a_card_the_gesture_is_refused() {
+        let mut s = two();
+        s.set_card_gone(true);
+        for at in [1_000, 1_500] {
+            assert_eq!(cc(&mut s, 1, at), Action::None);
+            assert_eq!(s.message.text(), Some("! Carte son sans réponse · instrument gardé"));
+        }
+        for at in [2_000, 2_500] {
+            assert_eq!(cc(&mut s, 0, at), Action::None);
+            assert_eq!(s.message.text(), Some("! Carte son sans réponse · calibration gardée"));
+        }
+        s.set_card_gone(false);
+        assert_eq!(cc(&mut s, 1, 3_000), Action::None, "au retour, on repart d'une question");
+        assert_eq!(cc(&mut s, 1, 3_500), Action::Relaunch(Relaunch { number: 2, recalibrate: false }));
+    }
+
+    /// Une proposition faite avant le débranchement ne se confirme ni pendant l'absence, ni après
+    /// un retour plus rapide que son échéance.
+    #[test]
+    fn a_proposal_goes_with_the_card() {
+        let mut s = two();
+        cc(&mut s, 1, 1_000);
+        s.set_card_gone(true);
+        assert_eq!(s.message.text(), Some("! Carte son sans réponse · instrument gardé"));
+        assert_eq!(cc(&mut s, 1, 1_500), Action::None);
+        s.set_card_gone(false);
+        assert_eq!(cc(&mut s, 1, 2_000), Action::None, "la proposition d'avant est oubliée");
+        // sans proposition en attente, le départ de la carte ne dit rien : un signal le montre
+        let mut s = two();
+        s.set_card_gone(true);
+        assert_eq!(s.message.text(), None);
     }
 
     /// Le geste coupé est ignoré, et le dit.
