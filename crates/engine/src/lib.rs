@@ -24,6 +24,7 @@ use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
+pub use audio_io::CardLoss;
 use audio_io::{Io, Processor, Stream};
 use dsp::swap::{SwapChain, SwapHandle};
 use meters::fetch_max;
@@ -300,16 +301,21 @@ impl Engine {
         self.stream.stats().xruns()
     }
 
-    /// La carte est débranchée : la session continue sur du silence — changer de chaîne marche
+    /// La carte ne joue pas, débranchée ou bloquée : la session continue sur du silence — changer de chaîne marche
     /// toujours — et le son revient de lui-même quand la carte revient.
     pub fn card_gone(&self) -> bool {
         self.stream.stats().card_gone()
     }
 
-    /// La carte a été débranchée depuis le démarrage, même si elle est revenue : ce qui a été
+    /// Pourquoi la carte ne joue pas ; `None` quand elle joue.
+    pub fn card_loss(&self) -> Option<CardLoss> {
+        self.stream.stats().card_loss()
+    }
+
+    /// La première perte de la carte depuis le démarrage, même si elle est revenue : ce qui a été
     /// enregistré entre-temps est troué de silence.
-    pub fn was_unplugged(&self) -> bool {
-        self.stream.stats().was_unplugged()
+    pub fn was_lost(&self) -> Option<CardLoss> {
+        self.stream.stats().was_lost()
     }
 
     pub fn sample_rate(&self) -> u32 {
@@ -591,11 +597,16 @@ mod tests {
         drop(engine);
     }
 
-    /// **Carte arrachée en jouant**, deux fois : pendant qu'elle manque, la session prend encore
+    /// **Carte arrachée, ou bloquée, en jouant**, deux fois : pendant qu'elle manque, la session prend encore
     /// une chaîne ; revenue, c'est elle qu'on entend, sans rien redemander ; et l'arrêt pendant
     /// l'absence ne se bloque pas.
     #[test]
-    fn an_unplugged_card_comes_back_with_the_same_sound() {
+    fn a_lost_card_comes_back_with_the_same_sound() {
+        lost_card_comes_back("arrache", CardLoss::Unplugged);
+        lost_card_comes_back("bloque", CardLoss::Blocked);
+    }
+
+    fn lost_card_comes_back(trouble: &str, why: CardLoss) {
         let wait = |what: &str, engine: &Engine, gone: bool| {
             let start = Instant::now();
             while engine.card_gone() != gone {
@@ -605,15 +616,15 @@ mod tests {
         };
         let mut cfg = config();
         // 750 périodes de 64 échantillons : une seconde de jeu, soit une note de la basse simulée
-        cfg.audio.device = Some("2x2,arrache=750:1".into());
+        cfg.audio.device = Some(format!("2x2,{trouble}=750:1"));
         let mut engine = Engine::start(cfg, dsp::Chain::new()).unwrap();
-        wait("la carte débranchée", &engine, true);
+        wait("la carte perdue", &engine, true);
         let mut c = dsp::Chain::new();
         c.push(dsp::gain::Gain::db(-6.0, "test"));
         assert!(engine.send_chain(c).is_ok());
         std::thread::sleep(std::time::Duration::from_millis(200));
         assert!(engine.idle(), "la chaîne est prise pendant l'absence");
-        assert!(engine.card_gone());
+        assert_eq!(engine.card_loss(), Some(why));
         engine.meters();
         std::thread::sleep(std::time::Duration::from_millis(50));
         assert_eq!(engine.meters().in_peak, 0.0, "rien n'arrive d'une carte absente");
@@ -625,7 +636,7 @@ mod tests {
             assert!(m.in_peak > 0.01, "retour {round} : {m:?}");
             let ratio = m.out_peak / m.in_peak;
             assert!((ratio - dsp::db_to_gain(-6.0)).abs() < 1e-3, "retour {round} : le même son, {m:?}");
-            wait("la carte débranchée de nouveau", &engine, true);
+            wait("la carte perdue de nouveau", &engine, true);
         }
         let start = Instant::now();
         drop(engine);

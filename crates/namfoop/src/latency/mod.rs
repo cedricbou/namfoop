@@ -234,7 +234,7 @@ pub fn run(cfg: &audio_io::Settings, args: &Args) -> Result<()> {
     let mut shown = usize::MAX;
     let mut xruns_before = 0u64;
     let mut done = false;
-    while !done && Instant::now() < deadline && !stream.stats().was_unplugged() {
+    while !done && Instant::now() < deadline && stream.stats().was_lost().is_none() {
         match rx.pop() {
             Ok(Report::Window { pass, event, counted }) => {
                 if pass != shown {
@@ -285,8 +285,8 @@ pub fn run(cfg: &audio_io::Settings, args: &Args) -> Result<()> {
             Err(_) => std::thread::sleep(Duration::from_millis(20)),
         }
     }
-    if stream.stats().was_unplugged() {
-        bail!("carte son débranchée pendant la mesure : aucun résultat, recommence");
+    if let Some(why) = stream.stats().was_lost() {
+        bail!("carte son {why} pendant la mesure : aucun résultat, recommence");
     }
     let desc = stream.description();
     let sim = cfg.backend == audio_io::Kind::Sim;
@@ -481,14 +481,10 @@ mod tests {
         }
     }
 
-    /// La carte débranchée pendant la mesure est nommée : le câble de la boucle n'y est pour rien.
+    /// La carte débranchée ou bloquée pendant la mesure est nommée : le câble de la boucle n'y est
+    /// pour rien.
     #[test]
-    fn an_unplugged_card_is_not_blamed_on_the_cable() {
-        let cfg = audio_io::Settings {
-            backend: audio_io::Kind::Sim,
-            device: Some("2x2,arrache=750:1".into()),
-            ..Default::default()
-        };
+    fn a_lost_card_is_not_blamed_on_the_cable() {
         let args = Args {
             out_ch: 1,
             in_ch: 2,
@@ -499,7 +495,14 @@ mod tests {
             ir: None,
             library: PathBuf::new(),
         };
-        let err = run(&cfg, &args).expect_err("mesure refusée").to_string();
-        assert!(err.contains("débranchée") && !err.contains("câble"), "{err}");
+        for (device, why) in [("2x2,arrache=750:1", "débranchée"), ("2x2,bloque=750:1", "bloquée")] {
+            let cfg = audio_io::Settings {
+                backend: audio_io::Kind::Sim,
+                device: Some(device.into()),
+                ..Default::default()
+            };
+            let err = run(&cfg, &args).expect_err("mesure refusée").to_string();
+            assert!(err.contains(why) && !err.contains("câble"), "{err}");
+        }
     }
 }

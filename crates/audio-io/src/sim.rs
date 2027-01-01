@@ -6,6 +6,9 @@
 //! **Câble arraché** : "NxM,arrache=BLOCS" débranche la carte au bout de BLOCS périodes, pour
 //! toujours ; "NxM,arrache=BLOCS:ESSAIS" la fait revenir après ESSAIS réouvertures refusées, puis
 //! l'arrache de nouveau au bout d'autant de périodes, et ainsi de suite.
+//!
+//! **Carte bloquée** : "NxM,bloque=BLOCS" et "NxM,bloque=BLOCS:ESSAIS", de même, mais la carte reste
+//! branchée : chaque lecture échoue (`EIO`) jusqu'à ce qu'on la rouvre.
 
 use crate::error::{bail, Result};
 use std::sync::atomic::Ordering;
@@ -20,25 +23,31 @@ pub struct SimStream {
     shape: Shape,
 }
 
-/// Le câble arraché en cours de route (voir l'en-tête du module).
+/// La carte arrachée ou bloquée en cours de route (voir l'en-tête du module).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Unplug {
-    /// Périodes jouées avant l'arrachement.
+struct Breakdown {
+    /// Ce que rendent les lectures, puis les réouvertures refusées.
+    errno: i32,
+    /// Périodes jouées avant la panne.
     after: u64,
     /// Réouvertures refusées avant que la carte ne revienne. `None` : elle ne revient jamais.
     refused: Option<u32>,
 }
 
-fn parse_unplug(device: Option<&str>) -> Result<Option<Unplug>> {
+fn parse_breakdown(device: Option<&str>) -> Result<Option<Breakdown>> {
     let Some((_, option)) = device.and_then(|d| d.split_once(',')) else { return Ok(None) };
-    let Some(v) = option.trim().strip_prefix("arrache=") else {
-        bail!("device simulé : option « {option} » inconnue (arrache=BLOCS ou arrache=BLOCS:ESSAIS)")
+    let (errno, v) = match option.trim().split_once('=') {
+        Some(("arrache", v)) => (libc::ENODEV, v),
+        Some(("bloque", v)) => (libc::EIO, v),
+        _ => {
+            bail!("device simulé : option « {option} » inconnue (arrache= ou bloque=, BLOCS ou BLOCS:ESSAIS)")
+        }
     };
     let (after, refused) = match v.split_once(':') {
         Some((a, r)) => (a, Some(r.parse()?)),
         None => (v, None),
     };
-    Ok(Some(Unplug { after: after.parse()?, refused }))
+    Ok(Some(Breakdown { errno, after: after.parse()?, refused }))
 }
 
 pub fn parse_device(device: Option<&str>) -> Result<(usize, usize)> {
@@ -96,18 +105,18 @@ struct SimCard {
     /// Les retards du traitement, comptés ici et non rendus comme des xruns : il n'y a pas de flux
     /// à redémarrer.
     stats: Arc<Stats>,
-    /// Périodes restantes avant que le câble ne soit arraché.
-    left: Option<u64>,
+    /// Périodes restantes avant la panne, et ce que rendent alors les lectures.
+    left: Option<(u64, i32)>,
 }
 
 impl SimCard {
-    fn new(shape: Shape, stats: Arc<Stats>, unplug: Option<Unplug>) -> Self {
+    fn new(shape: Shape, stats: Arc<Stats>, breakdown: Option<Breakdown>) -> Self {
         Self {
             signal: SimSignal::new(shape.rate),
             dt: Duration::from_secs_f64(shape.period as f64 / shape.rate as f64),
             next: Instant::now(),
             stats,
-            left: unplug.map(|u| u.after),
+            left: breakdown.map(|b| (b.after, b.errno)),
         }
     }
 }
@@ -120,8 +129,8 @@ impl Card for SimCard {
 
     fn read(&mut self, ins: &mut [Vec<f32>]) -> alsa::Result<()> {
         match &mut self.left {
-            Some(0) => return Err(alsa::Error::new("carte simulée arrachée", libc::ENODEV)),
-            Some(left) => *left -= 1,
+            Some((0, errno)) => return Err(alsa::Error::new("carte simulée en panne", *errno)),
+            Some((left, _)) => *left -= 1,
             None => {}
         }
         let n = ins[0].len();
@@ -146,7 +155,7 @@ impl Card for SimCard {
 impl SimStream {
     pub fn start(cfg: &Settings, processor: impl Processor) -> Result<Self> {
         let (n_in, n_out) = parse_device(cfg.device.as_deref())?;
-        let unplug = parse_unplug(cfg.device.as_deref())?;
+        let breakdown = parse_breakdown(cfg.device.as_deref())?;
         let period = cfg.buffer.max(1) as usize;
         let buffer = period * cfg.periods as usize;
         let shape = Shape { rate: cfg.rate, period, buffer, n_in, n_out };
@@ -156,15 +165,15 @@ impl SimStream {
             rt::disable_denormals();
             rt::setup_audio_thread(cpu);
         };
-        let card = SimCard::new(shape, stats.clone(), unplug);
+        let card = SimCard::new(shape, stats.clone(), breakdown);
         let (again, mut refused) = (stats.clone(), 0);
         let reopen = move || {
-            if unplug.and_then(|u| u.refused).is_none_or(|n| refused < n) {
+            if let Some(b) = breakdown.filter(|b| b.refused.is_none_or(|n| refused < n)) {
                 refused += 1;
-                return Err(alsa::Error::new("ouverture de la carte simulée", libc::ENODEV).into());
+                return Err(alsa::Error::new("ouverture de la carte simulée", b.errno).into());
             }
             refused = 0;
-            Ok(SimCard::new(shape, again.clone(), unplug))
+            Ok(SimCard::new(shape, again.clone(), breakdown))
         };
         let session = Session::start("namfoop-sim", card, shape, stats, setup, processor, reopen)?;
         Ok(Self { session, shape })
@@ -204,11 +213,14 @@ mod tests {
         assert!(parse_device(Some("hw:iTwo")).is_err());
         assert!(parse_device(Some("0x2")).is_err());
         assert_eq!(parse_device(Some("4x6,arrache=300:2")).unwrap(), (4, 6));
-        let unplug = |d| parse_unplug(Some(d));
-        assert_eq!(unplug("4x6").unwrap(), None);
-        assert_eq!(unplug("4x6,arrache=300").unwrap(), Some(Unplug { after: 300, refused: None }));
-        assert_eq!(unplug("4x6,arrache=300:2").unwrap(), Some(Unplug { after: 300, refused: Some(2) }));
-        assert!(unplug("4x6,arrache=").is_err() && unplug("4x6,autre=1").is_err());
+        let breakdown = |d| parse_breakdown(Some(d));
+        let gone = |refused| Some(Breakdown { errno: libc::ENODEV, after: 300, refused });
+        assert_eq!(breakdown("4x6").unwrap(), None);
+        assert_eq!(breakdown("4x6,arrache=300").unwrap(), gone(None));
+        assert_eq!(breakdown("4x6,arrache=300:2").unwrap(), gone(Some(2)));
+        let stuck = Breakdown { errno: libc::EIO, after: 300, refused: Some(2) };
+        assert_eq!(breakdown("4x6,bloque=300:2").unwrap(), Some(stuck));
+        assert!(breakdown("4x6,arrache=").is_err() && breakdown("4x6,autre=1").is_err());
     }
 
     #[test]

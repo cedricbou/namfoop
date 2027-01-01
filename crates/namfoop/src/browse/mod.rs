@@ -480,6 +480,7 @@ pub fn run(
     let (mut load_peak, mut limited) = (ui::Held::default(), ui::Held::default());
     // la charge habituelle se lit sur la répartition des blocs, remise à zéro chaque seconde
     let mut load_window_ms = 0u64;
+    let mut card_loss = None;
     let mut status = ui::Status {
         device: format!("{}{midi_label} — q pour quitter", stream_label(cfg)),
         in_mark: cal.input_peak_dbfs(),
@@ -710,9 +711,12 @@ pub fn run(
             }
             status.limiter = limited.update(m.limiter_db, now_ms, 0.85);
             status.xruns = engine.xruns();
-            if status.card_gone != engine.card_gone() {
-                status.card_gone = !status.card_gone;
-                trace(if status.card_gone { "carte=débranchée" } else { "carte=revenue" });
+            let loss = engine.card_loss();
+            if loss != card_loss {
+                card_loss = loss;
+                status.card_gone = loss.is_some();
+                status.card_blocked = loss == Some(engine::CardLoss::Blocked);
+                trace(&loss.map_or("carte=revenue".into(), |why| format!("carte={why}")));
             }
             // vumètres du synoptique : montée immédiate, descente 28 dB/s
             st.update_meters(start.elapsed().as_millis() as u64, m.in_peak, m.out_peak);

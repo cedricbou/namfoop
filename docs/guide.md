@@ -3300,6 +3300,7 @@ commande (`namfoop --backend alsa --buffer 64 run -m b7k`).
   (`4x6` = 4 entrées, 6 sorties). `4x6,arrache=3000:4` arrache en plus le câble au bout de
   3000 buffers, refuse 4 réouvertures (une par demi-seconde), fait revenir la carte, et
   recommence : de quoi voir ce que fait namfoop sans toucher à une vraie carte.
+  `4x6,bloque=3000:4` fait de même avec une carte qui se fige sans être débranchée.
 - `--capture-device` (ALSA) : device de capture, si l'entrée n'est pas sur le même device que la
   sortie (certains HAT I2S exposent la capture sur un autre device, ou une carte sert d'entrée et
   une autre de sortie). Par défaut, le même que `--device`. Avec deux cartes différentes, leurs
@@ -3654,6 +3655,20 @@ mêmes canaux. Pour voir ce que ça donne sans débrancher la tienne :
 
 ```sh
 namfoop --no-config --backend sim --device 4x6,arrache=3000:4 run --seconds 12
+```
+
+**`CARTE BLOQUÉE` s'affiche.** La carte est toujours branchée, mais n'a rien joué depuis une seconde.
+namfoop la ferme et la rouvre tout seul, autant de fois qu'il le faut, et le son reprend sur le même
+son. En attendant, tu peux changer de son ou quitter, et une mesure en cours s'arrête sans rien
+enregistrer. Si le message reste, débranche la carte et rebranche-la. Un craquement isolé ou une
+machine trop lente ne déclenchent jamais cette réouverture : ils se lisent dans les craquements.
+
+Une limite : quand c'est le système qui attend une réponse de la carte, namfoop ne peut pas abréger
+cette attente. Le message peut alors tarder, et quitter aussi ; débrancher la carte peut y mettre fin.
+Pour voir ce que ça donne :
+
+```sh
+namfoop --no-config --backend sim --device 4x6,bloque=3000:4 run --seconds 12
 ```
 
 **Pas de son sur une sortie.** Vérifie la ligne `routage :` au démarrage de `run`, ou refais

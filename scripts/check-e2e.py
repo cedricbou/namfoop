@@ -336,8 +336,8 @@ def scenario_browse(binaire, lignes, colonnes):
             ec.tuer()
 
 
-def scenario_carte_arrachee(binaire, lignes, colonnes):
-    """La carte son est débranchée en jouant, puis revient : l'écran le dit, un preset s'enregistre
+def scenario_carte_arrachee(binaire, lignes, colonnes, panne="arrache", mot="débranchée"):
+    """La carte son est débranchée en jouant, ou se bloque (`panne`, `mot`), puis revient : l'écran le dit, un preset s'enregistre
     pendant l'absence, le son revient sans qu'aucune chaîne soit redemandée, et on quitte sans
     attendre une carte qui manque."""
     taille = f"{lignes}×{colonnes}"
@@ -347,8 +347,8 @@ def scenario_carte_arrachee(binaire, lignes, colonnes):
         trace = os.path.join(tmp, "trace.log")
         ec = Ecran(
             binaire,
-            # arrachée après ~4 s de jeu, revenue au bout de ~5 s, et ainsi de suite
-            ["--no-config", "--backend", "sim", "--device", "4x6,arrache=3000:9", "browse",
+            # en panne après ~4 s de jeu, revenue au bout de ~5 s, et ainsi de suite
+            ["--no-config", "--backend", "sim", "--device", f"4x6,{panne}=3000:9", "browse",
              "--library", bib],
             lignes, colonnes, trace,
         )
@@ -367,9 +367,9 @@ def scenario_carte_arrachee(binaire, lignes, colonnes):
             # pose le bloc choisi au catalogue, puis garde le modèle proposé
             for touche in ("2", "a", "\r", "\r"):
                 ec.taper(touche, 0.4)
-            verifier(attendre("carte=débranchée", 1), f"{taille} : la carte débranchée est vue")
+            verifier(attendre(f"carte={mot}", 1), f"{taille} : la carte {mot} est vue")
             ec.lire(0.3)
-            verifier("CARTE DÉBRANCHÉE" in ec.voir(), f"{taille} : l'écran dit que la carte est débranchée")
+            verifier(f"CARTE {mot.upper()}" in ec.voir(), f"{taille} : l'écran dit que la carte est {mot}")
             avant = set(os.listdir(presets))
             ec.taper("S", 0.4)
             ec.taper("-bis", 0.3)
@@ -379,13 +379,13 @@ def scenario_carte_arrachee(binaire, lignes, colonnes):
                 f"{taille} : un preset s'enregistre sans carte ({sorted(os.listdir(presets))})",
             )
             avant = ec.lignes_de_trace()
-            verifier(attendre("carte=revenue", 1), f"{taille} : la carte rebranchée est reprise")
+            verifier(attendre("carte=revenue", 1), f"{taille} : la carte {mot} est reprise à son retour")
             suite = ec.lignes_de_trace()[len(avant):]
             verifier(
                 all(" carte=" in l for l in suite),
                 f"{taille} : le son revient sans que rien soit redemandé ({suite})",
             )
-            verifier(attendre("carte=débranchée", 2), f"{taille} : un second arrachement est vu")
+            verifier(attendre(f"carte={mot}", 2), f"{taille} : une seconde fois, la carte {mot} est vue")
             ec.taper("q", 0.3)
             if ec.fini() is None:
                 ec.taper("Q", 0.2)  # la question de sortie, s'il y a de quoi la poser
@@ -1683,6 +1683,7 @@ def main():
     scenario_fichiers_abimes(binaire)
     scenario_question(binaire)
     scenario_carte_arrachee(binaire, 25, 80)
+    scenario_carte_arrachee(binaire, 25, 80, "bloque", "bloquée")
     # une seule taille : le MIDI ne dessine presque rien, la taille d'écran n'y change rien
     scenario_midi(binaire, 25, 80)
     scenario_midi_horloge(binaire, 25, 80)

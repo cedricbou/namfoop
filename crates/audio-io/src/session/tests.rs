@@ -1,5 +1,5 @@
 //! La boucle audio devant une carte qui flanche : un scénario par période, sans matériel. La carte
-//! rejoue ce que rend ALSA (`ENODEV`, `EPIPE`), en lecture comme en écriture.
+//! rejoue ce que rend ALSA (`ENODEV`, `EPIPE`, `EIO`), en lecture comme en écriture.
 
 use std::sync::atomic::AtomicU32;
 use std::sync::Mutex;
@@ -17,6 +17,11 @@ enum Trouble {
     Write(i32),
     /// Un xrun en lecture, dont le redémarrage découvre que la carte est partie.
     XrunThenGone,
+    /// Chaque lecture, ou chaque écriture, échoue : redémarrer les flux n'y change rien.
+    ReadStuck(i32),
+    WriteStuck(i32),
+    /// Autant de lectures d'affilée échouent, puis la carte repart.
+    ReadBurst(i32, u32),
 }
 
 /// Ce que les cartes successives ont vécu.
@@ -84,7 +89,16 @@ impl Card for FakeCard {
                 self.gone = true;
                 return xrun;
             }
-            Some((0, Trouble::Write(_))) | None => {}
+            Some((0, Trouble::ReadStuck(errno))) => return Err(alsa::Error::new("carte d'essai", *errno)),
+            Some((0, Trouble::ReadBurst(errno, left))) => {
+                let errno = *errno;
+                *left -= 1;
+                if *left == 0 {
+                    self.trouble = None;
+                }
+                return Err(alsa::Error::new("carte d'essai", errno));
+            }
+            Some((0, Trouble::Write(_) | Trouble::WriteStuck(_))) | None => {}
             Some((left, _)) => *left -= 1,
         }
         ins[0].fill(1.0);
@@ -95,6 +109,9 @@ impl Card for FakeCard {
         self.check()?;
         if let Some((0, Trouble::Write(errno))) = self.trouble {
             return self.fail(errno);
+        }
+        if let Some((0, Trouble::WriteStuck(errno))) = self.trouble {
+            return Err(alsa::Error::new("carte d'essai", errno));
         }
         self.log.written.fetch_add(1, Ordering::SeqCst);
         Ok(())
@@ -161,7 +178,11 @@ fn an_unplugged_card_is_reopened_and_plays_again() {
         until("le processeur tourne sur du silence", || silent.load(Ordering::SeqCst) > 10);
         until("la carte revenue", || !session.stats().card_gone());
         until("le son repart", || log.written.load(Ordering::SeqCst) > before + 10);
-        assert!(session.stats().was_unplugged(), "{trouble:?} : le départ reste connu");
+        assert_eq!(
+            session.stats().was_lost(),
+            Some(CardLoss::Unplugged),
+            "{trouble:?} : le départ reste connu"
+        );
         assert_eq!(session.stats().xruns(), 0, "{trouble:?}");
         assert_eq!(log.tries.lock().unwrap().len(), 1, "{trouble:?}");
         stop(session);
@@ -177,7 +198,7 @@ fn an_xrun_restarts_the_same_card() {
         until("le son repart", || log.written.load(Ordering::SeqCst) > 20);
         assert_eq!(session.stats().xruns(), 1, "{trouble:?}");
         assert_eq!(log.starts.load(Ordering::SeqCst), 2, "{trouble:?}");
-        assert!(!session.stats().was_unplugged());
+        assert_eq!(session.stats().was_lost(), None);
         assert!(!session.stats().card_gone() && log.tries.lock().unwrap().is_empty(), "{trouble:?}");
         assert_eq!(silent.load(Ordering::SeqCst), 0, "{trouble:?}");
         stop(session);
@@ -252,4 +273,120 @@ fn stopping_during_a_slow_reopening_closes_the_late_card() {
     trying.recv_timeout(LONG).expect("un essai");
     stop(session);
     assert_eq!(log.open.load(Ordering::SeqCst), 0);
+}
+
+/// **Une carte bloquée**, encore branchée : chaque lecture échoue, ou chaque écriture pour une autre
+/// raison qu'un retard. Elle est rouverte, et le son repart.
+#[test]
+fn a_stuck_card_is_reopened_and_plays_again() {
+    for trouble in
+        [Trouble::ReadStuck(libc::EIO), Trouble::ReadStuck(libc::EPIPE), Trouble::WriteStuck(libc::EIO)]
+    {
+        let (session, log, silent) = session(&[(5, trouble)], 0);
+        let start = Instant::now();
+        until("la carte bloquée", || session.stats().card_gone());
+        assert!(start.elapsed() >= BLOCKED_AFTER, "{trouble:?} : trop tôt, {:?}", start.elapsed());
+        assert_eq!(session.stats().card_loss(), Some(CardLoss::Blocked), "{trouble:?}");
+        let before = log.written.load(Ordering::SeqCst);
+        until("le processeur tourne sur du silence", || silent.load(Ordering::SeqCst) > 10);
+        until("la carte revenue", || !session.stats().card_gone());
+        until("le son repart", || log.written.load(Ordering::SeqCst) > before + 10);
+        assert_eq!(
+            session.stats().was_lost(),
+            Some(CardLoss::Blocked),
+            "{trouble:?} : le blocage reste connu"
+        );
+        assert_eq!(log.tries.lock().unwrap().len(), 1, "{trouble:?}");
+        stop(session);
+        assert_eq!(log.open.load(Ordering::SeqCst), 0, "{trouble:?} : la carte est rendue");
+    }
+}
+
+/// **Une courte rafale** : la carte repart d'elle-même, et n'est ni rouverte ni dite perdue.
+#[test]
+fn a_short_burst_never_reopens_the_card() {
+    for errno in [libc::EPIPE, libc::EIO] {
+        let (session, log, _) = session(&[(5, Trouble::ReadBurst(errno, STUCK_AFTER + 2))], 0);
+        until("le son repart", || log.written.load(Ordering::SeqCst) > 20);
+        assert_eq!(session.stats().was_lost(), None);
+        assert_eq!(session.stats().xruns(), u64::from(STUCK_AFTER + 2));
+        assert!(log.tries.lock().unwrap().is_empty());
+        stop(session);
+    }
+}
+
+/// **Un traitement trop lent** : chaque période est lue, et chaque écriture arrive trop tard. La
+/// carte n'y est pour rien, et n'est pas rouverte même si cela dure.
+#[test]
+fn a_processor_too_slow_never_reopens_the_card() {
+    let (session, log, _) = session(&[(5, Trouble::WriteStuck(libc::EPIPE))], 0);
+    let start = Instant::now();
+    until("deux fois le délai de blocage", || start.elapsed() > BLOCKED_AFTER * 2);
+    assert_eq!(session.stats().was_lost(), None);
+    assert!(session.stats().xruns() > u64::from(STUCK_AFTER) && log.tries.lock().unwrap().is_empty());
+    stop(session);
+}
+
+/// Rouverte et encore bloquée : elle est réessayée au même rythme, sans boucle active, pendant que
+/// le `Processor` tourne ; l'écran ne la dit pas revenue entre-temps. Puis elle joue.
+#[test]
+fn a_card_still_stuck_after_reopening_is_retried_at_the_same_pace() {
+    let stuck = (0, Trouble::ReadStuck(libc::EIO));
+    let (session, log, silent) = session(&[(5, Trouble::ReadStuck(libc::EIO)), stuck, stuck], 0);
+    until("la carte bloquée", || session.stats().card_gone());
+    let xruns = session.stats().xruns();
+    let (starts, seen) = (log.starts.load(Ordering::SeqCst), silent.load(Ordering::SeqCst));
+    until("la troisième réouverture", || {
+        let n = log.tries.lock().unwrap().len();
+        assert!(n == 3 || session.stats().card_loss() == Some(CardLoss::Blocked));
+        n == 3
+    });
+    for pair in log.tries.lock().unwrap().windows(2) {
+        assert!(pair[1] - pair[0] >= BLOCKED_AFTER + REOPEN_EVERY, "essais trop rapprochés");
+    }
+    // deux cartes à l'essai, chacune redémarrée au plus une fois par pause
+    let most = 2 * (2 + (BLOCKED_AFTER.as_millis() / STUCK_PAUSE.as_millis()) as u32);
+    let restarts = log.starts.load(Ordering::SeqCst) - starts;
+    assert!(restarts <= most, "{restarts} redémarrages");
+    assert_eq!(session.stats().xruns(), xruns, "une carte perdue ne craque pas");
+    assert!(silent.load(Ordering::SeqCst) > seen + 100, "le processeur tourne pendant les essais");
+    until("le son repart", || !session.stats().card_gone());
+    stop(session);
+    assert_eq!(log.open.load(Ordering::SeqCst), 0);
+}
+
+/// Quitter n'attend ni le verdict de blocage, ni la réouverture, ni la fin d'un nouvel essai.
+#[test]
+fn stopping_while_the_card_is_stuck_does_not_wait() {
+    let stuck = (5, Trouble::ReadStuck(libc::EIO));
+    let (on_first, log, _) = session(&[stuck], 0);
+    until("des reprises sans son", || on_first.stats().xruns() > u64::from(STUCK_AFTER));
+    assert!(!on_first.stats().card_gone());
+    let took = stop(on_first);
+    assert!(took < REOPEN_EVERY, "avant le verdict : {took:?}");
+    assert_eq!(log.open.load(Ordering::SeqCst), 0);
+
+    let (waiting, log, _) = session(&[stuck], 0);
+    until("la carte bloquée", || waiting.stats().card_gone());
+    let took = stop(waiting);
+    assert!(took < REOPEN_EVERY, "pendant l'attente : {took:?}");
+    assert_eq!(log.open.load(Ordering::SeqCst), 0);
+
+    let (on_trial, log, _) = session(&[stuck, (0, stuck.1)], 0);
+    until("la carte à l'essai", || log.tries.lock().unwrap().len() == 1);
+    std::thread::sleep(STUCK_PAUSE);
+    let took = stop(on_trial);
+    assert!(took < REOPEN_EVERY, "pendant l'essai : {took:?}");
+    assert_eq!(log.open.load(Ordering::SeqCst), 0);
+}
+
+/// Débrancher une carte bloquée : la réouverture ne la trouve plus, et la raison change.
+#[test]
+fn a_stuck_card_then_unplugged_is_said_unplugged() {
+    let (session, _, _) = session(&[(5, Trouble::ReadStuck(libc::EIO))], 1);
+    until("la carte bloquée", || session.stats().card_loss() == Some(CardLoss::Blocked));
+    until("la carte partie", || session.stats().card_loss() == Some(CardLoss::Unplugged));
+    until("le son repart", || !session.stats().card_gone());
+    assert_eq!(session.stats().was_lost(), Some(CardLoss::Blocked), "la première raison");
+    stop(session);
 }

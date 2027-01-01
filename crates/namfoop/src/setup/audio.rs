@@ -120,12 +120,12 @@ pub fn buffer_test(
             let test = match result {
                 Ok(stream) => {
                     let end = Instant::now() + Duration::from_secs(5);
-                    while Instant::now() < end && !stream.stats().was_unplugged() {
+                    while Instant::now() < end && stream.stats().was_lost().is_none() {
                         std::thread::sleep(Duration::from_millis(50));
                     }
-                    let t = if stream.stats().was_unplugged() {
+                    let t = if let Some(why) = stream.stats().was_lost() {
                         // rien n'a joué : zéro xrun ne dit pas que la taille tient
-                        BufferTest::Failed("carte débranchée pendant le test".into())
+                        BufferTest::Failed(format!("carte {why} pendant le test"))
                     } else {
                         BufferTest::Done {
                             xruns: stream.stats().xruns(),
@@ -148,19 +148,18 @@ pub fn buffer_test(
 mod tests {
     use super::*;
 
-    /// Une carte débranchée pendant le test ne joue rien, donc ne compte aucun xrun : la taille
+    /// Une carte débranchée ou bloquée pendant le test ne joue rien, donc ne compte aucun xrun : la taille
     /// n'est pas « stable » pour autant.
     #[test]
-    fn an_unplugged_card_does_not_make_a_buffer_stable() {
-        let cfg = Settings {
-            backend: audio_io::Kind::Sim,
-            device: Some("2x2,arrache=750:1".into()),
-            ..Default::default()
-        };
-        let (tx, rx) = std::sync::mpsc::channel();
-        buffer_test(cfg, vec![64], None, tx);
-        let results: Vec<_> = rx.iter().map(|(_, t)| t).collect();
-        assert_eq!(results[0], BufferTest::Running);
-        assert!(matches!(&results[1], BufferTest::Failed(e) if e.contains("débranchée")), "{results:?}");
+    fn a_lost_card_does_not_make_a_buffer_stable() {
+        for (device, why) in [("2x2,arrache=750:1", "débranchée"), ("2x2,bloque=750:1", "bloquée")] {
+            let cfg =
+                Settings { backend: audio_io::Kind::Sim, device: Some(device.into()), ..Default::default() };
+            let (tx, rx) = std::sync::mpsc::channel();
+            buffer_test(cfg, vec![64], None, tx);
+            let results: Vec<_> = rx.iter().map(|(_, t)| t).collect();
+            assert_eq!(results[0], BufferTest::Running);
+            assert!(matches!(&results[1], BufferTest::Failed(e) if e.contains(why)), "{results:?}");
+        }
     }
 }
