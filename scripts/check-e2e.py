@@ -415,6 +415,9 @@ def scenario_sans_aucun_son(binaire, lignes, colonnes):
             if ec.fini() is not None:
                 return
             verifier("namfoop import <zip>" in vu, f"{taille} : l'écran dit comment importer des sons")
+            lu = os.path.join(tmp, "data/namfoop/library")
+            verifier(lu in vu, f"{taille} : l'écran montre le dossier qu'il a lu")
+            verifier("namfoop browse --library <dossier>" in vu, f"{taille} : et comment en choisir un autre")
             ec.taper("\x1b[B", 1.0)
             tr = ec.lignes_de_trace()
             verifier(tr and "chaîne=- " in tr[-1], f"{taille} : la basse passe en son direct")

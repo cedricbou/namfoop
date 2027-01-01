@@ -234,7 +234,7 @@ pub fn run(
         models.retain(|m| only.contains(&m.rel));
     }
     // sans aucun son, on joue quand même : la basse en direct, les effets, l'accordeur. L'écran dit
-    // comment importer ; le journal dit où l'on a cherché, si ce n'est pas le dossier attendu
+    // comment importer, et où l'on a cherché, si ce n'est pas le dossier attendu
     if models.is_empty() && irs.is_empty() {
         log::info!("bibliothèque sans modèle ni IR : {}", library.display());
     }
@@ -346,6 +346,8 @@ pub fn run(
     let audition = std::env::temp_dir().join(format!("namfoop-audition-{}.cab.toml", std::process::id()));
     let mut last_req: Option<Request> = None;
     let mut st = State::new(models, irs);
+    // absolu : `library` seul, celui du dossier courant, ne dirait pas où l'on est
+    st.library = Some(std::path::absolute(library).unwrap_or_else(|_| library.to_path_buf()));
     // volume aligné sur le DI : l'alignement annule les blocs `gain`, l'écran doit le dire
     st.level_match = cal.level(conf.level) == LevelMode::Match;
     // sans sortie qui le reçoit, `k` doit le dire au lieu d'allumer un clic inaudible
