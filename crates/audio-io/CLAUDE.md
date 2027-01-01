@@ -34,15 +34,22 @@ matériel (utilisateur seulement, câble sortie 1 -> entrée 2 sur l'iTwo, qui e
 ## Carte débranchée en jouant
 
 `ENODEV` (`session::is_gone`), rendu par une lecture, une écriture ou le redémarrage qui suit un
-xrun apparent, veut dire que le descripteur est mort pour de bon. Trois règles :
+xrun apparent, veut dire que le descripteur est mort pour de bon. Ce qu'il faut tenir :
 
 - **rouvrir hors du fil audio** : le fil `namfoop-carte`, de priorité ordinaire, ferme la carte morte
   puis essaie de l'ouvrir par son nom toutes les `REOPEN_EVERY`. Il libère de nouveau la carte si
   PipeWire l'a reprise, repose les contrôles du mixer, et refuse une carte dont la fréquence, la
-  période ou les canaux ont changé : le routage a été vérifié pour ceux du démarrage ;
+  période, le buffer ou les canaux ont changé : le routage a été vérifié pour ceux du démarrage ;
 - **le `Processor` continue de tourner sur du silence**, au rythme de la période : changer de chaîne
   passe par lui, et rien ne doit se bloquer faute de carte. `Stats::card_gone` le dit à l'écran ;
-- **l'arrêt n'attend pas la carte** : il interrompt l'attente entre deux essais.
+- **le fil audio dort à chaque tour**, même si le traitement dépasse la période : aucune carte ne le
+  cadence, et en `SCHED_FIFO` il confisquerait son cœur ou se ferait tuer par `RLIMIT_RTTIME` ;
+- **l'arrêt n'attend pas la carte** : il interrompt l'attente entre deux essais. Un essai en cours,
+  lui, va à son terme, et ne dure que parce que chaque appel à `pactl` est borné (`command.rs`,
+  `PACTL_LIMIT`) : ne jamais lancer une commande du système sans ce délai sur ce chemin ;
+- **une mesure ne conclut rien si `Stats::was_unplugged`** : ce drapeau reste levé après le retour de
+  la carte, car la prise est trouée de silence. `calibrate`, `latency` et le test des buffers de
+  `setup` le lisent.
 
 La carte simulée et `session/tests.rs` couvrent la boucle ; ce que le noyau rend à l'arrachement
 d'une vraie carte n'est vérifié par aucun test.

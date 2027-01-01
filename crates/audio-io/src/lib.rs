@@ -8,6 +8,7 @@
 static ALLOC: assert_no_alloc::AllocDisabler = assert_no_alloc::AllocDisabler;
 
 pub mod alsa;
+mod command;
 mod error;
 pub mod rt;
 mod session;
@@ -124,6 +125,8 @@ pub struct Stats {
     pub xruns: AtomicU64,
     /// La carte est débranchée, et rien ne s'entend (voir [`Stats::card_gone`]).
     pub(crate) gone: AtomicBool,
+    /// La carte a été débranchée au moins une fois (voir [`Stats::was_unplugged`]).
+    pub(crate) unplugged: AtomicBool,
 }
 
 impl Stats {
@@ -135,6 +138,12 @@ impl Stats {
     /// sonore tout seul quand elle revient.
     pub fn card_gone(&self) -> bool {
         self.gone.load(Ordering::Relaxed)
+    }
+
+    /// La carte a été débranchée depuis l'ouverture, **même si elle est revenue**. Ce qu'on a
+    /// mesuré entre-temps contient du silence : une mesure ne conclut rien dans ce cas.
+    pub fn was_unplugged(&self) -> bool {
+        self.unplugged.load(Ordering::Relaxed)
     }
 }
 

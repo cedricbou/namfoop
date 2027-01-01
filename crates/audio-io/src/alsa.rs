@@ -17,9 +17,10 @@ use alsa::pcm::{Access, HwParams, State, PCM};
 use alsa::{Direction, ValueOr};
 use format::SampleFormat;
 use std::sync::Arc;
+use std::time::Duration;
 
 use crate::session::{Card, Session, Shape};
-use crate::{rt, Processor, Settings, Stats, Stream};
+use crate::{command, rt, Processor, Settings, Stats, Stream};
 
 /// Les cartes ALSA vues et la marche à suivre : le message d'une carte qui manque.
 /// `again` : la carte était nommée (relancer `setup`) et non absente de la config (le lancer).
@@ -103,7 +104,7 @@ fn setup(pcm: &PCM, rate: u32, period: u32, periods: u32) -> Result<Setup> {
 
     let swp = pcm.sw_params_current()?;
     swp.set_avail_min(got_period as alsa::pcm::Frames)?;
-    // le démarrage est déclenché explicitement (streams liés)
+    // jamais de démarrage automatique : voir l'en-tête du module
     swp.set_start_threshold(i32::MAX as alsa::pcm::Frames)?;
     pcm.sw_params(&swp)?;
     Ok(Setup { rate: got_rate, period: got_period, buffer: got_buffer, channels: ch as usize, format })
@@ -212,7 +213,13 @@ fn start_playback(p: &Pcms) -> alsa::Result<()> {
 
 impl Pcms {
     fn shape(&self) -> Shape {
-        Shape { rate: self.rate, period: self.period, n_in: self.ch_in, n_out: self.ch_out }
+        Shape {
+            rate: self.rate,
+            period: self.period,
+            buffer: self.playback_frames,
+            n_in: self.ch_in,
+            n_out: self.ch_out,
+        }
     }
 }
 
@@ -333,11 +340,12 @@ impl AlsaStream {
         let pcms = match open(&device, &capture_device, cfg) {
             Ok(p) => p,
             Err(e) if is_busy(&e) => {
-                PipewireRelease::acquire_all(&device, &capture_device, &mut pw)?;
+                PipewireRelease::acquire_all(&device, &capture_device, &mut pw)
+                    .with_context(|| format!("{device} occupé par une autre application"))?;
                 if pw.is_empty() {
                     return Err(e).context(format!("{device} occupé par une autre application"));
                 }
-                std::thread::sleep(std::time::Duration::from_millis(500));
+                std::thread::sleep(Duration::from_millis(500));
                 open(&device, &capture_device, cfg).with_context(|| format!("ouverture de {device}"))?
             }
             Err(e) if is_absent(&e) => {
@@ -419,26 +427,37 @@ struct PipewireRelease {
 impl PipewireRelease {
     /// Libère les cartes des deux devices et garde dans `held` de quoi rendre leur profil. Une
     /// carte déjà dans `held`, reprise par PipeWire après un rebranchement, garde le profil
-    /// d'origine.
+    /// d'origine. Un `pactl` qui ne répond pas arrête tout : inutile de l'attendre à chaque appel.
     fn acquire_all(device: &str, capture_device: &str, held: &mut Vec<Self>) -> Result<()> {
         let second = (capture_device != device).then_some(capture_device);
         for d in std::iter::once(device).chain(second) {
-            let Some((card, profile)) = Self::holder(d) else { continue };
+            let Some((card, profile)) = Self::holder(d)? else { continue };
             if held.iter().any(|h| h.card == card) {
                 log::info!("PipeWire a repris la carte : profil -> off");
                 set_profile(&card, "off")?;
             } else {
-                held.extend(Self::acquire(card, profile)?);
+                log::info!("PipeWire tient la carte : profil « {profile} » -> off pendant la session");
+                let done = set_profile(&card, "off");
+                // sans réponse à temps, le profil a pu changer : on le rendra aussi
+                if !matches!(done, Ok(false)) {
+                    held.push(Self::hold(card, profile));
+                }
+                done?;
             }
         }
         Ok(())
     }
 
     /// La carte PipeWire de ce device et son profil actif.
-    fn holder(device: &str) -> Option<(String, String)> {
-        let index = alsa_card_index(device)?;
-        let out = std::process::Command::new("pactl").args(["list", "cards"]).output().ok()?;
-        let text = String::from_utf8_lossy(&out.stdout);
+    /// Sans `pactl`, il n'y en a pas ; l'erreur est celle d'un `pactl` qui ne répond pas.
+    fn holder(device: &str) -> Result<Option<(String, String)>> {
+        let Some(index) = alsa_card_index(device) else { return Ok(None) };
+        let out = match pactl(&["list", "cards"]) {
+            Ok((_, out)) => out,
+            Err(e) if is_timeout(&e) => return Err(e),
+            Err(_) => return Ok(None),
+        };
+        let text = String::from_utf8_lossy(&out);
         let (mut name, mut found, mut profile) = (None, None, None);
         for line in text.lines().map(str::trim) {
             if let Some(n) = line.strip_prefix("Name: ") {
@@ -454,32 +473,48 @@ impl PipewireRelease {
                 }
             }
         }
-        found.zip(profile)
+        Ok(found.zip(profile))
     }
 
-    fn acquire(card: String, profile: String) -> Result<Option<Self>> {
-        log::info!("PipeWire tient la carte : profil « {profile} » -> off pendant la session");
-        let ok = set_profile(&card, "off")?;
-        if ok {
-            // panic = abort : les Drop ne tournent pas, on restaure aussi depuis le hook
-            let (c, pr) = (card.clone(), profile.clone());
-            let prev = std::panic::take_hook();
-            std::panic::set_hook(Box::new(move |info| {
-                restore_profile(&c, &pr);
-                prev(info);
-            }));
-        }
-        Ok(ok.then_some(Self { card, profile }))
+    /// De quoi rendre le profil à la fin de la session, panic compris.
+    fn hold(card: String, profile: String) -> Self {
+        // panic = abort : les Drop ne tournent pas, on restaure aussi depuis le hook
+        let (c, pr) = (card.clone(), profile.clone());
+        let prev = std::panic::take_hook();
+        std::panic::set_hook(Box::new(move |info| {
+            restore_profile(&c, &pr);
+            prev(info);
+        }));
+        Self { card, profile }
     }
 }
 
+/// Temps laissé à chaque appel de `pactl`, qui répond d'ordinaire en quelques millisecondes.
+const PACTL_LIMIT: Duration = Duration::from_secs(2);
+
+fn pactl(args: &[&str]) -> Result<(bool, Vec<u8>)> {
+    command::run("pactl", args, PACTL_LIMIT).map_err(|e| match e.kind() {
+        std::io::ErrorKind::TimedOut => Error::Context {
+            context: format!("PipeWire ne répond pas (pactl, {} s)", PACTL_LIMIT.as_secs()),
+            source: Box::new(e),
+        },
+        _ => e.into(),
+    })
+}
+
+fn is_timeout(e: &Error) -> bool {
+    matches!(e, Error::Context { .. })
+}
+
 fn set_profile(card: &str, profile: &str) -> Result<bool> {
-    Ok(std::process::Command::new("pactl").args(["set-card-profile", card, profile]).status()?.success())
+    Ok(pactl(&["set-card-profile", card, profile])?.0)
 }
 
 fn restore_profile(card: &str, profile: &str) {
     log::info!("restauration du profil PipeWire « {profile} »");
-    let _ = set_profile(card, profile);
+    if !matches!(set_profile(card, profile), Ok(true)) {
+        log::warn!("profil PipeWire non rendu : pactl set-card-profile {card} {profile}");
+    }
 }
 
 impl Drop for PipewireRelease {

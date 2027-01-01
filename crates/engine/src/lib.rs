@@ -306,6 +306,12 @@ impl Engine {
         self.stream.stats().card_gone()
     }
 
+    /// La carte a été débranchée depuis le démarrage, même si elle est revenue : ce qui a été
+    /// enregistré entre-temps est troué de silence.
+    pub fn was_unplugged(&self) -> bool {
+        self.stream.stats().was_unplugged()
+    }
+
     pub fn sample_rate(&self) -> u32 {
         self.stream.sample_rate()
     }

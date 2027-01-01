@@ -10,6 +10,11 @@ section prend le numéro de version.
 - **La carte son débranchée en jouant ne bloque plus namfoop** : l'écran affiche
   `CARTE DÉBRANCHÉE` à la place des niveaux, et le son revient tout seul, sur le même son, quand on
   la rebranche. En attendant, on peut changer de son, enregistrer un preset et quitter.
+- **Une mesure interrompue par un débranchement ne conclut plus rien** : `calibrate`, `latency` et le
+  test des buffers de `setup` disent que la carte a été débranchée, au lieu d'enregistrer un trim
+  faux, d'accuser le câble ou d'annoncer un buffer stable.
+- **Un PipeWire qui ne répond pas ne bloque plus namfoop** : chaque demande est abandonnée au bout de
+  2 secondes, au démarrage comme à la sortie.
 - La carte simulée sait arracher son câble (`--device 4x6,arrache=3000:4`), pour l'essayer sans
   matériel.
 

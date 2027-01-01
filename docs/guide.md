@@ -3639,7 +3639,8 @@ utilise le backend ALSA, ferme les applications lourdes, ou choisis un modèle p
 **La carte son se débranche pendant que tu joues.** Rebranche-la : namfoop la rouvre et le son
 reprend, sur le même son, sans rien toucher. En attendant, `browse` et la scène affichent
 `CARTE DÉBRANCHÉE` à la place des niveaux, et `run` le dit sur sa ligne d'état ; tu peux toujours
-changer de son, enregistrer un preset ou quitter. Il faut que ce soit la **même** carte, avec les
+changer de son, enregistrer un preset ou quitter. Une mesure en cours (`calibrate`, `latency`, le
+test des buffers de `setup`) s'arrête en le disant et n'enregistre rien : recommence-la. Il faut que ce soit la **même** carte, avec les
 mêmes canaux. Pour voir ce que ça donne sans débrancher la tienne :
 
 ```sh

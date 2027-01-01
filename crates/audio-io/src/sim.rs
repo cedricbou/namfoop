@@ -147,7 +147,9 @@ impl SimStream {
     pub fn start(cfg: &Settings, processor: impl Processor) -> Result<Self> {
         let (n_in, n_out) = parse_device(cfg.device.as_deref())?;
         let unplug = parse_unplug(cfg.device.as_deref())?;
-        let shape = Shape { rate: cfg.rate, period: cfg.buffer.max(1) as usize, n_in, n_out };
+        let period = cfg.buffer.max(1) as usize;
+        let buffer = period * cfg.periods as usize;
+        let shape = Shape { rate: cfg.rate, period, buffer, n_in, n_out };
         let stats = Arc::new(Stats::default());
         let cpu = cfg.cpu;
         let setup = move || {

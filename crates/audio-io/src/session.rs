@@ -44,6 +44,8 @@ pub(crate) trait Card: Send + 'static {
 pub(crate) struct Shape {
     pub rate: u32,
     pub period: usize,
+    /// Taille totale du buffer de sortie (frames) : avec la période, elle fixe la latence.
+    pub buffer: usize,
     pub n_in: usize,
     pub n_out: usize,
 }
@@ -53,7 +55,8 @@ pub(crate) fn is_gone(e: &alsa::Error) -> bool {
     e.errno() == libc::ENODEV
 }
 
-/// Les deux fils d'un flux ; l'arrêt se fait au drop, carte branchée ou non.
+/// Les deux fils d'un flux ; l'arrêt se fait au drop, carte branchée ou non. Il interrompt
+/// l'attente entre deux essais de réouverture, mais attend la fin d'un essai en cours.
 pub(crate) struct Session {
     running: Arc<AtomicBool>,
     stats: Arc<Stats>,
@@ -188,6 +191,7 @@ fn audio_loop<C: Card>(
             continue;
         };
         if is_gone(&err) || recover(&mut card, stats, &mut failed, err) == Recovery::Gone {
+            stats.unplugged.store(true, Ordering::Relaxed);
             if !stats.gone.swap(true, Ordering::Relaxed) {
                 log::error!("carte son débranchée : le son reviendra quand elle sera rebranchée");
             }
@@ -239,6 +243,10 @@ fn recover(card: &mut impl Card, stats: &Stats, failed: &mut u32, err: alsa::Err
 
 /// Confie la carte morte au fil de réouverture et fait tourner le `Processor` sur du silence, au
 /// rythme de la période, jusqu'à ce qu'une carte rouverte démarre. `None` : le flux s'arrête.
+///
+/// Aucune carte ne cadence plus ce fil, de priorité temps réel : il dort au moins un quart de
+/// période par tour, même si le traitement est trop lent. Sans ce repos, il confisquerait son cœur
+/// et le noyau le tuerait (`RLIMIT_RTTIME`).
 fn wait_for_card<C: Card>(
     dead: C,
     shape: Shape,
@@ -264,11 +272,8 @@ fn wait_for_card<C: Card>(
         processor.process(&mut silence);
         next += period;
         let now = Instant::now();
-        if next > now {
-            std::thread::sleep(next - now);
-        } else {
-            next = now;
-        }
+        next = next.max(now + period / 4);
+        std::thread::sleep(next - now);
     }
     None
 }

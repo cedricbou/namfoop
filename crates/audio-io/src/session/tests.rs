@@ -7,7 +7,7 @@ use std::sync::Mutex;
 use super::*;
 use crate::error::Error;
 
-const SHAPE: Shape = Shape { rate: 48000, period: 48, n_in: 1, n_out: 1 };
+const SHAPE: Shape = Shape { rate: 48000, period: 48, buffer: 144, n_in: 1, n_out: 1 };
 /// Large devant la réouverture : une machine chargée n'échoue pas, un blocage si.
 const LONG: Duration = Duration::from_secs(10);
 
@@ -161,6 +161,7 @@ fn an_unplugged_card_is_reopened_and_plays_again() {
         until("le processeur tourne sur du silence", || silent.load(Ordering::SeqCst) > 10);
         until("la carte revenue", || !session.stats().card_gone());
         until("le son repart", || log.written.load(Ordering::SeqCst) > before + 10);
+        assert!(session.stats().was_unplugged(), "{trouble:?} : le départ reste connu");
         assert_eq!(session.stats().xruns(), 0, "{trouble:?}");
         assert_eq!(log.tries.lock().unwrap().len(), 1, "{trouble:?}");
         stop(session);
@@ -176,6 +177,7 @@ fn an_xrun_restarts_the_same_card() {
         until("le son repart", || log.written.load(Ordering::SeqCst) > 20);
         assert_eq!(session.stats().xruns(), 1, "{trouble:?}");
         assert_eq!(log.starts.load(Ordering::SeqCst), 2, "{trouble:?}");
+        assert!(!session.stats().was_unplugged());
         assert!(!session.stats().card_gone() && log.tries.lock().unwrap().is_empty(), "{trouble:?}");
         assert_eq!(silent.load(Ordering::SeqCst), 0, "{trouble:?}");
         stop(session);
@@ -203,5 +205,51 @@ fn stopping_while_the_card_is_gone_does_not_wait_for_it() {
     until("un essai refusé", || !log.tries.lock().unwrap().is_empty());
     let took = stop(session);
     assert!(took < REOPEN_EVERY, "arrêt en {took:?}");
+    assert_eq!(log.open.load(Ordering::SeqCst), 0);
+}
+
+/// **Un traitement plus lent que la période** pendant que la carte manque : le fil audio, de
+/// priorité temps réel sur scène, dort quand même à chaque tour. Le test mesure ce repos, qu'une
+/// machine chargée ne peut qu'allonger.
+#[test]
+fn a_slow_processor_still_lets_the_audio_thread_sleep() {
+    let period = Duration::from_secs_f64(SHAPE.period as f64 / SHAPE.rate as f64);
+    let log = Arc::new(Log::default());
+    let card = FakeCard::new(&log, Some((5, Trouble::Read(libc::ENODEV))));
+    let rests = Arc::new(Mutex::new(Vec::new()));
+    let (r, mut last) = (rests.clone(), None::<Instant>);
+    let processor = move |io: &mut dyn crate::Io| {
+        if io.input(0).iter().any(|x| *x != 0.0) {
+            return;
+        }
+        r.lock().unwrap().extend(last.map(|end| end.elapsed()));
+        std::thread::sleep(period * 3 / 2);
+        last = Some(Instant::now());
+    };
+    let reopen = || Err::<FakeCard, _>(Error::Msg("carte absente".into()));
+    let session = Session::start("essai", card, SHAPE, Arc::default(), || {}, processor, reopen).unwrap();
+    until("des tours sans carte", || rests.lock().unwrap().len() > 50);
+    stop(session);
+    let shortest = *rests.lock().unwrap().iter().min().unwrap();
+    assert!(shortest >= period / 4, "repos le plus court : {shortest:?}");
+}
+
+/// Quitter pendant un essai de réouverture en cours attend la fin de cet essai, et rend la carte
+/// qu'il vient d'ouvrir.
+#[test]
+fn stopping_during_a_slow_reopening_closes_the_late_card() {
+    let log = Arc::new(Log::default());
+    let card = FakeCard::new(&log, Some((5, Trouble::Read(libc::ENODEV))));
+    let (trying_tx, trying) = channel();
+    let l = log.clone();
+    let reopen = move || {
+        let _ = trying_tx.send(());
+        std::thread::sleep(Duration::from_millis(300));
+        Ok(FakeCard::new(&l, None))
+    };
+    let silent = |_: &mut dyn crate::Io| {};
+    let session = Session::start("essai", card, SHAPE, Arc::default(), || {}, silent, reopen).unwrap();
+    trying.recv_timeout(LONG).expect("un essai");
+    stop(session);
     assert_eq!(log.open.load(Ordering::SeqCst), 0);
 }

@@ -234,7 +234,7 @@ pub fn run(cfg: &audio_io::Settings, args: &Args) -> Result<()> {
     let mut shown = usize::MAX;
     let mut xruns_before = 0u64;
     let mut done = false;
-    while !done && Instant::now() < deadline {
+    while !done && Instant::now() < deadline && !stream.stats().was_unplugged() {
         match rx.pop() {
             Ok(Report::Window { pass, event, counted }) => {
                 if pass != shown {
@@ -284,6 +284,9 @@ pub fn run(cfg: &audio_io::Settings, args: &Args) -> Result<()> {
             }
             Err(_) => std::thread::sleep(Duration::from_millis(20)),
         }
+    }
+    if stream.stats().was_unplugged() {
+        bail!("carte son débranchée pendant la mesure : aucun résultat, recommence");
     }
     let desc = stream.description();
     let sim = cfg.backend == audio_io::Kind::Sim;
@@ -476,5 +479,27 @@ mod tests {
             let p = std::env::temp_dir().join(format!("namfoop-bench-{}.{ext}", std::process::id()));
             assert!(!p.exists(), "{} est resté", p.display());
         }
+    }
+
+    /// La carte débranchée pendant la mesure est nommée : le câble de la boucle n'y est pour rien.
+    #[test]
+    fn an_unplugged_card_is_not_blamed_on_the_cable() {
+        let cfg = audio_io::Settings {
+            backend: audio_io::Kind::Sim,
+            device: Some("2x2,arrache=750:1".into()),
+            ..Default::default()
+        };
+        let args = Args {
+            out_ch: 1,
+            in_ch: 2,
+            count: 1,
+            chains: false,
+            chain: None,
+            model: None,
+            ir: None,
+            library: PathBuf::new(),
+        };
+        let err = run(&cfg, &args).expect_err("mesure refusée").to_string();
+        assert!(err.contains("débranchée") && !err.contains("câble"), "{err}");
     }
 }
