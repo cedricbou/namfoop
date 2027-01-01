@@ -346,6 +346,11 @@ section prend le numéro de version.
   rubrique (`docs/style-issues.md`). Les stories du pilotage au pied sont écrites, dans l'ordre de
   livraison de l'épique.
 
+### Documentation (#592)
+- Le guide explique le **buffer et les périodes** : ce que chacun coûte en latence et apporte contre
+  les craquements, dans quel ordre les régler, par où commencer selon la machine, et comment essayer
+  puis garder un réglage.
+
 ## 0.9.0 — 2026-12-06
 
 ### Documentation (#492)
