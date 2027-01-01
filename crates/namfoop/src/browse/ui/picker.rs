@@ -120,7 +120,7 @@ pub(super) fn picker_lines(s: &State, height: usize) -> Vec<Line<'static>> {
     if list.is_empty() && p.filter.is_empty() {
         let empty =
             crate::notice::ui::style(&s.message, s.now(), &[Target::Empty], Style::new().fg(theme::dim()));
-        lines.push(Line::styled(if p.nam { "   Aucun modèle" } else { "   Aucune IR" }, empty));
+        lines.push(rows::no_sound(p.nam, empty));
         return lines;
     }
     let label_w = rows::label_width(

@@ -118,6 +118,9 @@ namfoop browse
 
 <img src="demarrage/bibliotheque.gif" alt="La Bibliothèque de browse : parcourir les modèles en les écoutant, filtrer, passer à l'onglet des IR, puis mettre le son dans la chaîne" width="100%">
 
+Tu n'as encore aucun son ? `browse` s'ouvre quand même : ta basse passe en direct, et les effets
+([étape 5](#5-bâtir-une-chaîne-deffets)), les presets et l'accordeur marchent.
+
 Le navigateur **joue en direct**. Dans la **Bibliothèque** (`1`, en magenta), tu écoutes au banc
 d'essai `basse › modèle › IR`, sans aucun effet, et le son change sans coupure ni clic.
 

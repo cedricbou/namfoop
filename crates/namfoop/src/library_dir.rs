@@ -94,6 +94,18 @@ pub fn locate(option: Option<&Path>, conf: &LoadedConfig) -> Found {
 }
 
 impl Found {
+    /// Le chemin pour **jouer** (`browse`) : une installation neuve n'a encore rien à l'emplacement
+    /// par défaut, et c'est une bibliothèque vide — le premier preset enregistré crée le dossier.
+    /// Un dossier **demandé** (option, variable, config) et absent reste une erreur : c'est une
+    /// faute de frappe ou un disque débranché, et l'ouvrir vide cacherait les sons du bassiste.
+    pub fn or_fresh(&self) -> Result<&Path> {
+        // un lien vers un disque débranché est là, lui : `require` le refuse
+        if self.origin == Origin::DataDir && self.path.symlink_metadata().is_err() {
+            return Ok(&self.path);
+        }
+        self.require()
+    }
+
     /// Le chemin, s'il existe ; sinon une erreur qui dit où namfoop a cherché et comment lui
     /// indiquer le bon dossier.
     pub fn require(&self) -> Result<&Path> {
@@ -159,6 +171,21 @@ mod tests {
         assert_eq!(f.path, PathBuf::from("/home/b/.local/share/namfoop/library"));
         assert_eq!(f.origin, Origin::DataDir);
         assert_eq!(f.tried, [PathBuf::from("library"), f.path.clone()]);
+    }
+
+    #[test]
+    fn a_fresh_install_opens_empty_but_a_mistyped_folder_does_not() {
+        let root = std::env::temp_dir().join(format!("namfoop-fresh-{}", std::process::id()));
+        let fresh = resolve(Inputs { data_dir: root.clone(), ..inputs() });
+        assert_eq!(fresh.or_fresh().expect("installation neuve"), root.join("library"));
+        assert!(fresh.require().is_err(), "les commandes qui listent le disent toujours");
+        for i in [
+            Inputs { option: Some(root.join("faute")), ..inputs() },
+            Inputs { env: Some(root.join("faute").into()), ..inputs() },
+            Inputs { config: Some(root.join("faute")), ..inputs() },
+        ] {
+            assert!(resolve(i).or_fresh().is_err(), "un dossier demandé et absent se dit");
+        }
     }
 
     #[test]

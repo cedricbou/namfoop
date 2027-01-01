@@ -9,6 +9,14 @@ pub(super) fn label_width(labels: impl Iterator<Item = usize>, max: usize) -> us
     labels.max().unwrap_or(0).min(max)
 }
 
+/// La bibliothèque n'a aucun modèle (`nam`) ou aucune IR : ce qui manque, et l'action qui le
+/// remplit (`regles-interface.md` § 6). `q` en fait partie : la bibliothèque se lit à l'ouverture.
+/// `action` : le style de l'action, qui s'allume dans le sélecteur.
+pub(super) fn no_sound(nam: bool, action: Style) -> Line<'static> {
+    let missing = if nam { "   Aucun modèle · " } else { "   Aucune IR · " };
+    Line::from(vec![Span::raw(missing), Span::styled("q quitter, puis namfoop import <zip>", action)])
+}
+
 /// Ligne d'un modèle : identifiant, badge IR, marque, nom, queue, mini-spectre, grain, étiquettes,
 /// type de capture et pack.
 pub(super) fn model_line(

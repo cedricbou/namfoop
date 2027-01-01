@@ -84,7 +84,7 @@ def isoler(args):
 class Ecran:
     """Un namfoop plein écran dans un pseudo-terminal."""
 
-    def __init__(self, binaire, args, lignes, colonnes, trace, env=None):
+    def __init__(self, binaire, args, lignes, colonnes, trace, env=None, cwd=None):
         self.trace = trace
         self.code = None
         self.tampon = ""
@@ -94,7 +94,8 @@ class Ecran:
         e = dict(os.environ, TERM="xterm-256color", NAMFOOP_BROWSE_TRACE=trace, RUST_LOG="off")
         e.update(env or {})
         self.proc = subprocess.Popen(
-            [binaire, *isoler(args)], stdin=esclave, stdout=esclave, stderr=esclave, env=e, close_fds=True
+            [binaire, *isoler(args)], stdin=esclave, stdout=esclave, stderr=esclave, env=e, close_fds=True,
+            cwd=cwd,
         )
         os.close(esclave)
         self.maitre = maitre
@@ -331,6 +332,62 @@ def scenario_browse(binaire, lignes, colonnes):
             ec.taper("Q", 0.6)
             code = ec.attendre_fin(4.0)
             verifier(code == 0, f"{taille} : `Q` quitte proprement (code {code})")
+        finally:
+            ec.tuer()
+
+
+def scenario_sans_aucun_son(binaire, lignes, colonnes):
+    """**Une installation neuve** : ni modèle, ni IR, ni même de dossier de bibliothèque. `browse`
+    s'ouvre, dit comment importer, et on joue : son direct, un effet, un preset, l'accordeur.
+
+    Lancé depuis un dossier vide, sans `--library`, avec un `XDG_DATA_HOME` jetable : c'est
+    l'emplacement par défaut qu'on vérifie, sans jamais toucher celui de l'utilisateur."""
+    taille = f"{lignes}×{colonnes}"
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-") as tmp:
+        preset = os.path.join(tmp, "data/namfoop/library/presets/Sec.preset.toml")
+        env = {"XDG_DATA_HOME": os.path.join(tmp, "data"), "NAMFOOP_LIBRARY": ""}
+        args = ["--no-config", "--backend", "sim", "--device", "4x6", "browse"]
+        trace = os.path.join(tmp, "trace.log")
+        ec = Ecran(binaire, args, lignes, colonnes, trace, env, cwd=tmp)
+        try:
+            ec.lire(2.5)
+            vu = ec.voir()
+            verifier(ec.fini() is None, f"{taille} : sans aucun son, `browse` s'ouvre")
+            if ec.fini() is not None:
+                return
+            verifier("namfoop import <zip>" in vu, f"{taille} : l'écran dit comment importer des sons")
+            ec.taper("\x1b[B", 1.0)
+            tr = ec.lignes_de_trace()
+            verifier(tr and "chaîne=- " in tr[-1], f"{taille} : la basse passe en son direct")
+            ec.taper("2")
+            ec.taper("a")
+            ec.taper("comp\r", 1.0)
+            tr = ec.lignes_de_trace()
+            verifier("chaîne=comp " in tr[-1], f"{taille} : un effet s'ajoute et s'entend")
+            ec.taper("\x1b")
+            ec.taper("S")
+            ec.taper("\x7f" * 40 + "Sec\r", 1.0)
+            verifier(os.path.exists(preset), f"{taille} : le preset s'enregistre, et crée la bibliothèque")
+            ec.taper("u", 2.5)
+            tr = ec.lignes_de_trace()
+            verifier(any("accordeur A1" in l for l in tr), f"{taille} : on s'accorde")
+            ec.taper("u")
+            ec.taper("q")
+            verifier(ec.attendre_fin(4.0) == 0, f"{taille} : quitte proprement")
+        finally:
+            ec.tuer()
+
+        # le lancement suivant : le preset est dans la banque, et il joue
+        trace = os.path.join(tmp, "trace2.log")
+        ec = Ecran(binaire, args, lignes, colonnes, trace, env, cwd=tmp)
+        try:
+            ec.lire(2.5)
+            ec.taper("2")
+            ec.taper("\x1b[6~", 1.0)
+            tr = ec.lignes_de_trace()
+            verifier(tr and "chaîne=comp " in tr[-1], f"{taille} : le preset se recharge au lancement suivant")
+            ec.taper("q")
+            verifier(ec.attendre_fin(4.0) == 0, f"{taille} : quitte proprement au second lancement")
         finally:
             ec.tuer()
 
@@ -1506,12 +1563,14 @@ def main():
     binaire = next((c for c in candidats if os.path.exists(c)), None)
     if binaire is None:
         sortir_sans_conclure("aucun binaire compilé (cargo build)")
+    binaire = os.path.abspath(binaire)  # un scénario se lance depuis un autre dossier
     if not os.path.exists(MODELE):
         sortir_sans_conclure("modèle d'exemple absent (git submodule update --init --recursive)")
 
     # les deux tailles que le projet utilise : le minimum, et l'écran 1280×800 du Pi
     for lignes, colonnes in ((25, 80), (50, 160)):
         scenario_browse(binaire, lignes, colonnes)
+        scenario_sans_aucun_son(binaire, lignes, colonnes)
         scenario_battue(binaire, lignes, colonnes)
         scenario_accordeur(binaire, lignes, colonnes)
         scenario_instruments(binaire, lignes, colonnes)

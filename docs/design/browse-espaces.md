@@ -99,6 +99,10 @@ ce qui ne doit pas bouger est au § 8) :
   C'est un rappel ; le curseur n'y touche pas.
 - `◀ écouté` (modèle) / `◀ écoutée` (IR) marque ce que joue le banc, à la place de `◀ en cours`.
 - **Entrée** : mettre dans la chaîne (§ 4).
+- **Aucun modèle, ou aucune IR, dans la bibliothèque** : `browse` s'ouvre et joue. La liste garde sa
+  ligne `son direct` (ou `aucune IR`), et dit dessous ce qui manque et l'action qui le remplit :
+  `Aucun modèle · q quitter, puis namfoop import <zip>`, `Aucune IR · …` de même. `q` en fait partie
+  parce que la bibliothèque se lit à l'ouverture. Le sélecteur de la Chaîne (§ 5) dit la même ligne.
 - **Panneau Bandes** (`z`) : un égaliseur graphique des sept zones de
   `library::profile::ZONES`, qui dit ce que la chaîne **écoutée** (modèle nu + IR du moment) fait à
   la basse. Mesure **figée** (profils en cache, aucune reconstruction de chaîne, rien dans le
