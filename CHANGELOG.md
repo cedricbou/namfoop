@@ -6,6 +6,14 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#561)
+- **La latence d'avant est de retour, et le son revient toujours après un craquement** : sur l'iTwo et
+  un PC de bureau, 5,06 ms à 64 × 3 au lieu de 6,73, et 4,06 ms à 48 × 3 au lieu de 6,06. namfoop
+  mesure le retard que la carte garde en trop au démarrage et le retire, sans clic.
+- **Des craquements qui s'enchaînent font reprendre la marge** : au troisième rapproché, namfoop garde
+  la file longue jusqu'au prochain lancement, et le journal le dit. Une machine qui a peu de retard en
+  trop garde le sien.
+
 ### Corrigé (#587)
 - **`namfoop browse` ouvert sans aucun son dit où il a cherché** : quand la bibliothèque n'a ni
   modèle ni IR, l'écran montre le dossier lu, en entier, et comment en choisir un autre
