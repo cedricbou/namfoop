@@ -710,6 +710,10 @@ pub fn run(
             }
             status.limiter = limited.update(m.limiter_db, now_ms, 0.85);
             status.xruns = engine.xruns();
+            if status.card_gone != engine.card_gone() {
+                status.card_gone = !status.card_gone;
+                trace(if status.card_gone { "carte=débranchée" } else { "carte=revenue" });
+            }
             // vumètres du synoptique : montée immédiate, descente 28 dB/s
             st.update_meters(start.elapsed().as_millis() as u64, m.in_peak, m.out_peak);
             session.terminal.draw(|f| ui::render(&st, &status, f))?;

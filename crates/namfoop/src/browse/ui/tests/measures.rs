@@ -188,6 +188,32 @@ fn when_everything_leaves_the_normal_the_levels_make_room() {
     assert!(t.ends_with(" LIMITEUR −12,3 dB     CHARGE 104 %     CRAQUEMENTS 123  "), "{t}");
 }
 
+/// **La carte débranchée** se lit à la place des niveaux, qui n'ont plus rien à mesurer, dans les
+/// trois espaces et sur scène ; rien ne la fait céder, même sur 80 colonnes.
+#[test]
+fn an_unplugged_card_takes_the_place_of_the_levels() {
+    let st = Status { card_gone: true, ..playing() };
+    let buf = draw(&st, &VIEW, 111);
+    assert_eq!(colors(&buf, " CARTE DÉBRANCHÉE "), (theme::on_accent(), theme::error()));
+    let t = text(&buf);
+    assert!(t.contains("  le son reviendra avec elle") && !t.contains(" in ") && !t.contains("out"), "{t}");
+
+    let all = Status { limiter: 12.3, load_peak: 1.04, xruns: 123, ..st.clone() };
+    let t = text(&draw(&all, &VIEW, 80));
+    assert!(t.starts_with("  CARTE DÉBRANCHÉE ") && t.contains(" CRAQUEMENTS 123 "), "{t}");
+
+    let mut s = sample();
+    for key in ['1', '2', '3'] {
+        s.on_key(Key::Char(key));
+        let t = crate::tui::screen_text(80, 25, |f| render(&s, &st, f));
+        assert!(t.contains(" CARTE DÉBRANCHÉE "), "espace {key} :\n{t}");
+    }
+    let mut stage = staged(concert(), Some((1, 0)));
+    stage.locked = true;
+    let t = crate::tui::screen_text(80, 25, |f| render(&stage, &st, f));
+    assert!(t.contains(" CARTE DÉBRANCHÉE "), "la scène :\n{t}");
+}
+
 /// À mesure que l'écran s'élargit, tout revient : les trois indicateurs, les barres entières,
 /// puis ce que reçoit le modèle.
 #[test]

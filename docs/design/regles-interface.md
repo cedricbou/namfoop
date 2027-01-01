@@ -210,6 +210,7 @@ nombre qui permet de régler. Ce qui change, c'est sa forme quand elle sort du n
 | Mesure ou état | Normal | Hors du normal |
 |---|---|---|
 | niveaux d'entrée et de sortie | barre verte, valeur en dB | saturation : barre et valeur rouges, sans autre marque |
+| carte son | les niveaux | `CARTE DÉBRANCHÉE` en aplat rouge, à la place des niveaux, jusqu'à son retour ; ne cède jamais |
 | limiteur | `limiteur 0 dB`, nom en gris | `LIMITEUR −2,3 dB` en aplat rouge |
 | charge | `charge 15 %`, nom en gris | `CHARGE 86 %` en aplat ambre |
 | craquements | `craquements 0`, nom en gris | `CRAQUEMENTS 3` en aplat rouge |

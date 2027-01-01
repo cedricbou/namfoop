@@ -300,6 +300,18 @@ impl Engine {
         self.stream.stats().xruns()
     }
 
+    /// La carte est débranchée : la session continue sur du silence — changer de chaîne marche
+    /// toujours — et le son revient de lui-même quand la carte revient.
+    pub fn card_gone(&self) -> bool {
+        self.stream.stats().card_gone()
+    }
+
+    /// La carte a été débranchée depuis le démarrage, même si elle est revenue : ce qui a été
+    /// enregistré entre-temps est troué de silence.
+    pub fn was_unplugged(&self) -> bool {
+        self.stream.stats().was_unplugged()
+    }
+
     pub fn sample_rate(&self) -> u32 {
         self.stream.sample_rate()
     }
@@ -577,6 +589,47 @@ mod tests {
             }
         }
         drop(engine);
+    }
+
+    /// **Carte arrachée en jouant**, deux fois : pendant qu'elle manque, la session prend encore
+    /// une chaîne ; revenue, c'est elle qu'on entend, sans rien redemander ; et l'arrêt pendant
+    /// l'absence ne se bloque pas.
+    #[test]
+    fn an_unplugged_card_comes_back_with_the_same_sound() {
+        let wait = |what: &str, engine: &Engine, gone: bool| {
+            let start = Instant::now();
+            while engine.card_gone() != gone {
+                assert!(start.elapsed().as_secs() < 20, "attendu en vain : {what}");
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        };
+        let mut cfg = config();
+        // 750 périodes de 64 échantillons : une seconde de jeu, soit une note de la basse simulée
+        cfg.audio.device = Some("2x2,arrache=750:1".into());
+        let mut engine = Engine::start(cfg, dsp::Chain::new()).unwrap();
+        wait("la carte débranchée", &engine, true);
+        let mut c = dsp::Chain::new();
+        c.push(dsp::gain::Gain::db(-6.0, "test"));
+        assert!(engine.send_chain(c).is_ok());
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        assert!(engine.idle(), "la chaîne est prise pendant l'absence");
+        assert!(engine.card_gone());
+        engine.meters();
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        assert_eq!(engine.meters().in_peak, 0.0, "rien n'arrive d'une carte absente");
+
+        for round in 0..2 {
+            wait("la carte revenue", &engine, false);
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            let m = engine.meters();
+            assert!(m.in_peak > 0.01, "retour {round} : {m:?}");
+            let ratio = m.out_peak / m.in_peak;
+            assert!((ratio - dsp::db_to_gain(-6.0)).abs() < 1e-3, "retour {round} : le même son, {m:?}");
+            wait("la carte débranchée de nouveau", &engine, true);
+        }
+        let start = Instant::now();
+        drop(engine);
+        assert!(start.elapsed().as_millis() < 500, "l'arrêt attend la carte");
     }
 
     #[test]

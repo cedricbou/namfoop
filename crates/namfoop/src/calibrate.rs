@@ -105,7 +105,7 @@ pub fn run(cfg: &audio_io::Settings, dest: Dest, seconds: f64, target: f32, rout
     let start = Instant::now();
     let mut window_peak = 0.0f32;
     let mut last_print = Instant::now();
-    while rec.len() < total {
+    while rec.len() < total && !engine.was_unplugged() {
         let n = rx.slots();
         if n == 0 {
             std::thread::sleep(Duration::from_millis(20));
@@ -130,8 +130,12 @@ pub fn run(cfg: &audio_io::Settings, dest: Dest, seconds: f64, target: f32, rout
         }
     }
     let lost = engine.tap_lost();
+    let unplugged = engine.was_unplugged();
     drop(engine);
     eprintln!("\n");
+    if unplugged {
+        bail!("carte son débranchée pendant la mesure : rien n'est enregistré, recommence");
+    }
     if lost > 0 {
         log::warn!("{lost} échantillon(s) perdu(s) pendant l'enregistrement (machine trop chargée ?)");
     }
@@ -217,5 +221,24 @@ mod tests {
         x[20000..21000].iter_mut().for_each(|v| *v = 0.5);
         let t = trim_silence(&x, 48000);
         assert_eq!(t.len(), 1000 + 2 * 4800);
+    }
+
+    /// **Carte débranchée pendant la mesure** : la prise est tronquée, même si la carte est revenue
+    /// depuis. La calibration le dit et n'écrit rien.
+    #[test]
+    fn an_unplugged_card_saves_no_calibration() {
+        let dir = std::env::temp_dir().join(format!("namfoop-calibre-arrachee-{}", std::process::id()));
+        let cfg = audio_io::Settings {
+            backend: audio_io::Kind::Sim,
+            device: Some("2x2,arrache=750:1".into()),
+            ..Default::default()
+        };
+        let dest = Dest::Config(dir.join("config.toml"));
+        let result = run(&cfg, dest, 4.0, DEFAULT_TARGET_DBFS, &Routing::default());
+        let wrote = dir.exists();
+        let _ = std::fs::remove_dir_all(&dir);
+        let err = result.expect_err("une prise tronquée est refusée").to_string();
+        assert!(err.contains("débranchée"), "{err}");
+        assert!(!wrote, "rien n'est enregistré");
     }
 }

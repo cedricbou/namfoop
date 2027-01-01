@@ -53,6 +53,8 @@ pub struct Status {
     /// Réduction de gain du limiteur (dB).
     pub limiter: f32,
     pub xruns: u64,
+    /// La carte est débranchée : rien ne s'entend tant qu'elle n'est pas revenue.
+    pub card_gone: bool,
     pub loading: bool,
     /// Où en est le préchargement de la banque de presets (places prêtes, places en tout) :
     /// affiché tant qu'il reste des places à bâtir.

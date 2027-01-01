@@ -141,6 +141,7 @@ pub fn run(
     let mut pitch = dsp::pitch::PitchDetector::new(cfg.rate, tuner_conf.a4);
     let mut smooth = dsp::pitch::Smoother::new();
     let mut last_note: Option<(dsp::pitch::Reading, Instant)> = None;
+    let mut card_gone = false;
     if keys.is_some() {
         log::info!("{} : accordeur (coupe la basse, micro et clic continuent)", tuner_key.label());
     }
@@ -259,6 +260,17 @@ pub fn run(
         }
         if seconds.is_some_and(|s| start.elapsed().as_secs_f64() >= s) {
             break;
+        }
+        // carte débranchée : rien à mesurer ni à accorder, la ligne d'état le dit jusqu'à son retour
+        if card_gone != engine.card_gone() {
+            card_gone = !card_gone;
+            clear_status(quiet);
+            if card_gone && !quiet {
+                eprint!("\r  CARTE DÉBRANCHÉE : le son reviendra quand elle sera rebranchée");
+            }
+        }
+        if card_gone {
+            continue;
         }
         // pendant l'accordage, la ligne d'état est l'accordeur, rafraîchie à chaque tour
         if bass_cut.get() {
