@@ -87,13 +87,10 @@ impl BlendSpec {
         Ok(spec)
     }
 
-    pub fn save(&self, path: &Path) -> Result<()> {
-        let body = toml::to_string_pretty(self).map_err(|e| err(path, e.to_string()))?;
-        if let Some(d) = path.parent() {
-            std::fs::create_dir_all(d).map_err(|e| err(path, e.to_string()))?;
-        }
-        std::fs::write(path, format!("# mélange d'IR namfoop (modifiable à la main)\n{body}"))
-            .map_err(|e| err(path, e.to_string()))
+    /// Le texte du fichier. L'écriture sûre est dans `library::save`.
+    pub fn to_text(&self) -> Result<String> {
+        let body = toml::to_string_pretty(self).map_err(|e| err(Path::new(&self.name), e.to_string()))?;
+        Ok(format!("# mélange d'IR namfoop (modifiable à la main)\n{body}"))
     }
 
     /// Chemin réel d'une IR du mélange.
@@ -237,7 +234,8 @@ mod tests {
             base: PathBuf::new(),
         };
         let p = d.join("cabs/test.cab.toml");
-        s.save(&p).unwrap();
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, s.to_text().unwrap()).unwrap();
         p
     }
 

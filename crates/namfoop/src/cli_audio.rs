@@ -127,7 +127,7 @@ impl AudioArgs {
 }
 
 /// Profil de carte d'avant les cartes réglées : celui de la config (`[audio] profile`), sinon
-/// celui qui reconnaît une carte ALSA branchée. Aucun avec `--no-config` (réglages
+/// celui qui reconnaît une carte ALSA branchée, aussi quand le profil de la config est abîmé. Aucun avec `--no-config` (réglages
 /// reproductibles) ni en carte simulée.
 pub fn card_profile(conf: &LoadedConfig, backend: Kind) -> anyhow::Result<Option<(String, CardProfile)>> {
     if conf.ignored || backend == Kind::Sim {
@@ -136,7 +136,12 @@ pub fn card_profile(conf: &LoadedConfig, backend: Kind) -> anyhow::Result<Option
     let dir = model::card::user_dir(&conf.path);
     let all = model::card::all_profiles(Some(&dir))?;
     if let Some(id) = &conf.audio.profile {
-        return Ok(Some((id.clone(), model::card::find(&all, id, &dir)?)));
+        match model::card::find(&all, id, &dir) {
+            Ok(p) => return Ok(Some((id.clone(), p))),
+            // son profil est abîmé, et le lancement l'a dit : comme sans carte réglée
+            Err(_) if model::card::damaged(&dir).iter().any(|(p, _)| p.file_stem() == Some(id.as_ref())) => {}
+            Err(e) => return Err(e.into()),
+        }
     }
     Ok(detect(&all, &audio_io::alsa::cards()))
 }
@@ -204,6 +209,22 @@ pub fn base_routing(conf: &FileConfig, card: Option<&Card>) -> model::Routing {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Le profil que la config nomme est abîmé : on démarre comme sans carte réglée, au lieu de
+    /// refuser un « profil inconnu ». Un profil qui n'existe pas reste une erreur.
+    #[test]
+    fn un_profil_abime_n_empeche_pas_de_demarrer() {
+        let d = std::env::temp_dir().join(format!("namfoop-profil-abime-{}", std::process::id()));
+        std::fs::create_dir_all(d.join("profiles")).unwrap();
+        std::fs::write(d.join("config.toml"), "[audio]\nbackend = \"alsa\"\nprofile = \"xyz\"\n").unwrap();
+        let conf = LoadedConfig::load(Some(d.join("config.toml")), false).unwrap();
+        assert!(card(&AudioArgs::default(), &conf).is_err());
+        std::fs::write(d.join("profiles/xyz.toml"), "name = \"X").unwrap();
+        assert!(card(&AudioArgs::default(), &conf).unwrap().is_none_or(|c| c.id != "xyz"));
+        let said = crate::config::damaged(&conf);
+        assert!(said.len() == 1 && said[0].name == "xyz.toml", "{said:?}");
+        std::fs::remove_dir_all(d).unwrap();
+    }
 
     /// Sans option ni config : mêmes valeurs que `Settings::default()` (64 frames, 3 périodes...).
     #[test]

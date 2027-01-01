@@ -8,7 +8,7 @@ fn roundtrip(name: &str) {
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join(name);
     let c = Config::load(&src).unwrap();
     let out = std::env::temp_dir().join(format!("namfoop-model-{}-{name}", std::process::id()));
-    c.save(&out).unwrap();
+    std::fs::write(&out, c.to_text().unwrap()).unwrap();
     let (a, b) = (std::fs::read_to_string(&src).unwrap(), std::fs::read_to_string(&out).unwrap());
     let _ = std::fs::remove_file(&out);
     assert_eq!(a, b, "{name} : réécriture différente");

@@ -6,6 +6,18 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#573)
+- **Une coupure de courant pendant un enregistrement n'abîme plus rien** : preset, set, mélange
+  d'IR, instrument et sa calibration, config et profil de carte se retrouvent dans leur ancienne
+  version ou dans la nouvelle. Une fois l'enregistrement annoncé à l'écran, il est sur le disque.
+- **Un fichier abîmé n'empêche plus de démarrer** : namfoop le nomme, à l'écran et dans le journal,
+  et joue sans lui. Une faute écrite à la main reste refusée, avec sa ligne.
+- **Un fichier abîmé ne se perd pas** : enregistrer sous le même nom en garde le contenu à côté
+  (`.abime`). Un preset ou un set vidé de son contenu se dit illisible au lieu de jouer la basse
+  sans effet.
+- Changer d'instrument par défaut ne peut plus laisser deux défauts après une coupure, ce que le
+  lancement refusait.
+
 ### Corrigé (#567)
 - **Un réglage d'effet au pas fin (Maj+flèche) se rejoue toujours**, même quand son arrondi à
   l'écran ne bouge pas : il changeait sans s'entendre.

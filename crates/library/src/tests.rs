@@ -4,6 +4,30 @@
 
 use super::*;
 
+/// Chaque fichier qui ne se lit pas est nommé une fois, et le reste de la bibliothèque sert.
+#[test]
+fn unreadable_files_are_named_and_the_rest_still_serves() {
+    let d = fake_library(
+        "illisible",
+        &[
+            ("presets/Bon.preset.toml", "name = \"Bon\"\n"),
+            ("presets/Vide.preset.toml", ""),
+            ("presets/Coupe.preset.toml", "name = \"Cou"),
+            ("sets/Bon.set.toml", "name = \"Bon\"\n"),
+            ("sets/Samedi.set.toml", ""),
+            ("cabs/Mix.cab.toml", "name = \"Mi"),
+            ("instruments/bb.toml", ""),
+            ("overrides.toml", "[model"),
+        ],
+    );
+    std::fs::write(d.join("presets/Binaire.preset.toml"), [0xff, 0xfe]).unwrap();
+    let lib = Library::scan(&d);
+    let mut names: Vec<String> = unreadable(&lib).into_iter().map(|u| u.name).collect();
+    names.sort();
+    assert_eq!(names, ["Binaire", "Coupe", "Mix", "Samedi", "Vide", "bb", "overrides.toml"]);
+    assert!(lib.of_kind(Kind::Preset).any(|e| lib.preset(&e.path).is_ok()));
+}
+
 /// Bibliothèque factice : (chemin relatif, contenu).
 pub fn fake_library(tag: &str, files: &[(&str, &str)]) -> PathBuf {
     // dossier unique par appel : les tests tournent en parallèle

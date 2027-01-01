@@ -201,6 +201,10 @@ impl PresetSpec {
         let text = std::fs::read_to_string(path).map_err(|e| err(path, e.to_string()))?;
         let mut spec: PresetSpec =
             toml::from_str(&text).map_err(|e| err(path, format!("preset invalide : {e}")))?;
+        // ni nom, ni bloc, ni réglage : ce fichier n'est pas une chaîne vide, il a perdu son contenu
+        if spec == PresetSpec::default() {
+            return Err(err(path, "preset vide (enregistrement interrompu ?)"));
+        }
         if spec.name.is_empty() {
             spec.name = display_name(path);
         }
@@ -210,13 +214,10 @@ impl PresetSpec {
         Ok(spec)
     }
 
-    pub fn save(&self, path: &Path) -> Result<()> {
-        let body = toml::to_string_pretty(self).map_err(|e| err(path, e.to_string()))?;
-        if let Some(d) = path.parent() {
-            std::fs::create_dir_all(d).map_err(|e| err(path, e.to_string()))?;
-        }
-        std::fs::write(path, format!("# preset namfoop (modifiable à la main)\n{body}"))
-            .map_err(|e| err(path, e.to_string()))
+    /// Le texte du fichier. L'écriture sûre est dans `library::save`.
+    pub fn to_text(&self) -> Result<String> {
+        let body = toml::to_string_pretty(self).map_err(|e| err(Path::new(&self.name), e.to_string()))?;
+        Ok(format!("# preset namfoop (modifiable à la main)\n{body}"))
     }
 
     /// Chemin réel d'un son cité par le preset : relatif à la bibliothèque, ou absolu.

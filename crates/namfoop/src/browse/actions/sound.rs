@@ -17,7 +17,9 @@ pub(super) fn play(ctx: &mut Ctx) -> Result<Flow> {
     // le mélange d'écoute est écrit avant d'être cité par un bloc `ir`
     let plan = ctx.st.plan();
     if plan.leaves().any(|l| matches!(l, state::chain::Leaf::Ir { ir: IrChoice::Blend, .. })) {
-        super::files::blend_spec("écoute", ctx.st, true).save(ctx.audition)?;
+        // un fichier temporaire, réécrit à chaque retouche : rien à protéger d'une coupure, et
+        // attendre le disque retarderait le son
+        std::fs::write(ctx.audition, super::files::blend_spec("écoute", ctx.st, true).to_text()?)?;
         ctx.st.blend_profile = dsp::profile::IrProfile::of_file(ctx.audition).ok().map(std::sync::Arc::new);
     }
     let mut req = Request {

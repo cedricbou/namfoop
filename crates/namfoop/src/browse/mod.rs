@@ -495,6 +495,14 @@ pub fn run(
                 .legacy(format!("{who} joue sans calibration sur {card} : son geste, deux fois, la calibre"));
         }
     }
+    // ce qui ne s'est pas lu se nomme au journal, avant que l'écran ne le coupe, et se dit à
+    // l'ouverture : on joue sans, mais on le sait
+    let mut unreadable = crate::config::damaged(conf);
+    unreadable.extend(library::unreadable(&lib));
+    for f in &unreadable {
+        library::warn_once(&f.why);
+    }
+    st.opened_with(unreadable.into_iter().map(|f| f.name).collect());
     let mut relaunch = None;
     let start = Instant::now();
     let mut session = tui::Session::start()?;

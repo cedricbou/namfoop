@@ -16,7 +16,7 @@ use library::instrument::Instrument;
 
 use engine::{Engine, EngineConfig, Routing, MAX_BLOCK};
 
-use crate::config::{Config, LevelMode};
+use crate::config::{LevelMode, LoadedConfig};
 
 pub const DEFAULT_TARGET_DBFS: f32 = -30.0;
 /// Durée de la mesure (s), celle de `calibrate` et de la question du lancement.
@@ -183,16 +183,13 @@ pub fn run(cfg: &audio_io::Settings, dest: Dest, seconds: f64, target: f32, rout
         Dest::Config(path) => path,
     };
     let path = path.as_path();
-    let mut conf = Config::load(path)?;
+    let mut conf = LoadedConfig::load(Some(path.to_path_buf()), false)?.config;
     conf.trim_db = trim;
     conf.calibration_target_dbfs = Some(target);
     conf.level = LevelMode::Match;
     let wav = conf.calibration_path(path);
-    if let Some(d) = wav.parent() {
-        std::fs::create_dir_all(d)?;
-    }
-    dsp::wav::write_mono(&wav, trim_silence(&rec, rate), rate)?;
-    conf.save(path)?;
+    library::save::recording(&wav, trim_silence(&rec, rate), rate)?;
+    library::save::config(&conf, path)?;
     println!("Sauvé : {} (trim {trim:+.1} dB, niveau « match »)\n       {}", path.display(), wav.display());
     println!(
         "Ces réglages s'appliquent maintenant à `run` et `render` (options --trim / --level pour forcer)."

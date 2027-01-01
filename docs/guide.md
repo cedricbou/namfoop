@@ -3637,6 +3637,25 @@ utilise le backend ALSA, ferme les applications lourdes, ou choisis un modèle p
 **Pas de son sur une sortie.** Vérifie la ligne `routage :` au démarrage de `run`, ou refais
 l'étape sorties de `namfoop setup` avec le bip (`t`).
 
+**« … abîmé » au lancement, ou « fichiers illisibles » à l'ouverture de `browse`.** Un fichier est
+vide, coupé ou n'est plus du texte, le plus souvent après une coupure de courant. namfoop démarre
+quand même : il nomme chaque fichier et joue sans lui.
+
+- **la config** : les réglages par défaut ;
+- **un profil de carte** : `namfoop setup` règle cette carte de nouveau ;
+- **un preset, un set, un mélange d'IR** : il manque à sa liste, ou y porte `⚠` ;
+- **un instrument** : les autres se jouent ; **son enregistrement** : niveau `normalize` au lieu de
+  `match`.
+
+Le fichier n'est jamais effacé : si tu enregistres sous le même nom, son contenu est gardé à côté,
+en `.abime`. Deux cas refusent encore de démarrer, avec la raison : une **faute écrite à la main**
+(la ligne est donnée), et `run --set` ou `run --preset` quand c'est **ce** set ou **ce** preset qui
+est abîmé (ou quand la config abîmée était seule à retenir le set de `run --set`). Un fichier coupé juste à la fin d'une ligne se lit normalement, sans sa suite : namfoop
+ne peut pas le voir.
+
+Une fois un enregistrement annoncé à l'écran, il est sur le disque : couper le courant ensuite ne
+l'abîme pas, et le couper pendant laisse l'ancienne version.
+
 **« entrée N inexistante » / « sortie N inexistante ».** La config vise une autre carte que celle
 ouverte : relance `namfoop setup`.
 

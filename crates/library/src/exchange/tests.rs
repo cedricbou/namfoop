@@ -1,6 +1,8 @@
 //! Tests de l'échange : inventaire, éléments, différence, étiquette, export. Toujours des
 //! bibliothèques jetables (`tests::fake_library`) et un dossier temporaire pour la clé.
 
+use std::path::PathBuf;
+
 use super::label::{Label, Stamp};
 use super::suitcase::{apply_export, plan_export, Suitcase};
 use super::*;

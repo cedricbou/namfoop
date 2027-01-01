@@ -15,12 +15,12 @@
 //! d'une machine sans réseau est fausse. Les dates s'affichent, elles ne décident de rien.
 
 use std::collections::BTreeMap;
-use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
 use crate::error::{bail, Context, Result};
+use crate::save::{copy_atomic, sync_dir, write_atomic, KEPT_SUFFIX, TMP_SUFFIX};
 
 pub mod describe;
 pub mod import;
@@ -43,8 +43,6 @@ pub const LIBRARY_DIR: &str = "library";
 pub const CACHE_DIR: &str = ".cache";
 /// L'état d'avant le dernier import : propre à la machine, il ne voyage pas.
 pub const BEFORE_DIR: &str = ".avant-import";
-/// Suffixe d'un fichier en cours d'écriture : renommé une fois complet, ignoré sinon.
-pub const TMP_SUFFIX: &str = ".namfoop-tmp";
 
 /// La famille d'un élément, dans l'ordre où le bilan les montre.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -220,7 +218,8 @@ impl Inventory {
 }
 
 /// Les fichiers de la bibliothèque, chemins relatifs avec `/`, triés. Le cache, l'état d'avant
-/// import et les fichiers en cours d'écriture n'en font pas partie.
+/// import, les fichiers en cours d'écriture et les copies gardées d'un fichier abîmé n'en font pas
+/// partie.
 pub fn list_files(root: &Path) -> Result<Vec<String>> {
     fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) -> Result<()> {
         let rd = std::fs::read_dir(dir).with_context(|| format!("lecture de {}", dir.display()))?;
@@ -234,7 +233,7 @@ pub fn list_files(root: &Path) -> Result<Vec<String>> {
             let meta = std::fs::metadata(&p).with_context(|| format!("lecture de {}", p.display()))?;
             if meta.is_dir() {
                 walk(root, &p, out)?;
-            } else if meta.is_file() && !rel.ends_with(TMP_SUFFIX) {
+            } else if meta.is_file() && ![TMP_SUFFIX, KEPT_SUFFIX].iter().any(|x| rel.ends_with(x)) {
                 out.push(rel);
             }
         }
@@ -528,44 +527,4 @@ pub fn new_id(seed: u64) -> String {
         v >>= 5;
     }
     h
-}
-
-/// Écrit un fichier pour de bon : sous un nom temporaire, vidé sur le disque, puis renommé, et le
-/// dossier vidé à son tour. Un fichier interrompu ne remplace jamais l'ancien.
-pub fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
-    let tmp = tmp_path(path);
-    {
-        let mut f = std::fs::File::create(&tmp)?;
-        f.write_all(data)?;
-        f.sync_all()?;
-    }
-    std::fs::rename(&tmp, path)?;
-    sync_dir(path.parent())
-}
-
-/// Copie un fichier pour de bon, comme [`write_atomic`]. Le dossier n'est pas vidé : l'appelant
-/// le fait une fois pour tous ses fichiers.
-pub fn copy_atomic(from: &Path, to: &Path) -> std::io::Result<()> {
-    let tmp = tmp_path(to);
-    {
-        let mut src = std::fs::File::open(from)?;
-        let mut f = std::fs::File::create(&tmp)?;
-        std::io::copy(&mut src, &mut f)?;
-        f.sync_all()?;
-    }
-    std::fs::rename(&tmp, to)
-}
-
-fn tmp_path(path: &Path) -> PathBuf {
-    let mut s = path.as_os_str().to_owned();
-    s.push(TMP_SUFFIX);
-    PathBuf::from(s)
-}
-
-/// Vide un dossier sur le disque (ses entrées : créations, renommages, suppressions).
-pub fn sync_dir(dir: Option<&Path>) -> std::io::Result<()> {
-    match dir {
-        Some(d) if !d.as_os_str().is_empty() => std::fs::File::open(d)?.sync_all(),
-        _ => Ok(()),
-    }
 }

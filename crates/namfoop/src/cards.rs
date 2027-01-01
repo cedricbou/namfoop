@@ -267,7 +267,7 @@ mod tests {
         assert_eq!(preferred(&conf, &cards), Some("itwo"));
         // une seconde carte réglée par setup s'ajoute, sans prendre la place de la première
         let mtk = CardProfile { name: "MTK".into(), match_name: "MTK".into(), ..Default::default() };
-        mtk.save(&d.join("profiles/mtk.toml")).unwrap();
+        library::save::card(&mtk, &d.join("profiles/mtk.toml")).unwrap();
         let cards = configured(&conf).unwrap();
         let ids: Vec<(&str, bool)> = cards.iter().map(|c| (c.id.as_str(), c.of_config)).collect();
         assert_eq!(ids, [("mtk", false), ("itwo", true)]);

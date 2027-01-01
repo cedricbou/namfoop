@@ -117,14 +117,14 @@ pub fn run(base: &Settings, cli_backend: Option<Kind>, conf: &LoadedConfig, foun
         } else if let (Kind::Alsa, Some(dev)) = (st.kind(), st.device()) {
             let dev = card::Device { id: &dev.id, label: &dev.label };
             let saved = card::save(conf, &mut new, &dev, ask_preferred)?;
-            new.save(&conf.path)?;
+            library::save::config(&new, &conf.path)?;
             if let Some(moved) = &saved.moved {
                 println!("Réglages de la carte d'avant rangés dans son profil : {}", moved.display());
             }
             println!("Carte « {} » réglée : {}", saved.id, saved.path.display());
             println!("Carte préférée : {}   ({})", saved.preferred, conf.path.display());
         } else {
-            new.save(&conf.path)?;
+            library::save::config(&new, &conf.path)?;
             println!("Enregistré : {}", conf.path.display());
             println!("{}", toml::to_string_pretty(&ConfigView { audio: &new.audio, routing: &new.routing })?);
         }

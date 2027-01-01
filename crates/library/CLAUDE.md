@@ -22,6 +22,26 @@ numéro en double, deux « par défaut », chacun nommant les deux fichiers —,
 numéro, nom ou mots, écriture sans perte ; le choix de l'instrument joué et de la carte est au
 binaire).
 
+## `save.rs` — l'écriture sûre
+
+Le **seul** endroit qui enregistre un fichier de l'utilisateur, ceux de `model` et de `dsp`
+compris (`docs/architecture.md`). Ce que le reste suppose :
+
+- quand une fonction rend la main, le fichier **et** son dossier sont sur le disque : on peut
+  l'annoncer. L'ordre des étapes est vérifié par les tests ;
+- `replace` garde à côté (`.abime`, jamais écrasé) le contenu d'un fichier qui ne se lisait pas, et
+  refuse un fichier protégé ; un lien symbolique est suivi, droits et propriétaire restent ;
+- le fichier temporaire (`.namfoop-tmp`) ne finit pas en `.toml` : aucun index ne le prend pour un
+  preset, l'inventaire de l'échange l'ignore comme les `.abime` ;
+- l'appel **attend le disque** (7 ms sur le SSD d'un PC ; non mesuré sur la carte SD du Pi) : jamais
+  dans le fil audio, ni pour un fichier réécrit à chaque retouche (le mélange d'écoute).
+
+N'y passent pas : les caches de mesures, qui se refont, et les sons d'un pack importé, que le zip
+contient encore.
+
+`unreadable.rs` nomme les fichiers de la bibliothèque qui ne se lisent pas ; `instrument::load_all`
+laisse de côté un instrument abîmé, et refuse une faute.
+
 ## `exchange/` — la valise et la mémoire des échanges
 
 Faire passer la bibliothèque d'une machine à l'autre par une **valise** posée sur une clé USB

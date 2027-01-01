@@ -10,6 +10,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use model::damage::Fault;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{bail, Context, Result};
@@ -127,21 +128,21 @@ pub fn wav_path(library: &Path, wav: &str) -> PathBuf {
 
 /// Tous les instruments, dans l'ordre de leurs numéros. Une bibliothèque sans dossier
 /// `instruments/` n'en a aucun. Deux instruments du même numéro, ou deux par défaut, sont une
-/// erreur qui nomme les deux fichiers.
+/// erreur qui nomme les deux fichiers, comme une faute dans un fichier ; un fichier abîmé est
+/// laissé de côté et nommé au journal ([`damaged`]), les autres instruments se jouent.
 pub fn load_all(library: &Path) -> Result<Vec<Instrument>> {
-    let Ok(rd) = std::fs::read_dir(dir(library)) else {
-        return Ok(vec![]);
-    };
-    let mut paths: Vec<PathBuf> = rd
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "toml"))
-        .collect();
-    paths.sort();
+    let paths = files(library);
     let mut out: Vec<Instrument> = Vec::with_capacity(paths.len());
     for p in &paths {
-        let text = std::fs::read_to_string(p).with_context(|| format!("lecture de {}", p.display()))?;
-        let mut i: Instrument =
-            toml::from_str(&text).with_context(|| format!("instrument {}", p.display()))?;
+        let data = std::fs::read(p).with_context(|| format!("lecture de {}", p.display()))?;
+        let mut i: Instrument = match model::damage::parse(&data) {
+            Ok(i) => i,
+            Err(Fault::Damaged(why)) => {
+                crate::warn_once(&damaged_text(p, why));
+                continue;
+            }
+            Err(Fault::Invalid(e)) => return Err(e).with_context(|| format!("instrument {}", p.display())),
+        };
         i.id = p.file_stem().unwrap_or_default().to_string_lossy().into_owned();
         out.push(i);
     }
@@ -168,6 +169,33 @@ pub fn load_all(library: &Path) -> Result<Vec<Instrument>> {
         );
     }
     Ok(out)
+}
+
+/// Les fichiers d'instrument, dans l'ordre de leurs noms.
+fn files(library: &Path) -> Vec<PathBuf> {
+    let Ok(rd) = std::fs::read_dir(dir(library)) else { return vec![] };
+    let mut paths: Vec<PathBuf> = rd
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "toml"))
+        .collect();
+    paths.sort();
+    paths
+}
+
+fn damaged_text(p: &Path, why: &str) -> String {
+    format!("instrument {} abîmé : {why} ; laissé de côté, sa calibration ne sert pas", p.display())
+}
+
+/// Les fichiers d'instrument abîmés, que [`load_all`] laisse de côté.
+pub(crate) fn damaged(library: &Path) -> Vec<crate::Unreadable> {
+    let broken = |p: PathBuf| match model::damage::parse::<Instrument>(&std::fs::read(&p).ok()?) {
+        Err(Fault::Damaged(why)) => Some(crate::Unreadable {
+            name: p.file_stem().unwrap_or_default().to_string_lossy().into_owned(),
+            why: damaged_text(&p, why),
+        }),
+        _ => None,
+    };
+    files(library).into_iter().filter_map(broken).collect()
 }
 
 /// L'instrument par défaut : celui qui porte `default`, sinon le plus petit numéro.
@@ -261,20 +289,21 @@ pub fn create(list: &[Instrument], name: &str) -> Instrument {
 /// Écrit un instrument (crée le dossier), et rend le chemin du fichier.
 pub fn save(library: &Path, i: &Instrument) -> Result<PathBuf> {
     let p = i.file(library);
-    std::fs::create_dir_all(dir(library))
-        .with_context(|| format!("création de {}", dir(library).display()))?;
-    let text = toml::to_string(i)?;
-    std::fs::write(&p, text).with_context(|| format!("écriture de {}", p.display()))?;
+    crate::save::replace::<Instrument>(&p, &toml::to_string(i)?)?;
     Ok(p)
 }
 
 /// Fait de `id` l'instrument par défaut, et retire la marque des autres : rend les instruments
-/// modifiés, à écrire.
+/// modifiés, à écrire **dans cet ordre** : la marque se retire avant de se poser. Une coupure entre
+/// les deux laisse une bibliothèque sans défaut, qui se joue ; deux défauts sont refusés.
 pub fn make_default(list: &[Instrument], id: &str) -> Vec<Instrument> {
-    list.iter()
+    let mut out: Vec<Instrument> = list
+        .iter()
         .filter(|i| i.default != (i.id == id))
         .map(|i| Instrument { default: i.id == id, ..i.clone() })
-        .collect()
+        .collect();
+    out.sort_by_key(|i| i.default);
+    out
 }
 
 #[cfg(test)]
@@ -295,6 +324,49 @@ date = 2026-11-24
 [calibration.umc404hd]
 skipped = true
 "#;
+
+    /// Un instrument abîmé est nommé et laissé de côté, les autres se jouent ; une faute écrite à la
+    /// main reste refusée. Le recréer garde ce qui restait du fichier.
+    #[test]
+    fn un_instrument_abime_n_empeche_pas_les_autres() {
+        let lib = fake_library(
+            "abime",
+            &[
+                ("instruments/bb-735a.toml", BB),
+                ("instruments/vide.toml", ""),
+                ("instruments/jazz.toml", "name = \"Jazz\"\nnumber = 2\n[calibration.itwo]\ntrim_db = -1"),
+                ("instruments/coupe.toml", "name = \"Coupé\"\nnumb"),
+            ],
+        );
+        std::fs::write(lib.join("instruments/binaire.toml"), [0xff, 0xfe]).unwrap();
+        let list = load_all(&lib).unwrap();
+        // « jazz » est coupé au milieu d'un nombre : il se lit, rien ne permet de le voir
+        assert_eq!(list.iter().map(|i| i.id.as_str()).collect::<Vec<_>>(), ["bb-735a", "jazz"]);
+        let named: Vec<String> = damaged(&lib).into_iter().map(|u| u.name).collect();
+        assert_eq!(named, ["binaire", "coupe", "vide"]);
+
+        let again = Instrument { number: 3, ..create(&list, "Coupe") };
+        save(&lib, &again).unwrap();
+        assert!(lib.join("instruments/coupe.toml.abime").is_file());
+        std::fs::write(lib.join("instruments/jazz.toml"), "name = = 1\nnumber = 2\n").unwrap();
+        assert!(load_all(&lib).is_err());
+    }
+
+    /// La marque « par défaut » se retire avant de se poser : une coupure entre les deux fichiers
+    /// ne laisse jamais deux défauts, que le lancement refuserait.
+    #[test]
+    fn changer_de_defaut_ne_passe_jamais_par_deux_defauts() {
+        let mut list = vec![create(&[], "A")];
+        list.push(create(&list, "B"));
+        list.push(create(&list, "C"));
+        for (from, to) in [("a", "c"), ("c", "a")] {
+            for i in list.iter_mut() {
+                i.default = i.id == from;
+            }
+            let steps = make_default(&list, to);
+            assert_eq!(steps.iter().map(|i| i.default).collect::<Vec<_>>(), [false, true]);
+        }
+    }
 
     /// « Jouée sans » se retient, ne remplace pas une mesure, et la première mesure l'efface.
     #[test]
