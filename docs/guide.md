@@ -3371,10 +3371,10 @@ dure `buffer × périodes`, et un retard (temps de traitement compris) s'entend 
 
 | Buffer × périodes | File (calcul) | Retard couvert (calcul) | Aller-retour mesuré |
 |---|---|---|---|
-| 48 × 2 | 2,0 ms | 1,0 ms | pas mesuré |
+| 48 × 2 | 2,0 ms | 1,0 ms | **5,06 ms** (243 frames) |
 | 48 × 3 | 3,0 ms | 2,0 ms | **6,06 ms** (291 frames) |
 | 48 × 4 | 4,0 ms | 3,0 ms | pas mesuré |
-| 64 × 2 | 2,7 ms | 1,3 ms | pas mesuré |
+| 64 × 2 | 2,7 ms | 1,3 ms | **5,40 ms** (259 frames) |
 | 64 × 3 | 4,0 ms | 2,7 ms | **6,73 ms** (323 frames) |
 | 64 × 4 | 5,3 ms | 4,0 ms | pas mesuré |
 | 128 × 3 | 8,0 ms | 5,3 ms | pas mesuré |
@@ -3398,20 +3398,22 @@ d'abord la charge : `charge` dans `browse`, ou le résumé de `run` à l'arrêt.
    une période de plus aide : un retard rare, plus long que la file.
 
 **Pour gagner de la latence**, baisse d'abord `--buffer`. N'essaie `--periods 2` qu'ensuite, et chez
-toi : il ne reste qu'un paquet de marge.
+toi : il ne reste qu'un paquet de marge. Sur l'iTwo et un PC rapide, passer de 3 à 2 périodes gagne
+une période entière (1 ms à 48, 1,33 ms à 64), sans craquement en 45 s avec un modèle : c'est
+encourageant, mais trop court pour s'y fier en concert.
 
 #### Par où commencer
 
 | Ta situation | Essaie d'abord | D'où vient ce conseil |
 |---|---|---|
-| PC rapide, iTwo | 48 × 3 | mesuré, sans craquement |
+| PC rapide, iTwo | 48 × 3 ; 48 × 2 pour gagner 1 ms | mesuré, sans craquement, sur des essais courts |
 | PC rapide, autre carte USB | 64 × 3, puis 48 × 3 | point de départ : chaque carte a son plancher |
 | Vieux portable | 64 × 3 et un modèle léger ; 128 × 3 si ça craque | point de départ, à essayer |
 | Raspberry Pi 5 | 64 × 3 ; 128 × 3 si ça craque | **jamais mesuré** |
 | À la maison | le plus petit réglage qui tient | un craquement n'y coûte rien |
 | Sur scène | un cran de buffer au-dessus du plus petit qui tient | prudence : un craquement s'entend plus que 1 ms |
 
-2 et 4 périodes n'ont été mesurées sur aucune machine.
+2 périodes n'ont été mesurées que sur ce PC et l'iTwo ; 4 périodes, sur aucune machine.
 
 #### Essayer chez toi, puis garder le réglage
 
