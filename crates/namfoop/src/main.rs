@@ -438,7 +438,7 @@ fn main() -> Result<()> {
         }
         Cmd::Browse { library, size, filter, set, no_trails, routing } => {
             let found = lib(&library);
-            let library = found.require()?;
+            let library = found.or_fresh()?;
             let (audio, card) = audio()?;
             let routing = routing.apply(&cli_audio::base_routing(&conf, card.as_ref()));
             let session = stage::Session {

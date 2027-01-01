@@ -503,7 +503,8 @@ dans [`browse-chaine.md`](browse-chaine.md) ; cette section dit comment il s'exp
 - **« Remplacer la chaîne sans nom ? »** : `Garder la chaîne`, `Enregistrer d'abord`,
   `Charger « Chill verse »`. **« Revenir à Muff fuzz enregistré ? »** : `Garder les réglages`,
   `Revenir à l'enregistré`. Sans ligne de contexte.
-- **Écran vide** : `Chaîne vide · a ajouter un bloc`.
+- **Écran vide** : `Chaîne vide · a ajouter un bloc`. Le sélecteur sans rien à proposer :
+  `Aucun modèle · q quitter, puis namfoop import <zip>`, ou `Aucune IR · …`.
 
 Ce que la Chaîne dit. « — » : aucun texte.
 

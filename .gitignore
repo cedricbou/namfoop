@@ -7,3 +7,4 @@
 
 # caches Python des scripts du harnais
 __pycache__/
+.env

@@ -6,6 +6,13 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#572)
+- **`namfoop browse` s'ouvre sans aucun modèle ni aucune IR**, même quand la bibliothèque par défaut
+  n'existe pas encore : la basse passe en son direct, on ajoute des effets, on les enregistre dans un
+  preset, on s'accorde. Chaque liste vide dit comment la remplir
+  (`Aucun modèle · q quitter, puis namfoop import <zip>`). Un dossier de bibliothèque demandé
+  (`--library`, `NAMFOOP_LIBRARY` ou la config) et introuvable reste refusé.
+
 ### Corrigé (#573)
 - **Une coupure de courant pendant un enregistrement n'abîme plus rien** : preset, set, mélange
   d'IR, instrument et sa calibration, config et profil de carte se retrouvent dans leur ancienne

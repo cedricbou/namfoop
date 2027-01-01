@@ -132,6 +132,13 @@ sur une déclaration fautive ; la **jointure** (règle 5) joue chaque geste non 
 contexte de l'oracle du clavier et exige qu'il ne change rien. Régénérer après avoir voulu le
 diff : `NAMFOOP_UPDATE_COMMANDS=1 cargo test -p namfoop --bin namfoop commands`.
 
+### Sans aucun son — `state/keyboard/no_sound.rs`
+
+`browse` s'ouvre et joue sans modèle ni IR : **ne jamais supposer une liste non vide**. Le test joue
+chaque paire de touches sur une bibliothèque vide depuis chaque espace et chaque sélecteur, et
+dessine l'écran après chaque touche : un index ou une division qui suppose un son y panique. Ce qui
+manque se dit par `ui/rows.rs::no_sound`, le même dans les listes et le sélecteur.
+
 ## La chaîne éditée — `state/chain/`, `state/edit/`, `state/label.rs`
 
 `chain/` porte la chaîne en blocs (`Leaf` / `Split` / `Branch`) et le curseur 2D (`Cursor` /
