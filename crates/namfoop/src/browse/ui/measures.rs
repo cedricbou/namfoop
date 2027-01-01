@@ -195,9 +195,18 @@ impl Levels {
     }
 }
 
-/// Les niveaux, à gauche : `in`, sa barre et ses décibels, ce que reçoit le modèle, `out`.
+/// Les niveaux, à gauche : `in`, sa barre et ses décibels, ce que reçoit le modèle, `out`. Carte
+/// débranchée, il n'y a aucun niveau à lire : l'aplat prend leur place, et ne cède jamais.
 fn levels(st: &Status, view: &View, shape: Levels, bar: usize) -> Vec<Span<'static>> {
     let mut spans = Vec::new();
+    if st.card_gone {
+        spans.push(Span::raw(" "));
+        spans.push(Span::styled(" CARTE DÉBRANCHÉE ", theme::out_of_normal(theme::error())));
+        if shape == Levels::WithModel {
+            spans.push(Span::styled("  le son reviendra avec elle", Style::new().fg(theme::dim())));
+        }
+        return spans;
+    }
     if shape == Levels::Nothing {
         return spans;
     }

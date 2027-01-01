@@ -6,6 +6,13 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#571)
+- **La carte son débranchée en jouant ne bloque plus namfoop** : l'écran affiche
+  `CARTE DÉBRANCHÉE` à la place des niveaux, et le son revient tout seul, sur le même son, quand on
+  la rebranche. En attendant, on peut changer de son, enregistrer un preset et quitter.
+- La carte simulée sait arracher son câble (`--device 4x6,arrache=3000:4`), pour l'essayer sans
+  matériel.
+
 ### Corrigé (#567)
 - **Un réglage d'effet au pas fin (Maj+flèche) se rejoue toujours**, même quand son arrondi à
   l'écran ne bouge pas : il changeait sans s'entendre.

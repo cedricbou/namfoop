@@ -10,12 +10,14 @@ binaire (`crates/namfoop/src/cli_audio.rs`), qui produit un `Settings`. Erreurs 
 (`error.rs`) ; les messages sont ceux que voit l'utilisateur, ne pas les changer au passage.
 
 **Fichiers.** `lib.rs` (traits `Io`, `Processor`, `Stream`, `VecIo`, `Stats`, `Settings`, `start`,
-`start_with`), `alsa.rs` (capture puis playback, **non liés** — voir les faits mesurés —,
+`start_with`), `session.rs` (**la boucle audio, commune aux deux backends** : trait `Card`, xrun,
+carte débranchée ; `session/tests.rs` la met devant une carte qui flanche), `alsa.rs` (capture puis playback, **non liés** — voir les faits mesurés —,
 `--capture-device` séparé, `alsa/mixer.rs` : contrôles `Settings.mixer` réglés à l'ouverture,
 avertissement si absents, sonde `cards` / `probe_channels` / `proc_usb_channels`, profil
 PipeWire mis à « off » puis restauré, y compris sur panic ; **aucun device par défaut** — pas
 de carte configurée, ou carte absente (`ENODEV` / `ENOENT`), rend `no_card_message` : les cartes vues et la marche à suivre, et jamais une carte choisie à la place de
-l'utilisateur), `sim.rs` (basse synthétique sur l'entrée 1, bruit sur la 2), `rt.rs` (SCHED_FIFO 80, RLIMIT_RTTIME, dénormaux, `setup_audio_thread` : cœur `Settings.cpu`
+l'utilisateur), `sim.rs` (basse synthétique sur l'entrée 1, bruit sur la 2 ; `4x6,arrache=BLOCS:ESSAIS` arrache
+son câble), `rt.rs` (SCHED_FIFO 80, RLIMIT_RTTIME, dénormaux, `setup_audio_thread` : cœur `Settings.cpu`
 et pile préchargée, appelé au démarrage des threads ALSA et sim). Le flush-to-zero a un bloc
 **d'assembleur aarch64** qu'aucune compilation x86 ne regarde : `scripts/check-aarch64.sh` le
 compile (en `cargo build`, un `cargo check` ne validant pas le contenu d'un `asm!`).
@@ -28,6 +30,22 @@ callbacks (aucune allocation, lock, I/O, log ni panic ; buffers de n'importe que
 matériel (utilisateur seulement, câble sortie 1 -> entrée 2 sur l'iTwo, qui est son défaut) :
 `scripts/test-backends.sh` — une autre carte, ses canaux et son routage se donnent en variables
 (`ALSA_DEV`, `OUT_CH`, `IN_CH`, `BASS_IN`, `ROUTES` ; l'en-tête du script en donne un exemple).
+
+## Carte débranchée en jouant
+
+`ENODEV` (`session::is_gone`), rendu par une lecture, une écriture ou le redémarrage qui suit un
+xrun apparent, veut dire que le descripteur est mort pour de bon. Trois règles :
+
+- **rouvrir hors du fil audio** : le fil `namfoop-carte`, de priorité ordinaire, ferme la carte morte
+  puis essaie de l'ouvrir par son nom toutes les `REOPEN_EVERY`. Il libère de nouveau la carte si
+  PipeWire l'a reprise, repose les contrôles du mixer, et refuse une carte dont la fréquence, la
+  période ou les canaux ont changé : le routage a été vérifié pour ceux du démarrage ;
+- **le `Processor` continue de tourner sur du silence**, au rythme de la période : changer de chaîne
+  passe par lui, et rien ne doit se bloquer faute de carte. `Stats::card_gone` le dit à l'écran ;
+- **l'arrêt n'attend pas la carte** : il interrompt l'attente entre deux essais.
+
+La carte simulée et `session/tests.rs` couvrent la boucle ; ce que le noyau rend à l'arrachement
+d'une vraie carte n'est vérifié par aucun test.
 
 ## Faits mesurés
 

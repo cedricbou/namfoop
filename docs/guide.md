@@ -3288,7 +3288,9 @@ commande (`namfoop --backend alsa --buffer 64 run -m b7k`).
 | Usage | jeu, scène, Raspberry Pi | essais et démo sans matériel |
 
 - `--device` : la carte. En ALSA, le device (`hw:iTwo`, `hw:MTK`) ; en simulé, les canaux
-  (`4x6` = 4 entrées, 6 sorties).
+  (`4x6` = 4 entrées, 6 sorties). `4x6,arrache=3000:4` arrache en plus le câble au bout de
+  3000 buffers, refuse 4 réouvertures (une par demi-seconde), fait revenir la carte, et
+  recommence : de quoi voir ce que fait namfoop sans toucher à une vraie carte.
 - `--capture-device` (ALSA) : device de capture, si l'entrée n'est pas sur le même device que la
   sortie (certains HAT I2S exposent la capture sur un autre device, ou une carte sert d'entrée et
   une autre de sortie). Par défaut, le même que `--device`. Avec deux cartes différentes, leurs
@@ -3633,6 +3635,16 @@ saturation).
 **Craquements, xruns.** Relance `namfoop setup` (étape buffer), augmente `--buffer` (ALSA : 64),
 utilise le backend ALSA, ferme les applications lourdes, ou choisis un modèle plus léger
 (`--size 0`).
+
+**La carte son se débranche pendant que tu joues.** Rebranche-la : namfoop la rouvre et le son
+reprend, sur le même son, sans rien toucher. En attendant, `browse` et la scène affichent
+`CARTE DÉBRANCHÉE` à la place des niveaux, et `run` le dit sur sa ligne d'état ; tu peux toujours
+changer de son, enregistrer un preset ou quitter. Il faut que ce soit la **même** carte, avec les
+mêmes canaux. Pour voir ce que ça donne sans débrancher la tienne :
+
+```sh
+namfoop --no-config --backend sim --device 4x6,arrache=3000:4 run --seconds 12
+```
 
 **Pas de son sur une sortie.** Vérifie la ligne `routage :` au démarrage de `run`, ou refais
 l'étape sorties de `namfoop setup` avec le bip (`t`).

@@ -16,11 +16,10 @@ use crate::error::{bail, Context, Error, Result};
 use alsa::pcm::{Access, HwParams, State, PCM};
 use alsa::{Direction, ValueOr};
 use format::SampleFormat;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::thread::JoinHandle;
 
-use crate::{rt, Processor, Settings, Stats, Stream, VecIo};
+use crate::session::{Card, Session, Shape};
+use crate::{rt, Processor, Settings, Stats, Stream};
 
 /// Les cartes ALSA vues et la marche à suivre : le message d'une carte qui manque.
 /// `again` : la carte était nommée (relancer `setup`) et non absente de la config (le lancer).
@@ -45,21 +44,16 @@ fn is_absent(e: &Error) -> bool {
 }
 
 pub struct AlsaStream {
-    running: Arc<AtomicBool>,
-    thread: Option<JoinHandle<()>>,
-    stats: Arc<Stats>,
-    rate: u32,
-    period: u32,
-    n_in: usize,
-    n_out: usize,
+    session: Session,
+    shape: Shape,
     device: String,
     capture_device: String,
-    _pw: Vec<PipewireRelease>,
 }
 
 struct Pcms {
     capture: PCM,
     playback: PCM,
+    rate: u32,
     period: usize,
     playback_frames: usize,
     ch_in: usize,
@@ -183,6 +177,7 @@ fn open(device: &str, capture_device: &str, cfg: &Settings) -> Result<Pcms> {
     Ok(Pcms {
         capture,
         playback,
+        rate: rate_c,
         period: period_p,
         playback_frames: p.buffer,
         ch_in: c.channels,
@@ -215,34 +210,130 @@ fn start_playback(p: &Pcms) -> alsa::Result<()> {
     Ok(())
 }
 
-/// Reprises d'affilée sans aucune période jouée au-delà desquelles la carte est dite bloquée :
-/// on le logue et on espace les essais, au lieu de boucler en silence des centaines de fois par
-/// seconde.
-const STUCK_AFTER: u32 = 8;
-/// Attente entre deux reprises d'une carte bloquée.
-const STUCK_PAUSE_MS: u64 = 100;
+impl Pcms {
+    fn shape(&self) -> Shape {
+        Shape { rate: self.rate, period: self.period, n_in: self.ch_in, n_out: self.ch_out }
+    }
+}
+
+/// Les deux flux d'une carte ouverte, et leurs tampons d'octets entrelacés.
+struct AlsaCard {
+    pcms: Pcms,
+    raw_in: Vec<u8>,
+    raw_out: Vec<u8>,
+    silence: Vec<u8>,
+    /// Les flux ont déjà démarré : les redémarrer commence par les arrêter.
+    started: bool,
+    /// Le playback attend la première période lue (voir l'en-tête du module).
+    playback_waiting: bool,
+}
+
+impl AlsaCard {
+    fn new(pcms: Pcms) -> Self {
+        let bytes_in = pcms.period * pcms.ch_in * pcms.fmt_in.bytes();
+        let bytes_out = pcms.period * pcms.ch_out * pcms.fmt_out.bytes();
+        Self {
+            raw_in: vec![0; bytes_in],
+            raw_out: vec![0; bytes_out],
+            silence: vec![0; bytes_out],
+            started: false,
+            playback_waiting: true,
+            pcms,
+        }
+    }
+}
+
+impl Card for AlsaCard {
+    fn start(&mut self) -> alsa::Result<()> {
+        let p = &self.pcms;
+        if self.started {
+            let _ = p.capture.drop();
+            let _ = p.playback.drop();
+        }
+        self.started = true;
+        self.playback_waiting = true;
+        prime_and_start(p, &p.playback.io_bytes(), &self.silence)
+    }
+
+    fn read(&mut self, ins: &mut [Vec<f32>]) -> alsa::Result<()> {
+        let p = &self.pcms;
+        let frame = p.ch_in * p.fmt_in.bytes();
+        let io = p.capture.io_bytes();
+        let mut got = 0;
+        while got < p.period {
+            got += io.readi(&mut self.raw_in[got * frame..])?;
+        }
+        if self.playback_waiting {
+            start_playback(p)?;
+            self.playback_waiting = false;
+        }
+        p.fmt_in.decode(&self.raw_in, ins, p.period);
+        Ok(())
+    }
+
+    fn write(&mut self, outs: &[Vec<f32>]) -> alsa::Result<()> {
+        let p = &self.pcms;
+        let frame = p.ch_out * p.fmt_out.bytes();
+        p.fmt_out.encode(outs, &mut self.raw_out, p.period);
+        let io = p.playback.io_bytes();
+        let mut done = 0;
+        while done < p.period {
+            done += io.writei(&self.raw_out[done * frame..])?;
+        }
+        Ok(())
+    }
+}
+
+impl Drop for AlsaCard {
+    fn drop(&mut self) {
+        let _ = self.pcms.playback.drop();
+        let _ = self.pcms.capture.drop();
+    }
+}
+
+/// Rouvre une carte débranchée, par son nom : elle doit retrouver la forme qu'elle avait, celle
+/// pour laquelle le routage a été vérifié. PipeWire a pu la reprendre en la voyant revenir.
+fn reopen(
+    device: &str,
+    capture_device: &str,
+    cfg: &Settings,
+    shape: Shape,
+    pw: &mut Vec<PipewireRelease>,
+) -> Result<AlsaCard> {
+    let pcms = match open(device, capture_device, cfg) {
+        Err(e) if is_busy(&e) => {
+            PipewireRelease::acquire_all(device, capture_device, pw)?;
+            return Err(e).context(format!("{device} occupé par une autre application"));
+        }
+        r => r?,
+    };
+    if pcms.shape() != shape {
+        bail!("{device} revient avec d'autres réglages : {:?} au lieu de {shape:?}", pcms.shape());
+    }
+    // la carte a oublié ses réglages en perdant son alimentation
+    apply_mixer(device, capture_device, cfg);
+    Ok(AlsaCard::new(pcms))
+}
+
+fn apply_mixer(device: &str, capture_device: &str, cfg: &Settings) {
+    mixer::apply(device, &cfg.mixer);
+    if capture_device != device {
+        mixer::apply(capture_device, &cfg.mixer);
+    }
+}
 
 impl AlsaStream {
-    pub fn start(cfg: &Settings, mut processor: impl Processor) -> Result<Self> {
+    pub fn start(cfg: &Settings, processor: impl Processor) -> Result<Self> {
         let Some(device) = cfg.device.clone() else {
             bail!("{}", no_card_message("aucune carte son configurée", &cards(), false));
         };
         let capture_device = cfg.capture_device.clone().unwrap_or_else(|| device.clone());
-        mixer::apply(&device, &cfg.mixer);
-        if capture_device != device {
-            mixer::apply(&capture_device, &cfg.mixer);
-        }
+        apply_mixer(&device, &capture_device, cfg);
         let mut pw = Vec::new();
         let pcms = match open(&device, &capture_device, cfg) {
             Ok(p) => p,
             Err(e) if is_busy(&e) => {
-                let mut devices = vec![device.as_str()];
-                if capture_device != device {
-                    devices.push(&capture_device);
-                }
-                for d in devices {
-                    pw.extend(PipewireRelease::acquire(d)?);
-                }
+                PipewireRelease::acquire_all(&device, &capture_device, &mut pw)?;
                 if pw.is_empty() {
                     return Err(e).context(format!("{device} occupé par une autre application"));
                 }
@@ -258,174 +349,50 @@ impl AlsaStream {
             }
             Err(e) => return Err(e).with_context(|| format!("ouverture de {device}")),
         };
-        let rate = pcms.capture.hw_params_current()?.get_rate()?;
-        let period = pcms.period as u32;
-        let (n_in, n_out) = (pcms.ch_in, pcms.ch_out);
-        let running = Arc::new(AtomicBool::new(true));
-        let stats = Arc::new(Stats::default());
-
-        let (r, s) = (running.clone(), stats.clone());
-        let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<()>>();
+        let shape = pcms.shape();
         let cpu = cfg.cpu;
-        let thread = std::thread::Builder::new()
-            .name("namfoop-audio".into())
-            .spawn(move || {
-                match rt::promote_current_thread(80) {
-                    Some(p) if p >= 80 => log::info!("thread audio en SCHED_FIFO {p}"),
-                    Some(p) => log::warn!(
-                        "thread audio en SCHED_FIFO {p} seulement (rtkit) : pics de charge mesurés jusqu'à ×5 ; \
-                         installer realtime-privileges et s'ajouter au groupe realtime (voir le guide, « Temps réel »)"
-                    ),
-                    None => log::warn!(
-                        "pas de priorité temps réel : installer realtime-privileges et ajouter l'utilisateur au groupe realtime"
-                    ),
-                }
-                rt::disable_denormals();
-                rt::setup_audio_thread(cpu);
-                audio_loop(pcms, &mut processor, &r, &s, ready_tx);
-            })?;
-        ready_rx.recv().context("thread audio mort au démarrage")??;
-
-        Ok(Self {
-            running,
-            thread: Some(thread),
-            stats,
-            rate,
-            period,
-            n_in,
-            n_out,
-            device,
-            capture_device,
-            _pw: pw,
-        })
-    }
-}
-
-/// Où en est la boucle audio entre deux reprises.
-struct Restart {
-    /// Le playback attend la première période lue (voir l'en-tête du module).
-    playback_waiting: bool,
-    /// Reprises d'affilée sans période jouée : au-delà de [`STUCK_AFTER`], la carte est bloquée.
-    failed: u32,
-}
-
-/// Reprise après un xrun : on arrête les deux flux et on repart comme au démarrage. Hors du
-/// traitement du son (rien n'est joué pendant ce temps), d'où les logs et les attentes permises.
-fn recover(
-    p: &Pcms,
-    play: &alsa::pcm::IO<u8>,
-    silence: &[u8],
-    stats: &Stats,
-    st: &mut Restart,
-    err: alsa::Error,
-) {
-    stats.xruns.fetch_add(1, Ordering::Relaxed);
-    st.failed += 1;
-    if st.failed == STUCK_AFTER {
-        log::error!(
-            "la carte ne repart pas après un xrun ({err}) : {STUCK_AFTER} reprises sans son, \
-             nouvel essai toutes les {STUCK_PAUSE_MS} ms"
-        );
-    }
-    if st.failed >= STUCK_AFTER {
-        std::thread::sleep(std::time::Duration::from_millis(STUCK_PAUSE_MS));
-    }
-    let _ = p.capture.drop();
-    let _ = p.playback.drop();
-    st.playback_waiting = true;
-    if let Err(e) = prime_and_start(p, play, silence) {
-        log::error!("récupération xrun impossible : {e} (après {err})");
-        std::thread::sleep(std::time::Duration::from_millis(100));
-    }
-}
-
-fn audio_loop(
-    p: Pcms,
-    processor: &mut impl Processor,
-    running: &AtomicBool,
-    stats: &Stats,
-    ready: std::sync::mpsc::Sender<Result<()>>,
-) {
-    let (n, ci, co) = (p.period, p.ch_in, p.ch_out);
-    let (bi, bo) = (ci * p.fmt_in.bytes(), co * p.fmt_out.bytes()); // octets par frame
-    let mut raw_in = vec![0u8; n * bi];
-    let mut raw_out = vec![0u8; n * bo];
-    let silence = vec![0u8; n * bo];
-    let mut ins = vec![vec![0f32; n]; ci];
-    let mut outs = vec![vec![0f32; n]; co];
-
-    let (cap, play) = (p.capture.io_bytes(), p.playback.io_bytes());
-    if let Err(e) = prime_and_start(&p, &play, &silence) {
-        let _ = ready.send(Err(e.into()));
-        return;
-    }
-    let _ = ready.send(Ok(()));
-
-    let mut st = Restart { playback_waiting: true, failed: 0 };
-    while running.load(Ordering::Relaxed) {
-        // lecture d'une période complète
-        let mut got = 0;
-        while got < n {
-            match cap.readi(&mut raw_in[got * bi..]) {
-                Ok(k) => got += k,
-                Err(e) => {
-                    recover(&p, &play, &silence, stats, &mut st, e);
-                    got = 0;
-                }
+        let setup = move || {
+            match rt::promote_current_thread(80) {
+                Some(p) if p >= 80 => log::info!("thread audio en SCHED_FIFO {p}"),
+                Some(p) => log::warn!(
+                    "thread audio en SCHED_FIFO {p} seulement (rtkit) : pics de charge mesurés jusqu'à ×5 ; \
+                     installer realtime-privileges et s'ajouter au groupe realtime (voir le guide, « Temps réel »)"
+                ),
+                None => log::warn!(
+                    "pas de priorité temps réel : installer realtime-privileges et ajouter l'utilisateur au groupe realtime"
+                ),
             }
-        }
-        if st.playback_waiting {
-            if let Err(e) = start_playback(&p) {
-                recover(&p, &play, &silence, stats, &mut st, e);
-                continue;
-            }
-            st.playback_waiting = false;
-        }
-        p.fmt_in.decode(&raw_in, &mut ins, n);
-        processor.process(&mut VecIo { ins: &ins, outs: &mut outs, frames: n });
-        p.fmt_out.encode(&outs, &mut raw_out, n);
-        let mut done = 0;
-        while done < n {
-            match play.writei(&raw_out[done * bo..]) {
-                Ok(k) => done += k,
-                Err(e) => {
-                    recover(&p, &play, &silence, stats, &mut st, e);
-                    break;
-                }
-            }
-        }
-        if done == n {
-            if st.failed >= STUCK_AFTER {
-                log::warn!("la carte est repartie après {} reprises", st.failed);
-            }
-            st.failed = 0;
-        }
-    }
-    let _ = p.playback.drop();
-    let _ = p.capture.drop();
-}
-
-impl Drop for AlsaStream {
-    fn drop(&mut self) {
-        self.running.store(false, Ordering::Relaxed);
-        if let Some(t) = self.thread.take() {
-            let _ = t.join();
-        }
+            rt::disable_denormals();
+            rt::setup_audio_thread(cpu);
+        };
+        // `pw` vit avec la réouverture : le profil PipeWire est rendu une fois la carte fermée
+        let (d, c, settings) = (device.clone(), capture_device.clone(), cfg.clone());
+        let again = move || reopen(&d, &c, &settings, shape, &mut pw);
+        let session = Session::start(
+            "namfoop-audio",
+            AlsaCard::new(pcms),
+            shape,
+            Arc::default(),
+            setup,
+            processor,
+            again,
+        )?;
+        Ok(Self { session, shape, device, capture_device })
     }
 }
 
 impl Stream for AlsaStream {
     fn sample_rate(&self) -> u32 {
-        self.rate
+        self.shape.rate
     }
     fn buffer_size(&self) -> u32 {
-        self.period
+        self.shape.period as u32
     }
     fn n_in(&self) -> usize {
-        self.n_in
+        self.shape.n_in
     }
     fn n_out(&self) -> usize {
-        self.n_out
+        self.shape.n_out
     }
     fn description(&self) -> String {
         if self.capture_device == self.device {
@@ -435,7 +402,7 @@ impl Stream for AlsaStream {
         }
     }
     fn stats(&self) -> &Arc<Stats> {
-        &self.stats
+        self.session.stats()
     }
 }
 
@@ -450,11 +417,27 @@ struct PipewireRelease {
 }
 
 impl PipewireRelease {
-    fn acquire(device: &str) -> Result<Option<Self>> {
-        let Some(index) = alsa_card_index(device) else { return Ok(None) };
-        let Ok(out) = std::process::Command::new("pactl").args(["list", "cards"]).output() else {
-            return Ok(None);
-        };
+    /// Libère les cartes des deux devices et garde dans `held` de quoi rendre leur profil. Une
+    /// carte déjà dans `held`, reprise par PipeWire après un rebranchement, garde le profil
+    /// d'origine.
+    fn acquire_all(device: &str, capture_device: &str, held: &mut Vec<Self>) -> Result<()> {
+        let second = (capture_device != device).then_some(capture_device);
+        for d in std::iter::once(device).chain(second) {
+            let Some((card, profile)) = Self::holder(d) else { continue };
+            if held.iter().any(|h| h.card == card) {
+                log::info!("PipeWire a repris la carte : profil -> off");
+                set_profile(&card, "off")?;
+            } else {
+                held.extend(Self::acquire(card, profile)?);
+            }
+        }
+        Ok(())
+    }
+
+    /// La carte PipeWire de ce device et son profil actif.
+    fn holder(device: &str) -> Option<(String, String)> {
+        let index = alsa_card_index(device)?;
+        let out = std::process::Command::new("pactl").args(["list", "cards"]).output().ok()?;
         let text = String::from_utf8_lossy(&out.stdout);
         let (mut name, mut found, mut profile) = (None, None, None);
         for line in text.lines().map(str::trim) {
@@ -471,10 +454,12 @@ impl PipewireRelease {
                 }
             }
         }
-        let (Some(card), Some(profile)) = (found, profile) else { return Ok(None) };
+        found.zip(profile)
+    }
+
+    fn acquire(card: String, profile: String) -> Result<Option<Self>> {
         log::info!("PipeWire tient la carte : profil « {profile} » -> off pendant la session");
-        let ok =
-            std::process::Command::new("pactl").args(["set-card-profile", &card, "off"]).status()?.success();
+        let ok = set_profile(&card, "off")?;
         if ok {
             // panic = abort : les Drop ne tournent pas, on restaure aussi depuis le hook
             let (c, pr) = (card.clone(), profile.clone());
@@ -488,9 +473,13 @@ impl PipewireRelease {
     }
 }
 
+fn set_profile(card: &str, profile: &str) -> Result<bool> {
+    Ok(std::process::Command::new("pactl").args(["set-card-profile", card, profile]).status()?.success())
+}
+
 fn restore_profile(card: &str, profile: &str) {
     log::info!("restauration du profil PipeWire « {profile} »");
-    let _ = std::process::Command::new("pactl").args(["set-card-profile", card, profile]).status();
+    let _ = set_profile(card, profile);
 }
 
 impl Drop for PipewireRelease {

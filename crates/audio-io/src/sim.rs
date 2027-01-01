@@ -2,28 +2,49 @@
 //! Entrée 1 = basse synthétique (une note pincée par seconde, crête ~ -12 dBFS), entrée 2 = bruit
 //! faible (~ -60 dBFS), autres entrées silencieuses. Les sorties sont jetées.
 //! Device : "NxM" (N entrées, M sorties), défaut "2x2".
+//!
+//! **Câble arraché** : "NxM,arrache=BLOCS" débranche la carte au bout de BLOCS périodes, pour
+//! toujours ; "NxM,arrache=BLOCS:ESSAIS" la fait revenir après ESSAIS réouvertures refusées, puis
+//! l'arrache de nouveau au bout d'autant de périodes, et ainsi de suite.
 
 use crate::error::{bail, Result};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
-use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use crate::{rt, Processor, Settings, Stats, Stream, VecIo};
+use crate::session::{Card, Session, Shape};
+use crate::{rt, Processor, Settings, Stats, Stream};
 
 pub struct SimStream {
-    running: Arc<AtomicBool>,
-    thread: Option<JoinHandle<()>>,
-    stats: Arc<Stats>,
-    rate: u32,
-    period: u32,
-    n_in: usize,
-    n_out: usize,
+    session: Session,
+    shape: Shape,
+}
+
+/// Le câble arraché en cours de route (voir l'en-tête du module).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Unplug {
+    /// Périodes jouées avant l'arrachement.
+    after: u64,
+    /// Réouvertures refusées avant que la carte ne revienne. `None` : elle ne revient jamais.
+    refused: Option<u32>,
+}
+
+fn parse_unplug(device: Option<&str>) -> Result<Option<Unplug>> {
+    let Some((_, option)) = device.and_then(|d| d.split_once(',')) else { return Ok(None) };
+    let Some(v) = option.trim().strip_prefix("arrache=") else {
+        bail!("device simulé : option « {option} » inconnue (arrache=BLOCS ou arrache=BLOCS:ESSAIS)")
+    };
+    let (after, refused) = match v.split_once(':') {
+        Some((a, r)) => (a, Some(r.parse()?)),
+        None => (v, None),
+    };
+    Ok(Some(Unplug { after: after.parse()?, refused }))
 }
 
 pub fn parse_device(device: Option<&str>) -> Result<(usize, usize)> {
     let d = device.unwrap_or("2x2");
     let d = d.strip_prefix("sim:").unwrap_or(d);
+    let d = d.split_once(',').map_or(d, |(channels, _)| channels);
     let Some((a, b)) = d.split_once('x') else {
         bail!("device simulé « {d} » : format NxM attendu (ex: 2x2)")
     };
@@ -68,67 +89,104 @@ impl SimSignal {
     }
 }
 
-impl SimStream {
-    pub fn start(cfg: &Settings, mut processor: impl Processor) -> Result<Self> {
-        let (n_in, n_out) = parse_device(cfg.device.as_deref())?;
-        let (rate, period) = (cfg.rate, cfg.buffer.max(1));
-        let running = Arc::new(AtomicBool::new(true));
-        let stats = Arc::new(Stats::default());
-        let (r, s) = (running.clone(), stats.clone());
-        let cpu = cfg.cpu;
-        let thread = std::thread::Builder::new().name("namfoop-sim".into()).spawn(move || {
-            rt::disable_denormals();
-            rt::setup_audio_thread(cpu);
-            let n = period as usize;
-            let mut ins = vec![vec![0f32; n]; n_in];
-            let mut outs = vec![vec![0f32; n]; n_out];
-            let mut sig = SimSignal::new(rate);
-            let dt = Duration::from_secs_f64(n as f64 / rate as f64);
-            let mut next = Instant::now();
-            while r.load(Ordering::Relaxed) {
-                sig.fill(&mut ins, n);
-                processor.process(&mut VecIo { ins: &ins, outs: &mut outs, frames: n });
-                next += dt;
-                let now = Instant::now();
-                if now > next + dt {
-                    s.xruns.fetch_add(1, Ordering::Relaxed); // traitement trop lent
-                    next = now;
-                } else if next > now {
-                    std::thread::sleep(next - now);
-                }
-            }
-        })?;
-        Ok(Self { running, thread: Some(thread), stats, rate, period, n_in, n_out })
+struct SimCard {
+    signal: SimSignal,
+    dt: Duration,
+    next: Instant,
+    /// Les retards du traitement, comptés ici et non rendus comme des xruns : il n'y a pas de flux
+    /// à redémarrer.
+    stats: Arc<Stats>,
+    /// Périodes restantes avant que le câble ne soit arraché.
+    left: Option<u64>,
+}
+
+impl SimCard {
+    fn new(shape: Shape, stats: Arc<Stats>, unplug: Option<Unplug>) -> Self {
+        Self {
+            signal: SimSignal::new(shape.rate),
+            dt: Duration::from_secs_f64(shape.period as f64 / shape.rate as f64),
+            next: Instant::now(),
+            stats,
+            left: unplug.map(|u| u.after),
+        }
     }
 }
 
-impl Drop for SimStream {
-    fn drop(&mut self) {
-        self.running.store(false, Ordering::Relaxed);
-        if let Some(t) = self.thread.take() {
-            let _ = t.join();
+impl Card for SimCard {
+    fn start(&mut self) -> alsa::Result<()> {
+        self.next = Instant::now();
+        Ok(())
+    }
+
+    fn read(&mut self, ins: &mut [Vec<f32>]) -> alsa::Result<()> {
+        match &mut self.left {
+            Some(0) => return Err(alsa::Error::new("carte simulée arrachée", libc::ENODEV)),
+            Some(left) => *left -= 1,
+            None => {}
         }
+        let n = ins[0].len();
+        self.signal.fill(ins, n);
+        Ok(())
+    }
+
+    /// Jette la période et attend l'heure de la suivante.
+    fn write(&mut self, _outs: &[Vec<f32>]) -> alsa::Result<()> {
+        self.next += self.dt;
+        let now = Instant::now();
+        if now > self.next + self.dt {
+            self.stats.xruns.fetch_add(1, Ordering::Relaxed); // traitement trop lent
+            self.next = now;
+        } else if self.next > now {
+            std::thread::sleep(self.next - now);
+        }
+        Ok(())
+    }
+}
+
+impl SimStream {
+    pub fn start(cfg: &Settings, processor: impl Processor) -> Result<Self> {
+        let (n_in, n_out) = parse_device(cfg.device.as_deref())?;
+        let unplug = parse_unplug(cfg.device.as_deref())?;
+        let shape = Shape { rate: cfg.rate, period: cfg.buffer.max(1) as usize, n_in, n_out };
+        let stats = Arc::new(Stats::default());
+        let cpu = cfg.cpu;
+        let setup = move || {
+            rt::disable_denormals();
+            rt::setup_audio_thread(cpu);
+        };
+        let card = SimCard::new(shape, stats.clone(), unplug);
+        let (again, mut refused) = (stats.clone(), 0);
+        let reopen = move || {
+            if unplug.and_then(|u| u.refused).is_none_or(|n| refused < n) {
+                refused += 1;
+                return Err(alsa::Error::new("ouverture de la carte simulée", libc::ENODEV).into());
+            }
+            refused = 0;
+            Ok(SimCard::new(shape, again.clone(), unplug))
+        };
+        let session = Session::start("namfoop-sim", card, shape, stats, setup, processor, reopen)?;
+        Ok(Self { session, shape })
     }
 }
 
 impl Stream for SimStream {
     fn sample_rate(&self) -> u32 {
-        self.rate
+        self.shape.rate
     }
     fn buffer_size(&self) -> u32 {
-        self.period
+        self.shape.period as u32
     }
     fn n_in(&self) -> usize {
-        self.n_in
+        self.shape.n_in
     }
     fn n_out(&self) -> usize {
-        self.n_out
+        self.shape.n_out
     }
     fn description(&self) -> String {
-        format!("carte simulée {}x{}", self.n_in, self.n_out)
+        format!("carte simulée {}x{}", self.shape.n_in, self.shape.n_out)
     }
     fn stats(&self) -> &Arc<Stats> {
-        &self.stats
+        self.session.stats()
     }
 }
 
@@ -143,6 +201,12 @@ mod tests {
         assert_eq!(parse_device(Some("sim:4x6")).unwrap(), (4, 6));
         assert!(parse_device(Some("hw:iTwo")).is_err());
         assert!(parse_device(Some("0x2")).is_err());
+        assert_eq!(parse_device(Some("4x6,arrache=300:2")).unwrap(), (4, 6));
+        let unplug = |d| parse_unplug(Some(d));
+        assert_eq!(unplug("4x6").unwrap(), None);
+        assert_eq!(unplug("4x6,arrache=300").unwrap(), Some(Unplug { after: 300, refused: None }));
+        assert_eq!(unplug("4x6,arrache=300:2").unwrap(), Some(Unplug { after: 300, refused: Some(2) }));
+        assert!(unplug("4x6,arrache=").is_err() && unplug("4x6,autre=1").is_err());
     }
 
     #[test]

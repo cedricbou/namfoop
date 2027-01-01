@@ -10,10 +10,11 @@ static ALLOC: assert_no_alloc::AllocDisabler = assert_no_alloc::AllocDisabler;
 pub mod alsa;
 mod error;
 pub mod rt;
+mod session;
 pub mod sim;
 
 pub use error::{Error, Result};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 
 /// Accès aux buffers d'un cycle audio. Canaux numérotés à partir de 0.
@@ -121,11 +122,19 @@ impl Default for Settings {
 #[derive(Default)]
 pub struct Stats {
     pub xruns: AtomicU64,
+    /// La carte est débranchée, et rien ne s'entend (voir [`Stats::card_gone`]).
+    pub(crate) gone: AtomicBool,
 }
 
 impl Stats {
     pub fn xruns(&self) -> u64 {
         self.xruns.load(Ordering::Relaxed)
+    }
+
+    /// La carte a été débranchée en cours de route. Le flux continue sur du silence et redevient
+    /// sonore tout seul quand elle revient.
+    pub fn card_gone(&self) -> bool {
+        self.gone.load(Ordering::Relaxed)
     }
 }
 
