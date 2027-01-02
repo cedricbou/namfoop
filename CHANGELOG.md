@@ -6,6 +6,11 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#605)
+- **Changer de son sur une machine modeste craque beaucoup moins** : quand la machine ne peut pas
+  faire tourner l'ancien son et le nouveau ensemble, la fin de réverbe de l'ancien est abrégée en
+  quelques millisecondes. Sur une machine assez rapide, rien ne change.
+
 ### Corrigé (#604)
 - **Après un son trop lourd pour la machine, un son léger rejoue sans relancer namfoop** : namfoop
   prenait la machine trop lente pour une carte en panne et attendait un dixième de seconde à chaque

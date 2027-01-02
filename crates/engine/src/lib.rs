@@ -71,6 +71,24 @@ struct Tap {
     lost: Arc<AtomicU64>,
 }
 
+/// Périodes d'affilée trop longues avant de dire la machine dépassée. Un gel du système n'en allonge
+/// qu'une ; à quatre, la file de sortie n'est pas encore vide quand le dépassement est léger.
+const OVERLOADED_AFTER: u32 = 4;
+
+/// Distingue une chaîne trop lourde d'une période isolée trop longue.
+#[derive(Default)]
+struct Overload {
+    run: u32,
+}
+
+impl Overload {
+    /// `load` : part de la période passée à la traiter. Vrai tant que la machine est dépassée.
+    fn update(&mut self, load: f32) -> bool {
+        self.run = if load > 1.0 { self.run.saturating_add(1) } else { 0 };
+        self.run >= OVERLOADED_AFTER
+    }
+}
+
 /// Callback temps réel : routeur + chaîne échangeable + mesures. Aucune allocation.
 struct Callback {
     router: Router,
@@ -78,6 +96,7 @@ struct Callback {
     /// La sortie traitée s'éteint une fois la queue jouée, quand la basse est coupée.
     gate: cut::OutputGate,
     meters: Arc<Meters>,
+    overload: Overload,
     frame_secs: f32,
     tap: Option<Tap>,
     /// Flush-to-zero déjà activé dans le thread du backend.
@@ -123,6 +142,10 @@ impl Callback {
         let load = t0.elapsed().as_secs_f32() / (io.frames().max(1) as f32 * self.frame_secs);
         fetch_max(&m.load, load);
         m.load_hist.record(load);
+        // dépassée par deux chaînes à la fois : le nouveau son passe avant la fin de l'ancien
+        if self.overload.update(load) {
+            self.swap.cut_tail();
+        }
     }
 }
 
@@ -158,8 +181,16 @@ fn callback(
         }
         None => (None, None),
     };
-    let cb =
-        Callback { router, swap, gate, meters, frame_secs: 1.0 / cfg.audio.rate as f32, tap, ftz: false };
+    let cb = Callback {
+        router,
+        swap,
+        gate,
+        meters,
+        overload: Overload::default(),
+        frame_secs: 1.0 / cfg.audio.rate as f32,
+        tap,
+        ftz: false,
+    };
     Ok((cb, handle, tap_rx))
 }
 
@@ -367,6 +398,15 @@ mod tests {
 
     fn spec() -> dsp::chain::AmpSpec {
         dsp::chain::AmpSpec { model: Some(example("wavenet.nam")), master_db: -3.0, ..Default::default() }
+    }
+
+    /// Un gel isolé, ou une charge lourde qui tient dans la période, n'est pas un dépassement.
+    #[test]
+    fn only_consecutive_long_periods_are_an_overload() {
+        let mut o = Overload::default();
+        assert!([40.0, 0.5, 1.5, 1.5, 1.5, 0.9, 1.0, 1.0, 1.0, 1.0].iter().all(|l| !o.update(*l)));
+        let seen: Vec<bool> = [1.3, 1.3, 1.3, 1.3, 1.3, 0.6].iter().map(|l| o.update(*l)).collect();
+        assert_eq!(seen, [false, false, false, true, true, false]);
     }
 
     /// En régime établi, le chemin Engine (routeur + SwapChain) sonne exactement comme la chaîne nue.

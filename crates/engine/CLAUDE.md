@@ -140,7 +140,9 @@ sens. La formulation complète est le rustdoc de `sim_session_swaps_chains` ; `d
 
   La **queue de preset** retarde le retour de la chaîne sortante du temps qu'elle sonne (mesures
   dans `crates/dsp/CLAUDE.md`) : c'est voulu, et c'est ce qui rend `NotReady` possible sur une place
-  qu'on vient juste de quitter.
+  qu'on vient juste de quitter. Quatre périodes d'affilée plus longues que leur durée
+  (`OVERLOADED_AFTER`) l'abrègent : sur un Core i3, deux chaînes à 2 modèles demandent 1,7 ms par
+  période de 1,33.
 
   Conséquences retenues : **on précharge toute la banque, sans plafond** (20 presets ≈ 10 à 25 Mio
   de mémoire résidente) ; le préchauffage se paie **une fois**, au préchargement (`send_warm`) ; la

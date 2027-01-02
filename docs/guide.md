@@ -1208,8 +1208,9 @@ Trois règles tiennent l'ensemble :
 
   Le prix : pendant ce temps, **deux chaînes tournent** (la queue et la nouvelle), donc jusqu'à deux
   fois la charge DSP — pour b7k, 3,4 % du budget d'un bloc qui passent à 6,8 %. C'est sans
-  conséquence sur un PC ; si tu entends des décrochages (`CRAQUEMENTS` en aplat rouge en bas de
-  l'écran) sur un Raspberry Pi ou avec un preset à deux modèles en parallèle, coupe la queue :
+  conséquence sur un PC. Sur une machine qui ne peut pas faire tourner les deux, namfoop **abrège la
+  queue tout seul**, en quelques millisecondes : le nouveau son passe d'abord. S'il reste des
+  décrochages au changement (`CRAQUEMENTS` en aplat rouge en bas de l'écran), coupe la queue :
 
   ```sh
   namfoop browse --no-trails     # ou namfoop run --no-trails
