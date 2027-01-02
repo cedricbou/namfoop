@@ -3310,7 +3310,7 @@ commande (`namfoop --backend alsa --buffer 64 run -m b7k`).
 | | ALSA direct (`--backend alsa`) | Simulé (`--backend sim`) |
 |---|---|---|
 | Exemple | `namfoop --backend alsa --device hw:iTwo run` | `namfoop --backend sim run` |
-| Latence mesurée (iTwo) | **6,06 ms** (48 × 3) | — |
+| Latence mesurée (iTwo) | **4,06 ms** (48 × 3) | — |
 | Partage de la carte | non : namfoop la réserve le temps de la session | — |
 | Usage | jeu, scène, Raspberry Pi | essais et démo sans matériel |
 
@@ -3389,16 +3389,30 @@ dure `buffer × périodes`, et un retard (temps de traitement compris) s'entend 
 
 | Buffer × périodes | File (calcul) | Retard couvert (calcul) | Aller-retour mesuré |
 |---|---|---|---|
-| 48 × 2 | 2,0 ms | 1,0 ms | **5,06 ms** (243 frames) |
-| 48 × 3 | 3,0 ms | 2,0 ms | **6,06 ms** (291 frames) |
-| 48 × 4 | 4,0 ms | 3,0 ms | pas mesuré |
-| 64 × 2 | 2,7 ms | 1,3 ms | **5,40 ms** (259 frames) |
-| 64 × 3 | 4,0 ms | 2,7 ms | **6,73 ms** (323 frames) |
-| 64 × 4 | 5,3 ms | 4,0 ms | pas mesuré |
-| 128 × 3 | 8,0 ms | 5,3 ms | pas mesuré |
+| 48 × 2 | 2,0 ms | 1,0 ms | **3,06 ms** (147 frames) |
+| 48 × 3 | 3,0 ms | 2,0 ms | **4,06 ms** (195 frames) |
+| 48 × 4 | 4,0 ms | 3,0 ms | **5,06 ms** (243 frames) |
+| 64 × 2 | 2,7 ms | 1,3 ms | **3,73 ms** (179 frames) |
+| 64 × 3 | 4,0 ms | 2,7 ms | **5,06 ms** (243 frames) |
+| 64 × 4 | 5,3 ms | 4,0 ms | **6,40 ms** (307 frames) |
+| 128 × 3 | 8,0 ms | 5,3 ms | **9,06 ms** (435 frames) |
 
 Mesures faites sur un iTwo et un PC de bureau (Linux 7.3.9), avec un câble de bouclage et sans
 craquement. Une autre carte donne d'autres chiffres.
+
+**Ce que namfoop règle tout seul.** Selon l'ordinateur, la carte garde au démarrage plus de son en
+file que prévu : jusqu'à 2 ms de retard en trop. namfoop le mesure et le retire dans les premiers
+dixièmes de seconde, puis après chaque craquement. Mais ce retard couvrait aussi des à-coups : **au
+troisième craquement rapproché** (moins de dix secondes entre deux), namfoop arrête de le retirer et
+le journal le dit. La latence remonte alors de 2 ms au plus, jusqu'au prochain lancement ou à la
+réouverture de la carte. Mieux vaut un peu de retard qu'une cascade devant le public. Si ça t'arrive,
+suis l'ordre ci-dessous. Une machine qui n'a pas ce retard en trop n'a pas non plus cette réserve :
+pour elle, seuls `--buffer` et `--periods` donnent de la marge.
+
+Ce réglage est calé **sur l'iTwo seulement** ; il marche aussi sur une Signature 12 MTK, la seule
+autre carte essayée. Le retrait est plafonné, au cas où une carte annoncerait un faux retard : à
+3 périodes, il reste toujours au moins un paquet en file. Vérifie ta latence avec
+[`latency`](#15-mesurer-la-latence) et surveille les craquements.
 
 #### Quand y toucher, et dans quel ordre
 
@@ -3431,7 +3445,7 @@ encourageant, mais trop court pour s'y fier en concert.
 | À la maison | le plus petit réglage qui tient | un craquement n'y coûte rien |
 | Sur scène | un cran de buffer au-dessus du plus petit qui tient | prudence : un craquement s'entend plus que 1 ms |
 
-2 périodes n'ont été mesurées que sur ce PC et l'iTwo ; 4 périodes, sur aucune machine.
+2 et 4 périodes n'ont été mesurées que sur ce PC et l'iTwo.
 
 #### Essayer chez toi, puis garder le réglage
 
@@ -3642,14 +3656,14 @@ Chaque chaîne donne **deux lignes** :
   **+0 frame** — si elle s'en écarte, c'est la mesure qu'il faut refaire, pas la chaîne qu'il faut
   accuser.
 
-Mesuré sur une Signature 12 MTK (buffer 64, 3 périodes) : aller-retour 305 frames (6,35 ms), les
+Mesuré sur une Signature 12 MTK (buffer 64, 3 périodes) : aller-retour 250 frames (5,21 ms), les
 cinq lignes « à côté » toutes à +0, et de +16 à +18 frames (0,4 ms) dans le trajet selon la chaîne —
 modèle seul, avec IR, avec effets ou à quatre modèles en parallèle, l'attaque met le même temps à
 monter.
 
 **La latence annoncée vaut pour le buffer où elle a été mesurée**, et l'écart est du même ordre que
-ce qu'une pédale ajoute : la même boucle donne 6,35 ms à `--buffer 64` et **5,10 ms à `--buffer 48`**
-(245 frames), soit 60 frames gagnées pour 16 frames de buffer. Changer de buffer déplace donc le
+ce qu'une pédale ajoute : la même boucle donne 5,21 ms à `--buffer 64` et **4,23 ms à `--buffer 48`**
+(203 frames), soit 47 frames gagnées pour 16 frames de buffer. Changer de buffer déplace donc le
 chiffre bien plus que n'importe quelle chaîne d'effets — c'est la première chose à vérifier avant de
 conclure qu'une mesure a changé. Le nombre de périodes compte aussi
 ([Buffer et périodes](#buffer-et-périodes--latence-ou-craquements)) : compare deux mesures au même buffer **et** aux mêmes périodes.

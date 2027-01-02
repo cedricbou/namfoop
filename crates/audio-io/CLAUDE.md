@@ -11,7 +11,8 @@ binaire (`crates/namfoop/src/cli_audio.rs`), qui produit un `Settings`. Erreurs 
 
 **Fichiers.** `lib.rs` (traits `Io`, `Processor`, `Stream`, `VecIo`, `Stats`, `Settings`, `start`,
 `start_with`), `session.rs` (**la boucle audio, commune aux deux backends** : trait `Card`, xrun,
-carte débranchée, carte bloquée ; `session/tests.rs` la met devant une carte qui flanche), `alsa.rs` (capture puis playback, **non liés** — voir les faits mesurés —,
+carte débranchée, carte bloquée ; `session/tests.rs` la met devant une carte qui flanche), `alsa.rs` (capture puis playback, **non liés** — voir les faits mesurés —, `alsa/backlog.rs` : la file
+de sortie ramenée au buffer après chaque démarrage,
 `--capture-device` séparé, `alsa/mixer.rs` : contrôles `Settings.mixer` réglés à l'ouverture,
 avertissement si absents, sonde `cards` / `probe_channels` / `proc_usb_channels`, profil
 PipeWire mis à « off » puis restauré, y compris sur panic ; **aucun device par défaut** — pas
@@ -85,16 +86,15 @@ Ce que rend une vraie carte figée n'est vérifié par aucun test.
   (`--cpu`) et `cpu_dma_latency` = 0 ne changent rien de mesurable. Médiane 8 %
   dans tous les cas (34 µs au bench, ~80 µs en jeu : non expliqué, sans conséquence).
 - Buffer de l'iTwo : **48 frames tient**, 32 et 16 donnent des xruns massifs. Plancher matériel de
-  l'aller-retour ~1–2 ms (USB + convertisseurs). Sa latence aller-retour **n'est pas mesurée** :
-  seule la MTK l'est, ci-dessous.
+  l'aller-retour ~1–2 ms (USB + convertisseurs).
 - **Latence sous charge** (`latency --chains --count 10`, Soundcraft Signature 12 MTK, ALSA
-  buffer 64 / 3 périodes, boucle sortie 3 (AUX) -> entrée 2, retour à 0 dBFS sur un bruit de fond à
-  -90 dBFS, modèle d'exemple WaveNet 3 canaux) : aller-retour **305 frames = 6,35 ms**,
+  buffer 64 / 3 périodes, boucle sortie 3 (AUX) -> entrée 2, retour à -15 dBFS sur un bruit de fond à
+  -103 dBFS, modèle d'exemple WaveNet 3 canaux) : aller-retour **250 frames = 5,21 ms**,
   **dispersion 0** sur les dix mesures comptées, **0 xrun**. **La boucle suit la taille du
-  buffer** : la même, à **48**, donne **245 frames = 5,10 ms**, soit **60 frames pour 16 frames de
+  buffer** : la même, à **48**, donne **203 frames = 4,23 ms**, soit **47 frames pour 16 frames de
   buffer**. Deux points ne font pas une loi — ne pas extrapoler à 32, à 128 ni à une autre carte —,
   mais ils suffisent à ne pas prendre un changement de buffer pour une régression.
-  **La charge ne décale pas la latence** : les cinq lignes « à côté » donnent 305 frames, à la frame
+  **La charge ne décale pas la latence** : les cinq lignes « à côté » donnent 250 frames, à la frame
   près, jusqu'à quatre `nam › ir` en parallèle. L'écart de la ligne « dans le trajet » — 16 frames
   pour un modèle seul, 18 (0,4 ms) pour tout le reste du catalogue — est le temps que l'**attaque**
   du son met à monter, et non un retard que la chaîne ajouterait : il ne dépend ni du nombre de
@@ -117,12 +117,28 @@ Ce que rend une vraie carte figée n'est vérifié par aucun test.
   prepare explicite de la capture ou démarrage par la capture ; **non lié, capture d'abord et
   playback à la première période lue : 100 %** à 48, 64 et 128. Démarrer les deux flux non liés
   l'un après l'autre aussitôt échoue comme le groupe : c'est d'attendre la première période de la
-  capture qui compte. Ce que ça coûte, mesuré sur la boucle (`latency`, sortie 1 -> entrée 2,
-  64 × 3) : **243 -> 257 frames, +0,29 ms** — le temps que la capture met à livrer cette période
-  (elle a alors 8 frames d'avance à 64, 0 à 48, 16 à 128 ; les compenser à l'amorce reste à
-  mesurer). Amorcer `periods` périodes au lieu de `periods − 1` coûterait ~1,8 ms. Au-delà de `STUCK_AFTER` reprises sans son, la boucle le
+  capture qui compte. Amorcer `periods` périodes au lieu de `periods − 1` ajouterait une période de
+  latence. Au-delà de `STUCK_AFTER` reprises sans son, la boucle le
   logue et espace les essais. `scripts/test-backends.sh` provoque un xrun (gel de 50 ms) et exige
   que le flux reparte.
+- **Le retard des flux non liés, et son retrait** (`alsa/backlog.rs`). Partis l'un après l'autre, les
+  flux laissent dans la file de sortie plus que le buffer : `delay` lu après une écriture le dépasse.
+  L'excédent dépend de la machine et de la période — iTwo, Ryzen 7 5700G, noyau 7.3.9 : 96 frames
+  à 48 × 3, 80 à 64 × 3, 96 à 96 × 3, 112 à 128 × 3 ; 14 à 64 × 3 sur un Core i3 (noyau 7.0) —,
+  d'où un retrait mesuré et jamais une constante. Il est fait après chaque démarrage, en quelques
+  dixièmes de seconde, par morceaux de 16 frames fondus dans la période ; sous une demi-milliseconde
+  il reste en place, c'est la marge d'une machine lente. **Les seuils ne sont calés que sur l'iTwo**
+  et vérifiés sur la MTK (excédent de 96 à 134 frames, retiré ; la latence y varie de 6 frames d'un
+  lancement à l'autre, flux liés compris). Le retard lu n'est qu'une estimation du pilote : le retrait total est plafonné à deux périodes et
+  128 frames, ce qui laisse au moins une période en file dès 3 périodes. Aller-retour obtenu, celui de deux flux
+  liés : **195 frames = 4,06 ms à 48 × 3, 243 = 5,06 ms à 64 × 3**, 339 à 96 × 3, 435 à 128 × 3, le
+  même à chaque lancement et 3 frames de plus après un xrun. PipeWire aligne de la même façon une
+  sortie qu'il n'a pas pu lier ; JACK et Ardour lient les flux et les relancent liés.
+- **La file raccourcie est une marge en moins.** Sur dix gels du processus à 64 × 3 : aucun xrun à
+  2 ms, et à 3 ou 4 ms la série s'arrête à 3, parce que `Backlog::restart` laisse alors la file
+  longue jusqu'à la réouverture de la carte. Avec la file longue, 3 ms passent sans xrun. Ce repli ne
+  protège que les machines qui ont un excédent : là où il n'y en a pas, la marge est celle de
+  `--buffer` et `--periods`.
 - `start_with` attend 500 ms puis remet les xruns à zéro : les premiers callbacks sont à froid, et
   les xruns comptés ensuite sont ceux du régime établi.
 

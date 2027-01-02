@@ -8,16 +8,20 @@
 //! lié démarre bien la première fois mais **ne repart jamais** après un xrun : la capture ne livre
 //! plus sa première période, le playback se vide, et l'xrun recommence à chaque reprise (mesuré,
 //! voir `crates/audio-io/CLAUDE.md`). Le même chemin sert donc au démarrage et à chaque reprise.
+//! Partir l'un après l'autre laisse, selon la machine, un retard dans la file de sortie :
+//! [`backlog`] le résorbe dans les premiers dixièmes de seconde.
 
+mod backlog;
 pub mod format;
 pub mod mixer;
 
 use crate::error::{bail, Context, Error, Result};
 use alsa::pcm::{Access, HwParams, State, PCM};
 use alsa::{Direction, ValueOr};
+use backlog::Backlog;
 use format::SampleFormat;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::session::{Card, Session, Shape};
 use crate::{command, rt, Processor, Settings, Stats, Stream};
@@ -233,6 +237,10 @@ struct AlsaCard {
     started: bool,
     /// Le playback attend la première période lue (voir l'en-tête du module).
     playback_waiting: bool,
+    /// Retard de la file de sortie, à résorber après chaque démarrage.
+    backlog: Backlog,
+    /// Une période raccourcie par [`backlog::shorten`].
+    shortened: Vec<Vec<f32>>,
 }
 
 impl AlsaCard {
@@ -245,6 +253,8 @@ impl AlsaCard {
             silence: vec![0; bytes_out],
             started: false,
             playback_waiting: true,
+            backlog: Backlog::new(pcms.period),
+            shortened: vec![vec![0.0; pcms.period]; pcms.ch_out],
             pcms,
         }
     }
@@ -256,6 +266,12 @@ impl Card for AlsaCard {
         if self.started {
             let _ = p.capture.drop();
             let _ = p.playback.drop();
+            if self.backlog.restart(Instant::now()) {
+                log::warn!(
+                    "craquements en série : la sortie garde une file plus longue, la latence peut \
+                     monter de 2 ms jusqu'au prochain lancement"
+                );
+            }
         }
         self.started = true;
         self.playback_waiting = true;
@@ -281,11 +297,23 @@ impl Card for AlsaCard {
     fn write(&mut self, outs: &[Vec<f32>]) -> alsa::Result<()> {
         let p = &self.pcms;
         let frame = p.ch_out * p.fmt_out.bytes();
-        p.fmt_out.encode(outs, &mut self.raw_out, p.period);
+        let cut = self.backlog.take();
+        let frames = if cut == 0 {
+            p.fmt_out.encode(outs, &mut self.raw_out, p.period);
+            p.period
+        } else {
+            let frames = backlog::shorten(outs, &mut self.shortened, cut);
+            p.fmt_out.encode(&self.shortened, &mut self.raw_out, frames);
+            frames
+        };
         let io = p.playback.io_bytes();
         let mut done = 0;
-        while done < p.period {
-            done += io.writei(&self.raw_out[done * frame..])?;
+        while done < frames {
+            done += io.writei(&self.raw_out[done * frame..frames * frame])?;
+        }
+        if !self.backlog.is_settled() {
+            let (_, delay) = p.playback.avail_delay()?;
+            self.backlog.observe(delay - p.playback_frames as i64);
         }
         Ok(())
     }
