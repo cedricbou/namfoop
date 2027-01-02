@@ -11,6 +11,11 @@ section prend le numéro de version.
   faire tourner l'ancien son et le nouveau ensemble, la fin de réverbe de l'ancien est abrégée en
   quelques millisecondes. Sur une machine assez rapide, rien ne change.
 
+### Corrigé (#604)
+- **Après un son trop lourd pour la machine, un son léger rejoue sans relancer namfoop** : namfoop
+  prenait la machine trop lente pour une carte en panne et attendait un dixième de seconde à chaque
+  essai, ce qui faisait durer les craquements bien après le changement de son.
+
 ### Corrigé (#561)
 - **La latence d'avant est de retour, et le son revient toujours après un craquement** : sur l'iTwo et
   un PC de bureau, 5,06 ms à 64 × 3 au lieu de 6,73, et 4,06 ms à 48 × 3 au lieu de 6,06. namfoop

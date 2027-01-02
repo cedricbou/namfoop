@@ -30,8 +30,9 @@ use crate::{CardLoss, Processor, Stats, VecIo};
 
 /// Attente avant chaque essai de réouverture d'une carte débranchée ou bloquée.
 pub(crate) const REOPEN_EVERY: Duration = Duration::from_millis(500);
-/// Reprises d'affilée sans aucune période jouée au-delà desquelles on le logue et on espace les
-/// essais, au lieu de boucler en silence des centaines de fois par seconde.
+/// Reprises d'affilée sans aucune période lue au-delà desquelles on le logue et on espace les
+/// essais, au lieu de boucler en silence des centaines de fois par seconde. Une période lue puis
+/// rendue trop tard n'en est pas une.
 const STUCK_AFTER: u32 = 8;
 /// Attente entre deux reprises au-delà de [`STUCK_AFTER`].
 const STUCK_PAUSE: Duration = Duration::from_millis(100);
@@ -233,6 +234,9 @@ fn audio_loop<C: Card>(
         let alive = heard && err.errno() == libc::EPIPE;
         if alive {
             welcome_back(stats);
+            // une machine trop lente n'est pas une carte qui ne repart pas : une pause ralentirait
+            // encore le son qu'on veut quitter. La lecture suivante attend une période : le fil dort
+            failed = 0;
         }
         let blocked = stall.is_blocked(alive);
         let lost = if is_gone(&err) {
