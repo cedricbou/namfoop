@@ -31,6 +31,9 @@ use crate::{Chain, Stage};
 
 /// Fondu de sortie de la queue : elle ne se coupe jamais net, même à bout de `trails_ms`.
 const TAIL_FADE_MS: f32 = 20.0;
+/// Extinction d'une queue abrégée par [`SwapChain::cut_tail`] (échantillons) : 1,3 ms à 48 kHz, une ou
+/// deux périodes. La machine ne suit plus : chaque période de plus avec deux chaînes peut craquer.
+const CUT_LEN: usize = 64;
 
 /// Côté audio.
 pub struct SwapChain {
@@ -156,6 +159,14 @@ impl SwapChain {
     fn fade_tail_out(&mut self, len: usize) {
         if self.tail.is_some() && self.tail_step == 0.0 {
             self.tail_step = -1.0 / len.max(1) as f32;
+        }
+    }
+
+    /// **Abrège la queue** : la machine ne peut pas faire tourner deux chaînes. Sans effet s'il n'y
+    /// en a pas ; le fondu entre deux chaînes, lui, va à son terme. Temps réel.
+    pub fn cut_tail(&mut self) {
+        if self.tail.is_some() {
+            self.tail_step = self.tail_step.min(-1.0 / CUT_LEN as f32);
         }
     }
 
@@ -372,6 +383,45 @@ mod tests {
         silence_peaks(&mut rt, 525);
         assert!(!rt.tailing(), "queue éteinte rendue sans attendre le plafond");
         assert_eq!(ctl.collect(), 1, "la chaîne quittée est revenue au contrôle");
+    }
+
+    /// **Une queue abrégée** s'éteint en `CUT_LEN` échantillons, par une rampe et non d'un coup, et sa
+    /// chaîne revient au contrôle. Sans queue, ou pendant le fondu, rien ne change.
+    #[test]
+    fn a_cut_tail_fades_out_quickly_and_returns_its_chain() {
+        // deux jumeaux, une note de 400 Hz ; `cut` abrège la queue du premier bloc où elle sonne seule
+        let run = |cut: bool| {
+            let (mut rt, mut ctl) = swap_pair(echo_chain(20.0), 48000, 64, 10.0, 2000.0);
+            let mut t = 0;
+            let mut block = |rt: &mut SwapChain| {
+                let mut buf: [f32; CUT_LEN] = std::array::from_fn(|k| ((t + k) as f32 * 0.05236).sin());
+                t += CUT_LEN;
+                if cut {
+                    rt.cut_tail(); // sans effet tant qu'il n'y a pas de queue
+                }
+                rt.process(&mut buf);
+                buf
+            };
+            for _ in 0..40 {
+                block(&mut rt);
+            }
+            assert!(ctl.send(gain_chain(-120.0)).is_ok());
+            while !rt.tailing() {
+                block(&mut rt);
+            }
+            let out = block(&mut rt);
+            (out, rt.tailing(), ctl.collect())
+        };
+        let (whole, ringing, back) = run(false);
+        assert!(whole.iter().any(|x| x.abs() > 0.3), "la queue sonne");
+        assert!(ringing && back == 0);
+        let (out, ringing, back) = run(true);
+        for (k, (o, w)) in out.iter().zip(&whole).enumerate() {
+            let want = w * (1.0 - k as f32 / CUT_LEN as f32);
+            assert!((o - want).abs() < 1e-3, "échantillon {k} : {o} au lieu de {want}");
+        }
+        assert!(!ringing, "éteinte en un bloc");
+        assert_eq!(back, 1, "la chaîne quittée est revenue au contrôle");
     }
 
     /// Une bascule pendant une queue : l'ancienne queue s'éteint avec le fondu (jamais plus de

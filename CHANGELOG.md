@@ -6,6 +6,11 @@ section prend le numéro de version.
 
 ## Non publié
 
+### Corrigé (#605)
+- **Changer de son sur une machine modeste craque beaucoup moins** : quand la machine ne peut pas
+  faire tourner l'ancien son et le nouveau ensemble, la fin de réverbe de l'ancien est abrégée en
+  quelques millisecondes. Sur une machine assez rapide, rien ne change.
+
 ### Corrigé (#561)
 - **La latence d'avant est de retour, et le son revient toujours après un craquement** : sur l'iTwo et
   un PC de bureau, 5,06 ms à 64 × 3 au lieu de 6,73, et 4,06 ms à 48 × 3 au lieu de 6,06. namfoop
