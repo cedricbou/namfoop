@@ -740,7 +740,6 @@ pub fn run(
             }
             status.limiter = limited.update(m.limiter_db, now_ms, 0.85);
             status.xruns = engine.xruns();
-            status.rescued = st.rescued();
             let loss = engine.card_loss();
             if loss != card_loss {
                 card_loss = loss;

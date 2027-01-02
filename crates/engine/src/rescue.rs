@@ -6,6 +6,8 @@
 //!   continu ; la moyenne écarte une chaîne irrégulière (une période lourde sur deux) que la file de
 //!   sortie absorbe. Un gel du système n'allonge qu'une période. Les périodes où deux chaînes tournent
 //!   (fondu, queue de preset) ne comptent pas contre la nouvelle.
+//!   Une période qui traîne avec une queue, elle, l'abrège bien avant ([`Overload`]) : le nouveau son
+//!   passe avant la fin de l'ancien.
 //! - **Agir** ([`Rescue::process`]), dans le fil audio et sans attendre le contrôle : un fondu de
 //!   [`DOWN_MS`] vers la voie directe (`EngineConfig::direct` : volume, master et limiteur, sans
 //!   aucun bloc), puis la chaîne n'est plus appelée. Elle reste en place, jamais libérée ici.
@@ -38,6 +40,24 @@ const MEAN_LOAD: f32 = 0.97;
 const LOAD_CAP: f32 = 2.0;
 /// La fenêtre glisse par tranches, sans dépendre de la taille de bloc ni rien allouer.
 const SLICES: usize = 10;
+
+/// Périodes d'affilée trop longues avant de dire la machine dépassée. Un gel du système n'en allonge
+/// qu'une ; à quatre, la file de sortie n'est pas encore vide quand le dépassement est léger.
+const OVERLOADED_AFTER: u32 = 4;
+
+/// Distingue une chaîne trop lourde d'une période isolée trop longue.
+#[derive(Default)]
+struct Overload {
+    run: u32,
+}
+
+impl Overload {
+    /// `load` : part de la période passée à la traiter. Vrai tant que la machine est dépassée.
+    fn update(&mut self, load: f32) -> bool {
+        self.run = if load > 1.0 { self.run.saturating_add(1) } else { 0 };
+        self.run >= OVERLOADED_AFTER
+    }
+}
 
 #[derive(Clone, Copy, Default)]
 struct Slice {
@@ -88,7 +108,10 @@ impl Watch {
 
 /// La chaîne échangeable, doublée de la voie directe.
 pub(crate) struct Rescue {
+    overload: Overload,
     watch: Watch,
+    /// Deux chaînes ont tourné pendant cette période (fondu, queue).
+    two: bool,
     /// Volume, master et limiteur de la session, sans aucun bloc.
     direct: Chain,
     dry: Vec<f32>,
@@ -107,7 +130,9 @@ impl Rescue {
     pub(crate) fn new(direct: Chain, sample_rate: u32, max_block: usize, flag: Arc<AtomicBool>) -> Self {
         let step = |ms: f32| 1.0 / (ms * 1e-3 * sample_rate.max(1) as f32);
         Self {
+            overload: Overload::default(),
             watch: Watch::default(),
+            two: false,
             direct,
             dry: vec![0.0; max_block.max(1)],
             on: false,
@@ -130,30 +155,42 @@ impl Rescue {
             self.set(false);
         }
         if !self.on && self.wet == 1.0 {
-            return swap.process(buf);
+            return self.run(swap, buf);
         }
-        let dry = &mut self.dry[..buf.len()];
-        dry.copy_from_slice(buf);
-        self.direct.process(dry);
+        let n = buf.len();
+        self.dry[..n].copy_from_slice(buf);
+        self.direct.process(&mut self.dry[..n]);
         if self.on && self.wet == 0.0 {
-            return buf.copy_from_slice(dry);
+            return buf.copy_from_slice(&self.dry[..n]);
         }
-        swap.process(buf);
+        self.run(swap, buf);
         let mut wet = self.wet;
-        for (x, d) in buf.iter_mut().zip(dry.iter()) {
+        for (x, d) in buf.iter_mut().zip(&self.dry[..n]) {
             wet = if self.on { (wet - self.down).max(0.0) } else { (wet + self.up).min(1.0) };
             *x = wet * *x + (1.0 - wet) * *d;
         }
         self.wet = wet;
-        // une chaîne nouvelle est entrée pendant l'extinction de la chaîne trop lourde
-        if self.on && swap.fading() {
+        // une chaîne nouvelle est entrée pendant l'extinction de la chaîne trop lourde ; un grand
+        // bloc contient son fondu entier, et n'en laisse voir que la queue
+        if self.on && self.two {
             self.set(false);
         }
     }
 
-    /// Après chaque période : sa charge et sa durée ; `two` : deux chaînes y ont tourné. Temps réel.
-    pub(crate) fn observe(&mut self, load: f32, secs: f32, two: bool) {
-        if two {
+    /// Fait tourner la chaîne échangeable, et retient si elles étaient deux.
+    fn run(&mut self, swap: &mut SwapChain, buf: &mut [f32]) {
+        let two = |s: &SwapChain| s.fading() || s.tailing();
+        let before = two(swap);
+        swap.process(buf);
+        self.two |= before || two(swap);
+    }
+
+    /// Après chaque période : sa charge et sa durée (s). Temps réel.
+    pub(crate) fn observe(&mut self, swap: &mut SwapChain, load: f32, secs: f32) {
+        if self.overload.update(load) {
+            swap.cut_tail();
+        }
+        if std::mem::take(&mut self.two) {
             self.watch = Watch::default();
         } else if !self.on && self.watch.push(load, secs) {
             // la voie directe repart du volume du moment
@@ -210,6 +247,15 @@ mod tests {
         assert_eq!(triggers(|i| if i % 2 == 0 { 1.1 } else { 0.5 }), None, "la file absorbe");
     }
 
+    /// Un gel isolé, ou une charge lourde qui tient dans la période, n'est pas un dépassement.
+    #[test]
+    fn only_consecutive_long_periods_are_an_overload() {
+        let mut o = Overload::default();
+        assert!([40.0, 0.5, 1.5, 1.5, 1.5, 0.9, 1.0, 1.0, 1.0, 1.0].iter().all(|l| !o.update(*l)));
+        let seen: Vec<bool> = [1.3, 1.3, 1.3, 1.3, 1.3, 0.6].iter().map(|l| o.update(*l)).collect();
+        assert_eq!(seen, [false, false, false, true, true, false]);
+    }
+
     fn gain(db: f32) -> Chain {
         let mut c = Chain::new();
         c.push(Gain::db(db, "g"));
@@ -221,9 +267,10 @@ mod tests {
         (Rescue::new(Chain::new(), 48000, 64, Arc::default()), swap, handle)
     }
 
-    fn overload(r: &mut Rescue, seconds: f32, two: bool) {
+    fn overload(r: &mut Rescue, swap: &mut SwapChain, seconds: f32, two: bool) {
         for _ in 0..(seconds / (1.5 * PERIOD)) as usize {
-            r.observe(1.5, PERIOD, two);
+            r.two = two;
+            r.observe(swap, 1.5, PERIOD);
         }
     }
 
@@ -236,12 +283,12 @@ mod tests {
     /// Tant que deux chaînes tournent, rien ne se compte contre la nouvelle.
     #[test]
     fn two_chains_at_once_do_not_trigger() {
-        let (mut r, ..) = rescue();
-        overload(&mut r, 0.4, false);
-        overload(&mut r, 1.0, true);
-        overload(&mut r, 0.4, false);
+        let (mut r, mut swap, _handle) = rescue();
+        overload(&mut r, &mut swap, 0.4, false);
+        overload(&mut r, &mut swap, 1.0, true);
+        overload(&mut r, &mut swap, 0.4, false);
         assert!(!r.on);
-        overload(&mut r, 0.2, false);
+        overload(&mut r, &mut swap, 0.2, false);
         assert!(r.on);
     }
 
@@ -252,11 +299,11 @@ mod tests {
         let (mut r, mut swap, mut handle) = rescue();
         let mut out = play(&mut r, &mut swap, 4);
         assert!(out.iter().all(|x| (x - 0.1).abs() < 1e-6), "la chaîne seule");
-        overload(&mut r, 0.6, false);
+        overload(&mut r, &mut swap, 0.6, false);
         assert!(r.flag.load(Ordering::Relaxed));
         out.extend(play(&mut r, &mut swap, 10));
         assert_eq!(out.last(), Some(&1.0), "la basse en direct");
-        overload(&mut r, 2.0, false);
+        overload(&mut r, &mut swap, 2.0, false);
         out.extend(play(&mut r, &mut swap, 10));
         assert_eq!(out.last(), Some(&1.0), "elle y reste");
         assert!(handle.send(gain(-6.0)).is_ok());
@@ -268,11 +315,24 @@ mod tests {
         assert!(jump < 0.005, "saut de {jump}");
     }
 
+    /// Même si son fondu tient tout entier dans un grand bloc.
+    #[test]
+    fn a_sound_sent_during_the_fade_down_is_heard_with_large_blocks() {
+        let (mut swap, mut handle) = swap_pair(gain(-20.0), 48000, 1024, 20.0, 500.0);
+        let mut r = Rescue::new(Chain::new(), 48000, 1024, Arc::default());
+        overload(&mut r, &mut swap, 0.6, false);
+        assert!(r.on && handle.send(gain(-6.0)).is_ok());
+        let mut out = vec![1.0f32; 1024 * 4];
+        out.chunks_mut(1024).for_each(|b| r.process(&mut swap, b));
+        assert!(!r.on);
+        assert!((out.last().unwrap() - dsp::db_to_gain(-6.0)).abs() < 1e-6);
+    }
+
     /// Un son demandé pendant l'extinction entre quand même.
     #[test]
     fn a_sound_sent_during_the_fade_down_is_heard() {
         let (mut r, mut swap, mut handle) = rescue();
-        overload(&mut r, 0.6, false);
+        overload(&mut r, &mut swap, 0.6, false);
         play(&mut r, &mut swap, 1);
         assert!(handle.send(gain(-6.0)).is_ok());
         let out = play(&mut r, &mut swap, 40);

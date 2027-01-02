@@ -272,7 +272,8 @@ passe (`Start::resume`) : au premier lancement, une carte absente reste une erre
 direct (`set_rescued`, d'après `Engine::rescued`). Un son **choisi** pendant ce temps (`apply_pending`, le
 curseur de la Bibliothèque) se rejoue même s'il est identique au dernier (`take_again`, lu par
 `actions/sound.rs`) ; aucune autre demande ne le retente. Sa ligne de message n'est pas un `say` : elle
-dure autant que l'état (`notice::ui::lasting`) et se dessine quand aucun message n'occupe la ligne.
+dure autant que l'état (`notice::ui::lasting`) et ne cède qu'à un message à durée, jamais à un
+`legacy`.
 
 Le **tempo** vient de là aussi (ADR 0008) : les tops d'horloge, `Start` / `Continue` / `Stop` vont à
 l'arbitre, et le CC de tap appelle `tap_tempo_at` — **la touche `*`, au message près**. Chaque

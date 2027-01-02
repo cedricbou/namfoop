@@ -17,14 +17,14 @@ pub struct Rescue {
 /// Ce que l'écran dit pendant le secours.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Says {
-    /// `✕ Trop lourd · basse en direct · change de son`.
+    /// `✕ Trop lourd · basse en direct · changer de son`.
     TooHeavy,
 }
 
 impl Message for Says {
     fn words(&self) -> String {
         match self {
-            Says::TooHeavy => "Trop lourd · basse en direct · change de son",
+            Says::TooHeavy => "Trop lourd · basse en direct · changer de son",
         }
         .into()
     }
@@ -36,6 +36,9 @@ impl State {
     pub fn set_rescued(&mut self, on: bool) {
         if on && !self.rescue.on {
             self.message.flash(Tone::Error, Target::Line, self.now);
+        }
+        if !on {
+            self.rescue.again = false;
         }
         self.rescue.on = on;
     }
@@ -63,6 +66,7 @@ mod tests {
     use crate::browse::state::tests::sample;
     use crate::browse::state::Action;
     use crate::notice::{faults, FLASH_MS};
+    use crate::tui::Key;
 
     #[test]
     fn the_message_follows_the_writing_rules() {
@@ -99,5 +103,22 @@ mod tests {
         choose(&mut s);
         assert!(s.take_again());
         assert!(!s.take_again());
+        assert_eq!(s.apply_pending(Pending::Preset(usize::MAX)), Action::None);
+        assert!(!s.take_again(), "un preset qui ne se charge pas ne demande rien");
+        choose(&mut s);
+        s.set_rescued(false);
+        assert!(!s.take_again(), "oublié avec le secours");
+    }
+
+    /// Dans la Bibliothèque, changer de ligne choisit un son ; buter au bout de la liste, non.
+    #[test]
+    fn bumping_the_end_of_the_list_tries_nothing_again() {
+        let mut s = sample();
+        s.on_key(Key::Char('1'));
+        s.set_rescued(true);
+        s.on_key(Key::Up);
+        assert!(!s.take_again());
+        s.on_key(Key::Down);
+        assert!(s.take_again());
     }
 }

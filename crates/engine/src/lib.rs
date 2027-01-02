@@ -66,7 +66,8 @@ pub struct EngineConfig {
     pub metronome: Option<metronome::MetronomeConfig>,
     /// **La voie directe** du son de secours (`rescue.rs`) : ce que la basse traverse quand la
     /// chaîne est trop lourde pour la machine. Sans blocs : le volume, le master et le limiteur de
-    /// la session. Par défaut, l'entrée telle quelle.
+    /// la session. Par défaut, l'entrée telle quelle, **sans limiteur** : toute session qui joue un
+    /// son la remplit.
     pub direct: dsp::block::ChainSpec,
 }
 
@@ -74,24 +75,6 @@ pub struct EngineConfig {
 struct Tap {
     tx: rtrb::Producer<f32>,
     lost: Arc<AtomicU64>,
-}
-
-/// Périodes d'affilée trop longues avant de dire la machine dépassée. Un gel du système n'en allonge
-/// qu'une ; à quatre, la file de sortie n'est pas encore vide quand le dépassement est léger.
-const OVERLOADED_AFTER: u32 = 4;
-
-/// Distingue une chaîne trop lourde d'une période isolée trop longue.
-#[derive(Default)]
-struct Overload {
-    run: u32,
-}
-
-impl Overload {
-    /// `load` : part de la période passée à la traiter. Vrai tant que la machine est dépassée.
-    fn update(&mut self, load: f32) -> bool {
-        self.run = if load > 1.0 { self.run.saturating_add(1) } else { 0 };
-        self.run >= OVERLOADED_AFTER
-    }
 }
 
 /// Callback temps réel : routeur + chaîne échangeable + mesures. Aucune allocation.
@@ -103,7 +86,6 @@ struct Callback {
     /// La sortie traitée s'éteint une fois la queue jouée, quand la basse est coupée.
     gate: cut::OutputGate,
     meters: Arc<Meters>,
-    overload: Overload,
     frame_secs: f32,
     tap: Option<Tap>,
     /// Flush-to-zero déjà activé dans le thread du backend.
@@ -131,7 +113,6 @@ impl Callback {
                 }
             }
         }
-        let two = self.swap.fading() || self.swap.tailing();
         let (swap, rescue, gate) = (&mut self.swap, &mut self.rescue, &mut self.gate);
         let st = self.router.process(io, |buf| {
             rescue.process(swap, buf);
@@ -151,12 +132,8 @@ impl Callback {
         let load = t0.elapsed().as_secs_f32() / period;
         fetch_max(&m.load, load);
         m.load_hist.record(load);
-        // dépassée par deux chaînes à la fois : le nouveau son passe avant la fin de l'ancien
-        if self.overload.update(load) {
-            self.swap.cut_tail();
-        }
-        // dépassée par une seule : la basse passe en direct
-        self.rescue.observe(load, period, two || self.swap.fading() || self.swap.tailing());
+        // trop lourde : la queue de l'ancien son s'abrège, puis la basse passe en direct
+        self.rescue.observe(&mut self.swap, load, period);
     }
 }
 
@@ -204,7 +181,6 @@ fn callback(
         rescue,
         gate,
         meters,
-        overload: Overload::default(),
         frame_secs: 1.0 / cfg.audio.rate as f32,
         tap,
         ftz: false,
@@ -438,15 +414,6 @@ mod tests {
         dsp::chain::AmpSpec { model: Some(example("wavenet.nam")), master_db: -3.0, ..Default::default() }
     }
 
-    /// Un gel isolé, ou une charge lourde qui tient dans la période, n'est pas un dépassement.
-    #[test]
-    fn only_consecutive_long_periods_are_an_overload() {
-        let mut o = Overload::default();
-        assert!([40.0, 0.5, 1.5, 1.5, 1.5, 0.9, 1.0, 1.0, 1.0, 1.0].iter().all(|l| !o.update(*l)));
-        let seen: Vec<bool> = [1.3, 1.3, 1.3, 1.3, 1.3, 0.6].iter().map(|l| o.update(*l)).collect();
-        assert_eq!(seen, [false, false, false, true, true, false]);
-    }
-
     /// En régime établi, le chemin Engine (routeur + SwapChain) sonne exactement comme la chaîne nue.
     #[test]
     fn engine_path_equals_bare_chain() {
@@ -558,9 +525,11 @@ mod tests {
         };
         let direct = 0.2 * dsp::db_to_gain(-6.0);
 
-        run(&mut cb, 150);
-        assert!(!on(), "0,3 s : pas encore");
-        let out = run(&mut cb, 200);
+        // loin du seuil, que les tests de `rescue.rs` vérifient sans horloge : une machine chargée
+        // allonge ces périodes
+        run(&mut cb, 30);
+        assert!(!on(), "pas tout de suite");
+        let out = run(&mut cb, 400);
         assert!(on() && (out - direct).abs() < 1e-6, "la basse en direct : {out}");
         flag.set(true);
         assert_eq!(run(&mut cb, 40), 0.0, "coupée, elle le reste");
@@ -575,7 +544,7 @@ mod tests {
 
         for _ in 0..2 {
             assert!(h.send(burn()).is_ok());
-            run(&mut cb, 100);
+            run(&mut cb, 30);
             assert!(!on(), "il retente");
             let out = run(&mut cb, 400);
             assert!(on() && (out - direct).abs() < 1e-6, "et retombe : {out}");

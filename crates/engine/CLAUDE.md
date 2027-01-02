@@ -105,7 +105,8 @@ valeurs par défaut, cas `None`, garanties temps réel) : c'est là qu'on lit l'
 - `rescue.rs` : **le son de secours**. Une chaîne trop lourde pour la machine cède la place à la voie
   directe (`EngineConfig::direct` : volume, master, limiteur), dans le fil audio, et seule une chaîne
   **nouvelle** réarme. `Engine::rescued()` le publie ; `Bank::switch` le lit, pour qu'une place
-  redemandée soit rebâtie au lieu de passer pour déjà entendue. Les périodes où deux chaînes tournent ne
+  redemandée soit rebâtie au lieu de passer pour déjà entendue. `observe` y lit la charge de chaque
+  période, pour abréger une queue (`Overload`) comme pour passer en secours (`Watch`). Les périodes où deux chaînes tournent ne
   comptent pas : `SwapChain::cut_tail` abrège d'abord la queue. En sortie, `SwapChain::skip_to_next`
   évite de refaire tourner la chaîne trop lourde pendant un fondu.
 - `meters.rs` (`Meters`, `fetch_max`, `take`), `error.rs` (erreurs `thiserror` dont les messages

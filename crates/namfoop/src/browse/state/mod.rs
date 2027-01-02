@@ -462,7 +462,6 @@ impl State {
     /// Applique la sélection courante (modèle ou IR sous le curseur) et demande l'écoute.
     fn select_current(&mut self) -> Action {
         self.apply_cursor();
-        self.sound_chosen();
         self.play()
     }
 
@@ -688,8 +687,13 @@ impl State {
 
     fn set_cursor(&mut self, c: usize) {
         let n = self.row_count();
+        let before = self.cursor();
         self.cursor[self.tab_index()] = c.min(n.saturating_sub(1));
         self.moved();
+        // buter au bout de la liste n'est pas choisir : en secours, rien n'est retenté
+        if self.pending.is_some() && self.cursor() != before {
+            self.sound_chosen();
+        }
         // une ligne fait entendre un son : à l'accordeur, elle rend le son, comme un preset
         if self.sound_changed() {
             self.message.legacy("son rendu".into());

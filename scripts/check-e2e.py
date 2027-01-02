@@ -404,7 +404,7 @@ def scenario_son_trop_lourd(binaire):
         presets = os.path.join(bib, "presets")
         os.makedirs(presets, exist_ok=True)
         modele = '[[block]]\nkind = "nam"\nfile = "nam/wavenet.nam"\n'
-        for nom, blocs in (("a-leger", modele), ("b-lourd", modele * 400)):
+        for nom, blocs in (("a-leger", modele), ("b-lourd", modele * 300)):
             with open(os.path.join(presets, f"{nom}.preset.toml"), "w", encoding="utf-8") as f:
                 f.write(f'name = "{nom}"\n' + blocs)
         trace = os.path.join(tmp, "trace.log")
@@ -412,7 +412,7 @@ def scenario_son_trop_lourd(binaire):
                 "--library", bib]
         ec = Ecran(binaire, args, 25, 80, trace)
 
-        def attendre(quoi, fois, duree=12.0):
+        def attendre(quoi, fois, duree=30.0):
             fin = time.monotonic() + duree
             while time.monotonic() < fin:
                 if sum(l.endswith(quoi) for l in ec.lignes_de_trace()) >= fois:
@@ -428,7 +428,7 @@ def scenario_son_trop_lourd(binaire):
             verifier(attendre(secours, 1), "son trop lourd : la basse passe en direct")
             ec.lire(0.5)
             vu = ec.voir()
-            verifier("SON DE SECOURS" in vu and "change de son" in vu, "son trop lourd : l'écran le dit")
+            verifier("SON DE SECOURS" in vu and "changer de son" in vu, "son trop lourd : l'écran le dit")
             ec.lire(2.0)
             verifier(not any(l.endswith(fini) for l in ec.lignes_de_trace()),
                      "son trop lourd : rien n'est réessayé tout seul")

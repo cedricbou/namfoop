@@ -670,8 +670,10 @@ impl State {
             Pending::Preset(i) => self.load_preset(i),
             Pending::New => self.new_chain(),
         };
-        // en secours, le même son redemandé se retente
-        self.sound_chosen();
+        // en secours, le même son redemandé se retente ; un preset illisible ne demande rien
+        if action != Action::None {
+            self.sound_chosen();
+        }
         // le son rendu a son bandeau : rien à en dire
         self.sound_changed();
         action
