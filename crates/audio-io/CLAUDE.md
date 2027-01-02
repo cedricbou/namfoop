@@ -118,8 +118,9 @@ Ce que rend une vraie carte figée n'est vérifié par aucun test.
   playback à la première période lue : 100 %** à 48, 64 et 128. Démarrer les deux flux non liés
   l'un après l'autre aussitôt échoue comme le groupe : c'est d'attendre la première période de la
   capture qui compte. Amorcer `periods` périodes au lieu de `periods − 1` ajouterait une période de
-  latence. Au-delà de `STUCK_AFTER` reprises sans son, la boucle le
-  logue et espace les essais. `scripts/test-backends.sh` provoque un xrun (gel de 50 ms) et exige
+  latence. Au-delà de `STUCK_AFTER` reprises sans période **lue**, la boucle
+  le logue et espace les essais ; un calcul trop lent ne les espace jamais, sinon le son trop lourd
+  qu'on quitte n'en finit plus. `scripts/test-backends.sh` provoque un xrun (gel de 50 ms) et exige
   que le flux reparte.
 - **Le retard des flux non liés, et son retrait** (`alsa/backlog.rs`). Partis l'un après l'autre, les
   flux laissent dans la file de sortie plus que le buffer : `delay` lu après une écriture le dépasse.

@@ -316,14 +316,19 @@ fn a_short_burst_never_reopens_the_card() {
 }
 
 /// **Un traitement trop lent** : chaque période est lue, et chaque écriture arrive trop tard. La
-/// carte n'y est pour rien, et n'est pas rouverte même si cela dure.
+/// carte n'y est pour rien : elle n'est pas rouverte même si cela dure, et les reprises ne s'espacent
+/// pas, sinon le son trop lourd mettrait des minutes à finir.
 #[test]
 fn a_processor_too_slow_never_reopens_the_card() {
     let (session, log, _) = session(&[(5, Trouble::WriteStuck(libc::EPIPE))], 0);
     let start = Instant::now();
     until("deux fois le délai de blocage", || start.elapsed() > BLOCKED_AFTER * 2);
     assert_eq!(session.stats().was_lost(), None);
-    assert!(session.stats().xruns() > u64::from(STUCK_AFTER) && log.tries.lock().unwrap().is_empty());
+    assert!(log.tries.lock().unwrap().is_empty());
+    // avec une pause à chaque reprise, il y en aurait dix par seconde
+    let paused = u64::from(STUCK_AFTER) + (start.elapsed().as_millis() / STUCK_PAUSE.as_millis()) as u64;
+    let xruns = session.stats().xruns();
+    assert!(xruns > paused * 3, "{xruns} reprises : le son avance au ralenti");
     stop(session);
 }
 
