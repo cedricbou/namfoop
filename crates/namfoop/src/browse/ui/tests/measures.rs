@@ -221,6 +221,40 @@ fn an_unplugged_card_takes_the_place_of_the_levels() {
     assert!(t.contains(" CARTE DÉBRANCHÉE "), "la scène :\n{t}");
 }
 
+/// **Le son de secours** : l'aplat rouge devant les niveaux, qui restent à lire, dans les trois
+/// espaces et sur scène ; rien ne le fait céder, même sur 80 colonnes. La ligne de message dit quoi
+/// faire tant que ça dure, et tout s'éteint avec lui.
+#[test]
+fn the_rescue_sound_shows_until_it_ends() {
+    let st = Status { rescued: true, ..playing() };
+    let buf = draw(&st, &VIEW, 111);
+    assert_eq!(colors(&buf, " SON DE SECOURS "), (theme::on_accent(), theme::error()));
+    assert!(text(&buf).contains(" in ") && text(&buf).contains(" out "), "{}", text(&buf));
+    let all = Status { limiter: 12.3, load_peak: 1.04, xruns: 123, ..st.clone() };
+    let t = text(&draw(&all, &VIEW, 80));
+    assert!(t.contains(" SON DE SECOURS ") && t.contains(" CRAQUEMENTS 123 "), "{t}");
+
+    let line = "✕ Trop lourd · basse en direct · change de son";
+    let mut stage = staged(concert(), Some((1, 0)));
+    stage.locked = true;
+    let spaces = ['1', '2', '3'].map(|key| {
+        let mut s = sample();
+        s.on_key(Key::Char(key));
+        s
+    });
+    for mut s in spaces.into_iter().chain([stage]) {
+        s.message.clear();
+        s.set_rescued(true);
+        let now = s.now();
+        s.tick(now + 60_000);
+        let t = crate::tui::screen_text(80, 25, |f| render(&s, &st, f));
+        assert!(t.contains(" SON DE SECOURS ") && t.contains(line), "{:?} :\n{t}", s.space);
+        s.set_rescued(false);
+        let t = crate::tui::screen_text(80, 25, |f| render(&s, &playing(), f));
+        assert!(!t.contains("SECOURS") && !t.contains(line), "{:?} :\n{t}", s.space);
+    }
+}
+
 /// À mesure que l'écran s'élargit, tout revient : les trois indicateurs, les barres entières,
 /// puis ce que reçoit le modèle.
 #[test]

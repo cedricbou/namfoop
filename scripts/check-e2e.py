@@ -395,6 +395,56 @@ def scenario_carte_arrachee(binaire, lignes, colonnes, panne="arrache", mot="dé
             ec.tuer()
 
 
+def scenario_son_trop_lourd(binaire):
+    """Un son qui demande plus que la machine passe tout seul en basse directe, et y reste. Redemandé,
+    il retente puis y retombe ; un son léger rejoue. Le son lourd empile assez de modèles, à 16
+    échantillons par période, pour dépasser n'importe quelle machine."""
+    with tempfile.TemporaryDirectory(prefix="namfoop-e2e-") as tmp:
+        bib = bibliotheque_jetable(os.path.join(tmp, "library"))
+        presets = os.path.join(bib, "presets")
+        os.makedirs(presets, exist_ok=True)
+        modele = '[[block]]\nkind = "nam"\nfile = "nam/wavenet.nam"\n'
+        for nom, blocs in (("a-leger", modele), ("b-lourd", modele * 400)):
+            with open(os.path.join(presets, f"{nom}.preset.toml"), "w", encoding="utf-8") as f:
+                f.write(f'name = "{nom}"\n' + blocs)
+        trace = os.path.join(tmp, "trace.log")
+        args = ["--no-config", "--backend", "sim", "--device", "4x6", "--buffer", "16", "browse",
+                "--library", bib]
+        ec = Ecran(binaire, args, 25, 80, trace)
+
+        def attendre(quoi, fois, duree=12.0):
+            fin = time.monotonic() + duree
+            while time.monotonic() < fin:
+                if sum(l.endswith(quoi) for l in ec.lignes_de_trace()) >= fois:
+                    return True
+                ec.lire(0.1)
+            return False
+
+        secours, fini = "secours=basse en direct", "secours=fini"
+        try:
+            ec.lire(1.5)
+            ec.taper("2", 0.4)
+            ec.taper("\x1b[5~", 0.4)  # PgUp : le dernier preset, le lourd
+            verifier(attendre(secours, 1), "son trop lourd : la basse passe en direct")
+            ec.lire(0.5)
+            vu = ec.voir()
+            verifier("SON DE SECOURS" in vu and "change de son" in vu, "son trop lourd : l'écran le dit")
+            ec.lire(2.0)
+            verifier(not any(l.endswith(fini) for l in ec.lignes_de_trace()),
+                     "son trop lourd : rien n'est réessayé tout seul")
+            # dans la banque, la seconde ligne est le preset joué : le même son, redemandé
+            for touche in ("P", "\x1b[B", "\r"):
+                ec.taper(touche, 0.3)
+            verifier(attendre(fini, 1), "son trop lourd redemandé : il retente")
+            verifier(attendre(secours, 2), "son trop lourd redemandé : il retombe en secours")
+            ec.taper("\x1b[5~", 0.4)
+            verifier(attendre(fini, 2), "un son léger rejoue")
+            ec.lire(1.5)
+            verifier(sum(l.endswith(secours) for l in ec.lignes_de_trace()) == 2, "et il continue de jouer")
+        finally:
+            ec.tuer()
+
+
 def scenario_sans_aucun_son(binaire, lignes, colonnes):
     """**Une installation neuve** : ni modèle, ni IR, ni même de dossier de bibliothèque. `browse`
     s'ouvre, dit comment importer, et on joue : son direct, un effet, un preset, l'accordeur.
@@ -1772,6 +1822,7 @@ def main():
     scenario_niveau_de_l_instrument(binaire)
     scenario_fichiers_abimes(binaire)
     scenario_question(binaire)
+    scenario_son_trop_lourd(binaire)
     scenario_carte_arrachee(binaire, 25, 80)
     scenario_carte_arrachee(binaire, 25, 80, "bloque", "bloquée")
     # une seule taille : le MIDI ne dessine presque rien, la taille d'écran n'y change rien

@@ -8,6 +8,7 @@ mod error;
 pub mod meters;
 pub mod metronome;
 pub mod raw;
+mod rescue;
 pub mod router;
 pub mod rt;
 pub mod tempo;
@@ -20,7 +21,7 @@ pub use error::{Error, Result};
 pub use meters::{Meters, MetersSnapshot};
 pub use router::{OutputRoute, Routing, Source};
 
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -63,6 +64,10 @@ pub struct EngineConfig {
     /// pas de métronome du tout. Même sans `None`, aucune sortie ne le reçoit sans l'avoir
     /// demandé, et il reste muet tant que son gain est à zéro.
     pub metronome: Option<metronome::MetronomeConfig>,
+    /// **La voie directe** du son de secours (`rescue.rs`) : ce que la basse traverse quand la
+    /// chaîne est trop lourde pour la machine. Sans blocs : le volume, le master et le limiteur de
+    /// la session. Par défaut, l'entrée telle quelle.
+    pub direct: dsp::block::ChainSpec,
 }
 
 /// Tap d'entrée côté audio : bloc entier écrit ou bloc compté perdu (jamais d'attente).
@@ -93,6 +98,8 @@ impl Overload {
 struct Callback {
     router: Router,
     swap: SwapChain,
+    /// La basse en direct quand la chaîne est trop lourde.
+    rescue: rescue::Rescue,
     /// La sortie traitée s'éteint une fois la queue jouée, quand la basse est coupée.
     gate: cut::OutputGate,
     meters: Arc<Meters>,
@@ -124,9 +131,10 @@ impl Callback {
                 }
             }
         }
-        let (swap, gate) = (&mut self.swap, &mut self.gate);
+        let two = self.swap.fading() || self.swap.tailing();
+        let (swap, rescue, gate) = (&mut self.swap, &mut self.rescue, &mut self.gate);
         let st = self.router.process(io, |buf| {
-            dsp::Stage::process(swap, buf);
+            rescue.process(swap, buf);
             gate.process(buf);
         });
         let m = &self.meters;
@@ -139,13 +147,16 @@ impl Callback {
         fetch_max(&m.in_peak, st.in_peak);
         fetch_max(&m.out_peak, st.out_peak);
         // part du temps disponible (durée du buffer) passée dans le DSP
-        let load = t0.elapsed().as_secs_f32() / (io.frames().max(1) as f32 * self.frame_secs);
+        let period = io.frames().max(1) as f32 * self.frame_secs;
+        let load = t0.elapsed().as_secs_f32() / period;
         fetch_max(&m.load, load);
         m.load_hist.record(load);
         // dépassée par deux chaînes à la fois : le nouveau son passe avant la fin de l'ancien
         if self.overload.update(load) {
             self.swap.cut_tail();
         }
+        // dépassée par une seule : la basse passe en direct
+        self.rescue.observe(load, period, two || self.swap.fading() || self.swap.tailing());
     }
 }
 
@@ -167,12 +178,18 @@ fn callback(
     initial: dsp::Chain,
     meters: Arc<Meters>,
     bass_cut: &cut::BassCut,
+    rescued: &Arc<AtomicBool>,
 ) -> Result<(Callback, SwapHandle, Option<TapRx>)> {
     let router = Router::with_metronome(&cfg.routing, cfg.max_block, cfg.metronome.clone(), cfg.audio.rate)?
         .with_cut(bass_cut.clone(), cfg.audio.rate);
     let gate = cut::OutputGate::new(bass_cut.clone(), cfg.audio.rate, cfg.trails_ms);
     let (swap, handle) =
         dsp::swap::swap_pair(initial, cfg.audio.rate, cfg.max_block, cfg.fade_ms, cfg.trails_ms);
+    let direct = match cfg.direct.build(cfg.audio.rate, cfg.max_block) {
+        Ok(c) => c,
+        Err(e) => error::bail!("voie directe : {e}"),
+    };
+    let rescue = rescue::Rescue::new(direct, cfg.audio.rate, cfg.max_block, rescued.clone());
     let (tap, tap_rx) = match cfg.input_tap {
         Some(capacity) => {
             let (tx, rx) = rtrb::RingBuffer::new(capacity);
@@ -184,6 +201,7 @@ fn callback(
     let cb = Callback {
         router,
         swap,
+        rescue,
         gate,
         meters,
         overload: Overload::default(),
@@ -200,9 +218,15 @@ pub struct ChainSender {
     /// Bloc et fréquence réels de la carte, pour le préchauffage.
     block: usize,
     rate: u32,
+    rescued: Arc<AtomicBool>,
 }
 
 impl ChainSender {
+    /// La chaîne en place ne joue plus : elle est trop lourde ([`Engine::rescued`]).
+    pub fn rescued(&self) -> bool {
+        self.rescued.load(Ordering::Relaxed)
+    }
+
     /// Préchauffe la chaîne puis la fait entrer par fondu ; la rend, sans l'avoir préchauffée, si
     /// une autre attend encore d'être prise.
     pub fn send(&mut self, mut chain: dsp::Chain) -> std::result::Result<(), dsp::Chain> {
@@ -256,6 +280,7 @@ pub struct Engine {
     description: String,
     tap: Option<TapRx>,
     bass_cut: cut::BassCut,
+    rescued: Arc<AtomicBool>,
 }
 
 impl Engine {
@@ -268,13 +293,19 @@ impl Engine {
         rt::prewarm(&mut initial, cfg.audio.buffer as usize, cfg.audio.rate);
         let meters = Arc::new(Meters { limiter: cfg.limiter_meter.clone(), ..Default::default() });
         let bass_cut = cut::BassCut::new();
-        let (cb, handle, tap) = callback(&cfg, initial, meters.clone(), &bass_cut)?;
+        let rescued = Arc::new(AtomicBool::new(false));
+        let (cb, handle, tap) = callback(&cfg, initial, meters.clone(), &bass_cut, &rescued)?;
         let check = Router::new(&cfg.routing, cfg.max_block)?; // validé une fois la carte ouverte
         let description = check.describe();
         let stream = audio_io::start_with(&cfg.audio, cb, cfg.quiet)?;
         check.validate(stream.n_in(), stream.n_out())?;
-        let sender = ChainSender { handle, block: stream.buffer_size() as usize, rate: stream.sample_rate() };
-        Ok(Engine { stream, sender: Some(sender), meters, description, tap, bass_cut })
+        let sender = ChainSender {
+            handle,
+            block: stream.buffer_size() as usize,
+            rate: stream.sample_rate(),
+            rescued: rescued.clone(),
+        };
+        Ok(Engine { stream, sender: Some(sender), meters, description, tap, bass_cut, rescued })
     }
 
     /// Change de chaîne par fondu ; rend la chaîne si une autre attend encore d'être prise (ou
@@ -330,6 +361,12 @@ impl Engine {
 
     pub fn xruns(&self) -> u64 {
         self.stream.stats().xruns()
+    }
+
+    /// **Le son de secours joue** : la chaîne est trop lourde pour la machine, la basse passe en
+    /// direct jusqu'à ce qu'une autre chaîne soit installée.
+    pub fn rescued(&self) -> bool {
+        self.rescued.load(Ordering::Relaxed)
     }
 
     /// La carte ne joue pas, débranchée ou bloquée : la session continue sur du silence — changer de chaîne marche
@@ -393,6 +430,7 @@ mod tests {
             limiter_meter: Arc::default(),
             input_tap: None,
             metronome: None,
+            direct: Default::default(),
         }
     }
 
@@ -420,9 +458,14 @@ mod tests {
             })
             .collect();
         let mut bare = spec().build(48000, cfg.max_block).unwrap();
-        let (mut cb, _handle, _) =
-            callback(&cfg, spec().build(48000, cfg.max_block).unwrap(), Arc::default(), &cut::BassCut::new())
-                .unwrap();
+        let (mut cb, _handle, _) = callback(
+            &cfg,
+            spec().build(48000, cfg.max_block).unwrap(),
+            Arc::default(),
+            &cut::BassCut::new(),
+            &Arc::default(),
+        )
+        .unwrap();
         for block in input.chunks(64) {
             let mut want = block.to_vec();
             bare.process(&mut want);
@@ -440,8 +483,14 @@ mod tests {
         let mut cfg = config();
         cfg.input_tap = Some(64); // plus petit que le bloc : perte comptée, sans allocation
         let flag = cut::BassCut::new();
-        let (mut cb, _handle, tap) =
-            callback(&cfg, spec().build(48000, cfg.max_block).unwrap(), Arc::default(), &flag).unwrap();
+        let (mut cb, _handle, tap) = callback(
+            &cfg,
+            spec().build(48000, cfg.max_block).unwrap(),
+            Arc::default(),
+            &flag,
+            &Arc::default(),
+        )
+        .unwrap();
         let ins = vec![vec![0.1f32; 256]; 2];
         let mut outs = vec![vec![0.0f32; 256]; 2];
         assert_no_alloc::assert_no_alloc(|| {
@@ -457,6 +506,82 @@ mod tests {
         assert_eq!(tap.unwrap().lost.load(Ordering::Relaxed), 256 * 11);
     }
 
+    /// Un étage qui occupe le processeur `ms` par bloc : une chaîne trop lourde.
+    struct Burn(f32);
+    impl dsp::Stage for Burn {
+        fn process(&mut self, buf: &mut [f32]) {
+            let t = Instant::now();
+            while t.elapsed().as_secs_f32() * 1e3 < self.0 {
+                std::hint::spin_loop();
+            }
+            buf.fill(0.5);
+        }
+        fn reset(&mut self) {}
+        fn name(&self) -> &str {
+            "lent"
+        }
+    }
+
+    fn burn() -> dsp::Chain {
+        let mut c = dsp::Chain::new();
+        c.push(Burn(2.0)); // pour une période de 1,33 ms
+        c
+    }
+
+    /// **Un son trop lourd passe en basse directe**, avec le volume et le limiteur de la session et
+    /// sans rien allouer ; la basse coupée le reste ; un son léger rejoue, et le même son
+    /// redemandé retente puis retombe.
+    #[test]
+    fn a_chain_too_heavy_gives_way_to_the_direct_bass() {
+        let mut cfg = config();
+        cfg.direct = dsp::block::ChainSpec {
+            volume: dsp::chain::Volume::Db(-6.0),
+            limiter: Some(Default::default()),
+            ..Default::default()
+        };
+        let (flag, rescued) = (cut::BassCut::new(), Arc::new(AtomicBool::new(false)));
+        let (mut cb, mut h, _) = callback(&cfg, burn(), Arc::default(), &flag, &rescued).unwrap();
+        let on = || rescued.load(Ordering::Relaxed);
+        let ins = vec![vec![0.2f32; 64]; 2];
+        let mut outs = vec![vec![0.0f32; 64]; 2];
+        let mut run = |cb: &mut Callback, blocks: usize| {
+            let mut go = || {
+                for _ in 0..blocks {
+                    cb.process(&mut VecIo { ins: &ins, outs: &mut outs, frames: 64 });
+                }
+            };
+            #[cfg(debug_assertions)]
+            assert_no_alloc::assert_no_alloc(&mut go);
+            #[cfg(not(debug_assertions))]
+            go();
+            outs[0][63]
+        };
+        let direct = 0.2 * dsp::db_to_gain(-6.0);
+
+        run(&mut cb, 150);
+        assert!(!on(), "0,3 s : pas encore");
+        let out = run(&mut cb, 200);
+        assert!(on() && (out - direct).abs() < 1e-6, "la basse en direct : {out}");
+        flag.set(true);
+        assert_eq!(run(&mut cb, 40), 0.0, "coupée, elle le reste");
+        flag.set(false);
+        run(&mut cb, 40);
+
+        let mut light = dsp::Chain::new();
+        light.push(dsp::gain::Gain::db(-12.0, "g"));
+        assert!(h.send(light).is_ok());
+        let out = run(&mut cb, 100);
+        assert!(!on() && (out - 0.2 * dsp::db_to_gain(-12.0)).abs() < 1e-6, "le son léger : {out}");
+
+        for _ in 0..2 {
+            assert!(h.send(burn()).is_ok());
+            run(&mut cb, 100);
+            assert!(!on(), "il retente");
+            let out = run(&mut cb, 400);
+            assert!(on() && (out - direct).abs() < 1e-6, "et retombe : {out}");
+        }
+    }
+
     /// Le tap rend l'entrée basse brute, bloc par bloc.
     #[test]
     fn input_tap_copies_bass_input() {
@@ -464,7 +589,7 @@ mod tests {
         cfg.routing.bass_in = 2;
         cfg.input_tap = Some(1000);
         let (mut cb, _h, tap) =
-            callback(&cfg, dsp::Chain::new(), Arc::default(), &cut::BassCut::new()).unwrap();
+            callback(&cfg, dsp::Chain::new(), Arc::default(), &cut::BassCut::new(), &Arc::default()).unwrap();
         let mut rx = tap.unwrap().rx.unwrap();
         let ins = vec![vec![0.1f32; 64], (0..64).map(|i| i as f32 / 64.0).collect()];
         let mut outs = vec![vec![0.0f32; 64]; 2];
@@ -494,8 +619,14 @@ mod tests {
             ..Default::default()
         };
         let flag = cut::BassCut::new();
-        let (mut cb, _h, _) =
-            callback(&cfg, reverb.build(48000, cfg.max_block).unwrap(), Arc::default(), &flag).unwrap();
+        let (mut cb, _h, _) = callback(
+            &cfg,
+            reverb.build(48000, cfg.max_block).unwrap(),
+            Arc::default(),
+            &flag,
+            &Arc::default(),
+        )
+        .unwrap();
         let block = 64;
         let mut outs_all: Vec<Vec<f32>> = vec![Vec::new(); 3];
         let run = |cb: &mut Callback, outs_all: &mut Vec<Vec<f32>>, blocks: usize, offset: usize| {
@@ -547,7 +678,8 @@ mod tests {
     fn a_chain_swapped_while_cut_stays_silent() {
         let cfg = config();
         let flag = cut::BassCut::new();
-        let (mut cb, mut h, _) = callback(&cfg, dsp::Chain::new(), Arc::default(), &flag).unwrap();
+        let (mut cb, mut h, _) =
+            callback(&cfg, dsp::Chain::new(), Arc::default(), &flag, &Arc::default()).unwrap();
         flag.set(true);
         let ins = vec![vec![0.3f32; 64]; 2];
         for i in 0..100 {

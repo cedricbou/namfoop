@@ -170,6 +170,23 @@ impl SwapChain {
         }
     }
 
+    /// **Passe à la chaîne qui attend sans faire tourner celle d'avant**, pour l'appelant qui n'écoute
+    /// plus celle-ci (trop lourde, `engine::rescue`) : ni fondu ni queue, et c'est lui qui fait
+    /// entrer le nouveau son en douceur. Faux si aucune n'attend, ou pendant un fondu. Temps réel.
+    pub fn skip_to_next(&mut self) -> bool {
+        if self.incoming.is_some() {
+            return false;
+        }
+        let Ok(next) = self.rx_new.pop() else { return false };
+        // dans l'ordre où elles ont été envoyées : la banque y retrouve la place de chacune
+        if let Some(tail) = self.tail.take() {
+            self.retire(tail);
+        }
+        let old = std::mem::replace(&mut self.current, next);
+        self.retire(old);
+        true
+    }
+
     fn process_chunk(&mut self, buf: &mut [f32]) {
         if self.incoming.is_none() {
             if let Ok(c) = self.rx_new.pop() {
@@ -295,6 +312,21 @@ mod tests {
         let mut c = Chain::new();
         c.push(Gain::db(db, "g"));
         c
+    }
+
+    /// Passer à la suivante sans fondu : la nouvelle joue seule dès le premier échantillon, et
+    /// l'ancienne est rendue au contrôle.
+    #[test]
+    fn skipping_to_the_next_chain_never_runs_the_old_one() {
+        let (mut s, mut h) = swap_pair(gain_chain(0.0), 48000, 64, 20.0, 500.0);
+        assert!(!s.skip_to_next(), "aucune chaîne n'attend");
+        assert!(h.send(gain_chain(-20.0)).is_ok());
+        assert!(s.skip_to_next());
+        assert!(!s.fading() && !s.tailing());
+        let mut buf = vec![1.0f32; 64];
+        s.process(&mut buf);
+        assert!(buf.iter().all(|x| (x - 0.1).abs() < 1e-6), "{buf:?}");
+        assert!(h.idle() && h.reclaim().is_some() && h.reclaim().is_none());
     }
 
     /// Une chaîne qui **sonne après son entrée** : un écho unique, `ms` plus tard, à plein niveau.

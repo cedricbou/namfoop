@@ -102,13 +102,19 @@ valeurs par défaut, cas `None`, garanties temps réel) : c'est là qu'on lit l'
   **avant** la coupure, l'accordeur en a besoin. Le plafond fixe plutôt que `Stage::tail_ms` :
   `SwapChain` ne publie pas la queue de ses chaînes, et une réverbe tronquée à 2 s est le
   comportement déjà retenu pour un changement de son.
+- `rescue.rs` : **le son de secours**. Une chaîne trop lourde pour la machine cède la place à la voie
+  directe (`EngineConfig::direct` : volume, master, limiteur), dans le fil audio, et seule une chaîne
+  **nouvelle** réarme. `Engine::rescued()` le publie ; `Bank::switch` le lit, pour qu'une place
+  redemandée soit rebâtie au lieu de passer pour déjà entendue. Les périodes où deux chaînes tournent ne
+  comptent pas : `SwapChain::cut_tail` abrège d'abord la queue. En sortie, `SwapChain::skip_to_next`
+  évite de refaire tourner la chaîne trop lourde pendant un fondu.
 - `meters.rs` (`Meters`, `fetch_max`, `take`), `error.rs` (erreurs `thiserror` dont les messages
   sont vus par l'utilisateur : ne pas les changer à la légère).
 
 **Règles temps réel** (`crates/dsp/CLAUDE.md`) : `Callback::process` et `Router::process` n'allouent
 pas, ne verrouillent pas, ne loguent pas et ne paniquent pas ; un canal hors limites est ignoré
 dans le callback ET refusé dans `start`. Tests : `callback_does_not_allocate` (tap et basse coupée
-compris), `process_does_not_allocate`.
+compris), `a_chain_too_heavy_gives_way_to_the_direct_bass`, `process_does_not_allocate`.
 
 ## Tester
 

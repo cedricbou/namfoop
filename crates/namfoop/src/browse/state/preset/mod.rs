@@ -120,8 +120,8 @@ impl State {
             None if down => 0,
             None => n - 1,
         };
-        if n == 1 && self.preset_index() == Some(next) {
-            // un seul preset : son nom s'allume, rien ne change
+        if n == 1 && self.preset_index() == Some(next) && !self.rescued() {
+            // un seul preset : son nom s'allume, rien ne change ; en secours, on le retente
             self.message.flash(Tone::Bump, self.here(Target::Preset), self.now);
             return Action::None;
         }
@@ -137,7 +137,7 @@ impl State {
             return Action::None;
         }
         let next = super::lists::page_target(self.preset_index(), n, down);
-        if self.preset_index() == Some(next) {
+        if self.preset_index() == Some(next) && !self.rescued() {
             self.message.flash(Tone::Bump, self.here(Target::Preset), self.now);
             return Action::None;
         }
@@ -670,6 +670,8 @@ impl State {
             Pending::Preset(i) => self.load_preset(i),
             Pending::New => self.new_chain(),
         };
+        // en secours, le même son redemandé se retente
+        self.sound_chosen();
         // le son rendu a son bandeau : rien à en dire
         self.sound_changed();
         action

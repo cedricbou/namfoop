@@ -258,7 +258,8 @@ Deux chaînes tournent pendant la queue, donc **×2,1 par bloc** mesuré (`cargo
 | n'importe laquelle, `--no-trails` | 23 ms |
 
 `SwapChain::cut_tail` l'abrège en 64 échantillons, par une rampe : le moteur l'appelle quand la
-machine ne suit pas deux chaînes.
+machine ne suit pas deux chaînes. `SwapChain::skip_to_next` passe à la chaîne en attente sans fondu ni
+queue, pour le son de secours du moteur, qui n'écoute plus la chaîne en place.
 
 Le fondu porte sur l'**entrée** des deux chaînes : c'est ce qui permet à la chaîne quittée de
 continuer à sonner. Le pire cas n'est pas la non-linéarité du modèle mais la **corrélation** — deux

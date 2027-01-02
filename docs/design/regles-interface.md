@@ -213,6 +213,7 @@ nombre qui permet de régler. Ce qui change, c'est sa forme quand elle sort du n
 |---|---|---|
 | niveaux d'entrée et de sortie | barre verte, valeur en dB | saturation : barre et valeur rouges, sans autre marque |
 | carte son | les niveaux | `CARTE DÉBRANCHÉE` en aplat rouge, à la place des niveaux, jusqu'à son retour ; `CARTE BLOQUÉE` de même quand elle est branchée mais ne joue plus rien ; ne cède jamais |
+| son trop lourd pour la machine | rien | `SON DE SECOURS` en aplat rouge, devant les niveaux, tant que la basse passe en direct ; ne cède jamais. La ligne du bas dit quoi faire, tant que ça dure aussi, et laisse sa place aux autres messages |
 | limiteur | `limiteur 0 dB`, nom en gris | `LIMITEUR −2,3 dB` en aplat rouge |
 | charge | `charge 15 %`, nom en gris | `CHARGE 86 %` en aplat ambre |
 | craquements | `craquements 0`, nom en gris | `CRAQUEMENTS 3` en aplat rouge |
@@ -282,6 +283,8 @@ Ce que la scène dit. « — » : aucun texte.
 | son dont le preset manque | `! SVT clair introuvable` | attention | le son |
 | morceau sans aucun son jouable | `! Néon sans son jouable` | attention | le morceau |
 | son qui ne se charge pas | `✕ SVT clair non chargé · Muff fuzz gardé` | erreur | le son |
+| son trop lourd : la basse passe en direct | `✕ Trop lourd · basse en direct · change de son` | erreur, tant que ça dure | la ligne du bas |
+| un son installé après le secours | — | silence | — : l'aplat `SON DE SECOURS` s'éteint |
 | touche qui n'existe pas sur scène | — | sans effet | le bandeau `SCÈNE` |
 | retour au jeu | — | silence | — |
 | retour au jeu, rien d'ouvert ni de visé | — | sans effet | le curseur |

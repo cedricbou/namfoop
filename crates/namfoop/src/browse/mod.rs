@@ -284,6 +284,15 @@ pub fn run(
         // pendant l'accordage (une seconde de marge)
         input_tap: Some(cfg.rate as usize),
         metronome: Some(metronome),
+        // le son de secours : la basse au volume du preset, sous le même limiteur que les sons
+        direct: dsp::block::ChainSpec {
+            volume: volume.clone().into(),
+            limiter: conf
+                .config
+                .limiter
+                .then(|| dsp::chain::LimiterSpec { meter: Some(limiter.clone()), ..Default::default() }),
+            ..Default::default()
+        },
     };
     let start_engine = || Engine::start(setup.clone(), dsp::Chain::new()).map_err(anyhow::Error::from);
     // après une relance, la carte jouait à l'instant : si elle ne s'ouvre pas, on l'attend
@@ -523,6 +532,12 @@ pub fn run(
         loop {
             // avant tout geste : sans carte, changer d'instrument est refusé
             st.set_card_gone(engine.card_gone());
+            // et pendant le son de secours, redemander le même son le retente
+            let rescued = engine.rescued();
+            if rescued != st.rescued() {
+                trace(if rescued { "secours=basse en direct" } else { "secours=fini" });
+            }
+            st.set_rescued(rescued);
             // l'entrée MIDI, vidée **à chaque tour** et hors du fil audio (ADR 0011) : la file
             // se vide même quand l'action du tour est déjà prise, sinon un top d'horloge
             // attendrait. L'action qu'un message demande, elle, patiente dans `midi_pending`
@@ -725,6 +740,7 @@ pub fn run(
             }
             status.limiter = limited.update(m.limiter_db, now_ms, 0.85);
             status.xruns = engine.xruns();
+            status.rescued = st.rescued();
             let loss = engine.card_loss();
             if loss != card_loss {
                 card_loss = loss;

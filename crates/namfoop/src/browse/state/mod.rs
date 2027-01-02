@@ -322,6 +322,8 @@ pub struct State {
     clock_seq: u64,
     /// Mes instruments, l'instrument joué et le geste qui attend sa confirmation (§ 8).
     pub instrument: midi::instrument::Instruments,
+    /// Le son de secours joue à la place d'un son trop lourd (`rescue.rs`).
+    rescue: rescue::Rescue,
     /// Le pédalier à quatre switchs : ce qui est enfoncé, et s'il a parlé (ADR 0014).
     pub pedal: pedal::Pedal,
     /// Le morceau **visé au pied** (`docs/design/pilotage-au-pied.md` § 5) : il clignote, rien ne
@@ -395,6 +397,7 @@ impl State {
             tempo: engine::tempo::Arbiter::new(),
             clock_seq: 0,
             instrument: Default::default(),
+            rescue: Default::default(),
             pedal: Default::default(),
             aim: None,
             tools: None,
@@ -459,6 +462,7 @@ impl State {
     /// Applique la sélection courante (modèle ou IR sous le curseur) et demande l'écoute.
     fn select_current(&mut self) -> Action {
         self.apply_cursor();
+        self.sound_chosen();
         self.play()
     }
 
@@ -736,6 +740,8 @@ pub mod preset;
 /// Les questions de `browse`, sous la forme unique de `crate::question`.
 pub mod question;
 mod quit;
+/// Le son de secours : la basse en direct quand le son est trop lourd.
+pub mod rescue;
 pub mod send;
 pub mod set;
 pub mod space;

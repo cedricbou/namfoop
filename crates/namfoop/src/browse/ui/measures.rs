@@ -208,6 +208,11 @@ fn levels(st: &Status, view: &View, shape: Levels, bar: usize) -> Vec<Span<'stat
         }
         return spans;
     }
+    // le son joué est trop lourd : l'aplat passe devant les niveaux, et ne cède jamais
+    if st.rescued {
+        spans.push(Span::raw(" "));
+        spans.push(Span::styled(" SON DE SECOURS ", theme::out_of_normal(theme::error())));
+    }
     if shape == Levels::Nothing {
         return spans;
     }

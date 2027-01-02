@@ -32,6 +32,8 @@ pub mod synoptic;
 mod tuner;
 mod windows;
 
+use crate::browse::state::rescue::Says::TooHeavy;
+use crate::notice::Tone;
 use editor::*;
 use header::instrument_badge;
 use spectrum::render_spectrum;
@@ -57,6 +59,8 @@ pub struct Status {
     pub card_gone: bool,
     /// Elle est bloquée, et non débranchée : ne se lit qu'avec `card_gone`.
     pub card_blocked: bool,
+    /// Le son joué est trop lourd pour la machine : la basse passe en direct.
+    pub rescued: bool,
     pub loading: bool,
     /// Où en est le préchargement de la banque de presets (places prêtes, places en tout) :
     /// affiché tant qu'il reste des places à bâtir.
@@ -668,6 +672,10 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                 .chain([
                     meters,
                     match (s.message.text(), instrument_in_head) {
+                        // le son de secours se dit tant qu'il dure, sous tout autre message
+                        (None, _) if s.rescued() => {
+                            crate::notice::ui::lasting(&s.message, s.now(), Tone::Error, &TooHeavy)
+                        }
                         (None, false) if st.instrument.is_some() => Line::from(vec![
                             Span::raw(" "),
                             instrument_badge(st).unwrap_or_default(),

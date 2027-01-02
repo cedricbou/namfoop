@@ -52,6 +52,14 @@ pub fn line(n: &Notice, now: u64) -> Option<Line<'static>> {
     }))
 }
 
+/// **La ligne d'un état qui dure**, quand aucun message n'occupe la ligne du bas : la même forme
+/// que [`line()`], sans durée. C'est l'écran qui sait quand l'état finit.
+pub fn lasting(n: &Notice, now: u64, tone: Tone, message: &dyn super::Message) -> Line<'static> {
+    let rest = theme::toned(color(tone));
+    let text = super::line_text(tone, message);
+    Line::from(Span::styled(format!(" {text} "), style(n, now, &[Target::Line], rest)))
+}
+
 /// **Le tour de l'écran**, la cible d'une erreur qui n'a rien à désigner : ses cellules passent en
 /// aplat le temps de l'éclat, ce qui s'y lit reste lisible. À dessiner après tout le reste.
 pub fn frame(n: &Notice, now: u64, f: &mut Frame) {
