@@ -8,7 +8,8 @@ section prend le numéro de version.
 
 ### Ajouté (#602)
 - **Un son trop lourd pour la machine passe tout seul en basse directe**, au lieu de craquer sans
-  fin : après une demi-seconde environ, la basse sort sans ampli ni effet, au volume du preset et sous
+  fin : après une demi-seconde environ, ou trois secondes de craquements sans répit quand le son passe
+  de justesse, la basse sort sans ampli ni effet, au volume du preset et sous
   le limiteur. L'écran affiche `SON DE SECOURS` en aplat rouge et dit de changer de son. namfoop ne
   réessaie pas tout seul : un son plus léger joue normalement, et le même son redemandé retente.
   Dans `run`, qui ne joue qu'un son, la basse reste en direct jusqu'à la fin.

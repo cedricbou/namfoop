@@ -22,11 +22,11 @@ pub use meters::{Meters, MetersSnapshot};
 pub use router::{OutputRoute, Routing, Source};
 
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 pub use audio_io::CardLoss;
-use audio_io::{Io, Processor, Stream};
+use audio_io::{Io, Processor, Stats, Stream};
 use dsp::swap::{SwapChain, SwapHandle};
 use meters::fetch_max;
 use router::Router;
@@ -88,6 +88,8 @@ struct Callback {
     meters: Arc<Meters>,
     frame_secs: f32,
     tap: Option<Tap>,
+    /// Le compteur de craquements de la carte, connu une fois qu'elle est ouverte.
+    stats: Arc<OnceLock<Arc<Stats>>>,
     /// Flush-to-zero déjà activé dans le thread du backend.
     ftz: bool,
 }
@@ -133,7 +135,8 @@ impl Callback {
         fetch_max(&m.load, load);
         m.load_hist.record(load);
         // trop lourde : la queue de l'ancien son s'abrège, puis la basse passe en direct
-        self.rescue.observe(&mut self.swap, load, period);
+        let xruns = self.stats.get().map_or(0, |s| s.xruns());
+        self.rescue.observe(&mut self.swap, load, period, xruns);
     }
 }
 
@@ -183,6 +186,7 @@ fn callback(
         meters,
         frame_secs: 1.0 / cfg.audio.rate as f32,
         tap,
+        stats: Arc::default(),
         ftz: false,
     };
     Ok((cb, handle, tap_rx))
@@ -271,10 +275,12 @@ impl Engine {
         let bass_cut = cut::BassCut::new();
         let rescued = Arc::new(AtomicBool::new(false));
         let (cb, handle, tap) = callback(&cfg, initial, meters.clone(), &bass_cut, &rescued)?;
+        let stats = cb.stats.clone();
         let check = Router::new(&cfg.routing, cfg.max_block)?; // validé une fois la carte ouverte
         let description = check.describe();
         let stream = audio_io::start_with(&cfg.audio, cb, cfg.quiet)?;
         check.validate(stream.n_in(), stream.n_out())?;
+        let _ = stats.set(stream.stats().clone());
         let sender = ChainSender {
             handle,
             block: stream.buffer_size() as usize,
@@ -549,6 +555,35 @@ mod tests {
             let out = run(&mut cb, 400);
             assert!(on() && (out - direct).abs() < 1e-6, "et retombe : {out}");
         }
+    }
+
+    /// Un étage qui tient dans la période, sauf une fois sur vingt.
+    struct Uneven(u32);
+    impl dsp::Stage for Uneven {
+        fn process(&mut self, buf: &mut [f32]) {
+            self.0 += 1;
+            Burn(if self.0.is_multiple_of(20) { 5.0 } else { 1.0 }).process(buf);
+        }
+        fn reset(&mut self) {}
+        fn name(&self) -> &str {
+            "irrégulier"
+        }
+    }
+
+    /// Les craquements comptés par la carte arrivent jusqu'au son de secours : ici, trop peu de
+    /// périodes sont trop longues pour que la charge suffise à le déclencher.
+    #[test]
+    fn a_session_that_keeps_crackling_gives_way() {
+        let mut chain = dsp::Chain::new();
+        chain.push(Uneven(0));
+        let mut cfg = config();
+        cfg.audio.buffer = 64; // 1,33 ms
+        let engine = Engine::start(cfg, chain).unwrap();
+        let t = Instant::now();
+        while !engine.rescued() && t.elapsed().as_secs() < 10 {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert!(engine.rescued(), "{} craquements, et la chaîne joue encore", engine.xruns());
     }
 
     /// Le tap rend l'entrée basse brute, bloc par bloc.

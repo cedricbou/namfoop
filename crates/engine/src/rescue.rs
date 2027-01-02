@@ -6,6 +6,9 @@
 //!   continu ; la moyenne écarte une chaîne irrégulière (une période lourde sur deux) que la file de
 //!   sortie absorbe. Un gel du système n'allonge qu'une période. Les périodes où deux chaînes tournent
 //!   (fondu, queue de preset) ne comptent pas contre la nouvelle.
+//!   Une chaîne irrégulière peut craquer sans fin sous cette moyenne : [`Crackles`] compte alors les
+//!   craquements eux-mêmes, et ne retient que ceux d'une chaîne lourde, sans répit pendant
+//!   [`CRACKLING_SECS`] secondes.
 //!   Une période qui traîne avec une queue, elle, l'abrège bien avant ([`Overload`]) : le nouveau son
 //!   passe avant la fin de l'ancien.
 //! - **Agir** ([`Rescue::process`]), dans le fil audio et sans attendre le contrôle : un fondu de
@@ -67,6 +70,16 @@ struct Slice {
     load: f32,
 }
 
+impl Slice {
+    /// Compte une période : une trop longue dure ce qu'elle a pris, pas ce qu'elle joue.
+    fn add(&mut self, load: f32, secs: f32) {
+        self.secs += secs * load.max(1.0);
+        self.periods += 1;
+        self.long += (load > 1.0) as u32;
+        self.load += load.min(LOAD_CAP);
+    }
+}
+
 /// La charge de la dernière demi-seconde.
 #[derive(Default)]
 struct Watch {
@@ -80,10 +93,7 @@ impl Watch {
     /// fenêtre, pleine, dit la chaîne trop lourde.
     fn push(&mut self, load: f32, secs: f32) -> bool {
         let s = &mut self.slices[self.at];
-        s.secs += secs * load.max(1.0);
-        s.periods += 1;
-        s.long += (load > 1.0) as u32;
-        s.load += load.min(LOAD_CAP);
+        s.add(load, secs);
         if s.secs < WINDOW_SECS / SLICES as f32 {
             return false;
         }
@@ -106,10 +116,45 @@ impl Watch {
     }
 }
 
+/// Craquements par seconde à partir desquels une seconde est mauvaise. Un son qui en fait moins se
+/// joue encore : mieux vaut l'entendre craquer que le perdre.
+const CRACKLES_PER_SEC: u64 = 3;
+/// Secondes mauvaises d'affilée avant de céder : une rafale du système ou de la carte est passée.
+const CRACKLING_SECS: u32 = 3;
+/// Charge moyenne en dessous de laquelle la chaîne n'est pas la cause des craquements.
+const CRACKLING_LOAD: f32 = 0.7;
+
+/// Distingue une chaîne lourde qui craque sans répit d'une perturbation passagère.
+#[derive(Default)]
+struct Crackles {
+    second: Slice,
+    count: u64,
+    run: u32,
+}
+
+impl Crackles {
+    /// Compte une période et les craquements survenus depuis la précédente. Vrai quand la chaîne est
+    /// à remplacer.
+    fn push(&mut self, load: f32, secs: f32, crackles: u64) -> bool {
+        self.second.add(load, secs);
+        self.count += crackles;
+        if self.second.secs < 1.0 {
+            return false;
+        }
+        let heavy = self.second.load >= CRACKLING_LOAD * self.second.periods as f32;
+        self.run = if heavy && self.count >= CRACKLES_PER_SEC { self.run + 1 } else { 0 };
+        (self.second, self.count) = (Slice::default(), 0);
+        self.run >= CRACKLING_SECS
+    }
+}
+
 /// La chaîne échangeable, doublée de la voie directe.
 pub(crate) struct Rescue {
     overload: Overload,
     watch: Watch,
+    crackles: Crackles,
+    /// Le compteur de craquements de la carte à la période précédente.
+    xruns: u64,
     /// Deux chaînes ont tourné pendant cette période (fondu, queue).
     two: bool,
     /// Volume, master et limiteur de la session, sans aucun bloc.
@@ -132,6 +177,8 @@ impl Rescue {
         Self {
             overload: Overload::default(),
             watch: Watch::default(),
+            crackles: Crackles::default(),
+            xruns: 0,
             two: false,
             direct,
             dry: vec![0.0; max_block.max(1)],
@@ -185,23 +232,34 @@ impl Rescue {
         self.two |= before || two(swap);
     }
 
-    /// Après chaque période : sa charge et sa durée (s). Temps réel.
-    pub(crate) fn observe(&mut self, swap: &mut SwapChain, load: f32, secs: f32) {
+    /// Après chaque période : sa charge, sa durée (s) et le compteur de craquements de la carte.
+    /// Temps réel.
+    pub(crate) fn observe(&mut self, swap: &mut SwapChain, load: f32, secs: f32, xruns: u64) {
+        let crackles = xruns.saturating_sub(self.xruns);
+        self.xruns = xruns;
         if self.overload.update(load) {
             swap.cut_tail();
         }
         if std::mem::take(&mut self.two) {
-            self.watch = Watch::default();
-        } else if !self.on && self.watch.push(load, secs) {
-            // la voie directe repart du volume du moment
-            self.direct.reset();
-            self.set(true);
+            self.forget();
+        } else if !self.on {
+            let (over, crackling) = (self.watch.push(load, secs), self.crackles.push(load, secs, crackles));
+            if over || crackling {
+                // la voie directe repart du volume du moment
+                self.direct.reset();
+                self.set(true);
+            }
         }
+    }
+
+    fn forget(&mut self) {
+        self.watch = Watch::default();
+        self.crackles = Crackles::default();
     }
 
     fn set(&mut self, on: bool) {
         self.on = on;
-        self.watch = Watch::default();
+        self.forget();
         self.flag.store(on, Ordering::Relaxed);
     }
 }
@@ -247,6 +305,59 @@ mod tests {
         assert_eq!(triggers(|i| if i % 2 == 0 { 1.1 } else { 0.5 }), None, "la file absorbe");
     }
 
+    /// Au bout de combien de secondes ces craquements, comptés seconde par seconde, font céder une
+    /// chaîne de cette charge.
+    fn gives_way(load: f32, per_sec: &[u64]) -> Option<usize> {
+        let mut c = Crackles::default();
+        for (s, n) in per_sec.iter().enumerate() {
+            for i in 0..(1.0 / PERIOD) as usize + 1 {
+                if c.push(load, PERIOD, if i == 9 { *n } else { 0 }) {
+                    return Some(s + 1);
+                }
+            }
+        }
+        None
+    }
+
+    /// Relevés d'un Core i3 à 64 × 3 : trois modèles à 80 % de charge craquent sans fin, sans jamais
+    /// atteindre la charge moyenne qui fait céder en une demi-seconde.
+    #[test]
+    fn a_heavy_chain_that_keeps_crackling_gives_way() {
+        assert_eq!(gives_way(0.8, &[4, 0, 1, 5, 6, 13, 19, 6, 1]), Some(6));
+        assert_eq!(triggers(|i| if i % 5 == 0 { 1.1 } else { 0.8 }), None);
+    }
+
+    #[test]
+    fn passing_crackles_do_not_give_way() {
+        let usual = [2, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 3, 0, 2, 2, 2, 2];
+        assert_eq!(gives_way(0.8, &usual), None, "des craquements dispersés");
+        assert_eq!(gives_way(0.8, &[0, 40, 12, 0, 0, 30, 9, 0]), None, "des rafales de deux secondes");
+        assert_eq!(gives_way(0.64, &[30; 20]), None, "la chaîne n'est pas en cause");
+    }
+
+    /// Le compteur de la carte n'est pas remis à zéro : changer de son repart de sa valeur, et ce qui
+    /// a craqué à deux chaînes ne compte pas.
+    #[test]
+    fn only_the_crackles_of_this_sound_count() {
+        let (mut r, mut swap, _handle) = rescue();
+        let mut xruns = 0;
+        let mut go = |r: &mut Rescue, seconds: f32, two: bool, every: usize| {
+            for i in 0..(seconds / PERIOD) as usize {
+                xruns += (i % every == 0) as u64;
+                r.two = two;
+                r.observe(&mut swap, 0.8, PERIOD, xruns);
+            }
+        };
+        go(&mut r, 2.5, false, 50);
+        go(&mut r, 0.5, true, 50);
+        go(&mut r, 2.5, false, 50);
+        go(&mut r, 0.1, true, 50);
+        go(&mut r, 5.0, false, 100_000);
+        assert!(!r.on);
+        go(&mut r, 3.1, false, 50);
+        assert!(r.on);
+    }
+
     /// Un gel isolé, ou une charge lourde qui tient dans la période, n'est pas un dépassement.
     #[test]
     fn only_consecutive_long_periods_are_an_overload() {
@@ -270,7 +381,7 @@ mod tests {
     fn overload(r: &mut Rescue, swap: &mut SwapChain, seconds: f32, two: bool) {
         for _ in 0..(seconds / (1.5 * PERIOD)) as usize {
             r.two = two;
-            r.observe(swap, 1.5, PERIOD);
+            r.observe(swap, 1.5, PERIOD, 0);
         }
     }
 

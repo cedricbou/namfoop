@@ -3800,11 +3800,14 @@ viennent en dernier : [Buffer et périodes](#buffer-et-périodes--latence-ou-cra
 
 **`SON DE SECOURS` s'affiche.** Le son demande plus de calcul que ta machine n'en a. Plutôt que de
 craquer sans fin, namfoop passe ta basse en direct au bout d'une demi-seconde environ : sans ampli ni
-effet, au volume du preset et sous le limiteur. Elle y reste jusqu'à ce que tu choisisses un autre son,
+effet, au volume du preset et sous le limiteur. Un son qui passe de justesse mais craque sans répit cède
+aussi, après trois secondes à trois craquements ou plus chacune. La basse reste en direct jusqu'à ce que
+tu choisisses un autre son,
 au clavier ou au pied ; redemander le même le retente. En niveau « match », le volume est proche de
 celui du son ; avec `raw` ou `normalize`, il peut en être loin, parce que rien n'y aligne les sons sur
 ta basse. Pour rejouer ce son, allège-le (moins de modèles en parallèle) ou augmente `--buffer`. Quelques
-craquements isolés, un blocage du système ou un changement de son ne déclenchent pas le secours. `run`, qui ne joue qu'un son,
+craquements isolés, une courte rafale, un blocage du système ou un changement de son ne déclenchent pas
+le secours. `run`, qui ne joue qu'un son,
 reste en direct jusqu'à ce que tu le relances.
 
 **La carte son se débranche pendant que tu joues.** Rebranche-la : namfoop la rouvre et le son

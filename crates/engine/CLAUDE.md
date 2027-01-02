@@ -106,7 +106,10 @@ valeurs par défaut, cas `None`, garanties temps réel) : c'est là qu'on lit l'
   directe (`EngineConfig::direct` : volume, master, limiteur), dans le fil audio, et seule une chaîne
   **nouvelle** réarme. `Engine::rescued()` le publie ; `Bank::switch` le lit, pour qu'une place
   redemandée soit rebâtie au lieu de passer pour déjà entendue. `observe` y lit la charge de chaque
-  période, pour abréger une queue (`Overload`) comme pour passer en secours (`Watch`). Les périodes où deux chaînes tournent ne
+  période, pour abréger une queue (`Overload`) comme pour passer en secours : `Watch` sur la charge,
+  `Crackles` sur les craquements d'une chaîne lourde qui reste sous cette charge. Relevé sur un Core i3
+  à 64 × 3 : trois modèles, 80 % de médiane, 1 000 craquements en deux minutes ; les sons à deux modèles
+  prennent 64 % et n'en font pas plus de 8 en trois secondes. Les périodes où deux chaînes tournent ne
   comptent pas : `SwapChain::cut_tail` abrège d'abord la queue. En sortie, `SwapChain::skip_to_next`
   évite de refaire tourner la chaîne trop lourde pendant un fondu.
 - `meters.rs` (`Meters`, `fetch_max`, `take`), `error.rs` (erreurs `thiserror` dont les messages
