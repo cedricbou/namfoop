@@ -154,7 +154,9 @@ impl Bank {
     /// Installe la chaîne de la place `i` : rien à charger, rien à préchauffer.
     pub fn switch(&mut self, i: usize) -> Switch {
         self.collect();
-        if self.playing == Some(i) && matches!(self.slots.get(i), Some(Slot::Out { .. })) {
+        // en secours, sa chaîne est en place mais ne joue pas : redemandée, elle est à rebâtir
+        let heard = self.playing == Some(i) && !self.sender.rescued();
+        if heard && matches!(self.slots.get(i), Some(Slot::Out { .. })) {
             return Switch::AlreadyPlaying;
         }
         match self.slots.get(i) {
@@ -264,6 +266,7 @@ mod tests {
             limiter_meter: Arc::default(),
             input_tap: None,
             metronome: None,
+            direct: Default::default(),
         };
         let max_block = cfg.max_block;
         let mut engine = Engine::start(cfg, dsp::Chain::new()).expect("carte simulée");
@@ -307,6 +310,26 @@ mod tests {
         assert_eq!(bank.state(0), SlotState::Out);
         assert_eq!(bank.playing(), Some(0));
         assert!(matches!(bank.switch(0), Switch::AlreadyPlaying));
+    }
+
+    /// En secours, la chaîne en place ne joue plus : la redemander la fait rebâtir, au lieu de
+    /// répondre que c'est déjà elle qu'on entend.
+    #[test]
+    fn a_slot_in_rescue_is_to_be_built_again() {
+        let (_engine, mut bank) = session(1);
+        bank.preload(0, &spec(-3.0)).unwrap();
+        assert!(matches!(bank.switch(0), Switch::Installed(_)));
+        wait_taken(&mut bank);
+        bank.sender.rescued.store(true, std::sync::atomic::Ordering::Relaxed);
+        assert!(matches!(bank.switch(0), Switch::NotReady));
+        // la chaîne rebâtie remplace l'ancienne, qui retrouve sa place, prête à resservir
+        assert!(bank.install(dsp::Chain::new()).is_ok());
+        let t = Instant::now();
+        while bank.state(0) != SlotState::Ready && t.elapsed() < Duration::from_secs(2) {
+            std::thread::sleep(Duration::from_millis(5));
+            bank.collect();
+        }
+        assert!(matches!(bank.switch(0), Switch::Installed(_)));
     }
 
     /// Avec une **queue de preset**, la chaîne quittée ne revient dans sa place qu'une fois

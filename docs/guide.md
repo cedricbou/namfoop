@@ -1244,7 +1244,8 @@ Trois règles tiennent l'ensemble :
   `charge 15 %` et `craquements 0`, le nom en gris tant que tout va bien. Ce qui sort du normal
   passe en capitales dans un aplat de couleur : `LIMITEUR −2,3 dB` en rouge dès que le limiteur
   réduit, `CHARGE 86 %` en ambre à partir de 80 %, `CRAQUEMENTS 3` en rouge au premier
-  décrochage. Une entrée qui sature se voit à sa barre et à sa valeur rouges. Sur un écran
+  décrochage. `SON DE SECOURS`, en rouge devant les niveaux, dit que le son est trop lourd pour la
+  machine et que ta basse passe en direct ([§ 17](#17-dépannage)). Une entrée qui sature se voit à sa barre et à sa valeur rouges. Sur un écran
   étroit, les indicateurs au repos laissent leur place — `craquements 0` d'abord, la charge en
   dernier — et un indicateur hors du normal reste toujours lisible.
 - **Quitter : `q`.** Échap ne quitte jamais : il revient d'un niveau (il sort du filtre, annule la
@@ -1604,6 +1605,7 @@ changer de son sans relancer : un preset (`run --preset`, ci-dessous) ou un set 
 | `out` | crête de la sortie traitée, après le limiteur | ne dépasse jamais -1 dB avec le limiteur |
 | `lim` | réduction de gain du limiteur | s'il travaille souvent, baisse `--master-db` |
 | `dsp` | part du temps disponible utilisée par le traitement (pic) | au-delà de 70 %, risque de craquements |
+| `[SON DE SECOURS]` | le son est trop lourd pour la machine : la basse passe en direct | relance avec un son plus léger ou un `--buffer` plus grand |
 | `xruns` | décrochages audio depuis le démarrage | doit rester à 0 |
 | `[CLIP SORTIE]` | échantillons écrêtés en sortie (limiteur désactivé) | baisse `--master-db` |
 | `♩` | tempo entendu et **d'où il vient** — `MIDI`, `tap`, `horloge perdue`, `preset` — affiché dès qu'un port MIDI est ouvert, avec `⏵` / `⏸` si la source annonce son transport | il répond à « mon horloge est-elle écoutée ? » sans brancher de retour |
@@ -3795,6 +3797,18 @@ saturation).
 ([§ 4](#temps-réel)). Charge haute en continu : choisis un modèle plus léger (`--size 0`). Charge
 basse : relance `namfoop setup` (étape buffer) ou augmente `--buffer` (64, puis 128). Les périodes
 viennent en dernier : [Buffer et périodes](#buffer-et-périodes--latence-ou-craquements) dit pourquoi.
+
+**`SON DE SECOURS` s'affiche.** Le son demande plus de calcul que ta machine n'en a. Plutôt que de
+craquer sans fin, namfoop passe ta basse en direct au bout d'une demi-seconde environ : sans ampli ni
+effet, au volume du preset et sous le limiteur. Un son qui passe de justesse mais craque sans répit cède
+aussi, après trois secondes à trois craquements ou plus chacune. La basse reste en direct jusqu'à ce que
+tu choisisses un autre son,
+au clavier ou au pied ; redemander le même le retente. En niveau « match », le volume est proche de
+celui du son ; avec `raw` ou `normalize`, il peut en être loin, parce que rien n'y aligne les sons sur
+ta basse. Pour rejouer ce son, allège-le (moins de modèles en parallèle) ou augmente `--buffer`. Quelques
+craquements isolés, une courte rafale, un blocage du système ou un changement de son ne déclenchent pas
+le secours. `run`, qui ne joue qu'un son,
+reste en direct jusqu'à ce que tu le relances.
 
 **La carte son se débranche pendant que tu joues.** Rebranche-la : namfoop la rouvre et le son
 reprend, sur le même son, sans rien toucher. En attendant, `browse` et la scène affichent

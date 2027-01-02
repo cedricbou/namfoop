@@ -172,6 +172,8 @@ pub(super) struct View {
     /// propre au modèle, essai de l'éditeur : la ligne montre alors ce que reçoit le modèle.
     /// `None` : pas de modèle écouté, ou la scène, qui ne le montre pas.
     pub to_model_db: Option<f32>,
+    /// Le son joué est trop lourd pour la machine : la basse passe en direct.
+    pub rescued: bool,
 }
 
 /// Ce que la partie gauche de la ligne montre, du plus complet à ce qui reste quand tout a cédé.
@@ -207,6 +209,11 @@ fn levels(st: &Status, view: &View, shape: Levels, bar: usize) -> Vec<Span<'stat
             spans.push(Span::styled("  le son reviendra avec elle", Style::new().fg(theme::dim())));
         }
         return spans;
+    }
+    // le son joué est trop lourd : l'aplat passe devant les niveaux, et ne cède jamais
+    if view.rescued {
+        spans.push(Span::raw(" "));
+        spans.push(Span::styled(" SON DE SECOURS ", theme::out_of_normal(theme::error())));
     }
     if shape == Levels::Nothing {
         return spans;

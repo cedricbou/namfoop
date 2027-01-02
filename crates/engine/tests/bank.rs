@@ -125,6 +125,7 @@ fn cost_of_switching_between_preloaded_chains() {
         limiter_meter: std::sync::Arc::default(),
         input_tap: None,
         metronome: None,
+        direct: Default::default(),
     };
     let max_block = cfg.max_block;
     let mut session = engine::Engine::start(cfg, dsp::Chain::new()).expect("carte simulée");

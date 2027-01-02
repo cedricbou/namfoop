@@ -89,7 +89,8 @@ pub fn run(cfg: &audio_io::Settings, dest: Dest, seconds: f64, target: f32, rout
             quiet: false,
             limiter_meter: Default::default(),
             input_tap: Some(cfg.rate as usize * 2),
-            metronome: None, // calibrate enregistre le DI : pas de clic
+            metronome: None,            // calibrate enregistre le DI : pas de clic
+            direct: Default::default(), // déjà en direct
         },
         dsp::Chain::new(),
     )?;

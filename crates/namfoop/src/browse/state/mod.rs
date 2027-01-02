@@ -322,6 +322,8 @@ pub struct State {
     clock_seq: u64,
     /// Mes instruments, l'instrument joué et le geste qui attend sa confirmation (§ 8).
     pub instrument: midi::instrument::Instruments,
+    /// Le son de secours joue à la place d'un son trop lourd (`rescue.rs`).
+    rescue: rescue::Rescue,
     /// Le pédalier à quatre switchs : ce qui est enfoncé, et s'il a parlé (ADR 0014).
     pub pedal: pedal::Pedal,
     /// Le morceau **visé au pied** (`docs/design/pilotage-au-pied.md` § 5) : il clignote, rien ne
@@ -395,6 +397,7 @@ impl State {
             tempo: engine::tempo::Arbiter::new(),
             clock_seq: 0,
             instrument: Default::default(),
+            rescue: Default::default(),
             pedal: Default::default(),
             aim: None,
             tools: None,
@@ -684,8 +687,13 @@ impl State {
 
     fn set_cursor(&mut self, c: usize) {
         let n = self.row_count();
+        let before = self.cursor();
         self.cursor[self.tab_index()] = c.min(n.saturating_sub(1));
         self.moved();
+        // buter au bout de la liste n'est pas choisir : en secours, rien n'est retenté
+        if self.pending.is_some() && self.cursor() != before {
+            self.sound_chosen();
+        }
         // une ligne fait entendre un son : à l'accordeur, elle rend le son, comme un preset
         if self.sound_changed() {
             self.message.legacy("son rendu".into());
@@ -736,6 +744,8 @@ pub mod preset;
 /// Les questions de `browse`, sous la forme unique de `crate::question`.
 pub mod question;
 mod quit;
+/// Le son de secours : la basse en direct quand le son est trop lourd.
+pub mod rescue;
 pub mod send;
 pub mod set;
 pub mod space;

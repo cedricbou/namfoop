@@ -15,7 +15,7 @@ use crate::browse::state::tests::sample;
 use crate::theme;
 use crate::tui::Key;
 
-const VIEW: View = View { accent: theme::Accent::Set, to_model_db: None };
+const VIEW: View = View { accent: theme::Accent::Set, to_model_db: None, rescued: false };
 
 /// Des mesures ordinaires : la basse joue, rien ne sort du normal.
 fn playing() -> Status {
@@ -122,7 +122,7 @@ fn a_saturated_input_shows_by_its_red_bar_and_value_alone() {
 /// Ce que reçoit le modèle écouté se lit après l'entrée ; sans signal, rien ne lui arrive.
 #[test]
 fn what_the_model_receives_follows_the_input() {
-    let view = View { accent: theme::Accent::Library, to_model_db: Some(-21.5) };
+    let view = View { accent: theme::Accent::Library, to_model_db: Some(-21.5), rescued: false };
     let t = text(&draw(&Status { in_peak: dsp::db_to_gain(-9.0), ..Default::default() }, &view, 140));
     assert!(t.contains("−9,0 dB → modèle −30 dB   out "), "{t}");
     let t = text(&draw(&Status::default(), &view, 140));
@@ -134,7 +134,7 @@ fn what_the_model_receives_follows_the_input() {
 /// des niveaux, ni un indicateur hors du normal.
 #[test]
 fn on_80_columns_the_line_fits_and_what_leaves_the_normal_never_yields() {
-    let view = View { accent: theme::Accent::Chain, to_model_db: Some(-21.5) };
+    let view = View { accent: theme::Accent::Chain, to_model_db: Some(-21.5), rescued: false };
     let fits = |st: &Status| {
         let whole: String = line(st, &view, 80).spans.iter().map(|s| s.content.as_ref()).collect();
         let shown = text(&draw(st, &view, 80));
@@ -221,11 +221,55 @@ fn an_unplugged_card_takes_the_place_of_the_levels() {
     assert!(t.contains(" CARTE DÉBRANCHÉE "), "la scène :\n{t}");
 }
 
+/// **Le son de secours** : l'aplat rouge devant les niveaux, qui restent à lire, dans les trois
+/// espaces et sur scène ; rien ne le fait céder, même sur 80 colonnes. La ligne de message dit quoi
+/// faire tant que ça dure, et tout s'éteint avec lui.
+#[test]
+fn the_rescue_sound_shows_until_it_ends() {
+    let (st, view) = (playing(), View { rescued: true, ..VIEW });
+    let buf = draw(&st, &view, 111);
+    assert_eq!(colors(&buf, " SON DE SECOURS "), (theme::on_accent(), theme::error()));
+    assert!(text(&buf).contains(" in ") && text(&buf).contains(" out "), "{}", text(&buf));
+    let all = Status { limiter: 12.3, load_peak: 1.04, xruns: 123, ..st.clone() };
+    let t = text(&draw(&all, &view, 80));
+    assert!(t.contains(" SON DE SECOURS ") && t.contains(" CRAQUEMENTS 123 "), "{t}");
+
+    let line = "✕ Trop lourd · basse en direct · changer de son";
+    let mut stage = staged(concert(), Some((1, 0)));
+    stage.locked = true;
+    let spaces = ['1', '2', '3'].map(|key| {
+        let mut s = sample();
+        s.on_key(Key::Char(key));
+        s
+    });
+    for mut s in spaces.into_iter().chain([stage]) {
+        s.message.clear();
+        s.set_rescued(true);
+        let now = s.now();
+        s.tick(now + 60_000);
+        let t = crate::tui::screen_text(80, 25, |f| render(&s, &st, f));
+        assert!(t.contains(" SON DE SECOURS ") && t.contains(line), "{:?} :\n{t}", s.space);
+        if s.space == crate::browse::state::space::Space::Library {
+            s.on_key(Key::Char('r'));
+            assert!(matches!(s.message.line(), Some((_, None))), "l'A/B répond sans durée");
+            let t = crate::tui::screen_text(80, 25, |f| render(&s, &st, f));
+            assert!(t.contains(line), "un message sans durée ne cache pas la consigne :\n{t}");
+        }
+        let gone = Status { card_gone: true, ..playing() };
+        let t = crate::tui::screen_text(80, 25, |f| render(&s, &gone, f));
+        assert!(t.contains("CARTE DÉBRANCHÉE") && !t.contains(line), "sans carte :\n{t}");
+        s.message.clear();
+        s.set_rescued(false);
+        let t = crate::tui::screen_text(80, 25, |f| render(&s, &playing(), f));
+        assert!(!t.contains("SECOURS") && !t.contains(line), "{:?} :\n{t}", s.space);
+    }
+}
+
 /// À mesure que l'écran s'élargit, tout revient : les trois indicateurs, les barres entières,
 /// puis ce que reçoit le modèle.
 #[test]
 fn everything_comes_back_as_the_screen_widens() {
-    let view = View { accent: theme::Accent::Chain, to_model_db: Some(-21.5) };
+    let view = View { accent: theme::Accent::Chain, to_model_db: Some(-21.5), rescued: false };
     let at = |w: u16| text(&draw(&playing(), &view, w));
     for w in 80..=160 {
         let t = at(w);

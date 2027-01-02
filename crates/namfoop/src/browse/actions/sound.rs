@@ -33,7 +33,9 @@ pub(super) fn play(ctx: &mut Ctx) -> Result<Flow> {
     // même chaîne que la dernière : pas de reconstruction ni de fondu inutile (le mélange
     // d'écoute garde son nom de fichier mais change de contenu)
     let same = ctx.last_req.as_ref() == Some(&req) && !req.irs().iter().any(|p| p.as_path() == ctx.audition);
-    if !same {
+    // en secours, le son en place ne joue plus : le redemander le retente
+    let again = ctx.st.take_again();
+    if !same || again {
         *ctx.last_req = Some(req.clone());
         let _ = ctx.tx_req.send(Job::Chain(req));
         ctx.status.loading = true;

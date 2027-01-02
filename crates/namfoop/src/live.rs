@@ -100,6 +100,13 @@ pub fn run(
                 clock_ticks: clock_ticks.clone(),
                 clock_phase: clock_phase.clone(),
             }),
+            // le son de secours : la même fin de chaîne, sans aucun bloc
+            direct: dsp::block::ChainSpec {
+                volume: spec.volume.clone(),
+                master_db: spec.master_db,
+                limiter: spec.limiter.clone(),
+                ..Default::default()
+            },
         },
         chain,
     )?;
@@ -142,6 +149,7 @@ pub fn run(
     let mut smooth = dsp::pitch::Smoother::new();
     let mut last_note: Option<(dsp::pitch::Reading, Instant)> = None;
     let mut card_loss = None;
+    let mut rescued = false;
     if keys.is_some() {
         log::info!("{} : accordeur (coupe la basse, micro et clic continuent)", tuner_key.label());
     }
@@ -274,6 +282,15 @@ pub fn run(
                 eprint!("\r  {what}");
             }
         }
+        // `run` ne joue qu'un son : trop lourd, la basse reste en direct jusqu'à la fin
+        if engine.rescued() && !rescued {
+            rescued = true;
+            clear_status(quiet);
+            log::warn!(
+                "SON DE SECOURS : ce son est trop lourd pour la machine, la basse passe en direct. \
+                 Relance avec un son plus léger ou un --buffer plus grand"
+            );
+        }
         if card_loss.is_some() {
             continue;
         }
@@ -305,7 +322,8 @@ pub fn run(
         if !quiet {
             let (ic, oc) = (m.in_clips, m.out_clips);
             eprint!(
-                "\r  in {} dB{}{}{}  out {} dB  lim {}  dsp {:>5.1} %  xruns {}{}{}   ",
+                "\r  {}in {} dB{}{}{}  out {} dB  lim {}  dsp {:>5.1} %  xruns {}{}{}   ",
+                if rescued { "[SON DE SECOURS]  " } else { "" },
                 db(i),
                 if ic > 0 { format!(" [CLIP ×{ic}]") } else { String::new() },
                 mark.map_or(String::new(), |m| format!(" (calib. {m:.1})")),

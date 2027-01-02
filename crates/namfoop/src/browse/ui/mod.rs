@@ -32,6 +32,8 @@ pub mod synoptic;
 mod tuner;
 mod windows;
 
+use crate::browse::state::rescue::Says::TooHeavy;
+use crate::notice::Tone;
 use editor::*;
 use header::instrument_badge;
 use spectrum::render_spectrum;
@@ -601,7 +603,11 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
     // scène ne le montre pas : on n'y règle rien.
     let to_model_db =
         s.model.filter(|_| !s.locked).map(|m| st.trim_db + s.saved_meta(m).input_db + s.input_offset());
-    let meters = measures::line(st, &measures::View { accent: accent(s), to_model_db }, now.width);
+    let meters = measures::line(
+        st,
+        &measures::View { accent: accent(s), to_model_db, rescued: s.rescued() },
+        now.width,
+    );
     // la ligne d'écoute : on sait toujours ce qu'on entend (§ 2, règle 2)
     let (heard, second) = if s.bass_cut() {
         // l'écoute dit la coupure, en violet : c'est la première chose qu'on vérifie
@@ -668,6 +674,14 @@ pub fn render(s: &State, st: &Status, f: &mut Frame) {
                 .chain([
                     meters,
                     match (s.message.text(), instrument_in_head) {
+                        // le son de secours se dit tant qu'il dure. Un message à durée passe devant ;
+                        // un message sans durée le cacherait pour de bon. Sans carte, rien ne sonne.
+                        _ if s.rescued()
+                            && !st.card_gone
+                            && !matches!(s.message.line(), Some((_, Some(_)))) =>
+                        {
+                            crate::notice::ui::lasting(&s.message, s.now(), Tone::Error, &TooHeavy)
+                        }
                         (None, false) if st.instrument.is_some() => Line::from(vec![
                             Span::raw(" "),
                             instrument_badge(st).unwrap_or_default(),
